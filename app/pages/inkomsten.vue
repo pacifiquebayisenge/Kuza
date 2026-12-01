@@ -1,0 +1,91 @@
+<template>
+  <div>
+    <PageHeader title="Inkomsten" intro="Loon, bijberoep, kindergeld, huurinkomsten… Alles wat binnenkomt, telt mee.">
+      <template #actions>
+        <button type="button" class="btn tactile lavender" @click="openNew">
+          <Plus :size="17" aria-hidden="true" /> Inkomen toevoegen
+        </button>
+      </template>
+    </PageHeader>
+
+    <div class="layout">
+      <section class="surface">
+        <div class="total">
+          <span class="muted">Totaal per maand</span>
+          <strong class="money">{{ formatEuro(store.summary.income) }}</strong>
+        </div>
+        <ul>
+          <EntryRow
+            v-for="income in store.incomes"
+            :key="income.id"
+            :name="income.name"
+            :amount="income.amount"
+            :monthly="toMonthly(income.amount, income.frequency)"
+            :meta="[frequencyLabel(income.frequency)]"
+            color="#cbb5f0"
+            @edit="openEdit(income)"
+            @remove="remove(income)"
+          />
+        </ul>
+        <p v-if="store.incomes.length === 0" class="empty muted">Nog geen inkomsten. Voeg je loon toe om te starten.</p>
+      </section>
+
+      <aside class="surface">
+        <h2>Verdeling</h2>
+        <ChartsDonutChart :segments="segments" caption="Inkomen per maand" aria-label="Verdeling van je inkomsten" />
+      </aside>
+    </div>
+
+    <AppModal v-model:open="modalOpen" :title="editing ? 'Inkomen bewerken' : 'Nieuw inkomen'">
+      <FormsIncomeForm v-if="modalOpen" :initial="editing" @save="save" @cancel="modalOpen = false" />
+    </AppModal>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+import { Plus } from '@lucide/vue'
+import { useBudgetStore } from '~/stores/budget'
+import type { Income } from '~/types/budget'
+import { toMonthly } from '~/utils/budget'
+import { pastelHex } from '~/utils/colors'
+import { formatEuro } from '~/utils/format'
+import { frequencyLabel } from '~/utils/options'
+
+useHead({ title: 'Inkomsten' })
+
+const store = useBudgetStore()
+const modalOpen = ref(false)
+const editing = ref<Income | null>(null)
+
+const palette = Object.values(pastelHex)
+const segments = computed(() => store.incomes.map((income, index) => ({
+  label: income.name,
+  value: toMonthly(income.amount, income.frequency),
+  color: palette[index % palette.length]!,
+})))
+
+function openNew() {
+  editing.value = null
+  modalOpen.value = true
+}
+
+function openEdit(income: Income) {
+  editing.value = income
+  modalOpen.value = true
+}
+
+function save(draft: Omit<Income, 'id'>) {
+  if (editing.value) store.updateIncome(editing.value.id, draft)
+  else store.addIncome(draft)
+  modalOpen.value = false
+}
+
+function remove(income: Income) {
+  if (window.confirm(`"${income.name}" verwijderen?`)) store.removeIncome(income.id)
+}
+</script>
+
+<style scoped lang="scss">
+@use "~/assets/scss/list-page";
+</style>

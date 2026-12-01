@@ -1,0 +1,27 @@
+// Gedeelde SCSS-tokens; automatisch beschikbaar in elk <style lang="scss">-blok.
+$radius-card: 1.25rem;
+$radius-small: .8rem;
+$gap: 1rem;
+
+$bp-tablet: 900px;
+$bp-mobile: 560px;
+
+@mixin tablet {
+  @media (max-width: $bp-tablet) { @content; }
+}
+
+@mixin mobile {
+  @media (max-width: $bp-mobile) { @content; }
+}
+
+@mixin icon-tile($size: 2.25rem) {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: $size;
+  height: $size;
+  border-radius: $radius-small;
+  color: var(--ink);
+  background: var(--fill, var(--lavender));
+  box-shadow: 0 3px 0 var(--edge, var(--lavender-edge));
+}

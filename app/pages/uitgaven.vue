@@ -1,0 +1,157 @@
+<template>
+  <div>
+    <PageHeader title="Kosten" intro="Vaste lasten, abonnementen en jaarlijkse kosten. Jaar- en kwartaalbedragen rekenen we om naar een maandbedrag.">
+      <template #actions>
+        <button type="button" class="btn tactile peach" @click="openNew">
+          <Plus :size="17" aria-hidden="true" /> Kost toevoegen
+        </button>
+      </template>
+    </PageHeader>
+
+    <div class="layout">
+      <section class="surface">
+        <div class="total">
+          <span class="muted">Totaal per maand</span>
+          <strong class="money">{{ formatEuro(store.summary.expenses) }}</strong>
+        </div>
+
+        <div class="filters" role="group" aria-label="Filter op soort">
+          <button
+            v-for="option in filters"
+            :key="option.value"
+            type="button"
+            class="chip"
+            :class="{ on: filter === option.value }"
+            :aria-pressed="filter === option.value"
+            @click="filter = option.value"
+          >
+            {{ option.label }}
+          </button>
+        </div>
+
+        <ul>
+          <EntryRow
+            v-for="expense in visible"
+            :key="expense.id"
+            :name="expense.name"
+            :amount="expense.amount"
+            :monthly="toMonthly(expense.amount, expense.frequency)"
+            :meta="metaFor(expense)"
+            :color="categoryColors[expense.category]"
+            @edit="openEdit(expense)"
+            @remove="remove(expense)"
+          />
+        </ul>
+        <p v-if="visible.length === 0" class="empty muted">Geen kosten in deze lijst.</p>
+      </section>
+
+      <aside class="surface">
+        <h2>Per categorie</h2>
+        <ChartsCategoryBars :items="store.categories" />
+        <h2>Behoeften of wensen?</h2>
+        <ChartsDonutChart :segments="needsVsWants" caption="Kosten per maand" aria-label="Noodzakelijke kosten tegenover wensen" />
+        <p class="muted small money">Per jaar betaal je {{ formatEuro(yearly) }} aan kosten.</p>
+      </aside>
+    </div>
+
+    <AppModal v-model:open="modalOpen" :title="editing ? 'Kost bewerken' : 'Nieuwe kost'">
+      <FormsExpenseForm v-if="modalOpen" :initial="editing" @save="save" @cancel="modalOpen = false" />
+    </AppModal>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+import { Plus } from '@lucide/vue'
+import { useBudgetStore } from '~/stores/budget'
+import type { Expense } from '~/types/budget'
+import { categoryLabels, toMonthly } from '~/utils/budget'
+import { categoryColors } from '~/utils/colors'
+import { formatEuro } from '~/utils/format'
+import { yearlyCost } from '~/utils/insights'
+import { frequencyLabel } from '~/utils/options'
+
+useHead({ title: 'Kosten' })
+
+type Filter = 'alle' | 'nodig' | 'wens'
+
+const store = useBudgetStore()
+const modalOpen = ref(false)
+const editing = ref<Expense | null>(null)
+const filter = ref<Filter>('alle')
+
+const filters: Array<{ value: Filter, label: string }> = [
+  { value: 'alle', label: 'Alles' },
+  { value: 'nodig', label: 'Noodzakelijk' },
+  { value: 'wens', label: 'Wensen' },
+]
+
+const visible = computed(() => {
+  const list = store.expenses.filter((e) => {
+    if (filter.value === 'nodig') return e.essential
+    if (filter.value === 'wens') return !e.essential
+    return true
+  })
+  return [...list].sort((a, b) => toMonthly(b.amount, b.frequency) - toMonthly(a.amount, a.frequency))
+})
+
+const needsVsWants = computed(() => [
+  { label: 'Noodzakelijk', value: store.rule.needs, color: '#a9cdf2' },
+  { label: 'Wensen', value: store.rule.wants, color: '#ffc2ab' },
+])
+
+const yearly = computed(() => yearlyCost(store.expenses))
+
+function metaFor(expense: Expense): string[] {
+  const meta = [categoryLabels[expense.category], frequencyLabel(expense.frequency)]
+  if (expense.dueDay) meta.push(`dag ${expense.dueDay}`)
+  meta.push(expense.essential ? 'noodzakelijk' : 'wens')
+  return meta
+}
+
+function openNew() {
+  editing.value = null
+  modalOpen.value = true
+}
+
+function openEdit(expense: Expense) {
+  editing.value = expense
+  modalOpen.value = true
+}
+
+function save(draft: Omit<Expense, 'id'>) {
+  if (editing.value) store.updateExpense(editing.value.id, draft)
+  else store.addExpense(draft)
+  modalOpen.value = false
+}
+
+function remove(expense: Expense) {
+  if (window.confirm(`"${expense.name}" verwijderen?`)) store.removeExpense(expense.id)
+}
+</script>
+
+<style scoped lang="scss">
+@use "~/assets/scss/list-page";
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+  margin: .9rem 0 .3rem;
+}
+
+.chip {
+  padding: .3rem .8rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--ink-soft);
+  background: #faf8fc;
+  font-size: .82rem;
+  font-weight: 700;
+  cursor: pointer;
+
+  &.on { color: var(--ink); background: var(--peach); border-color: var(--peach-edge); }
+}
+
+.small { font-size: .85rem; text-align: center; }
+</style>

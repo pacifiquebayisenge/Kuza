@@ -1,0 +1,84 @@
+import { describe, expect, it } from 'vitest'
+import { monthlyTotal, roundCents, ruleSplit, summarize, toMonthly, totalsByCategory } from '../app/utils/budget'
+import { createDemoState } from '../app/utils/demo'
+
+describe('toMonthly', () => {
+  it('rekent frequenties om naar een maandbedrag', () => {
+    expect(toMonthly(100, 'maandelijks')).toBe(100)
+    expect(toMonthly(300, 'driemaandelijks')).toBe(100)
+    expect(toMonthly(1200, 'jaarlijks')).toBe(100)
+  })
+
+  it('rondt af op centen', () => {
+    expect(toMonthly(100, 'jaarlijks')).toBe(8.33)
+  })
+})
+
+describe('roundCents', () => {
+  it('voorkomt zwevendekommafouten', () => {
+    expect(roundCents(0.1 + 0.2)).toBe(0.3)
+  })
+})
+
+describe('demo-budget', () => {
+  const demo = createDemoState()
+
+  it('heeft het juiste maandinkomen', () => {
+    expect(monthlyTotal(demo.incomes)).toBe(2563.23)
+  })
+
+  it('telt alle kosten correct op', () => {
+    // 1200,53 + 300 + 60 + 15 + 90 + 15 + 15 + 15
+    expect(monthlyTotal(demo.expenses)).toBe(1710.53)
+  })
+
+  it('maakt een sluitende maandsamenvatting', () => {
+    const summary = summarize(demo.incomes, demo.expenses, demo.goals)
+    expect(summary.income).toBe(2563.23)
+    expect(summary.expenses).toBe(1710.53)
+    expect(summary.savings).toBe(380)
+    expect(summary.free).toBe(472.7)
+    expect(summary.savingsRate).toBeCloseTo(14.83, 2)
+  })
+})
+
+describe('summarize', () => {
+  it('geeft een spaarquote van 0 zonder inkomen', () => {
+    expect(summarize([], [], []).savingsRate).toBe(0)
+  })
+
+  it('geeft een negatief vrij bedrag bij een tekort', () => {
+    const summary = summarize(
+      [{ id: 'i', name: 'Loon', amount: 1000, frequency: 'maandelijks' }],
+      [{ id: 'e', name: 'Huur', amount: 1200, frequency: 'maandelijks', category: 'wonen', essential: true }],
+      [],
+    )
+    expect(summary.free).toBe(-200)
+  })
+})
+
+describe('totalsByCategory', () => {
+  it('groepeert per categorie, grootste eerst', () => {
+    const totals = totalsByCategory(createDemoState().expenses)
+    expect(totals[0]?.category).toBe('wonen')
+    expect(totals.find(t => t.category === 'nutsvoorzieningen')?.amount).toBe(165)
+    expect(totals.find(t => t.category === 'abonnementen')?.amount).toBe(30)
+  })
+
+  it('heeft aandelen die samen 100 % maken', () => {
+    const totals = totalsByCategory(createDemoState().expenses)
+    const sum = totals.reduce((s, t) => s + t.share, 0)
+    expect(sum).toBeCloseTo(100, 0)
+  })
+})
+
+describe('ruleSplit', () => {
+  it('splitst in behoeften, wensen en sparen', () => {
+    const demo = createDemoState()
+    const split = ruleSplit(demo.incomes, demo.expenses, demo.goals)
+    expect(split.needs).toBe(1665.53)
+    expect(split.wants).toBe(45)
+    expect(split.savings).toBe(380)
+    expect(split.needsPct).toBeGreaterThan(50)
+  })
+})

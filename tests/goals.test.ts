@@ -1,0 +1,85 @@
+import { describe, expect, it } from 'vitest'
+import type { SavingsGoal } from '../app/types/budget'
+import {
+  expectedDate, goalProgress, goalRemaining, goalStatus, monthsBetween,
+  monthsToGoal, requiredMonthly, savingsProjection, totalSaved,
+} from '../app/utils/goals'
+
+const today = new Date(2026, 11, 1) // 1 december 2026
+
+function goal(overrides: Partial<SavingsGoal> = {}): SavingsGoal {
+  return { id: 'g', name: 'Reis', target: 1200, saved: 200, monthly: 100, color: 'peach', ...overrides }
+}
+
+describe('monthsBetween', () => {
+  it('telt de maanden tot een deadline', () => {
+    expect(monthsBetween(today, '2027-07')).toBe(7)
+    expect(monthsBetween(today, '2026-12')).toBe(0)
+    expect(monthsBetween(today, '2025-01')).toBe(0)
+  })
+})
+
+describe('voortgang', () => {
+  it('berekent resterend bedrag en percentage', () => {
+    expect(goalRemaining(goal())).toBe(1000)
+    expect(goalProgress(goal())).toBeCloseTo(16.67, 2)
+  })
+
+  it('gaat niet boven 100 %', () => {
+    expect(goalProgress(goal({ saved: 1500 }))).toBe(100)
+    expect(goalRemaining(goal({ saved: 1500 }))).toBe(0)
+  })
+})
+
+describe('monthsToGoal', () => {
+  it('rondt naar boven af', () => {
+    expect(monthsToGoal(goal({ monthly: 300 }))).toBe(4)
+  })
+
+  it('is null zonder maandbedrag', () => {
+    expect(monthsToGoal(goal({ monthly: 0 }))).toBeNull()
+  })
+})
+
+describe('requiredMonthly', () => {
+  it('berekent wat nodig is voor de deadline', () => {
+    expect(requiredMonthly(goal({ deadline: '2027-05' }), today)).toBe(200)
+  })
+
+  it('is null zonder deadline', () => {
+    expect(requiredMonthly(goal(), today)).toBeNull()
+  })
+})
+
+describe('goalStatus', () => {
+  it('herkent alle toestanden', () => {
+    expect(goalStatus(goal({ saved: 1200 }), today)).toBe('bereikt')
+    expect(goalStatus(goal({ monthly: 0 }), today)).toBe('geen-inleg')
+    expect(goalStatus(goal(), today)).toBe('geen-deadline')
+    expect(goalStatus(goal({ deadline: '2027-12' }), today)).toBe('op-schema')
+    expect(goalStatus(goal({ deadline: '2027-02' }), today)).toBe('achter')
+  })
+})
+
+describe('expectedDate', () => {
+  it('geeft de maand waarin het doel bereikt wordt', () => {
+    expect(expectedDate(goal(), today)).toBe('2027-10')
+  })
+})
+
+describe('savingsProjection', () => {
+  it('groeit elke maand en stopt aan het doelbedrag', () => {
+    const points = savingsProjection([goal({ target: 500 })], 5)
+    expect(points).toEqual([200, 300, 400, 500, 500, 500])
+  })
+
+  it('telt meerdere doelen op', () => {
+    const goals = [goal(), goal({ id: 'b', saved: 50, monthly: 50 })]
+    expect(savingsProjection(goals, 1)).toEqual([250, 400])
+    expect(totalSaved(goals)).toBe(250)
+  })
+
+  it('verliest geen geld als er al meer dan het doel gespaard is', () => {
+    expect(savingsProjection([goal({ saved: 1500 })], 2)).toEqual([1500, 1500, 1500])
+  })
+})

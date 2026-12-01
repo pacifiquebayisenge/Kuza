@@ -1,0 +1,58 @@
+<template>
+  <dialog ref="dialog" class="modal" :aria-labelledby="titleId" @close="open = false">
+    <div class="modal-box sheet">
+      <header class="sheet-head">
+        <h2 :id="titleId">{{ title }}</h2>
+        <button type="button" class="btn tactile subtle btn-sm btn-square" aria-label="Sluiten" @click="open = false">
+          <X :size="16" aria-hidden="true" />
+        </button>
+      </header>
+      <slot />
+    </div>
+    <form method="dialog" class="modal-backdrop">
+      <button type="submit" aria-label="Sluiten">sluiten</button>
+    </form>
+  </dialog>
+</template>
+
+<script setup lang="ts">
+import { onMounted, ref, useId, watch } from 'vue'
+import { X } from '@lucide/vue'
+
+defineProps<{ title: string }>()
+
+const open = defineModel<boolean>('open', { default: false })
+const dialog = ref<HTMLDialogElement | null>(null)
+const titleId = useId()
+
+function sync(value: boolean) {
+  const element = dialog.value
+  if (!element) return
+  if (value && !element.open) element.showModal()
+  if (!value && element.open) element.close()
+}
+
+watch(open, sync)
+onMounted(() => sync(open.value))
+</script>
+
+<style scoped lang="scss">
+.sheet {
+  max-width: 32rem;
+  border: 1px solid var(--line);
+  border-radius: $radius-card;
+  background: var(--surface);
+}
+
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $gap;
+  margin-bottom: 1rem;
+
+  h2 { font-size: 1.3rem; }
+}
+
+.modal-backdrop { background: rgb(75 74 92 / 25%); }
+</style>

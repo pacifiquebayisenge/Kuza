@@ -1,0 +1,207 @@
+<template>
+  <div>
+    <PageHeader title="Sparen" intro="Spaar voor meerdere doelen tegelijk. Kuza berekent hoeveel er elke maand naartoe moet.">
+      <template #actions>
+        <button type="button" class="btn tactile mint" @click="openNew">
+          <Plus :size="17" aria-hidden="true" /> Spaardoel toevoegen
+        </button>
+      </template>
+    </PageHeader>
+
+    <section class="pot surface">
+      <div class="pot-figures">
+        <div class="pot-main">
+          <span class="pot-icon mint"><PiggyBank :size="26" aria-hidden="true" /></span>
+          <div>
+            <p class="muted pot-label">In je spaarpot</p>
+            <p class="money big">{{ formatEuro(store.saved) }}</p>
+          </div>
+        </div>
+        <dl class="pot-facts">
+          <div><dt>Samen nodig</dt><dd class="money">{{ formatEuro(store.target) }}</dd></div>
+          <div><dt>Gaat er elke maand naartoe</dt><dd class="money">{{ formatEuro(store.summary.savings) }}</dd></div>
+          <div><dt>Nodig voor je deadlines</dt><dd class="money">{{ formatEuro(neededMonthly) }}</dd></div>
+          <div><dt>Over een jaar</dt><dd class="money">{{ formatEuro(store.projection.at(-1) ?? 0) }}</dd></div>
+        </dl>
+      </div>
+      <div class="share-bar" role="img" :aria-label="`Verdeling spaarpot over ${store.goals.length} doelen`">
+        <span
+          v-for="goal in store.goals"
+          :key="goal.id"
+          :style="{ flexGrow: goal.saved, background: pastelHex[goal.color] }"
+          :title="`${goal.name}: ${formatEuro(goal.saved)}`"
+        />
+      </div>
+      <p v-if="neededMonthly > store.summary.savings" class="warn">
+        Om al je deadlines te halen, mag je {{ formatEuro(neededMonthly - store.summary.savings) }} per maand extra sparen.
+      </p>
+    </section>
+
+    <section class="surface chart">
+      <h2>Groei van je spaarpot</h2>
+      <ChartsProjectionChart :values="store.projection" :target="store.target" />
+    </section>
+
+    <section class="goals">
+      <GoalCard
+        v-for="goal in store.goals"
+        :key="goal.id"
+        :goal="goal"
+        @deposit="openDeposit"
+        @edit="openEdit"
+        @remove="remove"
+      />
+      <button type="button" class="add-card" @click="openNew">
+        <Plus :size="22" aria-hidden="true" />
+        Nieuw spaardoel
+      </button>
+    </section>
+
+    <AppModal v-model:open="goalOpen" :title="editing ? 'Spaardoel bewerken' : 'Nieuw spaardoel'">
+      <FormsGoalForm v-if="goalOpen" :initial="editing" @save="save" @cancel="goalOpen = false" />
+    </AppModal>
+
+    <AppModal v-model:open="depositOpen" title="Spaarpot aanpassen">
+      <FormsDepositForm v-if="depositOpen && depositGoal" :goal="depositGoal" @save="deposit" @cancel="depositOpen = false" />
+    </AppModal>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+import { PiggyBank, Plus } from '@lucide/vue'
+import { useBudgetStore } from '~/stores/budget'
+import type { SavingsGoal } from '~/types/budget'
+import { roundCents } from '~/utils/budget'
+import { pastelHex } from '~/utils/colors'
+import { formatEuro } from '~/utils/format'
+import { requiredMonthly } from '~/utils/goals'
+
+useHead({ title: 'Sparen' })
+
+const store = useBudgetStore()
+const goalOpen = ref(false)
+const depositOpen = ref(false)
+const editing = ref<SavingsGoal | null>(null)
+const depositGoal = ref<SavingsGoal | null>(null)
+
+/** Voor doelen met een deadline het vereiste bedrag, anders het gekozen maandbedrag. */
+const neededMonthly = computed(() => roundCents(store.goals.reduce((sum, goal) => {
+  const needed = requiredMonthly(goal)
+  return sum + (needed ?? goal.monthly)
+}, 0)))
+
+function openNew() {
+  editing.value = null
+  goalOpen.value = true
+}
+
+function openEdit(goal: SavingsGoal) {
+  editing.value = goal
+  goalOpen.value = true
+}
+
+function openDeposit(goal: SavingsGoal) {
+  depositGoal.value = goal
+  depositOpen.value = true
+}
+
+function save(draft: Omit<SavingsGoal, 'id'>) {
+  if (editing.value) store.updateGoal(editing.value.id, draft)
+  else store.addGoal(draft)
+  goalOpen.value = false
+}
+
+function deposit(amount: number) {
+  if (depositGoal.value) store.deposit(depositGoal.value.id, amount)
+  depositOpen.value = false
+}
+
+function remove(goal: SavingsGoal) {
+  if (window.confirm(`Spaardoel "${goal.name}" verwijderen?`)) store.removeGoal(goal.id)
+}
+</script>
+
+<style scoped lang="scss">
+.pot {
+  display: grid;
+  gap: 1.1rem;
+  margin-bottom: $gap;
+  background: radial-gradient(ellipse at 95% 0%, #fff0d7, transparent 50%), linear-gradient(125deg, #fbfffd, #e8f8ef);
+}
+
+.pot-figures {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1.2rem;
+}
+
+.pot-main { display: flex; align-items: center; gap: 1rem; }
+
+.pot-icon { @include icon-tile(3.4rem); border-radius: 1rem; }
+
+.pot-label { font-weight: 700; }
+
+.big { font-size: clamp(2rem, 5vw, 3rem); font-weight: 850; letter-spacing: -.05em; line-height: 1.1; }
+
+.pot-facts {
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  gap: .6rem 1.6rem;
+
+  @include tablet { grid-template-columns: repeat(2, auto); }
+
+  dt { color: var(--ink-faint); font-size: .76rem; font-weight: 700; }
+  dd { font-size: 1.05rem; font-weight: 800; }
+}
+
+.share-bar {
+  display: flex;
+  gap: 3px;
+  height: 1rem;
+  padding: 3px;
+  border-radius: 999px;
+  background: #ffffffb0;
+
+  span { min-width: 4px; border-radius: 999px; }
+}
+
+.warn {
+  padding: .55rem .8rem;
+  border-radius: .8rem;
+  background: var(--butter);
+  font-size: .88rem;
+  font-weight: 650;
+}
+
+.chart {
+  margin-bottom: $gap;
+
+  h2 { margin-bottom: .6rem; font-size: 1.1rem; }
+}
+
+.goals {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+  gap: $gap;
+}
+
+.add-card {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: .4rem;
+  min-height: 14rem;
+  border: 2px dashed var(--lavender-edge);
+  border-radius: $radius-card;
+  color: var(--ink-soft);
+  background: #fbf8fe;
+  font-weight: 750;
+  cursor: pointer;
+  transition: background .18s ease, transform .18s ease;
+
+  &:hover { background: var(--lavender); transform: translateY(-2px); }
+}
+</style>

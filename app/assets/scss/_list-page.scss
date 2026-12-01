@@ -1,0 +1,33 @@
+// Opmaak voor de pagina's met een lijst links en een grafiek rechts.
+@use "tokens" as *;
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(16rem, 1fr);
+  gap: $gap;
+  align-items: start;
+
+  @include tablet { grid-template-columns: 1fr; }
+}
+
+.total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: $gap;
+  padding-bottom: .8rem;
+  border-bottom: 1px solid var(--line);
+
+  span { font-weight: 700; }
+
+  strong { font-size: 1.5rem; font-weight: 800; letter-spacing: -.03em; }
+}
+
+.empty { padding: 1.5rem 0 .5rem; text-align: center; }
+
+aside {
+  display: grid;
+  gap: 1rem;
+
+  h2 { font-size: 1.1rem; }
+}

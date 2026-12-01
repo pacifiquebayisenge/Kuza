@@ -1,0 +1,80 @@
+<template>
+  <ul class="rule">
+    <li v-for="row in rows" :key="row.label">
+      <div class="row-head">
+        <span class="name">{{ row.label }}</span>
+        <span class="money amount">{{ formatEuro(row.amount) }}</span>
+      </div>
+      <div class="track" :aria-label="`${row.label}: ${formatPercent(row.pct)} van je inkomen, richtlijn ${row.goal} %`" role="img">
+        <div class="fill" :style="{ width: `${Math.min(row.pct, 100)}%`, background: row.color }" />
+        <span class="marker" :style="{ left: `${row.goal}%` }" />
+      </div>
+      <p class="hint" :class="row.state">
+        {{ formatPercent(row.pct) }} van je inkomen · richtlijn {{ row.goal }} %
+      </p>
+    </li>
+  </ul>
+</template>
+
+<script setup lang="ts">
+import { computed } from 'vue'
+import type { RuleSplit } from '~/utils/budget'
+import { formatEuro, formatPercent } from '~/utils/format'
+
+const props = defineProps<{ split: RuleSplit }>()
+
+const rows = computed(() => [
+  { label: 'Behoeften', amount: props.split.needs, pct: props.split.needsPct, goal: 50, color: '#a9cdf2', higherIsBetter: false },
+  { label: 'Wensen', amount: props.split.wants, pct: props.split.wantsPct, goal: 30, color: '#ffc2ab', higherIsBetter: false },
+  { label: 'Sparen', amount: props.split.savings, pct: props.split.savingsPct, goal: 20, color: '#9fdcbf', higherIsBetter: true },
+].map(row => ({
+  ...row,
+  state: (row.higherIsBetter ? row.pct >= row.goal : row.pct <= row.goal) ? 'ok' : 'off',
+})))
+</script>
+
+<style scoped lang="scss">
+.rule { display: grid; gap: 1rem; }
+
+.row-head {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: .35rem;
+  font-size: .92rem;
+}
+
+.name { font-weight: 700; }
+.amount { font-weight: 750; }
+
+.track {
+  position: relative;
+  height: .9rem;
+  border-radius: 999px;
+  background: #f3eef8;
+}
+
+.fill {
+  height: 100%;
+  border-radius: inherit;
+  transition: width .5s ease;
+}
+
+.marker {
+  position: absolute;
+  top: -.25rem;
+  bottom: -.25rem;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--ink-soft);
+}
+
+.hint {
+  margin-top: .3rem;
+  color: var(--ink-faint);
+  font-size: .78rem;
+  font-weight: 600;
+
+  &.ok::before { content: '✓ '; color: #5b9f7e; }
+  &.off::before { content: '! '; color: #c07a63; }
+}
+</style>

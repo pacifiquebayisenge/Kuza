@@ -1,0 +1,30 @@
+// Gedeelde opmaak voor formulieren in een modal.
+.form { display: grid; gap: .9rem; }
+
+.row { display: grid; gap: .3rem; }
+
+.field-label { font-size: .86rem; font-weight: 700; }
+
+.split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .8rem;
+
+  @media (max-width: 560px) { grid-template-columns: 1fr; }
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  font-weight: 650;
+
+  .toggle { flex: none; }
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: .6rem;
+  margin-top: .4rem;
+}
