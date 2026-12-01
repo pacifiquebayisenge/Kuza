@@ -11,7 +11,8 @@ export interface PayoffResult {
 
 /** Rekent een lening maand per maand af (annuïteit met vaste maandlast). */
 export function payoff(balance: number, annualRate: number, monthlyPayment: number, extraMonthly = 0): PayoffResult {
-  const rate = annualRate / 100 / 12
+  // Gelijkwaardige maandrente, zoals Belgische banken rekenen.
+  const rate = (1 + annualRate / 100) ** (1 / 12) - 1
   const payment = monthlyPayment + extraMonthly
   let remaining = balance
   let interestTotal = 0
@@ -35,7 +36,7 @@ export function payoff(balance: number, annualRate: number, monthlyPayment: numb
 
 /** Maximale wederbeleggingsvergoeding bij een hypothecair krediet: 3 maanden intrest op het terugbetaalde kapitaal. */
 export function reinvestmentFee(amount: number, annualRate: number): number {
-  return roundCents(amount * (annualRate / 100 / 12) * 3)
+  return roundCents(amount * ((1 + annualRate / 100) ** (3 / 12) - 1))
 }
 
 export interface ExtraRepaymentEffect {

@@ -1,6 +1,6 @@
 <template>
   <div>
-    <PageHeader :title="`Jaaroverzicht ${year}`" intro="Wat je dit jaar verdiende, uitgaf en spaarde. Gelogde maanden tellen met je echte uitgaven, andere met je planning.">
+    <PageHeader :title="`Jaaroverzicht ${year}`" intro="Wat je dit jaar verdiende, uitgaf en spaarde. Maanden waarin je uitgaven noteerde, tellen met wat je echt uitgaf; andere met je planning.">
       <template #actions>
         <div class="year-switch" role="group" aria-label="Kies een jaar">
           <button type="button" class="btn tactile btn-sm subtle btn-square" aria-label="Vorig jaar" :disabled="!years.includes(year - 1)" @click="year--">
@@ -52,7 +52,7 @@
             <dd><strong>{{ overview.categories[0].label }}</strong> <span class="money">{{ formatEuro(overview.categories[0].total) }}</span></dd>
           </div>
           <div v-if="loggedMonths > 0">
-            <dt>Gelogde maanden</dt>
+            <dt>Maanden met genoteerde uitgaven</dt>
             <dd><strong>{{ loggedMonths }}</strong> van {{ overview.activeMonths }}</dd>
           </div>
         </dl>

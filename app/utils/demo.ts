@@ -121,7 +121,7 @@ export function createDemoState(today = new Date()): BudgetState {
   })
 
   // Het woonkrediet: € 254 557 over 25 jaar aan 2,95 %, eerste afbetaling ruim 9 jaar geleden.
-  const mortgage = { principal: 254557, annualRate: 2.95, termMonths: 300, start: shiftMonth(current, -109), mortgage: true }
+  const mortgage = { principal: 254557, annualRate: 2.95, termMonths: 300, start: shiftMonth(current, -109), mortgage: true, payment: 1200.53 }
   const withCredit = (month: MonthBudget) => month.expenses.forEach((e) => {
     if (e.name === 'Woonkrediet') e.credit = { ...mortgage }
   })

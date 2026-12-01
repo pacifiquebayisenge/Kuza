@@ -108,6 +108,8 @@ export interface CreditInfo {
   start: MonthKey
   /** Hypothecair krediet (voor een woning). */
   mortgage?: boolean
+  /** Maandlast zoals je bank ze aanrekent; Kuza leidt daar de exacte maandrente uit af. */
+  payment?: number
 }
 
 /**

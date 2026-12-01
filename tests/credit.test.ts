@@ -1,16 +1,17 @@
 import { describe, expect, it } from 'vitest'
 import type { CreditInfo, MonthBudget } from '../app/types/budget'
 import { createDemoState } from '../app/utils/demo'
-import { annuityPayment, creditAsLoan, creditRunning, creditSchedule, creditStatus, formatTerm } from '../app/utils/credit'
+import { annuityPayment, creditAsLoan, creditRunning, creditSchedule, creditStatus, creditTerms, equivalentMonthlyRate, formatTerm } from '../app/utils/credit'
 import { startMonth } from '../app/utils/months'
 import { THIS_MONTH, TODAY } from './helpers'
 
 const car: CreditInfo = { principal: 15000, annualRate: 4.5, termMonths: 60, start: '2025-06' }
 
 describe('annuityPayment', () => {
-  it('berekent de vaste maandlast', () => {
-    expect(annuityPayment(15000, 4.5, 60)).toBe(279.65)
-    expect(annuityPayment(254557, 2.95, 300)).toBe(1200.53)
+  it('berekent de vaste maandlast met de gelijkwaardige maandrente (zoals Belgische banken)', () => {
+    expect(equivalentMonthlyRate(4.5)).toBeCloseTo(0.0036748, 7)
+    expect(annuityPayment(15000, 4.5, 60)).toBe(279.03)
+    expect(annuityPayment(224000, 3.55, 300)).toBe(1120.62)
   })
 
   it('werkt zonder rente', () => {
@@ -29,8 +30,8 @@ describe('creditSchedule', () => {
   })
 
   it('splitst elke betaling in intrest en kapitaal, met dalende intrest', () => {
-    // eerste maand: 15 000 × 4,5 % / 12 = 56,25 intrest
-    expect(rows[0]).toMatchObject({ interest: 56.25, capital: 223.4, payment: 279.65 })
+    // eerste maand: 15 000 × ((1,045)^(1/12) − 1) = 55,12 intrest
+    expect(rows[0]).toMatchObject({ interest: 55.12, capital: 223.91, payment: 279.03 })
     expect(rows[30]!.interest).toBeLessThan(rows[0]!.interest)
     expect(rows[30]!.capital).toBeGreaterThan(rows[0]!.capital)
   })
@@ -38,6 +39,41 @@ describe('creditSchedule', () => {
   it('lost precies het geleende bedrag af', () => {
     const capital = rows.reduce((sum, r) => sum + r.capital, 0)
     expect(Math.round(capital * 100) / 100).toBe(15000)
+  })
+})
+
+describe('vergelijking met een echte aflossingstabel van de bank', () => {
+  // Woonkrediet € 224 000, 3,55 %, 25 jaar, eerste afbetaling mei 2026; maandlast bij de bank € 1 120,59.
+  const mortgage: CreditInfo = { principal: 224000, annualRate: 3.55, termMonths: 300, start: '2026-05', mortgage: true, payment: 1120.59 }
+  const bank = [
+    { interest: 652.09, capital: 468.5 }, { interest: 650.72, capital: 469.87 }, { interest: 649.35, capital: 471.24 },
+    { interest: 647.98, capital: 472.61 }, { interest: 646.61, capital: 473.98 }, { interest: 645.23, capital: 475.36 },
+    { interest: 643.84, capital: 476.75 }, { interest: 642.46, capital: 478.13 },
+  ]
+
+  it('volgt de maandlast van de bank als die dicht bij de berekende ligt', () => {
+    expect(creditTerms(mortgage)).toMatchObject({ payment: 1120.59, followsBank: true })
+  })
+
+  it('splitst elke maand op de cent na zoals de bank', () => {
+    const rows = creditSchedule(mortgage)
+    bank.forEach((expected, i) => {
+      expect(Math.abs(rows[i]!.interest - expected.interest)).toBeLessThanOrEqual(0.02)
+      expect(Math.abs(rows[i]!.capital - expected.capital)).toBeLessThanOrEqual(0.02)
+    })
+  })
+
+  it('komt na december 2026 uit op het openstaande kapitaal van de bank', () => {
+    const status = creditStatus(mortgage, '2026-12')
+    expect(status.paymentsMade).toBe(8)
+    expect(status.paymentsLeft).toBe(292)
+    expect(status.paidCapital).toBeCloseTo(3786.44, 0)
+    expect(status.remainingCapital).toBeCloseTo(220213.56, 0)
+    expect(status.endMonth).toBe('2051-04')
+  })
+
+  it('negeert een maandlast die te ver afwijkt (dan klopt er iets niet)', () => {
+    expect(creditTerms({ ...mortgage, payment: 900 })).toMatchObject({ payment: 1120.62, followsBank: false })
   })
 })
 
@@ -82,8 +118,8 @@ describe('hulpfuncties', () => {
   })
 
   it('maakt van een kost met krediet een lening met het openstaande saldo', () => {
-    const loan = creditAsLoan({ id: 'a', name: 'Auto', amount: 279.65, frequency: 'maandelijks', category: 'vervoer', essential: true, credit: car }, '2026-12')
-    expect(loan).toMatchObject({ name: 'Auto', monthlyPayment: 279.65, annualRate: 4.5, mortgage: false })
+    const loan = creditAsLoan({ id: 'a', name: 'Auto', amount: 279.03, frequency: 'maandelijks', category: 'vervoer', essential: true, credit: car }, '2026-12')
+    expect(loan).toMatchObject({ name: 'Auto', monthlyPayment: 279.03, annualRate: 4.5, mortgage: false })
     expect(loan!.balance).toBe(creditStatus(car, '2026-12').remainingCapital)
     expect(creditAsLoan({ id: 'b', name: 'Huur', amount: 800, frequency: 'maandelijks', category: 'wonen', essential: true }, '2026-12')).toBeNull()
   })

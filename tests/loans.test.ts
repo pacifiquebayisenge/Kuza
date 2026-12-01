@@ -7,10 +7,9 @@ const loan: Loan = { id: 'l', name: 'Woonkrediet', balance: 182450, annualRate: 
 describe('payoff', () => {
   it('berekent de resterende looptijd en intrest', () => {
     const result = payoff(loan.balance, loan.annualRate, loan.monthlyPayment)
-    // n = -ln(1 - rB/P) / ln(1 + r) ≈ 190,5 → 191 betalingen
-    expect(result.months).toBe(191)
-    expect(result.totalInterest).toBeGreaterThan(46000)
-    expect(result.totalInterest).toBeLessThan(47500)
+    // met de gelijkwaardige maandrente (1,0295^(1/12) − 1): 190 betalingen
+    expect(result.months).toBe(190)
+    expect(result.totalInterest).toBeCloseTo(45433.83, 0)
     expect(result.yearlyBalance[0]).toBe(182450)
     expect(result.yearlyBalance.at(-1)).toBe(0)
     expect(result.yearlyBalance).toHaveLength(17)
@@ -41,9 +40,10 @@ describe('extraRepayment', () => {
   it('rekent bij een woonkrediet de wederbeleggingsvergoeding mee', () => {
     const effect = extraRepayment(loan, 0, 10000)
     expect(effect.fee).toBe(reinvestmentFee(10000, 2.95))
-    expect(effect.fee).toBe(73.75)
+    // 3 maanden intrest op € 10 000 aan 2,95 %: (1,0295^(3/12) − 1) × 10 000
+    expect(effect.fee).toBe(72.95)
     const plain = extraRepayment({ ...loan, mortgage: false }, 0, 10000)
-    expect(plain.interestSaved - effect.interestSaved).toBeCloseTo(73.75, 2)
+    expect(plain.interestSaved - effect.interestSaved).toBeCloseTo(72.95, 2)
   })
 
   it('lost nooit meer af dan het saldo', () => {

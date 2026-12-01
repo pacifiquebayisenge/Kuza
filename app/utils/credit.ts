@@ -2,12 +2,52 @@ import type { CreditInfo, Expense, Loan, MonthKey } from '../types/budget'
 import { roundCents } from './budget'
 import { monthDiff, shiftMonth } from './months'
 
+/**
+ * Maandrente zoals Belgische banken ze rekenen: de gelijkwaardige maandrente van de
+ * jaarrente, (1 + j)^(1/12) − 1. Dus niet gewoon de jaarrente gedeeld door 12.
+ */
+export function equivalentMonthlyRate(annualRate: number): number {
+  return (1 + annualRate / 100) ** (1 / 12) - 1
+}
+
+function annuity(principal: number, monthlyRate: number, termMonths: number): number {
+  if (monthlyRate === 0) return principal / termMonths
+  return (principal * monthlyRate) / (1 - (1 + monthlyRate) ** -termMonths)
+}
+
 /** Vaste maandlast van een annuïtair krediet. */
 export function annuityPayment(principal: number, annualRate: number, termMonths: number): number {
   if (principal <= 0 || termMonths <= 0) return 0
-  const rate = annualRate / 100 / 12
-  if (rate === 0) return roundCents(principal / termMonths)
-  return roundCents((principal * rate) / (1 - (1 + rate) ** -termMonths))
+  return roundCents(annuity(principal, equivalentMonthlyRate(annualRate), termMonths))
+}
+
+/** Zoekt de maandrente die precies bij een gegeven maandlast past. */
+function rateForPayment(principal: number, payment: number, termMonths: number): number {
+  let low = 0
+  let high = 0.05
+  for (let i = 0; i < 100; i++) {
+    const mid = (low + high) / 2
+    if (annuity(principal, mid, termMonths) > payment) high = mid
+    else low = mid
+  }
+  return (low + high) / 2
+}
+
+/** Hoe ver de maandlast van je bank mag afwijken van de berekende om ze te volgen (2 %). */
+const PAYMENT_TOLERANCE = 0.02
+
+/**
+ * Maandlast en maandrente van een krediet. Ligt de maandlast van je bank dicht bij de
+ * berekende, dan volgen we die van de bank: zo kloppen intrest en kapitaal op de cent.
+ */
+export function creditTerms(credit: CreditInfo): { payment: number, monthlyRate: number, followsBank: boolean } {
+  const monthlyRate = equivalentMonthlyRate(credit.annualRate)
+  const computed = annuityPayment(credit.principal, credit.annualRate, credit.termMonths)
+  const bank = credit.payment
+  if (bank && computed > 0 && Math.abs(bank - computed) / computed <= PAYMENT_TOLERANCE && bank * credit.termMonths > credit.principal) {
+    return { payment: roundCents(bank), monthlyRate: rateForPayment(credit.principal, bank, credit.termMonths), followsBank: true }
+  }
+  return { payment: computed, monthlyRate, followsBank: false }
 }
 
 export interface ScheduleRow {
@@ -23,8 +63,7 @@ export interface ScheduleRow {
 
 /** Volledige aflossingstabel, maand per maand. De laatste betaling vangt afrondingsverschillen op. */
 export function creditSchedule(credit: CreditInfo): ScheduleRow[] {
-  const rate = credit.annualRate / 100 / 12
-  const payment = annuityPayment(credit.principal, credit.annualRate, credit.termMonths)
+  const { payment, monthlyRate: rate } = creditTerms(credit)
   const rows: ScheduleRow[] = []
   let balance = credit.principal
   for (let index = 1; index <= credit.termMonths; index++) {

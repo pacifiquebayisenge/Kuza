@@ -59,7 +59,7 @@ const links = [
   { to: '/', label: 'Overzicht', icon: LayoutDashboard },
   { to: '/inkomsten', label: 'Inkomsten', icon: Wallet },
   { to: '/uitgaven', label: 'Kosten', icon: ReceiptText },
-  { to: '/logboek', label: 'Logboek', icon: NotebookPen },
+  { to: '/logboek', label: 'Uitgegeven', icon: NotebookPen },
   { to: '/sparen', label: 'Sparen', icon: PiggyBank },
   { to: '/groei', label: 'Groei', icon: Trophy },
 ]

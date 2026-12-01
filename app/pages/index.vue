@@ -50,7 +50,7 @@
         <article class="surface area-budget">
           <div class="card-head">
             <h2>Budget per categorie</h2>
-            <NuxtLink to="/logboek" class="link">Logboek →</NuxtLink>
+            <NuxtLink to="/logboek" class="link">Uitgegeven →</NuxtLink>
           </div>
           <p class="muted small money">{{ formatEuro(store.spent) }} van {{ formatEuro(summary.expenses) }} uitgegeven</p>
           <LogbookCategoryBudgets :items="store.budgets" :limit="5" />

@@ -40,14 +40,17 @@
         waarvan <strong class="money">{{ formatEuro(preview.totalInterest) }}</strong> intrest.
       </p>
       <p>Laatste afbetaling in {{ formatMonth(preview.endMonth) }}.</p>
-      <button
-        v-if="Math.abs(preview.payment - (amount ?? 0)) >= 0.01"
-        type="button"
-        class="btn tactile btn-sm lavender"
-        @click="emit('use-payment', preview.payment)"
-      >
-        Gebruik {{ formatEuro(preview.payment) }} als bedrag
-      </button>
+      <p v-if="terms?.followsBank && Math.abs(computedPayment - preview.payment) >= 0.01" class="note">
+        Berekend kom je op {{ formatEuro(computedPayment) }}; Kuza volgt de maandlast van je bank ({{ formatEuro(preview.payment) }}).
+      </p>
+      <template v-else-if="!terms?.followsBank">
+        <p v-if="amount" class="note warn">
+          Je bedrag ({{ formatEuro(amount) }}) wijkt sterk af van de berekende maandlast. Kloppen de rente en de looptijd?
+        </p>
+        <button type="button" class="btn tactile btn-sm lavender" @click="emit('use-payment', preview.payment)">
+          Gebruik {{ formatEuro(preview.payment) }} als bedrag
+        </button>
+      </template>
     </div>
     <p v-else class="muted small">Vul het geleende bedrag, de looptijd en de rente in om de maandlast te berekenen.</p>
   </div>
@@ -56,7 +59,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import type { CreditInfo, MonthKey } from '~/types/budget'
-import { creditStatus } from '~/utils/credit'
+import { annuityPayment, creditStatus, creditTerms } from '~/utils/credit'
 import { formatEuro, formatMonth, formatNumber, parseAmount } from '~/utils/format'
 
 const props = defineProps<{
@@ -80,13 +83,23 @@ const draft = computed<CreditInfo | null>(() => {
   const rate = parseAmount(rateText.value)
   const term = (Number(years.value) || 0) * 12 + (Number(months.value) || 0)
   if (!principal.value || principal.value <= 0 || term <= 0 || Number.isNaN(rate) || rate < 0 || rate >= 30 || !/^\d{4}-\d{2}$/.test(start.value)) return null
-  return { principal: principal.value, annualRate: rate, termMonths: term, start: start.value, mortgage: mortgage.value }
+  return {
+    principal: principal.value,
+    annualRate: rate,
+    termMonths: term,
+    start: start.value,
+    mortgage: mortgage.value,
+    // Het bedrag van de kost is je maandlast volgens de bank.
+    payment: props.amount && props.amount > 0 ? props.amount : undefined,
+  }
 })
 
 // Het formulier ziet alleen een volledig ingevuld krediet; anders null (= nog niet geldig).
 watch(draft, value => (model.value = value), { immediate: true })
 
 const preview = computed(() => (draft.value ? creditStatus(draft.value, draft.value.start) : null))
+const terms = computed(() => (draft.value ? creditTerms(draft.value) : null))
+const computedPayment = computed(() => (draft.value ? annuityPayment(draft.value.principal, draft.value.annualRate, draft.value.termMonths) : 0))
 </script>
 
 <style scoped lang="scss">
@@ -124,4 +137,7 @@ const preview = computed(() => (draft.value ? creditStatus(draft.value, draft.va
 }
 
 .small { font-size: .82rem; }
+
+.note { color: var(--ink-soft); font-size: .8rem; }
+.note.warn { color: var(--danger-ink); font-weight: 650; }
 </style>

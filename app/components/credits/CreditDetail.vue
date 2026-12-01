@@ -96,7 +96,10 @@
       Je kost staat op {{ formatEuro(expense.amount) }}, de berekende maandlast is {{ formatEuro(status.payment) }}.
       Kleine verschillen komen van afrondingen of kosten bij de bank.
     </p>
-    <p class="disclaimer">Berekend als lening met vaste maandlast en vaste rente. Je bank kan licht afwijken door afrondingen.</p>
+    <p class="disclaimer">
+      Berekend zoals Belgische banken: vaste maandlast en de gelijkwaardige maandrente van {{ formatNumber(credit.annualRate, 2) }} % per jaar.
+      Door afrondingen kan je bank per maand een cent afwijken.
+    </p>
   </div>
 </template>
 

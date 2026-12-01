@@ -1,13 +1,15 @@
 <template>
   <div>
-    <PageHeader title="Logboek" intro="Hou bij wat je echt uitgeeft. Zo zie je per categorie hoeveel er nog over is van je budget.">
+    <PageHeader title="Uitgegeven" intro="Noteer hier wat je echt betaald hebt, en zie per categorie hoeveel er nog over is van je budget.">
       <template #actions>
         <MonthSwitcher />
         <button v-if="store.started && !store.isClosed" type="button" class="btn tactile mint" @click="openNew">
-          <Plus :size="17" aria-hidden="true" /> Uitgave loggen
+          <Plus :size="17" aria-hidden="true" /> Uitgave noteren
         </button>
       </template>
     </PageHeader>
+
+    <LogbookExplainer />
 
     <MonthStart v-if="!store.started" />
 
@@ -16,7 +18,7 @@
         <StatCard label="Gepland" :value="store.summary.expenses" tone="lavender" hint="kosten deze maand">
           <template #icon><ClipboardList :size="20" /></template>
         </StatCard>
-        <StatCard label="Echt uitgegeven" :value="store.spent" tone="peach" :hint="`${store.transactions.length} ${store.transactions.length === 1 ? 'uitgave' : 'uitgaven'} gelogd`">
+        <StatCard label="Echt uitgegeven" :value="store.spent" tone="peach" :hint="`${store.transactions.length} ${store.transactions.length === 1 ? 'uitgave' : 'uitgaven'} genoteerd`">
           <template #icon><Receipt :size="20" /></template>
         </StatCard>
         <StatCard label="Nog te besteden" :value="leftToSpend" :tone="leftToSpend < 0 ? 'rose' : 'mint'" :hint="leftHint">
@@ -54,7 +56,7 @@
       </div>
     </template>
 
-    <AppModal v-model:open="modalOpen" :title="editing ? 'Uitgave bewerken' : 'Uitgave loggen'">
+    <AppModal v-model:open="modalOpen" :title="editing ? 'Uitgave bewerken' : 'Uitgave noteren'">
       <FormsTransactionForm
         v-if="modalOpen"
         :month="store.selectedMonth"
@@ -76,7 +78,7 @@ import { roundCents } from '~/utils/budget'
 import { formatEuro } from '~/utils/format'
 import { freePerDay } from '~/utils/insights'
 
-useHead({ title: 'Logboek' })
+useHead({ title: 'Uitgegeven' })
 
 const store = useBudgetStore()
 const modalOpen = ref(false)

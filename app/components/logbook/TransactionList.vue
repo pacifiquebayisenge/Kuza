@@ -26,7 +26,7 @@
         </li>
       </ul>
     </section>
-    <p v-if="groups.length === 0" class="muted empty">Nog niets gelogd deze maand. Tik op + om je eerste uitgave toe te voegen.</p>
+    <p v-if="groups.length === 0" class="muted empty">Nog niets genoteerd deze maand. Kocht je iets? Noteer het met "Uitgave noteren".</p>
   </div>
 </template>
 

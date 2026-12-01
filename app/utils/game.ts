@@ -106,8 +106,8 @@ export const badgeDefinitions: BadgeDefinition[] = [
   { id: 'spaarquote-20', title: 'Twintig procent', description: 'Spaar in een maand 20 % van je inkomen', xp: 100, pastel: 'mint' },
   { id: 'zuinig', title: 'Zuinig', description: 'Sluit een maand af met wensen onder 5 % van je inkomen', xp: 60, pastel: 'sky' },
   { id: 'perfecte-maand', title: 'Perfecte maand', description: 'Voltooi alle maandquests', xp: 80, pastel: 'lavender' },
-  { id: 'boekhouder', title: 'Boekhouder', description: 'Log 25 echte uitgaven in je logboek', xp: 60, pastel: 'butter' },
-  { id: 'binnen-de-lijntjes', title: 'Binnen de lijntjes', description: 'Sluit een gelogde maand af zonder één categorie over budget', xp: 100, pastel: 'mint' },
+  { id: 'boekhouder', title: 'Boekhouder', description: 'Noteer 25 echte uitgaven bij Uitgegeven', xp: 60, pastel: 'butter' },
+  { id: 'binnen-de-lijntjes', title: 'Binnen de lijntjes', description: 'Sluit een maand met genoteerde uitgaven af zonder één categorie over budget', xp: 100, pastel: 'mint' },
 ]
 
 export function earnedBadges(state: BudgetState, today: MonthKey): BadgeId[] {
