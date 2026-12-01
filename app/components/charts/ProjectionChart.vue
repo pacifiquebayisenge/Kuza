@@ -1,5 +1,5 @@
 <template>
-  <div class="projection">
+  <div ref="wrapper" class="projection">
     <svg :viewBox="`0 0 ${width} ${height}`" role="img" :aria-label="ariaLabel" @mouseleave="active = null">
       <defs>
         <linearGradient id="projection-fill" x1="0" x2="0" y1="0" y2="1">
@@ -20,7 +20,7 @@
       <path class="line" :d="linePath" />
 
       <g v-for="(point, index) in points" :key="index">
-        <text class="month" :class="{ odd: index % 2 === 1 }" :x="point.x" :y="height - 6" text-anchor="middle">{{ point.month }}</text>
+        <text class="month" :class="{ hidden: compact && index % 2 === 1 }" :x="point.x" :y="height - 6" text-anchor="middle">{{ point.month }}</text>
         <rect
           class="hit"
           :x="point.x - step / 2"
@@ -47,7 +47,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { formatEuro, formatMonth, formatNumber, shortMonth } from '~/utils/format'
 
 const props = withDefaults(defineProps<{
@@ -59,13 +59,27 @@ const props = withDefaults(defineProps<{
   start: () => new Date(),
 })
 
-const width = 640
+// De grafiek tekent op de echte breedte van zijn kaart, zodat tekst overal even groot blijft.
+const wrapper = ref<HTMLElement | null>(null)
+const width = ref(640)
 const height = 240
+const compact = computed(() => width.value < 520)
+let observer: ResizeObserver | undefined
+
+onMounted(() => {
+  if (!wrapper.value || typeof ResizeObserver === 'undefined') return
+  observer = new ResizeObserver(([entry]) => {
+    if (entry) width.value = Math.max(280, Math.round(entry.contentRect.width))
+  })
+  observer.observe(wrapper.value)
+})
+
+onBeforeUnmount(() => observer?.disconnect())
 const pad = { top: 16, right: 16, bottom: 30, left: 62 }
 const active = ref<number | null>(null)
 
 const max = computed(() => niceMax(Math.max(...props.values, props.target, 1)))
-const step = computed(() => (width - pad.left - pad.right) / Math.max(props.values.length - 1, 1))
+const step = computed(() => (width.value - pad.left - pad.right) / Math.max(props.values.length - 1, 1))
 
 function y(value: number): number {
   return pad.top + (1 - value / max.value) * (height - pad.top - pad.bottom)
@@ -146,10 +160,7 @@ svg { display: block; width: 100%; height: auto; overflow: visible; }
 }
 
 // Op een smal scherm schaalt de grafiek sterk terug: grotere letters, minder labels.
-@include mobile {
-  .gridlines text, .month { font-size: 20px; }
-  .month.odd { display: none; }
-}
+.month.hidden { display: none; }
 
 .hit { fill: transparent; }
 
