@@ -18,7 +18,7 @@
       <button
         v-if="pending"
         type="button"
-        class="btn tactile btn-sm mint confirm"
+        class="btn tactile btn-sm sage confirm"
         :aria-label="`${name}: bedrag klopt, bevestigen`"
         @click="emit('confirm')"
       >
@@ -27,7 +27,7 @@
       <button type="button" class="btn tactile btn-sm subtle btn-square" :aria-label="`${name} bewerken`" @click="emit('edit')">
         <Pencil :size="15" aria-hidden="true" />
       </button>
-      <button type="button" class="btn tactile btn-sm rose btn-square" :aria-label="`${name} verwijderen`" @click="emit('remove')">
+      <button type="button" class="btn tactile btn-sm brick btn-square" :aria-label="`${name} verwijderen`" @click="emit('remove')">
         <Trash2 :size="15" aria-hidden="true" />
       </button>
     </div>
@@ -65,14 +65,14 @@ const emit = defineEmits<{
   align-items: center;
   gap: .85rem;
   padding: .8rem .5rem;
-  border-bottom: 1px solid #f1ecf6;
+  border-bottom: 1px solid #eeebe5;
   border-radius: .8rem;
   transition: background .2s ease;
 
   &:last-child { border-bottom: 0; }
 
   &.pending {
-    background: repeating-linear-gradient(135deg, #fffbee, #fffbee 10px, #fff8e3 10px, #fff8e3 20px);
+    background: repeating-linear-gradient(135deg, #fbf8ef, #fbf8ef 10px, #f7f2e4 10px, #f7f2e4 20px);
 
     .main { color: var(--ink-soft); }
   }
@@ -98,9 +98,9 @@ const emit = defineEmits<{
 
 .pending-tag {
   padding: .05rem .45rem;
-  border: 1px solid var(--butter-edge);
+  border: 1px solid var(--ochre-edge);
   border-radius: 999px;
-  background: var(--butter);
+  background: var(--ochre);
   font-size: .68rem;
   font-weight: 750;
 }

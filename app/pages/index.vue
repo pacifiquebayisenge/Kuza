@@ -15,16 +15,16 @@
       <MonthBanner />
 
       <section class="stat-grid" aria-label="Kerncijfers van deze maand">
-        <StatCard label="Inkomen" :value="summary.income" tone="lavender" :hint="`${store.incomes.length} ${store.incomes.length === 1 ? 'bron' : 'bronnen'}`">
+        <StatCard label="Inkomen" :value="summary.income" tone="slate" :hint="`${store.incomes.length} ${store.incomes.length === 1 ? 'bron' : 'bronnen'}`">
           <template #icon><Wallet :size="20" /></template>
         </StatCard>
-        <StatCard label="Kosten" :value="summary.expenses" tone="peach" :hint="`${formatPercent(costShare)} van je inkomen`">
+        <StatCard label="Kosten" :value="summary.expenses" tone="clay" :hint="`${formatPercent(costShare)} van je inkomen`">
           <template #icon><ReceiptText :size="20" /></template>
         </StatCard>
-        <StatCard label="Naar spaarpotten" :value="summary.savings" tone="mint" :hint="`al gestort: ${formatEuro(store.depositedThisMonth)}`">
+        <StatCard label="Naar spaarpotten" :value="summary.savings" tone="sage" :hint="`al gestort: ${formatEuro(store.depositedThisMonth)}`">
           <template #icon><PiggyBank :size="20" /></template>
         </StatCard>
-        <StatCard label="Vrij te besteden" :value="summary.free" :tone="summary.free < 0 ? 'rose' : 'sky'" :hint="freeHint">
+        <StatCard label="Vrij te besteden" :value="summary.free" :tone="summary.free < 0 ? 'brick' : 'sand'" :hint="freeHint">
           <template #icon><Sparkles :size="20" /></template>
         </StatCard>
       </section>

@@ -3,7 +3,7 @@
     <PageHeader title="Inkomsten" intro="Loon, bijberoep, kindergeld, huurinkomsten… Geef ze elke maand opnieuw in.">
       <template #actions>
         <MonthSwitcher />
-        <button v-if="store.started && !store.isClosed" type="button" class="btn tactile lavender" @click="openNew">
+        <button v-if="store.started && !store.isClosed" type="button" class="btn tactile primary" @click="openNew">
           <Plus :size="17" aria-hidden="true" /> Inkomen toevoegen
         </button>
       </template>
@@ -27,7 +27,7 @@
             :amount="income.amount"
             :monthly="toMonthly(income.amount, income.frequency)"
             :meta="[frequencyLabel(income.frequency)]"
-            color="#cbb5f0"
+            color="#5b7a99"
             :pending="income.pending"
             :locked="store.isClosed"
             @confirm="store.confirmIncome(income.id)"
@@ -56,7 +56,7 @@ import { Plus } from '@lucide/vue'
 import { useBudgetStore } from '~/stores/budget'
 import type { Income } from '~/types/budget'
 import { toMonthly } from '~/utils/budget'
-import { pastelHex } from '~/utils/colors'
+import { accentHex } from '~/utils/colors'
 import { formatEuro } from '~/utils/format'
 import { frequencyLabel } from '~/utils/options'
 
@@ -66,7 +66,7 @@ const store = useBudgetStore()
 const modalOpen = ref(false)
 const editing = ref<Income | null>(null)
 
-const palette = Object.values(pastelHex)
+const palette = Object.values(accentHex)
 const segments = computed(() => store.incomes.map((income, index) => ({
   label: income.name,
   value: toMonthly(income.amount, income.frequency),

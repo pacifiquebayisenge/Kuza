@@ -16,7 +16,7 @@ export default defineNuxtConfig({
       meta: [
         { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
         { name: 'description', content: description },
-        { name: 'theme-color', content: '#f7f5fa' },
+        { name: 'theme-color', content: '#f4f3ef' },
         // iOS: als app openen vanaf het beginscherm
         { name: 'mobile-web-app-capable', content: 'yes' },
         { name: 'apple-mobile-web-app-capable', content: 'yes' },
@@ -43,8 +43,8 @@ export default defineNuxtConfig({
       start_url: '/',
       scope: '/',
       display: 'standalone',
-      theme_color: '#f7f5fa',
-      background_color: '#f7f5fa',
+      theme_color: '#f4f3ef',
+      background_color: '#f4f3ef',
       categories: ['finance', 'productivity'],
       icons: [
         { src: 'pwa-64x64.png', sizes: '64x64', type: 'image/png' },

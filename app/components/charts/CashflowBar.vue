@@ -41,9 +41,9 @@ const overspent = computed(() => Math.max(0, -free.value))
 const parts = computed(() => {
   const base = Math.max(props.income, props.expenses + props.savings, 1)
   const raw = [
-    { label: 'Kosten', value: props.expenses, color: '#ffc2ab' },
-    { label: 'Sparen', value: props.savings, color: '#9fdcbf' },
-    { label: 'Vrij te besteden', value: Math.max(0, free.value), color: '#cbb5f0' },
+    { label: 'Kosten', value: props.expenses, color: '#cf8f72' },
+    { label: 'Sparen', value: props.savings, color: '#7fa58f' },
+    { label: 'Vrij te besteden', value: Math.max(0, free.value), color: '#5b7a99' },
   ]
   return raw.map(part => ({
     ...part,
@@ -68,7 +68,7 @@ const ariaLabel = computed(() =>
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 1rem;
-  background: #f8f5fb;
+  background: #f5f3ef;
 }
 
 .part {
@@ -100,8 +100,8 @@ li {
 .overspent {
   padding: .6rem .8rem;
   border-radius: .8rem;
-  color: #7d3440;
-  background: var(--rose);
+  color: #7d3b3b;
+  background: var(--brick);
   font-weight: 700;
 }
 </style>

@@ -58,5 +58,5 @@ function tidy() {
 
 .prefix { color: var(--ink-faint); font-weight: 700; }
 
-.error { color: #a44a58; font-size: .78rem; font-weight: 600; }
+.error { color: #9b4545; font-size: .78rem; font-weight: 600; }
 </style>

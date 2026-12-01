@@ -84,9 +84,9 @@ const ariaLabel = computed(() => props.points
 
 .dot { width: .7rem; height: .7rem; border-radius: .25rem; }
 
-.income { background: #cbb5f0; }
-.costs { background: #ffc2ab; }
-.saved { background: #9fdcbf; }
+.income { background: #5b7a99; }
+.costs { background: #cf8f72; }
+.saved { background: #7fa58f; }
 
 .columns {
   display: grid;
@@ -106,8 +106,8 @@ const ariaLabel = computed(() => props.points
   outline: none;
   cursor: pointer;
 
-  &:hover, &:focus-visible { background: #f7f3fb; }
-  &.selected { background: #f4effa; box-shadow: inset 0 0 0 1px var(--lavender-edge); }
+  &:hover, &:focus-visible { background: #f3f1ec; }
+  &.selected { background: #efece6; box-shadow: inset 0 0 0 1px var(--slate-edge); }
   &.empty .month { opacity: .5; }
 }
 
@@ -138,10 +138,10 @@ const ariaLabel = computed(() => props.points
   gap: .1rem;
   min-width: 11rem;
   padding: .55rem .7rem;
-  border: 1px solid var(--lavender-edge);
+  border: 1px solid var(--slate-edge);
   border-radius: .8rem;
   background: #fff;
-  box-shadow: 0 3px 0 var(--lavender-edge);
+  box-shadow: 0 3px 0 var(--slate-edge);
   font-size: .76rem;
   transform: translateX(-50%);
   pointer-events: none;

@@ -31,6 +31,12 @@ describe('opslag', () => {
     expect(migrateLegacy(old as never, TODAY).profile.bufferMonths).toBe(3)
   })
 
+  it('zet oude pastelkleuren van spaardoelen om naar het nieuwe palet', () => {
+    const state = createDemoState(TODAY)
+    const old = JSON.stringify({ ...state, goals: state.goals.map((g, i) => ({ ...g, color: ['mint', 'peach', 'sky'][i] })) })
+    expect(parseBudget(old, TODAY)!.goals.map(g => g.color)).toEqual(['sage', 'clay', 'sand'])
+  })
+
   it('weigert ongeldige back-ups', () => {
     expect(parseBudget('niet json')).toBeNull()
     expect(parseBudget('{"incomes": []}')).toBeNull()

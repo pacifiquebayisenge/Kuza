@@ -19,7 +19,7 @@
       <ChevronRight :size="17" aria-hidden="true" />
     </button>
 
-    <button v-if="!store.isCurrent" type="button" class="btn tactile btn-sm lavender today" @click="store.selectMonth(store.today)">
+    <button v-if="!store.isCurrent" type="button" class="btn tactile btn-sm slate today" @click="store.selectMonth(store.today)">
       Vandaag
     </button>
   </div>
@@ -65,11 +65,11 @@ const state = computed(() => {
   font-size: .7rem;
   font-weight: 750;
 
-  &.closed { background: var(--mint); }
-  &.empty { background: #f1ecf6; }
-  &.plan { background: var(--sky); }
-  &.pending { background: var(--butter); }
-  &.open { background: var(--lavender); }
+  &.closed { background: var(--sage); }
+  &.empty { background: #eeebe5; }
+  &.plan { background: var(--sand); }
+  &.pending { background: var(--ochre); }
+  &.open { background: var(--slate); }
 }
 
 @include mobile {

@@ -117,7 +117,7 @@ describe('budget store', () => {
 
   it('houdt maar één noodfonds', () => {
     const store = useBudgetStore()
-    store.addGoal({ name: 'Nieuwe buffer', target: 3000, saved: 0, monthly: 50, color: 'sky', emergency: true })
+    store.addGoal({ name: 'Nieuwe buffer', target: 3000, saved: 0, monthly: 50, color: 'sand', emergency: true })
     expect(store.goals.filter(g => g.emergency).map(g => g.name)).toEqual(['Nieuwe buffer'])
   })
 

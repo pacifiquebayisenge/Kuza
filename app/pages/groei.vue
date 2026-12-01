@@ -127,11 +127,11 @@ h2 {
   max-width: 2rem;
   aspect-ratio: 1;
   border-radius: .55rem;
-  background: #f1ecf6;
+  background: #eeebe5;
 
-  .ok & { background: var(--mint); box-shadow: 0 2px 0 var(--mint-edge); }
-  .miss & { background: var(--rose); }
-  .open & { background: #fff; border: 2px dashed var(--lavender-edge); }
+  .ok & { background: var(--sage); box-shadow: 0 2px 0 var(--sage-edge); }
+  .miss & { background: var(--brick); }
+  .open & { background: #fff; border: 2px dashed var(--slate-edge); }
 }
 
 .cell-month { color: var(--ink-faint); font-size: .68rem; font-weight: 700; }
@@ -172,7 +172,7 @@ section.surface { margin-bottom: $gap; }
     scroll-snap-align: start;
 
     &.reached { opacity: 1; }
-    &.current { border-color: var(--mint-edge); background: color-mix(in srgb, var(--mint) 40%, white); box-shadow: 0 3px 0 var(--mint-edge); }
+    &.current { border-color: var(--sage-edge); background: color-mix(in srgb, var(--sage) 40%, white); box-shadow: 0 3px 0 var(--sage-edge); }
   }
 }
 
@@ -191,7 +191,7 @@ section.surface { margin-bottom: $gap; }
   min-width: 3.2rem;
   padding: .15rem .5rem;
   border-radius: 999px;
-  background: var(--lavender);
+  background: var(--slate);
   font-size: .75rem;
   font-weight: 800;
   text-align: center;

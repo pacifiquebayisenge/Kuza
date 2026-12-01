@@ -11,7 +11,7 @@ export type ExpenseCategory =
   | 'vrije-tijd'
   | 'overig'
 
-export type Pastel = 'lavender' | 'mint' | 'peach' | 'butter' | 'sky' | 'rose'
+export type Accent = 'slate' | 'sage' | 'clay' | 'ochre' | 'sand' | 'brick'
 
 export interface Profile {
   firstName: string
@@ -51,7 +51,7 @@ export interface SavingsGoal {
   monthly: number
   /** Gewenste einddatum als JJJJ-MM. */
   deadline?: string
-  color: Pastel
+  color: Accent
   /** Dit doel is je noodfonds (buffer voor onverwachte kosten). */
   emergency?: boolean
 }

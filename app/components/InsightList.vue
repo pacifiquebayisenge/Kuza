@@ -1,6 +1,6 @@
 <template>
   <ul class="insights">
-    <li v-for="insight in insights" :key="insight.id" class="insight" :class="tones[insight.tone].pastel">
+    <li v-for="insight in insights" :key="insight.id" class="insight" :class="tones[insight.tone].accent">
       <span class="icon"><component :is="tones[insight.tone].icon" :size="17" aria-hidden="true" /></span>
       <div>
         <p class="title">{{ insight.title }}</p>
@@ -17,11 +17,11 @@ import type { Insight, InsightTone } from '~/utils/insights'
 
 defineProps<{ insights: Insight[] }>()
 
-const tones: Record<InsightTone, { pastel: string, icon: unknown }> = {
-  'probleem': { pastel: 'rose', icon: CircleAlert },
-  'let-op': { pastel: 'butter', icon: AlertTriangle },
-  'tip': { pastel: 'sky', icon: Lightbulb },
-  'goed': { pastel: 'mint', icon: PartyPopper },
+const tones: Record<InsightTone, { accent: string, icon: unknown }> = {
+  'probleem': { accent: 'brick', icon: CircleAlert },
+  'let-op': { accent: 'ochre', icon: AlertTriangle },
+  'tip': { accent: 'sand', icon: Lightbulb },
+  'goed': { accent: 'sage', icon: PartyPopper },
 }
 </script>
 

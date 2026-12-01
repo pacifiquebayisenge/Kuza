@@ -24,9 +24,9 @@ import { formatEuro, formatPercent } from '~/utils/format'
 const props = defineProps<{ split: RuleSplit }>()
 
 const rows = computed(() => [
-  { label: 'Behoeften', amount: props.split.needs, pct: props.split.needsPct, goal: 50, color: '#a9cdf2', higherIsBetter: false },
-  { label: 'Wensen', amount: props.split.wants, pct: props.split.wantsPct, goal: 30, color: '#ffc2ab', higherIsBetter: false },
-  { label: 'Sparen', amount: props.split.savings, pct: props.split.savingsPct, goal: 20, color: '#9fdcbf', higherIsBetter: true },
+  { label: 'Behoeften', amount: props.split.needs, pct: props.split.needsPct, goal: 50, color: '#9fb3c8', higherIsBetter: false },
+  { label: 'Wensen', amount: props.split.wants, pct: props.split.wantsPct, goal: 30, color: '#cf8f72', higherIsBetter: false },
+  { label: 'Sparen', amount: props.split.savings, pct: props.split.savingsPct, goal: 20, color: '#7fa58f', higherIsBetter: true },
 ].map(row => ({
   ...row,
   state: (row.higherIsBetter ? row.pct >= row.goal : row.pct <= row.goal) ? 'ok' : 'off',
@@ -50,7 +50,7 @@ const rows = computed(() => [
   position: relative;
   height: .9rem;
   border-radius: 999px;
-  background: #f3eef8;
+  background: #edeae4;
 }
 
 .fill {
@@ -74,7 +74,7 @@ const rows = computed(() => [
   font-size: .78rem;
   font-weight: 600;
 
-  &.ok::before { content: '✓ '; color: #5b9f7e; }
-  &.off::before { content: '! '; color: #c07a63; }
+  &.ok::before { content: '✓ '; color: #4f7d68; }
+  &.off::before { content: '! '; color: #a8664c; }
 }
 </style>

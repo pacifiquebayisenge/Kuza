@@ -5,7 +5,7 @@
     <header class="site-header">
       <div class="site-header-inner">
         <NuxtLink to="/" class="brand" aria-label="Kuza, naar het overzicht">
-          <span class="brand-icon lavender"><Sprout :size="20" aria-hidden="true" /></span>
+          <span class="brand-icon slate"><Sprout :size="20" aria-hidden="true" /></span>
           <span class="brand-name">Kuza</span>
         </NuxtLink>
 
@@ -29,7 +29,7 @@
           </NuxtLink>
 
           <NuxtLink to="/instellingen" class="user-chip" :aria-label="`Instellingen en profiel van ${store.fullName}`">
-            <span class="user-avatar peach">{{ initials }}</span>
+            <span class="user-avatar clay">{{ initials }}</span>
             <span class="user-name">{{ store.fullName }}</span>
           </NuxtLink>
         </div>
@@ -74,7 +74,7 @@ const initials = computed(() =>
   z-index: 50;
   padding: .5rem .8rem;
   border-radius: .6rem;
-  background: var(--lavender);
+  background: var(--slate);
   font-weight: 700;
 
   &:focus { top: .75rem; }
@@ -85,7 +85,7 @@ const initials = computed(() =>
   top: 0;
   z-index: 20;
   border-bottom: 1px solid var(--line);
-  background: rgb(255 253 253 / 92%);
+  background: rgb(253 252 250 / 92%);
   backdrop-filter: blur(8px);
 }
 
@@ -124,12 +124,12 @@ const initials = computed(() =>
   font-weight: 700;
   transition: background .18s ease, color .18s ease;
 
-  &:hover { background: #f4effa; color: var(--ink); }
+  &:hover { background: #efece6; color: var(--ink); }
 
   &.router-link-exact-active {
     color: var(--ink);
-    background: var(--lavender);
-    box-shadow: 0 3px 0 var(--lavender-edge);
+    background: var(--slate);
+    box-shadow: 0 3px 0 var(--slate-edge);
   }
 }
 
@@ -140,10 +140,10 @@ const initials = computed(() =>
   align-items: center;
   gap: .45rem;
   padding: .2rem .65rem .2rem .25rem;
-  border: 1px solid var(--mint-edge);
+  border: 1px solid var(--sage-edge);
   border-radius: 999px;
-  background: color-mix(in srgb, var(--mint) 45%, white);
-  box-shadow: 0 3px 0 var(--mint-edge);
+  background: color-mix(in srgb, var(--sage) 45%, white);
+  box-shadow: 0 3px 0 var(--sage-edge);
   transition: transform .18s ease;
 
   &:hover { transform: translateY(-1px); }
@@ -171,7 +171,7 @@ const initials = computed(() =>
   gap: .1rem;
   padding: .1rem .4rem;
   border-radius: 999px;
-  background: var(--peach);
+  background: var(--clay);
   font-size: .75rem;
   font-weight: 800;
 }
@@ -222,7 +222,7 @@ const initials = computed(() =>
     border: 1px solid var(--line);
     border-radius: 1.2rem;
     background: var(--surface);
-    box-shadow: 0 6px 24px rgb(75 74 92 / 14%);
+    box-shadow: 0 6px 24px rgb(63 67 73 / 14%);
   }
 
   .nav-link {

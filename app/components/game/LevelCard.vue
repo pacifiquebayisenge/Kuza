@@ -20,17 +20,17 @@
       </div>
 
       <div class="chips">
-        <span class="chip peach" :title="`Beste reeks: ${progress.streak.best} maanden`">
+        <span class="chip clay" :title="`Beste reeks: ${progress.streak.best} maanden`">
           <Flame :size="15" aria-hidden="true" />
           {{ progress.streak.current }} {{ progress.streak.current === 1 ? 'maand' : 'maanden' }} op rij
         </span>
-        <span class="chip butter">
+        <span class="chip ochre">
           <Award :size="15" aria-hidden="true" />
           {{ progress.badges.length }} / {{ badgeDefinitions.length }} badges
         </span>
       </div>
 
-      <NuxtLink v-if="compact" to="/groei" class="btn tactile btn-sm lavender more">
+      <NuxtLink v-if="compact" to="/groei" class="btn tactile btn-sm slate more">
         Bekijk je groei <ArrowRight :size="15" aria-hidden="true" />
       </NuxtLink>
     </div>
@@ -58,7 +58,7 @@ const nextName = computed(() => levels[props.progress.level.level]?.name ?? '')
   display: flex;
   align-items: center;
   gap: 1.25rem;
-  background: radial-gradient(ellipse at 0% 100%, #e8f8ef, transparent 60%), linear-gradient(135deg, #fffdfd, #f6f0fd);
+  background: radial-gradient(ellipse at 0% 100%, #eef2ee, transparent 60%), linear-gradient(135deg, #fdfcfa, #f1f3f5);
 }
 
 .plant-wrap {
@@ -80,7 +80,7 @@ h2 { font-size: 1.45rem; line-height: 1.1; }
 .xp-track {
   height: .85rem;
   padding: 2px;
-  border: 1px solid var(--lavender-edge);
+  border: 1px solid var(--slate-edge);
   border-radius: 999px;
   background: #fff;
 }
@@ -89,7 +89,7 @@ h2 { font-size: 1.45rem; line-height: 1.1; }
   height: 100%;
   min-width: .5rem;
   border-radius: inherit;
-  background: linear-gradient(90deg, #cbb5f0, #9fdcbf);
+  background: linear-gradient(90deg, #5b7a99, #7fa58f);
   transition: width .6s ease;
 }
 

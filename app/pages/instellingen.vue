@@ -4,7 +4,7 @@
 
     <div class="cards">
       <section class="surface">
-        <h2><span class="icon lavender"><UserRound :size="18" aria-hidden="true" /></span> Profiel</h2>
+        <h2><span class="icon slate"><UserRound :size="18" aria-hidden="true" /></span> Profiel</h2>
         <form class="form" @submit.prevent="saveProfile">
           <div class="split">
             <label class="row">
@@ -23,16 +23,16 @@
           </label>
           <footer class="form-actions">
             <span v-if="savedNote" class="note" role="status">Bewaard ✓</span>
-            <button type="submit" class="btn tactile mint">Bewaren</button>
+            <button type="submit" class="btn tactile primary">Bewaren</button>
           </footer>
         </form>
       </section>
 
       <section class="surface">
-        <h2><span class="icon sky"><HardDriveDownload :size="18" aria-hidden="true" /></span> Back-up</h2>
+        <h2><span class="icon sand"><HardDriveDownload :size="18" aria-hidden="true" /></span> Back-up</h2>
         <p class="muted">Download je budget als bestand of zet een eerdere back-up terug.</p>
         <div class="buttons">
-          <button type="button" class="btn tactile sky" @click="exportData">
+          <button type="button" class="btn tactile sand" @click="exportData">
             <Download :size="16" aria-hidden="true" /> Exporteren
           </button>
           <label class="btn tactile subtle">
@@ -46,11 +46,11 @@
       <PwaInstallCard />
 
       <section class="surface">
-        <h2><span class="icon peach"><RotateCcw :size="18" aria-hidden="true" /></span> Opnieuw beginnen</h2>
+        <h2><span class="icon clay"><RotateCcw :size="18" aria-hidden="true" /></span> Opnieuw beginnen</h2>
         <p class="muted">Zet de demogegevens terug of maak alles leeg om je eigen budget in te geven.</p>
         <div class="buttons">
-          <button type="button" class="btn tactile butter" @click="resetDemo">Demo terugzetten</button>
-          <button type="button" class="btn tactile rose" @click="clearAll">Alles leegmaken</button>
+          <button type="button" class="btn tactile ochre" @click="resetDemo">Demo terugzetten</button>
+          <button type="button" class="btn tactile brick" @click="clearAll">Alles leegmaken</button>
         </div>
       </section>
     </div>
@@ -155,7 +155,7 @@ h2 {
 
 .small { font-size: .82rem; }
 
-.note { margin-top: .6rem; color: #4f8a6d; font-size: .86rem; font-weight: 700; }
+.note { margin-top: .6rem; color: #4f7d68; font-size: .86rem; font-weight: 700; }
 
 .form-actions { align-items: center; }
 

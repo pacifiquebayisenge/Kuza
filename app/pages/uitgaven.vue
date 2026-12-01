@@ -3,7 +3,7 @@
     <PageHeader title="Kosten" intro="Vaste lasten, abonnementen en jaarlijkse kosten. Geef ze elke maand opnieuw in; jaarbedragen rekenen we om per maand.">
       <template #actions>
         <MonthSwitcher />
-        <button v-if="store.started && !store.isClosed" type="button" class="btn tactile peach" @click="openNew">
+        <button v-if="store.started && !store.isClosed" type="button" class="btn tactile primary" @click="openNew">
           <Plus :size="17" aria-hidden="true" /> Kost toevoegen
         </button>
       </template>
@@ -106,8 +106,8 @@ const visible = computed(() => {
 })
 
 const needsVsWants = computed(() => [
-  { label: 'Noodzakelijk', value: store.rule.needs, color: '#a9cdf2' },
-  { label: 'Wensen', value: store.rule.wants, color: '#ffc2ab' },
+  { label: 'Noodzakelijk', value: store.rule.needs, color: '#9fb3c8' },
+  { label: 'Wensen', value: store.rule.wants, color: '#cf8f72' },
 ])
 
 const yearly = computed(() => yearlyCost(store.expenses))
@@ -155,12 +155,12 @@ function remove(expense: Expense) {
   border: 1px solid var(--line);
   border-radius: 999px;
   color: var(--ink-soft);
-  background: #faf8fc;
+  background: #f8f7f4;
   font-size: .82rem;
   font-weight: 700;
   cursor: pointer;
 
-  &.on { color: var(--ink); background: var(--peach); border-color: var(--peach-edge); }
+  &.on { color: var(--ink); background: var(--clay); border-color: var(--clay-edge); }
 }
 
 .small { font-size: .85rem; text-align: center; }

@@ -1,7 +1,7 @@
 <template>
   <article class="goal surface" :class="goal.color">
     <header class="goal-head">
-      <ChartsProgressRing :value="progress" :color="pastelHex[goal.color]" />
+      <ChartsProgressRing :value="progress" :color="accentHex[goal.color]" />
       <div class="title">
         <h3>
           {{ goal.name }}
@@ -35,13 +35,13 @@
     </dl>
 
     <footer class="goal-actions">
-      <button type="button" class="btn tactile btn-sm mint" @click="emit('deposit', goal)">
+      <button type="button" class="btn tactile btn-sm sage" @click="emit('deposit', goal)">
         <Plus :size="15" aria-hidden="true" /> Storten
       </button>
       <button type="button" class="btn tactile btn-sm subtle" @click="emit('edit', goal)">
         <Pencil :size="15" aria-hidden="true" /> Bewerken
       </button>
-      <button type="button" class="btn tactile btn-sm rose btn-square" :aria-label="`${goal.name} verwijderen`" @click="emit('remove', goal)">
+      <button type="button" class="btn tactile btn-sm brick btn-square" :aria-label="`${goal.name} verwijderen`" @click="emit('remove', goal)">
         <Trash2 :size="15" aria-hidden="true" />
       </button>
     </footer>
@@ -52,7 +52,7 @@
 import { computed } from 'vue'
 import { Pencil, Plus, Trash2 } from '@lucide/vue'
 import type { SavingsGoal } from '~/types/budget'
-import { pastelHex } from '~/utils/colors'
+import { accentHex } from '~/utils/colors'
 import { formatEuro, formatMonth } from '~/utils/format'
 import { expectedDate, goalProgress, goalRemaining, goalStatus, requiredMonthly } from '~/utils/goals'
 
@@ -104,7 +104,7 @@ h3 {
   font-weight: 800;
 }
 
-.tag { border-color: var(--mint-edge); background: var(--mint); color: var(--ink); }
+.tag { border-color: var(--sage-edge); background: var(--sage); color: var(--ink); }
 
 .amounts {
   white-space: normal;
@@ -122,9 +122,9 @@ h3 {
   font-size: .74rem;
   font-weight: 750;
 
-  &.ok { background: var(--mint); }
-  &.warn { background: var(--butter); }
-  &.neutral { background: #f1ecf6; }
+  &.ok { background: var(--sage); }
+  &.warn { background: var(--ochre); }
+  &.neutral { background: #eeebe5; }
 }
 
 .facts {
@@ -133,7 +133,7 @@ h3 {
   gap: .6rem;
   padding: .75rem;
   border-radius: .9rem;
-  background: #faf8fc;
+  background: #f8f7f4;
 
   dt { color: var(--ink-faint); font-size: .74rem; font-weight: 700; }
   dd { font-weight: 750; }

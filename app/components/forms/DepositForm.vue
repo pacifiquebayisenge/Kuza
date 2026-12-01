@@ -5,8 +5,8 @@
     </p>
 
     <div class="mode join">
-      <button type="button" class="btn join-item" :class="mode === 'in' ? 'btn-active mint-on' : ''" @click="mode = 'in'">Geld erbij</button>
-      <button type="button" class="btn join-item" :class="mode === 'out' ? 'btn-active peach-on' : ''" @click="mode = 'out'">Geld eruit</button>
+      <button type="button" class="btn join-item" :class="mode === 'in' ? 'btn-active sage-on' : ''" @click="mode = 'in'">Geld erbij</button>
+      <button type="button" class="btn join-item" :class="mode === 'out' ? 'btn-active clay-on' : ''" @click="mode = 'out'">Geld eruit</button>
     </div>
 
     <FormsMoneyInput v-model="amount" label="Bedrag" />
@@ -19,7 +19,7 @@
 
     <footer class="form-actions">
       <button type="button" class="btn tactile subtle" @click="emit('cancel')">Annuleren</button>
-      <button type="submit" class="btn tactile mint" :disabled="!amount">Bevestigen</button>
+      <button type="submit" class="btn tactile primary" :disabled="!amount">Bevestigen</button>
     </footer>
   </form>
 </template>
@@ -49,9 +49,9 @@ function submit() {
 <style scoped lang="scss">
 @use "~/assets/scss/form";
 
-.mode .btn { flex: 1; color: var(--ink); background: #faf8fc; border-color: var(--line); }
-.mint-on { background: var(--mint) !important; }
-.peach-on { background: var(--peach) !important; }
+.mode .btn { flex: 1; color: var(--ink); background: #f8f7f4; border-color: var(--line); }
+.sage-on { background: var(--sage) !important; }
+.clay-on { background: var(--clay) !important; }
 
 .quick { display: flex; flex-wrap: wrap; gap: .5rem; }
 </style>
