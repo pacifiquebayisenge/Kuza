@@ -1,6 +1,6 @@
 <template>
   <div>
-    <PageHeader title="Kosten" intro="Vaste lasten, abonnementen en jaarlijkse kosten. Geef ze elke maand opnieuw in; jaarbedragen rekenen we om per maand.">
+    <PageHeader title="Kosten" intro="Je vaste lasten en abonnementen, elke maand opnieuw. Valt een kost volledig in één maand (eenmalig of telkens opnieuw)? Zet ze bij de extra uitgaven onderaan.">
       <template #actions>
         <MonthSwitcher />
         <button v-if="store.started && !store.isClosed" type="button" class="btn tactile peach" @click="openNew">
@@ -16,7 +16,7 @@
     <div v-if="store.started" class="layout">
       <section class="surface">
         <div class="total">
-          <span class="muted">Totaal per maand</span>
+          <span class="muted">Totaal per maand<template v-if="store.monthExtras.some(e => e.item.kind === 'uitgave')"> (met extra's)</template></span>
           <strong class="money">{{ formatEuro(store.summary.expenses) }}</strong>
         </div>
 
@@ -61,6 +61,8 @@
         <p class="muted small money">Per jaar betaal je {{ formatEuro(yearly) }} aan kosten.</p>
       </aside>
     </div>
+
+    <ExtrasSection kind="uitgave" class="extras-block" />
 
     <AppModal v-model:open="modalOpen" :title="editing ? 'Kost bewerken' : 'Nieuwe kost'">
       <FormsExpenseForm v-if="modalOpen" :initial="editing" @save="save" @cancel="modalOpen = false" />
@@ -142,6 +144,8 @@ function remove(expense: Expense) {
 
 <style scoped lang="scss">
 @use "~/assets/scss/list-page";
+
+.extras-block { margin-top: $gap; }
 
 .filters {
   display: flex;

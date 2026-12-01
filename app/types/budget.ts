@@ -27,6 +27,8 @@ export interface Income {
   frequency: Frequency
   /** Overgenomen van vorige maand en nog niet bevestigd voor deze maand. */
   pending?: boolean
+  /** Berekend uit een extra (niet zelf opgeslagen in de maand). */
+  extraId?: string
 }
 
 export interface Expense {
@@ -41,6 +43,8 @@ export interface Expense {
   dueDay?: number
   /** Overgenomen van vorige maand en nog niet bevestigd voor deze maand. */
   pending?: boolean
+  /** Berekend uit een extra (niet zelf opgeslagen in de maand). */
+  extraId?: string
 }
 
 export interface SavingsGoal {
@@ -82,6 +86,27 @@ export interface Transaction {
   expenseId?: string
 }
 
+export type Repeat = 'eenmalig' | 'wekelijks' | 'maandelijks' | 'jaarlijks'
+
+/**
+ * Een extra inkomen of extra uitgave op een gekozen datum. Bij herhaling telt het
+ * volledige bedrag elke keer opnieuw mee (niet verdeeld over het jaar).
+ */
+export interface ExtraItem {
+  id: string
+  kind: 'inkomen' | 'uitgave'
+  name: string
+  amount: number
+  /** Eerste keer, JJJJ-MM-DD. */
+  date: string
+  repeat: Repeat
+  /** Laatste maand (JJJJ-MM) waarin het nog meetelt. Leeg = blijft doorlopen. */
+  until?: MonthKey
+  /** Alleen voor uitgaven. */
+  category?: ExpenseCategory
+  essential?: boolean
+}
+
 /** Een lening die je afbetaalt, zoals een woonkrediet. */
 export interface Loan {
   id: string
@@ -117,6 +142,7 @@ export interface BudgetState {
   goals: SavingsGoal[]
   deposits: Deposit[]
   loans: Loan[]
+  extras: ExtraItem[]
   game: GameState
 }
 

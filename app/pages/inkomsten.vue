@@ -1,6 +1,6 @@
 <template>
   <div>
-    <PageHeader title="Inkomsten" intro="Loon, bijberoep, kindergeld, huurinkomsten… Geef ze elke maand opnieuw in.">
+    <PageHeader title="Inkomsten" intro="Loon, kindergeld, huurinkomsten… Geef ze elke maand opnieuw in. Een premie of bijverdienste zet je bij de extra inkomsten onderaan.">
       <template #actions>
         <MonthSwitcher />
         <button v-if="store.started && !store.isClosed" type="button" class="btn tactile lavender" @click="openNew">
@@ -16,7 +16,7 @@
     <div v-if="store.started" class="layout">
       <section class="surface">
         <div class="total">
-          <span class="muted">Totaal per maand</span>
+          <span class="muted">Totaal per maand<template v-if="store.monthExtras.some(e => e.item.kind === 'inkomen')"> (met extra's)</template></span>
           <strong class="money">{{ formatEuro(store.summary.income) }}</strong>
         </div>
         <ul>
@@ -44,6 +44,8 @@
       </aside>
     </div>
 
+    <ExtrasSection kind="inkomen" class="extras-block" />
+
     <AppModal v-model:open="modalOpen" :title="editing ? 'Inkomen bewerken' : 'Nieuw inkomen'">
       <FormsIncomeForm v-if="modalOpen" :initial="editing" @save="save" @cancel="modalOpen = false" />
     </AppModal>
@@ -67,7 +69,7 @@ const modalOpen = ref(false)
 const editing = ref<Income | null>(null)
 
 const palette = Object.values(pastelHex)
-const segments = computed(() => store.incomes.map((income, index) => ({
+const segments = computed(() => store.allIncomes.map((income, index) => ({
   label: income.name,
   value: toMonthly(income.amount, income.frequency),
   color: palette[index % palette.length]!,
@@ -96,4 +98,6 @@ function remove(income: Income) {
 
 <style scoped lang="scss">
 @use "~/assets/scss/list-page";
+
+.extras-block { margin-top: $gap; }
 </style>

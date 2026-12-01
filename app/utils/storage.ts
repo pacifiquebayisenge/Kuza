@@ -36,6 +36,7 @@ export function migrateLegacy(legacy: BudgetView, today = new Date()): BudgetSta
     goals: legacy.goals,
     deposits: [],
     loans: [],
+    extras: [],
     game: { celebrated: [] },
   }
 }
@@ -47,6 +48,7 @@ export function parseBudget(json: string, today = new Date()): BudgetState | nul
       return {
         ...data,
         loans: Array.isArray(data.loans) ? data.loans : [],
+        extras: Array.isArray(data.extras) ? data.extras : [],
         game: isObject(data.game) ? data.game : { celebrated: [] },
       }
     }

@@ -15,7 +15,7 @@
       <MonthBanner />
 
       <section class="stat-grid" aria-label="Kerncijfers van deze maand">
-        <StatCard label="Inkomen" :value="summary.income" tone="lavender" :hint="`${store.incomes.length} ${store.incomes.length === 1 ? 'bron' : 'bronnen'}`">
+        <StatCard label="Inkomen" :value="summary.income" tone="lavender" :hint="`${store.allIncomes.length} ${store.allIncomes.length === 1 ? 'bron' : 'bronnen'}`">
           <template #icon><Wallet :size="20" /></template>
         </StatCard>
         <StatCard label="Kosten" :value="summary.expenses" tone="peach" :hint="`${formatPercent(costShare)} van je inkomen`">

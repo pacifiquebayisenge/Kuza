@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import type {
-  BudgetState, BudgetView, Deposit, Expense, GameState, Income, Loan, MonthBudget, MonthKey, Profile, SavingsGoal, Transaction,
+  BudgetState, BudgetView, Deposit, Expense, ExtraItem, GameState, Income, Loan, MonthBudget, MonthKey, Profile, SavingsGoal, Transaction,
 } from '../types/budget'
 import { roundCents, ruleSplit, summarize, totalsByCategory } from '../utils/budget'
 import { createDemoState } from '../utils/demo'
@@ -10,6 +10,7 @@ import { savingsProjection, totalSaved, totalTarget } from '../utils/goals'
 import { monthHistory } from '../utils/history'
 import { buildInsights, upcomingPayments } from '../utils/insights'
 import { categoryBudgets, fixedPayments, isoDay, spentTotal } from '../utils/transactions'
+import { effectiveMonth, extrasInMonth } from '../utils/extras'
 import { confirmationProgress, monthKey, previousFilledMonth, shiftMonth, startMonth as buildMonth } from '../utils/months'
 
 export const STORAGE_KEY = 'kuza:budget:v2'
@@ -37,6 +38,7 @@ export const useBudgetStore = defineStore('budget', () => {
   const goals = ref<SavingsGoal[]>(initial.goals)
   const deposits = ref<Deposit[]>(initial.deposits)
   const loans = ref<Loan[]>(initial.loans)
+  const extras = ref<ExtraItem[]>(initial.extras)
   const game = ref<GameState>(initial.game)
 
   const state = computed<BudgetState>(() => ({
@@ -46,6 +48,7 @@ export const useBudgetStore = defineStore('budget', () => {
     goals: goals.value,
     deposits: deposits.value,
     loans: loans.value,
+    extras: extras.value,
     game: game.value,
   }))
 
@@ -55,31 +58,37 @@ export const useBudgetStore = defineStore('budget', () => {
   const started = computed(() => Boolean(month.value))
   const isClosed = computed(() => Boolean(month.value?.closedAt))
   const isCurrent = computed(() => selectedMonth.value === today.value)
+  // Je eigen bronnen (om te bewerken) …
   const incomes = computed(() => month.value?.incomes ?? [])
   const expenses = computed(() => month.value?.expenses ?? [])
+  // … en alles samen met de extra's van deze maand (om mee te rekenen).
+  const withExtras = computed(() => effectiveMonth(state.value, selectedMonth.value))
+  const allIncomes = computed(() => withExtras.value?.incomes ?? [])
+  const allExpenses = computed(() => withExtras.value?.expenses ?? [])
+  const monthExtras = computed(() => extrasInMonth(extras.value, selectedMonth.value))
   const template = computed(() => previousFilledMonth(months.value, selectedMonth.value))
   const confirmation = computed(() => confirmationProgress(month.value))
   const canGoForward = computed(() => selectedMonth.value < shiftMonth(today.value, 1))
 
   const transactions = computed(() => month.value?.transactions ?? [])
-  const budgets = computed(() => categoryBudgets(month.value))
+  const budgets = computed(() => categoryBudgets(withExtras.value))
   const spent = computed(() => spentTotal(transactions.value))
-  const payments = computed(() => fixedPayments(month.value))
+  const payments = computed(() => fixedPayments(withExtras.value))
 
   const view = computed<BudgetView>(() => ({
     profile: profile.value,
-    incomes: incomes.value,
-    expenses: expenses.value,
+    incomes: allIncomes.value,
+    expenses: allExpenses.value,
     goals: goals.value,
     transactions: transactions.value,
   }))
 
   const fullName = computed(() => `${profile.value.firstName} ${profile.value.lastName}`.trim())
-  const summary = computed(() => summarize(incomes.value, expenses.value, goals.value))
-  const categories = computed(() => totalsByCategory(expenses.value))
-  const rule = computed(() => ruleSplit(incomes.value, expenses.value, goals.value))
+  const summary = computed(() => summarize(allIncomes.value, allExpenses.value, goals.value))
+  const categories = computed(() => totalsByCategory(allExpenses.value))
+  const rule = computed(() => ruleSplit(allIncomes.value, allExpenses.value, goals.value))
   const insights = computed(() => buildInsights(view.value))
-  const upcoming = computed(() => upcomingPayments(months.value[today.value]?.expenses ?? []))
+  const upcoming = computed(() => upcomingPayments(effectiveMonth(state.value, today.value)?.expenses ?? []))
   const history = computed(() => monthHistory(state.value, selectedMonth.value, 6))
   const depositedThisMonth = computed(() => depositedIn(state.value, selectedMonth.value))
 
@@ -184,7 +193,7 @@ export const useBudgetStore = defineStore('budget', () => {
 
   /** Vaste kost als betaald aanduiden: maakt een uitgave van precies dat bedrag. */
   function markPaid(expenseId: string) {
-    const expense = expenses.value.find(e => e.id === expenseId)
+    const expense = allExpenses.value.find(e => e.id === expenseId)
     if (!expense || transactions.value.some(t => t.expenseId === expenseId)) return
     const dueDate = `${selectedMonth.value}-${String(Math.min(expense.dueDay ?? 1, 28)).padStart(2, '0')}`
     const date = isCurrent.value ? isoDay() : dueDate
@@ -193,6 +202,21 @@ export const useBudgetStore = defineStore('budget', () => {
   function unmarkPaid(expenseId: string) {
     const current = editable()
     if (current?.transactions) current.transactions = current.transactions.filter(t => t.expenseId !== expenseId)
+  }
+
+  /* ---------- Extra inkomsten en uitgaven ---------- */
+
+  function addExtra(draft: Omit<ExtraItem, 'id'>) { extras.value.push({ ...draft, id: newId('extra') }) }
+  function updateExtra(id: string, changes: Partial<Omit<ExtraItem, 'id'>>) { replaceById(extras.value, id, changes) }
+  function removeExtra(id: string) { extras.value = extras.value.filter(e => e.id !== id) }
+
+  /** Een herhaling stoppen vanaf de gekozen maand; vroegere maanden blijven ongewijzigd. */
+  function stopExtra(id: string) {
+    const item = extras.value.find(e => e.id === id)
+    if (!item) return
+    const until = shiftMonth(selectedMonth.value, -1)
+    if (until < item.date.slice(0, 7)) removeExtra(id)
+    else updateExtra(id, { until })
   }
 
   /* ---------- Leningen ---------- */
@@ -236,6 +260,7 @@ export const useBudgetStore = defineStore('budget', () => {
     goals.value = data.goals ?? []
     deposits.value = data.deposits ?? []
     loans.value = data.loans ?? []
+    extras.value = data.extras ?? []
     game.value = { celebrated: data.game?.celebrated ?? [] }
   }
 
@@ -245,12 +270,13 @@ export const useBudgetStore = defineStore('budget', () => {
   }
 
   function clearAll() {
-    load({ version: 2, profile: profile.value, months: {}, goals: [], deposits: [], loans: [], game: { celebrated: [] } })
+    load({ version: 2, profile: profile.value, months: {}, goals: [], deposits: [], loans: [], extras: [], game: { celebrated: [] } })
     selectedMonth.value = today.value
   }
 
   return {
-    today, selectedMonth, profile, months, goals, deposits, loans, game,
+    today, selectedMonth, profile, months, goals, deposits, loans, extras, game,
+    allIncomes, allExpenses, monthExtras,
     transactions, budgets, spent, payments,
     state, month, started, isClosed, isCurrent, incomes, expenses, template, confirmation, canGoForward,
     fullName, summary, categories, rule, insights, upcoming, history, depositedThisMonth,
@@ -261,6 +287,7 @@ export const useBudgetStore = defineStore('budget', () => {
     addExpense, updateExpense, confirmExpense, removeExpense, confirmAll,
     addTransaction, updateTransaction, removeTransaction, markPaid, unmarkPaid,
     addLoan, updateLoan, removeLoan,
+    addExtra, updateExtra, removeExtra, stopExtra,
     addGoal, updateGoal, removeGoal, deposit,
     updateProfile, load, resetToDemo, clearAll,
   }

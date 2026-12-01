@@ -32,9 +32,11 @@ describe('opslag', () => {
     expect(migrateLegacy(old as never, TODAY).profile.bufferMonths).toBe(3)
   })
 
-  it('vult leningen aan bij een back-up van vóór de leningen', () => {
-    const { loans: _loans, ...older } = createDemoState(TODAY)
-    expect(parseBudget(JSON.stringify({ ...older, version: 2 }), TODAY)!.loans).toEqual([])
+  it('vult leningen en extra\'s aan bij een oudere back-up', () => {
+    const { loans: _loans, extras: _extras, ...older } = createDemoState(TODAY)
+    const parsed = parseBudget(JSON.stringify({ ...older, version: 2 }), TODAY)!
+    expect(parsed.loans).toEqual([])
+    expect(parsed.extras).toEqual([])
   })
 
   it('weigert ongeldige back-ups', () => {

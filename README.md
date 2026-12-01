@@ -6,6 +6,7 @@
 
 - **Elke maand opnieuw**: je geeft per maand je inkomsten en kosten in. Een nieuwe maand begin je leeg of vertrek je van de vorige maand: die bronnen komen er dan als voorstel in, en elk bedrag bevestig je zelf (of pas je aan). Een maand sluit je af zodra alles klopt.
 - **Gamification**: maandquests met XP, een plant die groeit over 9 levels (van Zaadje tot Woud), een reeks van geslaagde maanden, 11 badges en een felicitatie met confetti bij elke nieuwe mijlpaal. XP wordt afgeleid uit je gegevens, dus het klopt altijd.
+- **Extra inkomsten en uitgaven**: een premie, bijverdienste, tandarts of herstelling op een datum naar keuze (ook in het verleden of de toekomst). Eenmalig, wekelijks, maandelijks of jaarlijks, en telkens telt het volledige bedrag mee in die maand (niet verdeeld over het jaar). Een herhaling kun je stoppen vanaf een maand zonder het verleden te wijzigen.
 - **Logboek**: log je echte uitgaven (ook snel via de +-knop op elke pagina) en zie per categorie hoeveel er nog over is van je budget. Vaste kosten vink je af als betaald; bij een overschrijding krijg je een waarschuwing.
 - **Jaaroverzicht**: verdiend, uitgegeven en gespaard per jaar, je duurste en zuinigste maand, en de evolutie per categorie.
 - **Spaarsimulator**: "wat als ik € 50 meer spaar?" toont meteen de nieuwe einddatum van elk doel en wat je nog vrij overhoudt.

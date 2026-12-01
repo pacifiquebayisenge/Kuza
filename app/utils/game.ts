@@ -2,6 +2,7 @@ import type { BudgetState, MonthBudget, MonthKey } from '../types/budget'
 import { monthlySavings, monthlyTotal, roundCents } from './budget'
 import { shiftMonth } from './months'
 import { categoryBudgets } from './transactions'
+import { effectiveMonth } from './extras'
 
 /* ---------- Maandquests ---------- */
 
@@ -30,7 +31,8 @@ export function monthQuests(state: BudgetState, key: MonthKey): Quest[] {
   const planned = monthlySavings(state.goals)
   const deposited = depositedIn(state, key)
   const savedDone = planned > 0 ? deposited + 0.005 >= planned : deposited > 0
-  const positive = Boolean(month && month.incomes.length > 0 && monthFree(state, month) >= 0)
+  const withExtras = effectiveMonth(state, key)
+  const positive = Boolean(withExtras && withExtras.incomes.length > 0 && monthFree(state, withExtras) >= 0)
 
   return [
     { id: 'inkomsten', title: 'Inkomsten ingeven', hint: 'Bevestig al je inkomsten van deze maand', xp: 20, done: incomesDone },
@@ -43,8 +45,8 @@ export function monthQuests(state: BudgetState, key: MonthKey): Quest[] {
 
 /** Een geslaagde maand is afgesloten en bleef binnen budget. */
 export function monthSucceeded(state: BudgetState, key: MonthKey): boolean {
-  const month = state.months[key]
-  return Boolean(month?.closedAt && month.incomes.length > 0 && monthFree(state, month) >= 0)
+  const month = effectiveMonth(state, key)
+  return Boolean(state.months[key]?.closedAt && month && month.incomes.length > 0 && monthFree(state, month) >= 0)
 }
 
 /* ---------- Reeksen ---------- */
@@ -125,8 +127,9 @@ export function earnedBadges(state: BudgetState, today: MonthKey): BadgeId[] {
 
   if (months.reduce((sum, m) => sum + (m.transactions?.length ?? 0), 0) >= 25) earned.add('boekhouder')
 
-  for (const month of months) {
-    if (!month.closedAt) continue
+  for (const own of months) {
+    if (!own.closedAt) continue
+    const month = effectiveMonth(state, own.month) ?? own
     if ((month.transactions?.length ?? 0) > 0 && categoryBudgets(month).every(c => c.status !== 'over' && c.status !== 'geen-budget')) {
       earned.add('binnen-de-lijntjes')
     }

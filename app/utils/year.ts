@@ -1,5 +1,6 @@
 import type { BudgetState, ExpenseCategory } from '../types/budget'
 import { categoryLabels, monthlyTotal, roundCents, toMonthly } from './budget'
+import { effectiveMonth } from './extras'
 import { depositedIn } from './game'
 import { spentTotal } from './transactions'
 
@@ -45,7 +46,7 @@ export function yearOverview(state: BudgetState, year: number, currentMonth = ''
   const trends = new Map<ExpenseCategory, number[]>()
   const months: YearMonth[] = Array.from({ length: 12 }, (_, index) => {
     const key = `${year}-${String(index + 1).padStart(2, '0')}`
-    const data = state.months[key]
+    const data = effectiveMonth(state, key)
     const transactions = data?.transactions ?? []
     const logged = transactions.length > 0
     const planned = data ? monthlyTotal(data.expenses) : 0

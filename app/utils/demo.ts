@@ -137,6 +137,12 @@ export function createDemoState(today = new Date()): BudgetState {
     loans: [
       { id: 'loan-woonkrediet', name: 'Woonkrediet', balance: 182450, annualRate: 2.95, monthlyPayment: 1200.53, mortgage: true, color: 'lavender' },
     ],
+    extras: [
+      // Elke week € 25: in een maand met 5 zaterdagen telt het 5 keer.
+      { id: 'extra-bijles', kind: 'inkomen', name: 'Bijles wiskunde', amount: 25, date: `${shiftMonth(current, -2)}-07`, repeat: 'wekelijks' },
+      { id: 'extra-tandarts', kind: 'uitgave', name: 'Tandarts', amount: 85, date: `${shiftMonth(current, 1)}-14`, repeat: 'eenmalig', category: 'gezondheid', essential: true },
+      { id: 'extra-autoverzekering', kind: 'uitgave', name: 'Autoverzekering', amount: 540, date: `${shiftMonth(current, 2)}-05`, repeat: 'jaarlijks', category: 'verzekeringen', essential: true },
+    ],
     game: { celebrated: [] },
   }
 

@@ -18,7 +18,10 @@ describe('budget store', () => {
     const store = useBudgetStore()
     expect(store.fullName).toBe('Elise Vandenbroucke')
     expect(store.selectedMonth).toBe('2026-12')
-    expect(store.summary.income).toBe(2563.23)
+    // Nettoloon + 5 zaterdagen bijles (extra, elke week € 25)
+    expect(store.summary.income).toBe(2688.23)
+    expect(store.incomes).toHaveLength(1)
+    expect(store.allIncomes).toHaveLength(2)
     expect(store.confirmation).toMatchObject({ total: 9, pending: 7 })
   })
 
@@ -77,7 +80,8 @@ describe('budget store', () => {
     store.startMonth(false)
     expect(store.incomes).toHaveLength(0)
     store.addIncome({ name: 'Loon', amount: 2600, frequency: 'maandelijks' })
-    expect(store.summary.income).toBe(2600)
+    // + 4 keer bijles in januari 2027
+    expect(store.summary.income).toBe(2700)
     expect(store.incomes[0]!.pending).toBeUndefined()
   })
 
@@ -150,6 +154,35 @@ describe('budget store', () => {
     const count = store.transactions.length
     store.addTransaction({ date: '2026-11-20', amount: 10, description: 'Koffie', category: 'vrije-tijd' })
     expect(store.transactions).toHaveLength(count)
+  })
+
+  it('telt extra uitgaven volledig mee in de gekozen maand', () => {
+    const store = useBudgetStore()
+    const before = store.summary.expenses
+    store.addExtra({ kind: 'uitgave', name: 'Verjaardag', amount: 120, date: '2026-12-20', repeat: 'eenmalig', category: 'vrije-tijd', essential: false })
+    expect(store.summary.expenses).toBe(Math.round((before + 120) * 100) / 100)
+    expect(store.budgets.find(b => b.category === 'vrije-tijd')?.budget).toBe(120)
+    expect(store.payments.some(p => p.expense.name === 'Verjaardag')).toBe(true)
+
+    store.selectMonth('2027-01')
+    expect(store.monthExtras.some(e => e.item.name === 'Verjaardag')).toBe(false)
+  })
+
+  it('stopt een herhaling vanaf de gekozen maand zonder het verleden te wijzigen', () => {
+    const store = useBudgetStore()
+    store.selectMonth('2027-01')
+    store.stopExtra('extra-bijles')
+    expect(store.extras.find(e => e.id === 'extra-bijles')?.until).toBe('2026-12')
+    expect(store.monthExtras.some(e => e.item.id === 'extra-bijles')).toBe(false)
+    store.selectMonth('2026-12')
+    expect(store.monthExtras.find(e => e.item.id === 'extra-bijles')?.total).toBe(125)
+  })
+
+  it('verwijdert een extra die stopt vóór zijn eerste keer', () => {
+    const store = useBudgetStore()
+    store.selectMonth('2027-01')
+    store.stopExtra('extra-tandarts')
+    expect(store.extras.some(e => e.id === 'extra-tandarts')).toBe(false)
   })
 
   it('beheert leningen', () => {

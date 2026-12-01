@@ -42,7 +42,8 @@ describe('jaaroverzicht', () => {
 
   it('telt inkomen, uitgaven en sparen op voor het jaar', () => {
     expect(overview.activeMonths).toBe(6)
-    expect(overview.income).toBe(15379.38)
+    // 6 × loon + bijles: okt 4×, nov 4×, dec 5× € 25
+    expect(overview.income).toBe(15704.38)
     expect(overview.saved).toBe(1860)
     expect(overview.rest).toBe(Math.round((overview.income - overview.spent - overview.saved) * 100) / 100)
   })

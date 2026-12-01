@@ -1,6 +1,7 @@
 import type { BudgetState, MonthKey } from '../types/budget'
 import { monthlyTotal, roundCents } from './budget'
 import { depositedIn } from './game'
+import { effectiveMonth } from './extras'
 import { shiftMonth } from './months'
 
 export interface MonthPoint {
@@ -19,7 +20,7 @@ export function monthHistory(state: BudgetState, until: MonthKey, count = 6): Mo
   const points: MonthPoint[] = []
   for (let offset = count - 1; offset >= 0; offset--) {
     const key = shiftMonth(until, -offset)
-    const month = state.months[key]
+    const month = effectiveMonth(state, key)
     const income = month ? monthlyTotal(month.incomes) : 0
     const expenses = month ? monthlyTotal(month.expenses) : 0
     const saved = depositedIn(state, key)

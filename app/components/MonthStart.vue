@@ -19,6 +19,10 @@
       </button>
     </div>
 
+    <p v-if="store.monthExtras.length > 0" class="planned">
+      Er {{ store.monthExtras.length === 1 ? 'staat' : 'staan' }} al {{ store.monthExtras.length }} extra {{ store.monthExtras.length === 1 ? 'post' : 'posten' }} gepland voor deze maand.
+    </p>
+
     <p class="reward"><Sparkles :size="15" aria-hidden="true" /> Elke volledige check-in levert tot 150 XP op.</p>
   </section>
 </template>
@@ -75,6 +79,14 @@ const sourceCount = computed(() => (store.template ? store.template.incomes.leng
   &:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--edge); }
 
   span { color: var(--ink-soft); font-size: .84rem; }
+}
+
+.planned {
+  padding: .45rem .8rem;
+  border-radius: .7rem;
+  background: var(--sky);
+  font-size: .86rem;
+  font-weight: 650;
 }
 
 .reward {
