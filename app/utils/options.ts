@@ -3,8 +3,9 @@ import { categoryLabels } from './budget'
 
 export const frequencyOptions: Array<{ value: Frequency, label: string }> = [
   { value: 'maandelijks', label: 'Elke maand' },
-  { value: 'driemaandelijks', label: 'Elk kwartaal' },
+  { value: 'wekelijks', label: 'Elke week' },
   { value: 'jaarlijks', label: 'Elk jaar' },
+  { value: 'eenmalig', label: 'Eenmalig' },
 ]
 
 export const categoryOptions = (Object.keys(categoryLabels) as ExpenseCategory[])

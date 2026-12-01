@@ -154,7 +154,8 @@ export function upcomingPayments(expenses: Expense[], today = new Date(), days =
   const start = new Date(today.getFullYear(), today.getMonth(), today.getDate())
   const result: UpcomingPayment[] = []
   for (const expense of expenses) {
-    if (!expense.dueDay || expense.frequency !== 'maandelijks') continue
+    // Wekelijkse kosten (meerdere keren per maand) hebben geen vaste betaaldag.
+    if (!expense.dueDay || expense.frequency === 'wekelijks') continue
     let date = dueDate(start.getFullYear(), start.getMonth(), expense.dueDay)
     if (date < start) date = dueDate(start.getFullYear(), start.getMonth() + 1, expense.dueDay)
     const inDays = Math.round((date.getTime() - start.getTime()) / 86_400_000)

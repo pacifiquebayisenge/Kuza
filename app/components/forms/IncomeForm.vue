@@ -5,15 +5,17 @@
       <input v-model.trim="name" class="input field" required maxlength="60" placeholder="bv. Nettoloon">
     </label>
 
+    <FormsFrequencyPicker v-model="frequency" />
+
     <div class="split">
-      <FormsMoneyInput v-model="amount" label="Bedrag" />
+      <FormsMoneyInput v-model="amount" :label="frequency === 'wekelijks' ? 'Bedrag per week' : 'Bedrag'" />
       <label class="row">
-        <span class="field-label">Hoe vaak</span>
-        <select v-model="frequency" class="select field">
-          <option v-for="option in frequencyOptions" :key="option.value" :value="option.value">{{ option.label }}</option>
-        </select>
+        <span class="field-label">{{ frequency === 'wekelijks' ? 'Eerste keer deze maand (dag)' : 'Dag (optioneel)' }}</span>
+        <input v-model.number="dueDay" class="input field" type="number" min="1" max="31" :placeholder="frequency === 'wekelijks' ? 'bv. 3' : 'bv. 25'">
       </label>
     </div>
+
+    <FormsFrequencyHint :frequency="frequency" :amount="amount" :month="month" :due-day="dueDay" />
 
     <footer class="form-actions">
       <button type="button" class="btn tactile subtle" @click="emit('cancel')">Annuleren</button>
@@ -24,10 +26,9 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import type { Frequency, Income } from '~/types/budget'
-import { frequencyOptions } from '~/utils/options'
+import type { Frequency, Income, MonthKey } from '~/types/budget'
 
-const props = defineProps<{ initial?: Income | null }>()
+const props = defineProps<{ initial?: Income | null, month: MonthKey }>()
 const emit = defineEmits<{
   save: [draft: Omit<Income, 'id'>]
   cancel: []
@@ -36,12 +37,19 @@ const emit = defineEmits<{
 const name = ref(props.initial?.name ?? '')
 const amount = ref<number | null>(props.initial?.amount ?? null)
 const frequency = ref<Frequency>(props.initial?.frequency ?? 'maandelijks')
+const dueDay = ref<number | ''>(props.initial?.dueDay ?? '')
 
-const valid = computed(() => name.value.length > 0 && amount.value !== null && amount.value >= 0)
+const dayValid = computed(() => dueDay.value === '' || (Number.isInteger(dueDay.value) && dueDay.value >= 1 && dueDay.value <= 31))
+const valid = computed(() => name.value.length > 0 && amount.value !== null && amount.value >= 0 && dayValid.value)
 
 function submit() {
   if (!valid.value || amount.value === null) return
-  emit('save', { name: name.value, amount: amount.value, frequency: frequency.value })
+  emit('save', {
+    name: name.value,
+    amount: amount.value,
+    frequency: frequency.value,
+    dueDay: dueDay.value === '' ? undefined : dueDay.value,
+  })
 }
 </script>
 

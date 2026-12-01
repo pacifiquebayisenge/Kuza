@@ -39,6 +39,12 @@ describe('opslag', () => {
     expect(parsed.extras).toEqual([])
   })
 
+  it('zet "elk kwartaal" om naar eenmalig (niets wordt nog verdeeld)', () => {
+    const old = { ...legacy, incomes: [{ id: 'q', name: 'Huur garage', amount: 300, frequency: 'driemaandelijks' }] }
+    const migrated = parseBudget(JSON.stringify(old), TODAY)!
+    expect(migrated.months[THIS_MONTH]!.incomes[0]!.frequency).toBe('eenmalig')
+  })
+
   it('weigert ongeldige back-ups', () => {
     expect(parseBudget('niet json')).toBeNull()
     expect(parseBudget('{"incomes": []}')).toBeNull()

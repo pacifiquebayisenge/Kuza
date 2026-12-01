@@ -1,5 +1,5 @@
 import type { BudgetState, Expense, ExtraItem, Income, MonthBudget, MonthKey, Repeat } from '../types/budget'
-import { roundCents } from './budget'
+import { roundCents, toMonthly, weeklyCount } from './budget'
 
 const DAY = 86_400_000
 
@@ -97,6 +97,24 @@ export function extraSources(extras: ExtraItem[], month: MonthKey): { incomes: I
 }
 
 /**
+ * Je eigen bronnen met hun echte bedrag in deze maand: een wekelijkse bron telt
+ * 4 of 5 keer en wordt een gewoon maandbedrag, zodat alle berekeningen kloppen.
+ */
+export function resolveSources<T extends Income | Expense>(items: T[], month: MonthKey): T[] {
+  return items.map((item) => {
+    if (item.frequency !== 'wekelijks') return item
+    const times = weeklyCount(month, item.dueDay)
+    return {
+      ...item,
+      amount: toMonthly(item.amount, 'wekelijks', month, item.dueDay),
+      frequency: 'maandelijks',
+      // Meerdere betalingen in een maand zijn geen vaste kost met één betaaldag.
+      dueDay: times === 1 ? item.dueDay : undefined,
+    }
+  })
+}
+
+/**
  * De maand zoals alle berekeningen ze zien: je eigen bronnen plus de extra's.
  * Geeft ook een maand terug als er alleen extra's zijn.
  */
@@ -105,7 +123,11 @@ export function effectiveMonth(state: Pick<BudgetState, 'months' | 'extras'>, mo
   const extra = extraSources(state.extras ?? [], month)
   if (!own && extra.incomes.length + extra.expenses.length === 0) return undefined
   const base = own ?? { month, incomes: [], expenses: [] }
-  return { ...base, incomes: [...base.incomes, ...extra.incomes], expenses: [...base.expenses, ...extra.expenses] }
+  return {
+    ...base,
+    incomes: [...resolveSources(base.incomes, month), ...extra.incomes],
+    expenses: [...resolveSources(base.expenses, month), ...extra.expenses],
+  }
 }
 
 export const repeatLabels: Record<Repeat, string> = {

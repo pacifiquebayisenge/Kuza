@@ -67,7 +67,7 @@ export function fixedPayments(month: MonthBudget | undefined): Array<{ expense: 
   if (!month) return []
   const paidIds = new Set((month.transactions ?? []).map(t => t.expenseId).filter(Boolean))
   return month.expenses
-    .filter(e => e.dueDay && e.frequency === 'maandelijks')
+    .filter(e => e.dueDay && e.frequency !== 'wekelijks')
     .sort((a, b) => (a.dueDay ?? 0) - (b.dueDay ?? 0))
     .map(expense => ({ expense, paid: paidIds.has(expense.id) }))
 }

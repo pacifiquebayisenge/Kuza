@@ -1,16 +1,33 @@
 import { describe, expect, it } from 'vitest'
-import { monthlyTotal, roundCents, ruleSplit, summarize, toMonthly, totalsByCategory } from '../app/utils/budget'
+import { monthlyTotal, roundCents, ruleSplit, summarize, toMonthly, totalsByCategory, weeklyCount } from '../app/utils/budget'
 import { demoView } from './helpers'
 
 describe('toMonthly', () => {
-  it('rekent frequenties om naar een maandbedrag', () => {
+  it('verdeelt niets over het jaar: het volledige bedrag telt in de maand', () => {
     expect(toMonthly(100, 'maandelijks')).toBe(100)
-    expect(toMonthly(300, 'driemaandelijks')).toBe(100)
-    expect(toMonthly(1200, 'jaarlijks')).toBe(100)
+    expect(toMonthly(1200, 'jaarlijks')).toBe(1200)
+    expect(toMonthly(85, 'eenmalig')).toBe(85)
   })
 
-  it('rondt af op centen', () => {
-    expect(toMonthly(100, 'jaarlijks')).toBe(8.33)
+  it('telt een wekelijks bedrag zo vaak als het in de maand valt', () => {
+    // december 2026 vanaf dag 5: 5, 12, 19, 26 → 4 keer; vanaf dag 1: 1, 8, 15, 22, 29 → 5 keer
+    expect(toMonthly(25, 'wekelijks', '2026-12', 5)).toBe(100)
+    expect(toMonthly(25, 'wekelijks', '2026-12', 1)).toBe(125)
+    expect(toMonthly(25, 'wekelijks', '2027-02')).toBe(100)
+  })
+
+  it('rekent wekelijks zonder maand als gemiddeld 52/12 keer', () => {
+    expect(toMonthly(30, 'wekelijks')).toBe(130)
+  })
+})
+
+describe('weeklyCount', () => {
+  it('telt de weken vanaf de eerste dag', () => {
+    expect(weeklyCount('2026-12', 1)).toBe(5)
+    expect(weeklyCount('2026-12', 4)).toBe(4)
+    expect(weeklyCount('2027-02', 1)).toBe(4)
+    expect(weeklyCount('2028-02', 1)).toBe(5)
+    expect(weeklyCount('2026-11', 31)).toBe(1)
   })
 })
 

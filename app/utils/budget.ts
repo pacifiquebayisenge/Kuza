@@ -1,19 +1,26 @@
 import type { Expense, ExpenseCategory, Frequency, Income, SavingsGoal } from '../types/budget'
 
-const perYear: Record<Frequency, number> = {
-  maandelijks: 12,
-  driemaandelijks: 4,
-  jaarlijks: 1,
-}
-
 /** Rondt af op centen zodat optellingen geen 0,30000000004 opleveren. */
 export function roundCents(value: number): number {
   return Math.round((value + Number.EPSILON) * 100) / 100
 }
 
-/** Zet een bedrag om naar wat het per maand kost of oplevert. */
-export function toMonthly(amount: number, frequency: Frequency): number {
-  return roundCents((amount * perYear[frequency]) / 12)
+/** Hoe vaak een wekelijkse bron in een maand valt, vanaf de eerste dag `firstDay`. */
+export function weeklyCount(month: string, firstDay = 1): number {
+  const [year, monthNumber] = month.split('-').map(Number)
+  const last = new Date(year!, monthNumber!, 0).getDate()
+  const start = Math.min(Math.max(1, firstDay), last)
+  return Math.floor((last - start) / 7) + 1
+}
+
+/**
+ * Wat een bron in een maand oplevert of kost. Het volledige bedrag telt telkens:
+ * wekelijks = bedrag × aantal keer in die maand, de rest = één keer het bedrag.
+ * Zonder maand rekenen we een wekelijkse bron als gemiddeld 52/12 keer.
+ */
+export function toMonthly(amount: number, frequency: Frequency, month?: string, dueDay?: number): number {
+  if (frequency !== 'wekelijks') return roundCents(amount)
+  return roundCents(month ? amount * weeklyCount(month, dueDay) : (amount * 52) / 12)
 }
 
 export function monthlyTotal(items: Array<Pick<Income, 'amount' | 'frequency'>>): number {

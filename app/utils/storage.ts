@@ -10,6 +10,19 @@ function hasProfile(data: Record<string, unknown>): boolean {
   return isObject(profile) && typeof profile.firstName === 'string' && typeof profile.lastName === 'string'
 }
 
+/**
+ * Vroeger werd "elk kwartaal" over drie maanden verdeeld. Dat bestaat niet meer: zo'n bron
+ * telt nu volledig in de maand waarin ze staat (eenmalig).
+ */
+function migrateFrequencies(months: BudgetState['months']): BudgetState['months'] {
+  const fix = <T extends { frequency: string }>(item: T): T =>
+    (item.frequency === 'driemaandelijks' ? { ...item, frequency: 'eenmalig' } : item)
+  return Object.fromEntries(Object.entries(months).map(([key, month]) => [
+    key,
+    { ...month, incomes: month.incomes.map(fix), expenses: month.expenses.map(fix) },
+  ]))
+}
+
 /** Controleert of geïmporteerde of opgeslagen data bruikbaar is (huidige versie). */
 export function isBudgetState(value: unknown): value is BudgetState {
   if (!isObject(value)) return false
@@ -32,7 +45,7 @@ export function migrateLegacy(legacy: BudgetView, today = new Date()): BudgetSta
   return {
     version: 2,
     profile: { ...legacy.profile, bufferMonths: legacy.profile.bufferMonths ?? 3 },
-    months: { [month]: { month, incomes: legacy.incomes, expenses: legacy.expenses } },
+    months: migrateFrequencies({ [month]: { month, incomes: legacy.incomes, expenses: legacy.expenses } }),
     goals: legacy.goals,
     deposits: [],
     loans: [],
@@ -47,6 +60,7 @@ export function parseBudget(json: string, today = new Date()): BudgetState | nul
     if (isBudgetState(data)) {
       return {
         ...data,
+        months: migrateFrequencies(data.months),
         loans: Array.isArray(data.loans) ? data.loans : [],
         extras: Array.isArray(data.extras) ? data.extras : [],
         game: isObject(data.game) ? data.game : { celebrated: [] },

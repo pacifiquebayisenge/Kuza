@@ -1,4 +1,8 @@
-export type Frequency = 'maandelijks' | 'driemaandelijks' | 'jaarlijks'
+/**
+ * Hoe vaak iets terugkomt. Het volledige bedrag telt telkens mee in de maand waarin het valt:
+ * niets wordt over het jaar verdeeld. Wekelijks telt 4 of 5 keer, afhankelijk van de maand.
+ */
+export type Frequency = 'eenmalig' | 'wekelijks' | 'maandelijks' | 'jaarlijks'
 
 export type ExpenseCategory =
   | 'wonen'
@@ -25,6 +29,8 @@ export interface Income {
   name: string
   amount: number
   frequency: Frequency
+  /** Dag waarop het binnenkomt; bij wekelijks de eerste keer in de maand. */
+  dueDay?: number
   /** Overgenomen van vorige maand en nog niet bevestigd voor deze maand. */
   pending?: boolean
   /** Berekend uit een extra (niet zelf opgeslagen in de maand). */
@@ -39,7 +45,7 @@ export interface Expense {
   category: ExpenseCategory
   /** Noodzakelijke kost (behoefte) of eerder een wens. */
   essential: boolean
-  /** Dag van de maand waarop de kost betaald wordt (1–31). */
+  /** Dag van de maand waarop de kost betaald wordt (1–31); bij wekelijks de eerste keer in de maand. */
   dueDay?: number
   /** Overgenomen van vorige maand en nog niet bevestigd voor deze maand. */
   pending?: boolean
@@ -86,7 +92,7 @@ export interface Transaction {
   expenseId?: string
 }
 
-export type Repeat = 'eenmalig' | 'wekelijks' | 'maandelijks' | 'jaarlijks'
+export type Repeat = Frequency
 
 /**
  * Een extra inkomen of extra uitgave op een gekozen datum. Bij herhaling telt het

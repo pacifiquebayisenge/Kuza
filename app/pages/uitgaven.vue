@@ -40,7 +40,7 @@
             :key="expense.id"
             :name="expense.name"
             :amount="expense.amount"
-            :monthly="toMonthly(expense.amount, expense.frequency)"
+            :monthly="toMonthly(expense.amount, expense.frequency, store.selectedMonth, expense.dueDay)"
             :meta="metaFor(expense)"
             :color="categoryColors[expense.category]"
             :pending="expense.pending"
@@ -58,14 +58,13 @@
         <ChartsCategoryBars :items="store.categories" />
         <h2>Behoeften of wensen?</h2>
         <ChartsDonutChart :segments="needsVsWants" caption="Kosten per maand" aria-label="Noodzakelijke kosten tegenover wensen" />
-        <p class="muted small money">Per jaar betaal je {{ formatEuro(yearly) }} aan kosten.</p>
       </aside>
     </div>
 
     <ExtrasSection kind="uitgave" class="extras-block" />
 
     <AppModal v-model:open="modalOpen" :title="editing ? 'Kost bewerken' : 'Nieuwe kost'">
-      <FormsExpenseForm v-if="modalOpen" :initial="editing" @save="save" @cancel="modalOpen = false" />
+      <FormsExpenseForm v-if="modalOpen" :month="store.selectedMonth" :initial="editing" @save="save" @cancel="modalOpen = false" />
     </AppModal>
   </div>
 </template>
@@ -78,7 +77,6 @@ import type { Expense } from '~/types/budget'
 import { categoryLabels, toMonthly } from '~/utils/budget'
 import { categoryColors } from '~/utils/colors'
 import { formatEuro } from '~/utils/format'
-import { yearlyCost } from '~/utils/insights'
 import { frequencyLabel } from '~/utils/options'
 
 useHead({ title: 'Kosten' })
@@ -104,7 +102,8 @@ const visible = computed(() => {
     if (filter.value === 'open') return e.pending
     return true
   })
-  return [...list].sort((a, b) => toMonthly(b.amount, b.frequency) - toMonthly(a.amount, a.frequency))
+  const total = (e: Expense) => toMonthly(e.amount, e.frequency, store.selectedMonth, e.dueDay)
+  return [...list].sort((a, b) => total(b) - total(a))
 })
 
 const needsVsWants = computed(() => [
@@ -112,11 +111,10 @@ const needsVsWants = computed(() => [
   { label: 'Wensen', value: store.rule.wants, color: '#ffc2ab' },
 ])
 
-const yearly = computed(() => yearlyCost(store.expenses))
 
 function metaFor(expense: Expense): string[] {
   const meta = [categoryLabels[expense.category], frequencyLabel(expense.frequency)]
-  if (expense.dueDay) meta.push(`dag ${expense.dueDay}`)
+  if (expense.dueDay) meta.push(expense.frequency === 'wekelijks' ? `vanaf dag ${expense.dueDay}` : `dag ${expense.dueDay}`)
   meta.push(expense.essential ? 'noodzakelijk' : 'wens')
   return meta
 }

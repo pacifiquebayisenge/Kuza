@@ -25,8 +25,8 @@
             :key="income.id"
             :name="income.name"
             :amount="income.amount"
-            :monthly="toMonthly(income.amount, income.frequency)"
-            :meta="[frequencyLabel(income.frequency)]"
+            :monthly="toMonthly(income.amount, income.frequency, store.selectedMonth, income.dueDay)"
+            :meta="incomeMeta(income)"
             color="#cbb5f0"
             :pending="income.pending"
             :locked="store.isClosed"
@@ -47,7 +47,7 @@
     <ExtrasSection kind="inkomen" class="extras-block" />
 
     <AppModal v-model:open="modalOpen" :title="editing ? 'Inkomen bewerken' : 'Nieuw inkomen'">
-      <FormsIncomeForm v-if="modalOpen" :initial="editing" @save="save" @cancel="modalOpen = false" />
+      <FormsIncomeForm v-if="modalOpen" :month="store.selectedMonth" :initial="editing" @save="save" @cancel="modalOpen = false" />
     </AppModal>
   </div>
 </template>
@@ -74,6 +74,12 @@ const segments = computed(() => store.allIncomes.map((income, index) => ({
   value: toMonthly(income.amount, income.frequency),
   color: palette[index % palette.length]!,
 })))
+
+function incomeMeta(income: Income): string[] {
+  const meta = [frequencyLabel(income.frequency)]
+  if (income.dueDay) meta.push(income.frequency === 'wekelijks' ? `vanaf dag ${income.dueDay}` : `dag ${income.dueDay}`)
+  return meta
+}
 
 function openNew() {
   editing.value = null

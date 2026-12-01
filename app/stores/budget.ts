@@ -119,7 +119,11 @@ export const useBudgetStore = defineStore('budget', () => {
     if (month.value) return
     months.value = {
       ...months.value,
-      [selectedMonth.value]: buildMonth(selectedMonth.value, copyPrevious ? template.value : null),
+      [selectedMonth.value]: buildMonth(
+        selectedMonth.value,
+        copyPrevious ? template.value : null,
+        copyPrevious ? months.value[shiftMonth(selectedMonth.value, -12)] ?? null : null,
+      ),
     }
   }
 

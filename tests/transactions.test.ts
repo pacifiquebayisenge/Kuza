@@ -28,8 +28,8 @@ describe('categoryBudgets', () => {
     expect(groceries).toMatchObject({ budget: 300, spent: 250.5, remaining: 49.5, percent: 84, status: 'bijna' })
   })
 
-  it('rekent jaarlijkse kosten om naar een maandbudget', () => {
-    expect(categoryBudgets(month()).find(b => b.category === 'verzekeringen')).toMatchObject({ budget: 50, spent: 0, status: 'ok' })
+  it('telt een jaarlijkse kost volledig in de maand waarin ze staat', () => {
+    expect(categoryBudgets(month()).find(b => b.category === 'verzekeringen')).toMatchObject({ budget: 600, spent: 0, status: 'ok' })
   })
 
   it('markeert uitgaven zonder budget en zet problemen bovenaan', () => {
@@ -55,8 +55,14 @@ describe('categoryBudgets', () => {
 })
 
 describe('fixedPayments', () => {
-  it('toont maandelijkse vaste kosten met betaaldag en of ze betaald zijn', () => {
-    expect(fixedPayments(month()).map(p => [p.expense.name, p.paid])).toEqual([['Huur', true]])
+  it('toont kosten met een betaaldag en of ze betaald zijn', () => {
+    expect(fixedPayments(month()).map(p => [p.expense.name, p.paid])).toEqual([['Huur', true], ['Verzekering', false]])
+  })
+
+  it('slaat wekelijkse kosten over (geen vaste betaaldag)', () => {
+    const data = month()
+    data.expenses.push({ id: 'poets', name: 'Poetshulp', amount: 40, frequency: 'wekelijks', category: 'wonen', essential: false, dueDay: 2 })
+    expect(fixedPayments(data).some(p => p.expense.id === 'poets')).toBe(false)
   })
 })
 

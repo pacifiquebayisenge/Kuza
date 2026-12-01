@@ -5,15 +5,17 @@
       <input v-model.trim="name" class="input field" required maxlength="60" placeholder="bv. Huur">
     </label>
 
+    <FormsFrequencyPicker v-model="frequency" />
+
     <div class="split">
-      <FormsMoneyInput v-model="amount" label="Bedrag" />
+      <FormsMoneyInput v-model="amount" :label="frequency === 'wekelijks' ? 'Bedrag per week' : 'Bedrag'" />
       <label class="row">
-        <span class="field-label">Hoe vaak</span>
-        <select v-model="frequency" class="select field">
-          <option v-for="option in frequencyOptions" :key="option.value" :value="option.value">{{ option.label }}</option>
-        </select>
+        <span class="field-label">{{ frequency === 'wekelijks' ? 'Eerste keer deze maand (dag)' : 'Betaaldag (optioneel)' }}</span>
+        <input v-model.number="dueDay" class="input field" type="number" min="1" max="31" placeholder="bv. 1">
       </label>
     </div>
+
+    <FormsFrequencyHint :frequency="frequency" :amount="amount" :month="month" :due-day="dueDay" />
 
     <div class="split">
       <label class="row">
@@ -22,16 +24,11 @@
           <option v-for="option in categoryOptions" :key="option.value" :value="option.value">{{ option.label }}</option>
         </select>
       </label>
-      <label class="row">
-        <span class="field-label">Betaaldag (optioneel)</span>
-        <input v-model.number="dueDay" class="input field" type="number" min="1" max="31" placeholder="bv. 1">
+      <label class="check">
+        <input v-model="essential" type="checkbox" class="toggle toggle-success">
+        Noodzakelijk (geen luxe)
       </label>
     </div>
-
-    <label class="check">
-      <input v-model="essential" type="checkbox" class="toggle toggle-success">
-      Noodzakelijke kost (geen luxe)
-    </label>
 
     <footer class="form-actions">
       <button type="button" class="btn tactile subtle" @click="emit('cancel')">Annuleren</button>
@@ -42,10 +39,10 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import type { Expense, ExpenseCategory, Frequency } from '~/types/budget'
-import { categoryOptions, frequencyOptions } from '~/utils/options'
+import type { Expense, ExpenseCategory, Frequency, MonthKey } from '~/types/budget'
+import { categoryOptions } from '~/utils/options'
 
-const props = defineProps<{ initial?: Expense | null }>()
+const props = defineProps<{ initial?: Expense | null, month: MonthKey }>()
 const emit = defineEmits<{
   save: [draft: Omit<Expense, 'id'>]
   cancel: []
@@ -76,4 +73,6 @@ function submit() {
 
 <style scoped lang="scss">
 @use "~/assets/scss/form";
+
+.check { align-self: end; min-height: 2.5rem; }
 </style>

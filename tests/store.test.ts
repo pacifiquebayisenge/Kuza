@@ -156,6 +156,24 @@ describe('budget store', () => {
     expect(store.transactions).toHaveLength(count)
   })
 
+  it('telt gewone wekelijkse en jaarlijkse bronnen volledig mee', () => {
+    const store = useBudgetStore()
+    store.confirmAll()
+    const before = store.summary.expenses
+    store.addExpense({ name: 'Poetshulp', amount: 40, frequency: 'wekelijks', category: 'wonen', essential: false, dueDay: 2 })
+    store.addExpense({ name: 'Brandverzekering', amount: 320, frequency: 'jaarlijks', category: 'verzekeringen', essential: true, dueDay: 15 })
+    // poetshulp 2, 9, 16, 23 en 30 december = 5 × € 40; verzekering volledig € 320
+    expect(store.summary.expenses).toBe(Math.round((before + 200 + 320) * 100) / 100)
+    expect(store.payments.some(p => p.expense.name === 'Brandverzekering')).toBe(true)
+    expect(store.payments.some(p => p.expense.name === 'Poetshulp')).toBe(false)
+
+    // Volgende maand: poetshulp komt mee als voorstel, de jaarlijkse verzekering niet.
+    store.selectMonth('2027-01')
+    store.startMonth(true)
+    expect(store.expenses.some(e => e.name === 'Poetshulp')).toBe(true)
+    expect(store.expenses.some(e => e.name === 'Brandverzekering')).toBe(false)
+  })
+
   it('telt extra uitgaven volledig mee in de gekozen maand', () => {
     const store = useBudgetStore()
     const before = store.summary.expenses

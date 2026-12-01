@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { ExtraItem } from '../app/types/budget'
 import { createDemoState } from '../app/utils/demo'
-import { effectiveMonth, extraSources, extraTotal, extrasInMonth, occurrencesIn } from '../app/utils/extras'
+import { effectiveMonth, extraSources, extraTotal, extrasInMonth, occurrencesIn, resolveSources } from '../app/utils/extras'
 import { monthQuests } from '../app/utils/game'
 import { TODAY } from './helpers'
 
@@ -48,6 +48,17 @@ describe('occurrencesIn', () => {
     const monthly = extra({ date: '2026-01-10', repeat: 'maandelijks', until: '2026-03' })
     expect(occurrencesIn(monthly, '2026-03')).toHaveLength(1)
     expect(occurrencesIn(monthly, '2026-04')).toHaveLength(0)
+  })
+})
+
+describe('resolveSources', () => {
+  it('maakt van een wekelijkse bron het volledige bedrag van die maand', () => {
+    const [weekly, monthly] = resolveSources([
+      { id: 'w', name: 'Poetshulp', amount: 40, frequency: 'wekelijks', category: 'wonen', essential: false, dueDay: 2 },
+      { id: 'm', name: 'Huur', amount: 800, frequency: 'maandelijks', category: 'wonen', essential: true, dueDay: 1 },
+    ], '2026-12')
+    expect(weekly).toMatchObject({ id: 'w', amount: 200, frequency: 'maandelijks', dueDay: undefined })
+    expect(monthly).toMatchObject({ amount: 800, dueDay: 1 })
   })
 })
 

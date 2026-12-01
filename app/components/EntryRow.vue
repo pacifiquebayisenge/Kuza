@@ -12,7 +12,7 @@
     </div>
     <div class="amount">
       <p class="money main">{{ formatEuro(amount) }}</p>
-      <p v-if="monthly !== amount" class="money sub">{{ formatEuro(monthly) }} / maand</p>
+      <p v-if="monthly !== amount" class="money sub">{{ formatEuro(monthly) }} deze maand</p>
     </div>
     <div v-if="!locked" class="actions">
       <button

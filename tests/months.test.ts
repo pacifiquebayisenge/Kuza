@@ -64,6 +64,38 @@ describe('startMonth', () => {
   })
 })
 
+describe('startMonth met herhalingen', () => {
+  const source: MonthBudget = {
+    month: '2026-11',
+    incomes: [
+      { id: 'loon', name: 'Loon', amount: 2500, frequency: 'maandelijks' },
+      { id: 'premie', name: 'Premie', amount: 400, frequency: 'eenmalig' },
+      { id: 'les', name: 'Bijles', amount: 25, frequency: 'wekelijks', dueDay: 3 },
+    ],
+    expenses: [
+      { id: 'verz', name: 'Brandverzekering', amount: 320, frequency: 'jaarlijks', category: 'verzekeringen', essential: true },
+    ],
+  }
+  const lastYear: MonthBudget = {
+    month: '2025-12',
+    incomes: [{ id: 'eind', name: 'Eindejaarspremie', amount: 1100, frequency: 'jaarlijks' }],
+    expenses: [{ id: 'gsm', name: 'Gsm', amount: 20, frequency: 'maandelijks', category: 'overig', essential: false }],
+  }
+
+  it('neemt maandelijkse en wekelijkse bronnen over, eenmalige en jaarlijkse niet', () => {
+    const december = startMonth('2026-12', source)
+    expect(december.incomes.map(i => i.name)).toEqual(['Loon', 'Bijles'])
+    expect(december.expenses).toEqual([])
+  })
+
+  it('haalt jaarlijkse bronnen uit dezelfde maand vorig jaar', () => {
+    const december = startMonth('2026-12', source, lastYear)
+    expect(december.incomes.map(i => i.name)).toEqual(['Loon', 'Bijles', 'Eindejaarspremie'])
+    expect(december.expenses.map(e => e.name)).toEqual([])
+    expect(december.incomes.every(i => i.pending)).toBe(true)
+  })
+})
+
 describe('confirmationProgress', () => {
   it('telt bevestigde en open bronnen', () => {
     const month = startMonth('2026-12', november)

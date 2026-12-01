@@ -43,16 +43,26 @@ function copySources<T extends Source>(items: T[], prefix: string, month: MonthK
   return items.map((item, index) => ({ ...item, id: `${prefix}-${month}-${index}-${Math.random().toString(36).slice(2, 7)}`, pending: true }))
 }
 
+const repeatsMonthly = (item: Source) => item.frequency === 'maandelijks' || item.frequency === 'wekelijks'
+const repeatsYearly = (item: Source) => item.frequency === 'jaarlijks'
+
 /**
  * Start een nieuwe maand. Met een sjabloon worden de bronnen van een vorige maand
- * overgenomen, maar elk bedrag moet je opnieuw bevestigen.
+ * overgenomen, maar elk bedrag moet je opnieuw bevestigen. Eenmalige bronnen komen niet
+ * terug; jaarlijkse komen terug uit dezelfde maand vorig jaar (`yearAgo`).
  */
-export function startMonth(month: MonthKey, template: MonthBudget | null): MonthBudget {
-  if (!template) return emptyMonth(month)
+export function startMonth(month: MonthKey, template: MonthBudget | null, yearAgo: MonthBudget | null = null): MonthBudget {
+  if (!template && !yearAgo) return emptyMonth(month)
   return {
     month,
-    incomes: copySources(template.incomes, 'inc', month),
-    expenses: copySources(template.expenses, 'exp', month),
+    incomes: copySources([
+      ...(template?.incomes.filter(repeatsMonthly) ?? []),
+      ...(yearAgo?.incomes.filter(repeatsYearly) ?? []),
+    ], 'inc', month),
+    expenses: copySources([
+      ...(template?.expenses.filter(repeatsMonthly) ?? []),
+      ...(yearAgo?.expenses.filter(repeatsYearly) ?? []),
+    ], 'exp', month),
   }
 }
 
