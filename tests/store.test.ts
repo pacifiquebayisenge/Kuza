@@ -1,106 +1,142 @@
 import { createPinia, setActivePinia } from 'pinia'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useBudgetStore } from '../app/stores/budget'
-import { isBudgetState, parseBudget, serializeBudget } from '../app/utils/storage'
+import { TODAY } from './helpers'
 
 describe('budget store', () => {
   beforeEach(() => {
+    vi.useFakeTimers()
+    vi.setSystemTime(TODAY)
     setActivePinia(createPinia())
   })
 
-  it('start met de demogebruiker', () => {
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  it('start met de demogebruiker in de huidige maand', () => {
     const store = useBudgetStore()
     expect(store.fullName).toBe('Elise Vandenbroucke')
+    expect(store.selectedMonth).toBe('2026-12')
     expect(store.summary.income).toBe(2563.23)
-    expect(store.expenses).toHaveLength(8)
+    expect(store.confirmation).toMatchObject({ total: 9, pending: 7 })
   })
 
-  it('voegt inkomsten toe, past ze aan en verwijdert ze', () => {
+  it('bevestigt bronnen één voor één of allemaal tegelijk', () => {
     const store = useBudgetStore()
-    store.addIncome({ name: 'Bijberoep', amount: 1200, frequency: 'jaarlijks' })
-    expect(store.summary.income).toBe(2663.23)
-
-    const added = store.incomes.at(-1)!
-    store.updateIncome(added.id, { amount: 2400 })
-    expect(store.summary.income).toBe(2763.23)
-
-    store.removeIncome(added.id)
-    expect(store.summary.income).toBe(2563.23)
+    store.confirmExpense(store.expenses[1]!.id)
+    expect(store.confirmation.pending).toBe(6)
+    store.confirmAll()
+    expect(store.confirmation.pending).toBe(0)
   })
 
-  it('beheert kosten', () => {
+  it('bevestigt een bron ook als je ze bewerkt', () => {
     const store = useBudgetStore()
-    store.addExpense({ name: 'Autoverzekering', amount: 480, frequency: 'jaarlijks', category: 'verzekeringen', essential: true })
-    expect(store.summary.expenses).toBe(1750.53)
-    store.removeExpense(store.expenses.at(-1)!.id)
-    expect(store.summary.expenses).toBe(1710.53)
+    const groceries = store.expenses.find(e => e.name === 'Boodschappen')!
+    store.updateExpense(groceries.id, { amount: 342.1 })
+    const updated = store.expenses.find(e => e.id === groceries.id)!
+    expect(updated.amount).toBe(342.1)
+    expect(updated.pending).toBe(false)
   })
 
-  it('stort in en haalt uit een spaarpot zonder onder nul te gaan', () => {
+  it('sluit een maand pas af als alles bevestigd is', () => {
+    const store = useBudgetStore()
+    store.closeMonth()
+    expect(store.isClosed).toBe(false)
+    store.confirmAll()
+    store.closeMonth()
+    expect(store.isClosed).toBe(true)
+  })
+
+  it('blokkeert wijzigingen in een afgesloten maand tot je ze heropent', () => {
+    const store = useBudgetStore()
+    store.selectMonth('2026-11')
+    const count = store.expenses.length
+    store.addExpense({ name: 'Extra', amount: 10, frequency: 'maandelijks', category: 'overig', essential: false })
+    expect(store.expenses).toHaveLength(count)
+
+    store.reopenMonth()
+    store.addExpense({ name: 'Extra', amount: 10, frequency: 'maandelijks', category: 'overig', essential: false })
+    expect(store.expenses).toHaveLength(count + 1)
+  })
+
+  it('laat een nieuwe maand starten vanuit de vorige', () => {
+    const store = useBudgetStore()
+    store.selectMonth('2027-01')
+    expect(store.started).toBe(false)
+    expect(store.template?.month).toBe('2026-12')
+
+    store.startMonth(true)
+    expect(store.started).toBe(true)
+    expect(store.confirmation).toMatchObject({ total: 9, pending: 9 })
+  })
+
+  it('kan een nieuwe maand ook leeg beginnen', () => {
+    const store = useBudgetStore()
+    store.selectMonth('2027-01')
+    store.startMonth(false)
+    expect(store.incomes).toHaveLength(0)
+    store.addIncome({ name: 'Loon', amount: 2600, frequency: 'maandelijks' })
+    expect(store.summary.income).toBe(2600)
+    expect(store.incomes[0]!.pending).toBeUndefined()
+  })
+
+  it('kan niet verder dan volgende maand vooruit plannen', () => {
+    const store = useBudgetStore()
+    store.selectMonth('2027-01')
+    expect(store.canGoForward).toBe(false)
+    store.selectMonth('2027-02')
+    expect(store.selectedMonth).toBe('2027-01')
+  })
+
+  it('logt stortingen en haalt nooit meer uit een pot dan erin zit', () => {
     const store = useBudgetStore()
     const goal = store.goals[1]!
     store.deposit(goal.id, 80.5)
     expect(store.goals[1]!.saved).toBe(500.5)
+    expect(store.depositedThisMonth).toBe(230.5)
+
     store.deposit(goal.id, -10_000)
     expect(store.goals[1]!.saved).toBe(0)
+    expect(store.deposits.at(-1)!.amount).toBe(-500.5)
+  })
+
+  it('geeft XP en een felicitatie bij een nieuwe badge', () => {
+    const store = useBudgetStore()
+    const before = store.progress.xp
+    expect(store.toCelebrate).toEqual([])
+
+    store.deposit(store.goals[0]!.id, 700)
+    expect(store.progress.badges).toContain('buffer-half')
+    expect(store.progress.xp).toBeGreaterThan(before)
+    expect(store.toCelebrate).toContain('badge:buffer-half')
+
+    store.markCelebrated(store.toCelebrate)
+    expect(store.toCelebrate).toEqual([])
   })
 
   it('houdt maar één noodfonds', () => {
     const store = useBudgetStore()
     store.addGoal({ name: 'Nieuwe buffer', target: 3000, saved: 0, monthly: 50, color: 'sky', emergency: true })
-    expect(store.goals.filter(g => g.emergency)).toHaveLength(1)
-    expect(store.goals.find(g => g.emergency)?.name).toBe('Nieuwe buffer')
+    expect(store.goals.filter(g => g.emergency).map(g => g.name)).toEqual(['Nieuwe buffer'])
+  })
 
-    store.updateGoal(store.goals[0]!.id, { emergency: true })
-    expect(store.goals.filter(g => g.emergency).map(g => g.name)).toEqual(['Noodfonds'])
+  it('verwijdert ook de stortingen van een verwijderd doel', () => {
+    const store = useBudgetStore()
+    store.removeGoal('goal-laptop')
+    expect(store.deposits.some(d => d.goalId === 'goal-laptop')).toBe(false)
   })
 
   it('maakt alles leeg en zet de demo terug', () => {
     const store = useBudgetStore()
     store.clearAll()
-    expect(store.summary.income).toBe(0)
+    expect(store.started).toBe(false)
     expect(store.goals).toHaveLength(0)
+    expect(store.progress.xp).toBe(0)
     expect(store.fullName).toBe('Elise Vandenbroucke')
 
     store.resetToDemo()
     expect(store.goals).toHaveLength(3)
-  })
-
-  it('berekent een spaarprojectie voor 12 maanden', () => {
-    const store = useBudgetStore()
-    expect(store.projection).toHaveLength(13)
-    expect(store.projection[0]).toBe(store.saved)
-    expect(store.projection[12]!).toBeGreaterThan(store.saved)
-  })
-})
-
-describe('opslag', () => {
-  beforeEach(() => {
-    setActivePinia(createPinia())
-  })
-
-  it('bewaart en laadt een budget ongewijzigd', () => {
-    const store = useBudgetStore()
-    const json = serializeBudget(store.state)
-    const parsed = parseBudget(json)
-    expect(parsed).toEqual(store.state)
-  })
-
-  it('weigert ongeldige back-ups', () => {
-    expect(parseBudget('niet json')).toBeNull()
-    expect(parseBudget('{"incomes": []}')).toBeNull()
-    expect(isBudgetState(null)).toBe(false)
-  })
-
-  it('laadt een back-up in de store', () => {
-    const store = useBudgetStore()
-    store.load({
-      profile: { firstName: 'Jan', lastName: 'Peeters', bufferMonths: 6 },
-      incomes: [{ id: 'a', name: 'Loon', amount: 3000, frequency: 'maandelijks' }],
-      expenses: [],
-      goals: [],
-    })
-    expect(store.fullName).toBe('Jan Peeters')
-    expect(store.summary.free).toBe(3000)
+    expect(Object.keys(store.months)).toHaveLength(6)
   })
 })

@@ -1,14 +1,19 @@
 <template>
   <div>
-    <PageHeader title="Kosten" intro="Vaste lasten, abonnementen en jaarlijkse kosten. Jaar- en kwartaalbedragen rekenen we om naar een maandbedrag.">
+    <PageHeader title="Kosten" intro="Vaste lasten, abonnementen en jaarlijkse kosten. Geef ze elke maand opnieuw in; jaarbedragen rekenen we om per maand.">
       <template #actions>
-        <button type="button" class="btn tactile peach" @click="openNew">
+        <MonthSwitcher />
+        <button v-if="store.started && !store.isClosed" type="button" class="btn tactile peach" @click="openNew">
           <Plus :size="17" aria-hidden="true" /> Kost toevoegen
         </button>
       </template>
     </PageHeader>
 
-    <div class="layout">
+    <MonthStart v-if="!store.started" />
+
+    <MonthBanner v-if="store.started" />
+
+    <div v-if="store.started" class="layout">
       <section class="surface">
         <div class="total">
           <span class="muted">Totaal per maand</span>
@@ -38,6 +43,9 @@
             :monthly="toMonthly(expense.amount, expense.frequency)"
             :meta="metaFor(expense)"
             :color="categoryColors[expense.category]"
+            :pending="expense.pending"
+            :locked="store.isClosed"
+            @confirm="store.confirmExpense(expense.id)"
             @edit="openEdit(expense)"
             @remove="remove(expense)"
           />
@@ -73,7 +81,7 @@ import { frequencyLabel } from '~/utils/options'
 
 useHead({ title: 'Kosten' })
 
-type Filter = 'alle' | 'nodig' | 'wens'
+type Filter = 'alle' | 'nodig' | 'wens' | 'open'
 
 const store = useBudgetStore()
 const modalOpen = ref(false)
@@ -84,12 +92,14 @@ const filters: Array<{ value: Filter, label: string }> = [
   { value: 'alle', label: 'Alles' },
   { value: 'nodig', label: 'Noodzakelijk' },
   { value: 'wens', label: 'Wensen' },
+  { value: 'open', label: 'Te bevestigen' },
 ]
 
 const visible = computed(() => {
   const list = store.expenses.filter((e) => {
     if (filter.value === 'nodig') return e.essential
     if (filter.value === 'wens') return !e.essential
+    if (filter.value === 'open') return e.pending
     return true
   })
   return [...list].sort((a, b) => toMonthly(b.amount, b.frequency) - toMonthly(a.amount, a.frequency))

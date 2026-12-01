@@ -1,0 +1,193 @@
+import type { BudgetState, MonthBudget, MonthKey } from '../types/budget'
+import { monthlySavings, monthlyTotal, roundCents } from './budget'
+import { shiftMonth } from './months'
+
+/* ---------- Maandquests ---------- */
+
+export type QuestId = 'inkomsten' | 'kosten' | 'sparen' | 'positief' | 'afgesloten'
+
+export interface Quest {
+  id: QuestId
+  title: string
+  hint: string
+  xp: number
+  done: boolean
+}
+
+export function depositedIn(state: BudgetState, month: MonthKey): number {
+  return roundCents(state.deposits.filter(d => d.month === month).reduce((sum, d) => sum + d.amount, 0))
+}
+
+function monthFree(state: BudgetState, month: MonthBudget): number {
+  return monthlyTotal(month.incomes) - monthlyTotal(month.expenses) - monthlySavings(state.goals)
+}
+
+export function monthQuests(state: BudgetState, key: MonthKey): Quest[] {
+  const month = state.months[key]
+  const incomesDone = Boolean(month && month.incomes.length > 0 && month.incomes.every(i => !i.pending))
+  const expensesDone = Boolean(month && month.expenses.length > 0 && month.expenses.every(e => !e.pending))
+  const planned = monthlySavings(state.goals)
+  const deposited = depositedIn(state, key)
+  const savedDone = planned > 0 ? deposited + 0.005 >= planned : deposited > 0
+  const positive = Boolean(month && month.incomes.length > 0 && monthFree(state, month) >= 0)
+
+  return [
+    { id: 'inkomsten', title: 'Inkomsten ingeven', hint: 'Bevestig al je inkomsten van deze maand', xp: 20, done: incomesDone },
+    { id: 'kosten', title: 'Kosten ingeven', hint: 'Bevestig al je kosten van deze maand', xp: 20, done: expensesDone },
+    { id: 'sparen', title: 'Spaarpotten voeden', hint: 'Stort minstens je geplande spaarbedrag', xp: 40, done: savedDone },
+    { id: 'positief', title: 'Binnen budget blijven', hint: 'Geef niet meer uit dan je verdient', xp: 30, done: positive },
+    { id: 'afgesloten', title: 'Maand afsluiten', hint: 'Sluit de maand af als alles klopt', xp: 40, done: Boolean(month?.closedAt) },
+  ]
+}
+
+/** Een geslaagde maand is afgesloten en bleef binnen budget. */
+export function monthSucceeded(state: BudgetState, key: MonthKey): boolean {
+  const month = state.months[key]
+  return Boolean(month?.closedAt && month.incomes.length > 0 && monthFree(state, month) >= 0)
+}
+
+/* ---------- Reeksen ---------- */
+
+export interface Streak {
+  current: number
+  best: number
+}
+
+export function streak(state: BudgetState, today: MonthKey): Streak {
+  // De lopende maand telt mee zodra ze geslaagd is; anders tellen we vanaf vorige maand.
+  let cursor = monthSucceeded(state, today) ? today : shiftMonth(today, -1)
+  let current = 0
+  while (monthSucceeded(state, cursor)) {
+    current++
+    cursor = shiftMonth(cursor, -1)
+  }
+
+  let best = 0
+  let run = 0
+  const keys = Object.keys(state.months).sort()
+  let previous: MonthKey | null = null
+  for (const key of keys) {
+    const consecutive = previous !== null && shiftMonth(previous, 1) === key
+    if (monthSucceeded(state, key)) run = consecutive ? run + 1 : 1
+    else run = 0
+    best = Math.max(best, run)
+    previous = key
+  }
+  return { current, best: Math.max(best, current) }
+}
+
+/* ---------- Badges ---------- */
+
+export type BadgeId =
+  | 'eerste-maand' | 'eerste-storting' | 'drie-doelen' | 'buffer-half' | 'buffer-vol'
+  | 'doel-bereikt' | 'reeks-3' | 'reeks-6' | 'spaarquote-20' | 'zuinig' | 'perfecte-maand'
+
+export interface BadgeDefinition {
+  id: BadgeId
+  title: string
+  description: string
+  xp: number
+  pastel: 'lavender' | 'mint' | 'peach' | 'butter' | 'sky' | 'rose'
+}
+
+export const badgeDefinitions: BadgeDefinition[] = [
+  { id: 'eerste-maand', title: 'Eerste stap', description: 'Geef alle inkomsten en kosten van een maand in', xp: 50, pastel: 'lavender' },
+  { id: 'eerste-storting', title: 'Eerste euro', description: 'Stort voor het eerst in een spaarpot', xp: 30, pastel: 'mint' },
+  { id: 'drie-doelen', title: 'Dromer', description: 'Spaar voor drie doelen tegelijk', xp: 40, pastel: 'sky' },
+  { id: 'buffer-half', title: 'Vangnet', description: 'Vul je noodfonds voor de helft', xp: 80, pastel: 'butter' },
+  { id: 'buffer-vol', title: 'Onverwoestbaar', description: 'Vul je noodfonds helemaal', xp: 150, pastel: 'mint' },
+  { id: 'doel-bereikt', title: 'Doel bereikt', description: 'Haal het doelbedrag van een spaarpot', xp: 120, pastel: 'peach' },
+  { id: 'reeks-3', title: 'Op dreef', description: 'Drie geslaagde maanden op rij', xp: 100, pastel: 'peach' },
+  { id: 'reeks-6', title: 'Halfjaarheld', description: 'Zes geslaagde maanden op rij', xp: 200, pastel: 'rose' },
+  { id: 'spaarquote-20', title: 'Twintig procent', description: 'Spaar in een maand 20 % van je inkomen', xp: 100, pastel: 'mint' },
+  { id: 'zuinig', title: 'Zuinig', description: 'Sluit een maand af met wensen onder 5 % van je inkomen', xp: 60, pastel: 'sky' },
+  { id: 'perfecte-maand', title: 'Perfecte maand', description: 'Voltooi alle maandquests', xp: 80, pastel: 'lavender' },
+]
+
+export function earnedBadges(state: BudgetState, today: MonthKey): BadgeId[] {
+  const months = Object.values(state.months)
+  const buffer = state.goals.find(g => g.emergency)
+  const { best } = streak(state, today)
+  const earned = new Set<BadgeId>()
+
+  if (months.some(m => m.incomes.length > 0 && m.expenses.length > 0 && [...m.incomes, ...m.expenses].every(i => !i.pending))) earned.add('eerste-maand')
+  if (state.deposits.some(d => d.amount > 0)) earned.add('eerste-storting')
+  if (state.goals.length >= 3) earned.add('drie-doelen')
+  if (buffer && buffer.target > 0 && buffer.saved >= buffer.target / 2) earned.add('buffer-half')
+  if (buffer && buffer.target > 0 && buffer.saved >= buffer.target) earned.add('buffer-vol')
+  if (state.goals.some(g => g.target > 0 && g.saved >= g.target)) earned.add('doel-bereikt')
+  if (best >= 3) earned.add('reeks-3')
+  if (best >= 6) earned.add('reeks-6')
+
+  for (const month of months) {
+    if (!month.closedAt) continue
+    const income = monthlyTotal(month.incomes)
+    if (income <= 0) continue
+    if (depositedIn(state, month.month) >= income * 0.2) earned.add('spaarquote-20')
+    const wants = monthlyTotal(month.expenses.filter(e => !e.essential))
+    if (wants <= income * 0.05) earned.add('zuinig')
+    if (monthQuests(state, month.month).every(q => q.done)) earned.add('perfecte-maand')
+  }
+
+  return badgeDefinitions.map(b => b.id).filter(id => earned.has(id))
+}
+
+/* ---------- XP en levels ---------- */
+
+export interface LevelInfo {
+  level: number
+  name: string
+  min: number
+  next: number | null
+  /** 0–100 binnen het huidige level. */
+  progress: number
+}
+
+export const levels = [
+  { name: 'Zaadje', min: 0 },
+  { name: 'Kiempje', min: 100 },
+  { name: 'Scheutje', min: 250 },
+  { name: 'Plantje', min: 450 },
+  { name: 'Struikje', min: 700 },
+  { name: 'Boompje', min: 1000 },
+  { name: 'Boom', min: 1400 },
+  { name: 'Bloeiende boom', min: 1900 },
+  { name: 'Woud', min: 2500 },
+]
+
+export function levelFor(xp: number): LevelInfo {
+  let index = 0
+  levels.forEach((level, i) => {
+    if (xp >= level.min) index = i
+  })
+  const current = levels[index]!
+  const next = levels[index + 1]
+  const progress = next ? Math.round(((xp - current.min) / (next.min - current.min)) * 100) : 100
+  return { level: index + 1, name: current.name, min: current.min, next: next?.min ?? null, progress }
+}
+
+export interface GameProgress {
+  xp: number
+  level: LevelInfo
+  streak: Streak
+  badges: BadgeId[]
+  quests: Quest[]
+}
+
+/** Alles wordt afgeleid uit je budget, zodat XP nooit uit de pas loopt met je gegevens. */
+export function gameProgress(state: BudgetState, today: MonthKey): GameProgress {
+  const questXp = Object.keys(state.months).reduce(
+    (sum, key) => sum + monthQuests(state, key).filter(q => q.done).reduce((s, q) => s + q.xp, 0),
+    0,
+  )
+  const badges = earnedBadges(state, today)
+  const badgeXp = badgeDefinitions.filter(b => badges.includes(b.id)).reduce((sum, b) => sum + b.xp, 0)
+  const xp = questXp + badgeXp
+  return { xp, level: levelFor(xp), streak: streak(state, today), badges, quests: monthQuests(state, today) }
+}
+
+/** Ids van mijlpalen (badges en levels) die je nog niet gevierd hebt. */
+export function uncelebrated(progress: GameProgress, celebrated: string[]): string[] {
+  const ids = [...progress.badges.map(b => `badge:${b}`), ...Array.from({ length: progress.level.level - 1 }, (_, i) => `level:${i + 2}`)]
+  return ids.filter(id => !celebrated.includes(id))
+}

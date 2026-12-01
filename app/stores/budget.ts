@@ -1,33 +1,64 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
-import type { BudgetState, Expense, Income, Profile, SavingsGoal } from '../types/budget'
-import { ruleSplit, summarize, totalsByCategory } from '../utils/budget'
+import type {
+  BudgetState, BudgetView, Deposit, Expense, GameState, Income, MonthBudget, MonthKey, Profile, SavingsGoal,
+} from '../types/budget'
+import { roundCents, ruleSplit, summarize, totalsByCategory } from '../utils/budget'
 import { createDemoState } from '../utils/demo'
+import { depositedIn, gameProgress, monthQuests, uncelebrated } from '../utils/game'
 import { savingsProjection, totalSaved, totalTarget } from '../utils/goals'
+import { monthHistory } from '../utils/history'
 import { buildInsights, upcomingPayments } from '../utils/insights'
+import { confirmationProgress, monthKey, previousFilledMonth, shiftMonth, startMonth as buildMonth } from '../utils/months'
 
-export const STORAGE_KEY = 'kuza:budget:v1'
+export const STORAGE_KEY = 'kuza:budget:v2'
+export const LEGACY_STORAGE_KEY = 'kuza:budget:v1'
 
-type Draft<T> = Omit<T, 'id'>
+type Draft<T> = Omit<T, 'id' | 'pending'>
 
 function newId(prefix: string): string {
   const random = globalThis.crypto?.randomUUID?.() ?? Math.random().toString(36).slice(2)
   return `${prefix}-${random}`
 }
 
-function replaceById<T extends { id: string }>(list: T[], id: string, changes: Partial<Draft<T>>): void {
+function replaceById<T extends { id: string }>(list: T[], id: string, changes: Partial<NoInfer<T>>): void {
   const index = list.findIndex(item => item.id === id)
   if (index !== -1) list[index] = { ...list[index]!, ...changes }
 }
 
 export const useBudgetStore = defineStore('budget', () => {
   const initial = createDemoState()
+  const today = ref<MonthKey>(monthKey(new Date()))
+  const selectedMonth = ref<MonthKey>(today.value)
+
   const profile = ref<Profile>(initial.profile)
-  const incomes = ref<Income[]>(initial.incomes)
-  const expenses = ref<Expense[]>(initial.expenses)
+  const months = ref<Record<MonthKey, MonthBudget>>(initial.months)
   const goals = ref<SavingsGoal[]>(initial.goals)
+  const deposits = ref<Deposit[]>(initial.deposits)
+  const game = ref<GameState>(initial.game)
 
   const state = computed<BudgetState>(() => ({
+    version: 2,
+    profile: profile.value,
+    months: months.value,
+    goals: goals.value,
+    deposits: deposits.value,
+    game: game.value,
+  }))
+
+  /* ---------- Geselecteerde maand ---------- */
+
+  const month = computed<MonthBudget | undefined>(() => months.value[selectedMonth.value])
+  const started = computed(() => Boolean(month.value))
+  const isClosed = computed(() => Boolean(month.value?.closedAt))
+  const isCurrent = computed(() => selectedMonth.value === today.value)
+  const incomes = computed(() => month.value?.incomes ?? [])
+  const expenses = computed(() => month.value?.expenses ?? [])
+  const template = computed(() => previousFilledMonth(months.value, selectedMonth.value))
+  const confirmation = computed(() => confirmationProgress(month.value))
+  const canGoForward = computed(() => selectedMonth.value < shiftMonth(today.value, 1))
+
+  const view = computed<BudgetView>(() => ({
     profile: profile.value,
     incomes: incomes.value,
     expenses: expenses.value,
@@ -38,53 +69,149 @@ export const useBudgetStore = defineStore('budget', () => {
   const summary = computed(() => summarize(incomes.value, expenses.value, goals.value))
   const categories = computed(() => totalsByCategory(expenses.value))
   const rule = computed(() => ruleSplit(incomes.value, expenses.value, goals.value))
+  const insights = computed(() => buildInsights(view.value))
+  const upcoming = computed(() => upcomingPayments(months.value[today.value]?.expenses ?? []))
+  const history = computed(() => monthHistory(state.value, selectedMonth.value, 6))
+  const depositedThisMonth = computed(() => depositedIn(state.value, selectedMonth.value))
+
+  /* ---------- Sparen ---------- */
+
   const saved = computed(() => totalSaved(goals.value))
   const target = computed(() => totalTarget(goals.value))
   const projection = computed(() => savingsProjection(goals.value, 12))
-  const insights = computed(() => buildInsights(state.value))
-  const upcoming = computed(() => upcomingPayments(expenses.value))
 
-  function addIncome(draft: Draft<Income>) { incomes.value.push({ ...draft, id: newId('inc') }) }
-  function updateIncome(id: string, changes: Partial<Draft<Income>>) { replaceById(incomes.value, id, changes) }
-  function removeIncome(id: string) { incomes.value = incomes.value.filter(i => i.id !== id) }
+  /* ---------- Gamification ---------- */
 
-  function addExpense(draft: Draft<Expense>) { expenses.value.push({ ...draft, id: newId('exp') }) }
-  function updateExpense(id: string, changes: Partial<Draft<Expense>>) { replaceById(expenses.value, id, changes) }
-  function removeExpense(id: string) { expenses.value = expenses.value.filter(e => e.id !== id) }
+  const progress = computed(() => gameProgress(state.value, today.value))
+  const quests = computed(() => monthQuests(state.value, selectedMonth.value))
+  const toCelebrate = computed(() => uncelebrated(progress.value, game.value.celebrated))
 
-  function addGoal(draft: Draft<SavingsGoal>) {
+  function markCelebrated(ids: string[]) {
+    game.value = { celebrated: [...new Set([...game.value.celebrated, ...ids])] }
+  }
+
+  /* ---------- Maanden ---------- */
+
+  function selectMonth(key: MonthKey) {
+    if (key <= shiftMonth(today.value, 1)) selectedMonth.value = key
+  }
+
+  /** Begin de geselecteerde maand: leeg of met de bronnen van vorige maand als voorstel. */
+  function startMonth(copyPrevious: boolean) {
+    if (month.value) return
+    months.value = {
+      ...months.value,
+      [selectedMonth.value]: buildMonth(selectedMonth.value, copyPrevious ? template.value : null),
+    }
+  }
+
+  function editable(): MonthBudget | null {
+    const current = month.value
+    return current && !current.closedAt ? current : null
+  }
+
+  function closeMonth() {
+    const current = month.value
+    if (current && confirmation.value.pending === 0) current.closedAt = new Date().toISOString()
+  }
+
+  function reopenMonth() {
+    if (month.value) month.value.closedAt = undefined
+  }
+
+  /* ---------- Inkomsten en kosten ---------- */
+
+  function addIncome(draft: Draft<Income>) {
+    if (!month.value) startMonth(false)
+    editable()?.incomes.push({ ...draft, id: newId('inc') })
+  }
+  function updateIncome(id: string, changes: Partial<Draft<Income>>) {
+    const current = editable()
+    if (current) replaceById(current.incomes, id, { ...changes, pending: false })
+  }
+  function confirmIncome(id: string) { updateIncome(id, {}) }
+  function removeIncome(id: string) {
+    const current = editable()
+    if (current) current.incomes = current.incomes.filter(i => i.id !== id)
+  }
+
+  function addExpense(draft: Draft<Expense>) {
+    if (!month.value) startMonth(false)
+    editable()?.expenses.push({ ...draft, id: newId('exp') })
+  }
+  function updateExpense(id: string, changes: Partial<Draft<Expense>>) {
+    const current = editable()
+    if (current) replaceById(current.expenses, id, { ...changes, pending: false })
+  }
+  function confirmExpense(id: string) { updateExpense(id, {}) }
+  function removeExpense(id: string) {
+    const current = editable()
+    if (current) current.expenses = current.expenses.filter(e => e.id !== id)
+  }
+
+  function confirmAll() {
+    const current = editable()
+    if (!current) return
+    current.incomes.forEach(i => (i.pending = false))
+    current.expenses.forEach(e => (e.pending = false))
+  }
+
+  /* ---------- Spaardoelen ---------- */
+
+  function addGoal(draft: Omit<SavingsGoal, 'id'>) {
     if (draft.emergency) goals.value.forEach(g => (g.emergency = false))
     goals.value.push({ ...draft, id: newId('goal') })
   }
-  function updateGoal(id: string, changes: Partial<Draft<SavingsGoal>>) {
+  function updateGoal(id: string, changes: Partial<Omit<SavingsGoal, 'id'>>) {
     if (changes.emergency) goals.value.forEach(g => (g.emergency = g.id === id))
     replaceById(goals.value, id, changes)
   }
-  function removeGoal(id: string) { goals.value = goals.value.filter(g => g.id !== id) }
+  function removeGoal(id: string) {
+    goals.value = goals.value.filter(g => g.id !== id)
+    deposits.value = deposits.value.filter(d => d.goalId !== id)
+  }
 
-  /** Zet geld in (positief) of haal geld uit (negatief) een spaarpot. */
+  /** Zet geld in (positief) of haal geld uit (negatief) een spaarpot. Wordt bewaard bij de huidige maand. */
   function deposit(id: string, amount: number) {
     const goal = goals.value.find(g => g.id === id)
-    if (goal) goal.saved = Math.max(0, Math.round((goal.saved + amount) * 100) / 100)
+    if (!goal || amount === 0) return
+    const actual = roundCents(Math.max(amount, -goal.saved))
+    if (actual === 0) return
+    goal.saved = roundCents(goal.saved + actual)
+    deposits.value.push({ id: newId('dep'), goalId: id, amount: actual, month: today.value, date: new Date().toISOString() })
   }
+
+  /* ---------- Profiel en opslag ---------- */
 
   function updateProfile(changes: Partial<Profile>) { profile.value = { ...profile.value, ...changes } }
 
   function load(data: BudgetState) {
     profile.value = { ...initial.profile, ...data.profile }
-    incomes.value = data.incomes ?? []
-    expenses.value = data.expenses ?? []
+    months.value = data.months ?? {}
     goals.value = data.goals ?? []
+    deposits.value = data.deposits ?? []
+    game.value = { celebrated: data.game?.celebrated ?? [] }
   }
 
-  function resetToDemo() { load(createDemoState()) }
-  function clearAll() { load({ profile: profile.value, incomes: [], expenses: [], goals: [] }) }
+  function resetToDemo() {
+    load(createDemoState())
+    selectedMonth.value = today.value
+  }
+
+  function clearAll() {
+    load({ version: 2, profile: profile.value, months: {}, goals: [], deposits: [], game: { celebrated: [] } })
+    selectedMonth.value = today.value
+  }
 
   return {
-    profile, incomes, expenses, goals,
-    state, fullName, summary, categories, rule, saved, target, projection, insights, upcoming,
-    addIncome, updateIncome, removeIncome,
-    addExpense, updateExpense, removeExpense,
+    today, selectedMonth, profile, months, goals, deposits, game,
+    state, month, started, isClosed, isCurrent, incomes, expenses, template, confirmation, canGoForward,
+    fullName, summary, categories, rule, insights, upcoming, history, depositedThisMonth,
+    saved, target, projection,
+    progress, quests, toCelebrate, markCelebrated,
+    selectMonth, startMonth, closeMonth, reopenMonth,
+    addIncome, updateIncome, confirmIncome, removeIncome,
+    addExpense, updateExpense, confirmExpense, removeExpense, confirmAll,
     addGoal, updateGoal, removeGoal, deposit,
     updateProfile, load, resetToDemo, clearAll,
   }

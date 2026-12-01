@@ -3,11 +3,23 @@ $radius-card: 1.25rem;
 $radius-small: .8rem;
 $gap: 1rem;
 
+$bp-desktop: 1100px;
 $bp-tablet: 900px;
+$bp-narrow: 768px;
 $bp-mobile: 560px;
+
+// Kleine laptops en grote tablets.
+@mixin compact {
+  @media (max-width: $bp-desktop) { @content; }
+}
 
 @mixin tablet {
   @media (max-width: $bp-tablet) { @content; }
+}
+
+// Vanaf hier: menubalk onderaan het scherm.
+@mixin narrow {
+  @media (max-width: $bp-narrow) { @content; }
 }
 
 @mixin mobile {

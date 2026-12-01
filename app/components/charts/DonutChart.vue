@@ -16,6 +16,7 @@
         :stroke-dashoffset="-arc.offset"
         :transform="`rotate(-90 ${center} ${center})`"
         tabindex="0"
+        @click="active = active === index ? null : index"
         @mouseenter="active = index"
         @mouseleave="active = null"
         @focus="active = index"

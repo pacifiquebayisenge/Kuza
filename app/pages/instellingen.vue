@@ -73,7 +73,9 @@ const savedNote = ref(false)
 const importMessage = ref('')
 
 const advised = computed(() => recommendedBuffer({
-  ...store.state,
+  incomes: store.incomes,
+  expenses: store.expenses,
+  goals: store.goals,
   profile: { ...store.profile, bufferMonths: bufferMonths.value },
 }))
 
@@ -122,7 +124,7 @@ function resetDemo() {
 }
 
 function clearAll() {
-  if (!window.confirm('Alle inkomsten, kosten en spaardoelen wissen?')) return
+  if (!window.confirm('Alle maanden, spaardoelen en je XP wissen?')) return
   store.clearAll()
 }
 </script>
@@ -132,7 +134,7 @@ function clearAll() {
 
 .cards {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr));
   gap: $gap;
   align-items: start;
 }

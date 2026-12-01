@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { monthlyTotal, roundCents, ruleSplit, summarize, toMonthly, totalsByCategory } from '../app/utils/budget'
-import { createDemoState } from '../app/utils/demo'
+import { demoView } from './helpers'
 
 describe('toMonthly', () => {
   it('rekent frequenties om naar een maandbedrag', () => {
@@ -21,7 +21,7 @@ describe('roundCents', () => {
 })
 
 describe('demo-budget', () => {
-  const demo = createDemoState()
+  const demo = demoView()
 
   it('heeft het juiste maandinkomen', () => {
     expect(monthlyTotal(demo.incomes)).toBe(2563.23)
@@ -59,14 +59,14 @@ describe('summarize', () => {
 
 describe('totalsByCategory', () => {
   it('groepeert per categorie, grootste eerst', () => {
-    const totals = totalsByCategory(createDemoState().expenses)
+    const totals = totalsByCategory(demoView().expenses)
     expect(totals[0]?.category).toBe('wonen')
     expect(totals.find(t => t.category === 'nutsvoorzieningen')?.amount).toBe(165)
     expect(totals.find(t => t.category === 'abonnementen')?.amount).toBe(30)
   })
 
   it('heeft aandelen die samen 100 % maken', () => {
-    const totals = totalsByCategory(createDemoState().expenses)
+    const totals = totalsByCategory(demoView().expenses)
     const sum = totals.reduce((s, t) => s + t.share, 0)
     expect(sum).toBeCloseTo(100, 0)
   })
@@ -74,7 +74,7 @@ describe('totalsByCategory', () => {
 
 describe('ruleSplit', () => {
   it('splitst in behoeften, wensen en sparen', () => {
-    const demo = createDemoState()
+    const demo = demoView()
     const split = ruleSplit(demo.incomes, demo.expenses, demo.goals)
     expect(split.needs).toBe(1665.53)
     expect(split.wants).toBe(45)

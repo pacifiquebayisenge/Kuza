@@ -1,5 +1,5 @@
 <template>
-  <dialog ref="dialog" class="modal" :aria-labelledby="titleId" @close="open = false">
+  <dialog ref="dialog" class="modal modal-bottom sm:modal-middle" :aria-labelledby="titleId" @close="open = false">
     <div class="modal-box sheet">
       <header class="sheet-head">
         <h2 :id="titleId">{{ title }}</h2>
@@ -39,6 +39,7 @@ onMounted(() => sync(open.value))
 <style scoped lang="scss">
 .sheet {
   max-width: 32rem;
+  max-height: calc(100dvh - 2rem);
   border: 1px solid var(--line);
   border-radius: $radius-card;
   background: var(--surface);
@@ -55,4 +56,22 @@ onMounted(() => sync(open.value))
 }
 
 .modal-backdrop { background: rgb(75 74 92 / 25%); }
+
+@media (max-width: 639px) {
+  .sheet {
+    max-width: none;
+    padding-bottom: calc(1.5rem + env(safe-area-inset-bottom));
+    border-radius: $radius-card $radius-card 0 0;
+  }
+
+  .sheet::before {
+    content: '';
+    display: block;
+    width: 2.5rem;
+    height: .3rem;
+    margin: -.6rem auto .8rem;
+    border-radius: 999px;
+    background: #e3dbea;
+  }
+}
 </style>

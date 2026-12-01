@@ -1,8 +1,11 @@
 <template>
-  <li class="entry">
+  <li class="entry" :class="{ pending }">
     <span class="dot" :style="{ background: color }" aria-hidden="true" />
     <div class="info">
-      <p class="name">{{ name }}</p>
+      <p class="name">
+        {{ name }}
+        <span v-if="pending" class="pending-tag">te bevestigen</span>
+      </p>
       <p class="meta">
         <span v-for="item in meta" :key="item">{{ item }}</span>
       </p>
@@ -11,7 +14,16 @@
       <p class="money main">{{ formatEuro(amount) }}</p>
       <p v-if="monthly !== amount" class="money sub">{{ formatEuro(monthly) }} / maand</p>
     </div>
-    <div class="actions">
+    <div v-if="!locked" class="actions">
+      <button
+        v-if="pending"
+        type="button"
+        class="btn tactile btn-sm mint confirm"
+        :aria-label="`${name}: bedrag klopt, bevestigen`"
+        @click="emit('confirm')"
+      >
+        <Check :size="15" aria-hidden="true" /> <span class="confirm-label">Klopt</span>
+      </button>
       <button type="button" class="btn tactile btn-sm subtle btn-square" :aria-label="`${name} bewerken`" @click="emit('edit')">
         <Pencil :size="15" aria-hidden="true" />
       </button>
@@ -23,18 +35,24 @@
 </template>
 
 <script setup lang="ts">
-import { Pencil, Trash2 } from '@lucide/vue'
+import { Check, Pencil, Trash2 } from '@lucide/vue'
 import { formatEuro } from '~/utils/format'
 
-defineProps<{
+withDefaults(defineProps<{
   name: string
   amount: number
   monthly: number
   meta: string[]
   color: string
-}>()
+  pending?: boolean
+  locked?: boolean
+}>(), {
+  pending: false,
+  locked: false,
+})
 
 const emit = defineEmits<{
+  confirm: []
   edit: []
   remove: []
 }>()
@@ -46,13 +64,22 @@ const emit = defineEmits<{
   grid-template-columns: auto minmax(0, 1fr) auto auto;
   align-items: center;
   gap: .85rem;
-  padding: .8rem 0;
+  padding: .8rem .5rem;
   border-bottom: 1px solid #f1ecf6;
+  border-radius: .8rem;
+  transition: background .2s ease;
 
   &:last-child { border-bottom: 0; }
 
+  &.pending {
+    background: repeating-linear-gradient(135deg, #fffbee, #fffbee 10px, #fff8e3 10px, #fff8e3 20px);
+
+    .main { color: var(--ink-soft); }
+  }
+
   @include mobile {
     grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: .4rem .7rem;
 
     .actions { grid-column: 2 / -1; justify-content: flex-end; }
   }
@@ -60,12 +87,28 @@ const emit = defineEmits<{
 
 .dot { width: .85rem; height: .85rem; border-radius: .3rem; }
 
-.name { font-weight: 750; overflow-wrap: anywhere; }
+.name {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .4rem;
+  font-weight: 750;
+  overflow-wrap: anywhere;
+}
+
+.pending-tag {
+  padding: .05rem .45rem;
+  border: 1px solid var(--butter-edge);
+  border-radius: 999px;
+  background: var(--butter);
+  font-size: .68rem;
+  font-weight: 750;
+}
 
 .meta {
   display: flex;
   flex-wrap: wrap;
-  gap: .3rem .7rem;
+  gap: .2rem .7rem;
   color: var(--ink-faint);
   font-size: .8rem;
   font-weight: 600;
@@ -78,4 +121,16 @@ const emit = defineEmits<{
 .sub { color: var(--ink-faint); font-size: .76rem; }
 
 .actions { display: flex; gap: .4rem; }
+
+.confirm { padding-inline: .7rem; }
+
+@include tablet {
+  .confirm-label { display: none; }
+  .confirm { padding-inline: 0; width: 2.1rem; }
+}
+
+@include mobile {
+  .confirm-label { display: inline; }
+  .confirm { width: auto; padding-inline: .7rem; }
+}
 </style>

@@ -4,13 +4,16 @@
 
 ## Functies
 
-- **Overzicht** met kerncijfers, de verdeling van je inkomen (kosten, sparen, vrij te besteden), kosten per categorie, een spaarprognose voor 12 maanden, een 50/30/20-check, komende betalingen en automatische inzichten
+- **Elke maand opnieuw**: je geeft per maand je inkomsten en kosten in. Een nieuwe maand begin je leeg of vertrek je van de vorige maand: die bronnen komen er dan als voorstel in, en elk bedrag bevestig je zelf (of pas je aan). Een maand sluit je af zodra alles klopt.
+- **Gamification**: maandquests met XP, een plant die groeit over 9 levels (van Zaadje tot Woud), een reeks van geslaagde maanden, 11 badges en een felicitatie met confetti bij elke nieuwe mijlpaal. XP wordt afgeleid uit je gegevens, dus het klopt altijd.
+- **Responsive** van 320 px tot grote schermen: menubalk onderaan op mobiel, formulieren als bottom sheet, grafieken die je kunt aantikken
+- **Overzicht** met kerncijfers, de check-in van de maand, je level, de laatste 6 maanden, de verdeling van je inkomen (kosten, sparen, vrij te besteden), kosten per categorie, een spaarprognose voor 12 maanden, een 50/30/20-check, komende betalingen en automatische inzichten
 - **Inkomsten**: meerdere bronnen, maandelijks, per kwartaal of per jaar (alles wordt omgerekend naar een maandbedrag)
 - **Kosten**: categorie, betaaldag en het onderscheid tussen noodzakelijk en wens, met filters en grafieken
 - **Sparen**: meerdere spaardoelen met doelbedrag, maandbedrag en optionele deadline. Kuza berekent hoeveel er per maand nodig is, of je op schema zit en wanneer je je doel haalt. Geld storten of uit een pot halen kan met één klik.
 - **Noodfonds**: advies op basis van X maanden vaste kosten (instelbaar)
 - **Instellingen**: profiel, back-up exporteren en importeren (JSON), de demo terugzetten of alles leegmaken
-- Gegevens blijven in `localStorage` in je browser
+- Gegevens blijven in `localStorage` in je browser; een budget uit de eerste versie wordt automatisch omgezet
 
 Bedragen worden geschreven als `€ 2 563,23`: duizendtallen met een (vaste) spatie, decimalen met een komma.
 
@@ -35,15 +38,15 @@ pnpm build
 ```
 app/
   assets/        globale CSS (Tailwind, daisyUI-thema, 3D-knoppen) en SCSS-tokens
-  components/    UI-componenten, grafieken (charts/) en formulieren (forms/)
-  pages/         overzicht, inkomsten, kosten, sparen, instellingen
+  components/    UI-componenten, grafieken (charts/), formulieren (forms/) en gamification (game/)
+  pages/         overzicht, inkomsten, kosten, sparen, groei, instellingen
   plugins/       opslag in localStorage
   stores/        Pinia-store voor het budget
   types/         TypeScript-types
-  utils/         rekenlogica, opmaak van bedragen, inzichten en demodata
+  utils/         rekenlogica, maanden, XP en badges, opmaak van bedragen, inzichten en demodata
 tests/           Vitest-tests
 ```
 
 ## Demogebruiker
 
-Elise Vandenbroucke, met een nettoloon van € 2 563,23, een woonkrediet, vaste kosten, abonnementen en drie spaardoelen.
+Elise Vandenbroucke, met een nettoloon van € 2 563,23, een woonkrediet, vaste kosten, abonnementen, drie spaardoelen en vijf maanden geschiedenis. De lopende maand wacht nog op een check-in.

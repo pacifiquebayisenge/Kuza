@@ -1,14 +1,19 @@
 <template>
   <div>
-    <PageHeader title="Inkomsten" intro="Loon, bijberoep, kindergeld, huurinkomsten… Alles wat binnenkomt, telt mee.">
+    <PageHeader title="Inkomsten" intro="Loon, bijberoep, kindergeld, huurinkomsten… Geef ze elke maand opnieuw in.">
       <template #actions>
-        <button type="button" class="btn tactile lavender" @click="openNew">
+        <MonthSwitcher />
+        <button v-if="store.started && !store.isClosed" type="button" class="btn tactile lavender" @click="openNew">
           <Plus :size="17" aria-hidden="true" /> Inkomen toevoegen
         </button>
       </template>
     </PageHeader>
 
-    <div class="layout">
+    <MonthStart v-if="!store.started" />
+
+    <MonthBanner v-if="store.started" />
+
+    <div v-if="store.started" class="layout">
       <section class="surface">
         <div class="total">
           <span class="muted">Totaal per maand</span>
@@ -23,6 +28,9 @@
             :monthly="toMonthly(income.amount, income.frequency)"
             :meta="[frequencyLabel(income.frequency)]"
             color="#cbb5f0"
+            :pending="income.pending"
+            :locked="store.isClosed"
+            @confirm="store.confirmIncome(income.id)"
             @edit="openEdit(income)"
             @remove="remove(income)"
           />

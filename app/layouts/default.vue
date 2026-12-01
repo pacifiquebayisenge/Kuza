@@ -1,36 +1,54 @@
 <template>
   <div class="shell">
+    <a href="#inhoud" class="skip-link">Naar de inhoud</a>
+
     <header class="site-header">
       <div class="site-header-inner">
         <NuxtLink to="/" class="brand" aria-label="Kuza, naar het overzicht">
           <span class="brand-icon lavender"><Sprout :size="20" aria-hidden="true" /></span>
-          Kuza
+          <span class="brand-name">Kuza</span>
         </NuxtLink>
 
         <nav class="main-nav" aria-label="Hoofdmenu">
           <NuxtLink v-for="link in links" :key="link.to" :to="link.to" class="nav-link">
-            <component :is="link.icon" :size="17" aria-hidden="true" />
+            <component :is="link.icon" :size="18" aria-hidden="true" />
             <span>{{ link.label }}</span>
           </NuxtLink>
         </nav>
 
-        <NuxtLink to="/instellingen" class="user-chip" :aria-label="`Profiel van ${store.fullName}`">
-          <span class="user-avatar peach">{{ initials }}</span>
-          <span class="user-name">{{ store.fullName }}</span>
-        </NuxtLink>
+        <div class="header-end">
+          <NuxtLink to="/groei" class="level-chip" :aria-label="`Level ${store.progress.level.level}: ${store.progress.level.name}, ${store.progress.xp} XP`">
+            <span class="level-plant"><GamePlantAvatar :level="store.progress.level.level" :animated="false" /></span>
+            <span class="level-text">
+              <strong>Lvl {{ store.progress.level.level }}</strong>
+              <small>{{ formatNumber(store.progress.xp, 0) }} XP</small>
+            </span>
+            <span v-if="store.progress.streak.current > 0" class="streak" :title="`${store.progress.streak.current} geslaagde maanden op rij`">
+              <Flame :size="14" aria-hidden="true" />{{ store.progress.streak.current }}
+            </span>
+          </NuxtLink>
+
+          <NuxtLink to="/instellingen" class="user-chip" :aria-label="`Instellingen en profiel van ${store.fullName}`">
+            <span class="user-avatar peach">{{ initials }}</span>
+            <span class="user-name">{{ store.fullName }}</span>
+          </NuxtLink>
+        </div>
       </div>
     </header>
 
-    <main class="page">
+    <main id="inhoud" class="page">
       <slot />
     </main>
+
+    <GameCelebrationToast />
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import { LayoutDashboard, PiggyBank, ReceiptText, Settings, Sprout, Wallet } from '@lucide/vue'
+import { Flame, LayoutDashboard, PiggyBank, ReceiptText, Sprout, Trophy, Wallet } from '@lucide/vue'
 import { useBudgetStore } from '~/stores/budget'
+import { formatNumber } from '~/utils/format'
 
 const store = useBudgetStore()
 
@@ -39,7 +57,7 @@ const links = [
   { to: '/inkomsten', label: 'Inkomsten', icon: Wallet },
   { to: '/uitgaven', label: 'Kosten', icon: ReceiptText },
   { to: '/sparen', label: 'Sparen', icon: PiggyBank },
-  { to: '/instellingen', label: 'Instellingen', icon: Settings },
+  { to: '/groei', label: 'Groei', icon: Trophy },
 ]
 
 const initials = computed(() =>
@@ -48,6 +66,19 @@ const initials = computed(() =>
 </script>
 
 <style scoped lang="scss">
+.skip-link {
+  position: absolute;
+  top: -3rem;
+  left: 1rem;
+  z-index: 50;
+  padding: .5rem .8rem;
+  border-radius: .6rem;
+  background: var(--lavender);
+  font-weight: 700;
+
+  &:focus { top: .75rem; }
+}
+
 .site-header {
   position: sticky;
   top: 0;
@@ -79,15 +110,13 @@ const initials = computed(() =>
 
 .brand-icon { @include icon-tile(2.5rem); }
 
-.main-nav {
-  display: flex;
-  gap: .3rem;
-}
+.main-nav { display: flex; gap: .25rem; }
 
 .nav-link {
   display: flex;
   align-items: center;
   gap: .45rem;
+  min-height: 2.5rem;
   padding: .5rem .8rem;
   border-radius: $radius-small;
   color: var(--ink-soft);
@@ -103,6 +132,49 @@ const initials = computed(() =>
   }
 }
 
+.header-end { display: flex; align-items: center; gap: .6rem; }
+
+.level-chip {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  padding: .2rem .65rem .2rem .25rem;
+  border: 1px solid var(--mint-edge);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--mint) 45%, white);
+  box-shadow: 0 3px 0 var(--mint-edge);
+  transition: transform .18s ease;
+
+  &:hover { transform: translateY(-1px); }
+}
+
+.level-plant {
+  width: 2.1rem;
+  height: 2.1rem;
+  padding: .1rem;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.level-text {
+  display: grid;
+  line-height: 1.05;
+
+  strong { font-size: .84rem; }
+  small { color: var(--ink-soft); font-size: .68rem; font-weight: 700; }
+}
+
+.streak {
+  display: flex;
+  align-items: center;
+  gap: .1rem;
+  padding: .1rem .4rem;
+  border-radius: 999px;
+  background: var(--peach);
+  font-size: .75rem;
+  font-weight: 800;
+}
+
 .user-chip {
   display: flex;
   align-items: center;
@@ -111,7 +183,7 @@ const initials = computed(() =>
 }
 
 .user-avatar {
-  @include icon-tile(2.3rem);
+  @include icon-tile(2.4rem);
   border-radius: 50%;
   font-size: .8rem;
   font-weight: 800;
@@ -120,33 +192,53 @@ const initials = computed(() =>
 .page {
   max-width: 80rem;
   margin: auto;
-  padding: clamp(1rem, 3vw, 2.25rem) clamp(1rem, 4vw, 3rem) 6rem;
+  padding: clamp(1rem, 3vw, 2.25rem) clamp(1rem, 4vw, 3rem) 4rem;
+}
+
+@include compact {
+  .user-name { display: none; }
+  .nav-link { padding: .5rem .6rem; }
 }
 
 @include tablet {
-  .user-name { display: none; }
+  .level-text small, .brand-name { display: none; }
+  .nav-link { gap: .35rem; font-size: .92rem; }
 }
 
-@include mobile {
+@include narrow {
   // backdrop-filter zou de vaste menubalk onderaan aan de header vastpinnen.
   .site-header { backdrop-filter: none; background: var(--surface); }
+  .site-header-inner { min-height: 3.75rem; }
+  .brand-name { display: inline; }
+  .level-text small { display: block; }
 
   .main-nav {
     position: fixed;
-    inset: auto .6rem .6rem;
+    inset: auto .5rem calc(.5rem + env(safe-area-inset-bottom));
+    z-index: 30;
     justify-content: space-around;
-    padding: .4rem;
+    padding: .35rem;
     border: 1px solid var(--line);
-    border-radius: 1.1rem;
+    border-radius: 1.2rem;
     background: var(--surface);
-    box-shadow: 0 6px 20px rgb(75 74 92 / 12%);
+    box-shadow: 0 6px 24px rgb(75 74 92 / 14%);
   }
 
   .nav-link {
+    flex: 1;
     flex-direction: column;
+    justify-content: center;
     gap: .15rem;
-    padding: .4rem .5rem;
-    font-size: .68rem;
+    min-height: 3.2rem;
+    padding: .35rem .2rem;
+    font-size: .7rem;
   }
+
+  .page { padding-bottom: calc(6.5rem + env(safe-area-inset-bottom)); }
+}
+
+@include mobile {
+  .brand-icon { width: 2.2rem; height: 2.2rem; }
+  .streak { display: none; }
 }
 </style>

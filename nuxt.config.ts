@@ -12,7 +12,7 @@ export default defineNuxtConfig({
       title: 'Kuza – laat je budget groeien',
       htmlAttrs: { lang: 'nl-BE' },
       meta: [
-        { name: 'viewport', content: 'width=device-width, initial-scale=1' },
+        { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
         { name: 'description', content: 'Kuza helpt je je inkomsten, kosten en spaardoelen overzichtelijk te beheren.' },
         { name: 'theme-color', content: '#f7f5fa' },
       ],

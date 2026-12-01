@@ -44,5 +44,11 @@ h1 { font-size: clamp(1.9rem, 4vw, 2.8rem); }
 
 .intro { max-width: 46ch; margin-top: .4rem; color: var(--ink-soft); }
 
-.actions { display: flex; flex-wrap: wrap; gap: .6rem; }
+.actions { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem; }
+
+@include narrow {
+  .page-header { align-items: stretch; flex-direction: column; margin-bottom: 1.1rem; }
+  .actions { width: 100%; }
+  .actions > :deep(.btn) { flex: 1; }
+}
 </style>

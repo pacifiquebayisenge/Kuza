@@ -47,6 +47,12 @@ export function formatMonth(yearMonth: string): string {
   return `${monthNames[month - 1]} ${year}`
 }
 
+/** "2027-01" → "Januari 2027", voor het begin van een zin of een titel. */
+export function formatMonthTitle(yearMonth: string): string {
+  const text = formatMonth(yearMonth)
+  return text.charAt(0).toUpperCase() + text.slice(1)
+}
+
 /** Korte maandnaam voor grafieken: "jan", "feb", ... */
 export function shortMonth(index: number): string {
   return monthNames[((index % 12) + 12) % 12]!.slice(0, 3)

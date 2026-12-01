@@ -1,74 +1,91 @@
 <template>
   <div class="dashboard">
-    <PageHeader :eyebrow="today" :title="`Hallo ${store.profile.firstName} 👋`" intro="Zo ziet je maand eruit. Beweeg over de grafieken voor details.">
+    <PageHeader :eyebrow="todayLabel" :title="`Hallo ${store.profile.firstName} 👋`" intro="Zo ziet je maand eruit. Tik of beweeg over de grafieken voor details.">
       <template #actions>
-        <NuxtLink to="/uitgaven" class="btn tactile peach"><Plus :size="17" aria-hidden="true" /> Kost</NuxtLink>
-        <NuxtLink to="/sparen" class="btn tactile mint"><PiggyBank :size="17" aria-hidden="true" /> Sparen</NuxtLink>
+        <MonthSwitcher />
       </template>
     </PageHeader>
 
-    <section class="stat-grid" aria-label="Kerncijfers deze maand">
-      <StatCard label="Inkomen" :value="summary.income" tone="lavender" hint="per maand">
-        <template #icon><Wallet :size="20" /></template>
-      </StatCard>
-      <StatCard label="Kosten" :value="summary.expenses" tone="peach" :hint="`${formatPercent(costShare)} van je inkomen`">
-        <template #icon><ReceiptText :size="20" /></template>
-      </StatCard>
-      <StatCard label="Naar spaarpotten" :value="summary.savings" tone="mint" :hint="`spaarquote ${formatPercent(summary.savingsRate)}`">
-        <template #icon><PiggyBank :size="20" /></template>
-      </StatCard>
-      <StatCard label="Vrij te besteden" :value="summary.free" :tone="summary.free < 0 ? 'rose' : 'sky'" :hint="`± ${formatEuro(perDay)} per dag deze maand`">
-        <template #icon><Sparkles :size="20" /></template>
-      </StatCard>
-    </section>
+    <div v-if="!store.started" class="empty-state">
+      <MonthStart />
+      <GameLevelCard :progress="store.progress" compact />
+    </div>
 
-    <section class="dash-grid">
-      <article class="surface span-2">
-        <h2>Waar gaat je inkomen naartoe?</h2>
-        <ChartsCashflowBar :income="summary.income" :expenses="summary.expenses" :savings="summary.savings" />
-      </article>
+    <template v-else>
+      <MonthBanner />
 
-      <article class="surface donut-card">
-        <h2>Kosten per categorie</h2>
-        <ChartsDonutChart :segments="categorySegments" caption="Kosten per maand" aria-label="Kosten per categorie" />
-        <ul class="legend">
-          <li v-for="item in store.categories" :key="item.category">
-            <span class="dot" :style="{ background: categoryColors[item.category] }" />
-            {{ item.label }}
-            <span class="pct">{{ formatPercent(item.share) }}</span>
-          </li>
-        </ul>
-      </article>
+      <section class="stat-grid" aria-label="Kerncijfers van deze maand">
+        <StatCard label="Inkomen" :value="summary.income" tone="lavender" :hint="`${store.incomes.length} ${store.incomes.length === 1 ? 'bron' : 'bronnen'}`">
+          <template #icon><Wallet :size="20" /></template>
+        </StatCard>
+        <StatCard label="Kosten" :value="summary.expenses" tone="peach" :hint="`${formatPercent(costShare)} van je inkomen`">
+          <template #icon><ReceiptText :size="20" /></template>
+        </StatCard>
+        <StatCard label="Naar spaarpotten" :value="summary.savings" tone="mint" :hint="`al gestort: ${formatEuro(store.depositedThisMonth)}`">
+          <template #icon><PiggyBank :size="20" /></template>
+        </StatCard>
+        <StatCard label="Vrij te besteden" :value="summary.free" :tone="summary.free < 0 ? 'rose' : 'sky'" :hint="freeHint">
+          <template #icon><Sparkles :size="20" /></template>
+        </StatCard>
+      </section>
 
-      <article class="surface span-2">
-        <div class="card-head">
-          <h2>Je spaarpot het komende jaar</h2>
-          <p class="muted money">Nu {{ formatEuro(store.saved) }} · doel {{ formatEuro(store.target) }}</p>
-        </div>
-        <ChartsProjectionChart :values="store.projection" :target="store.target" />
-      </article>
+      <section class="dash-grid">
+        <GameCheckInCard class="area-checkin" />
 
-      <article class="surface">
-        <h2>50/30/20-check</h2>
-        <ChartsRuleChart :split="store.rule" />
-      </article>
+        <article class="surface area-cash">
+          <h2>Waar gaat je inkomen naartoe?</h2>
+          <ChartsCashflowBar :income="summary.income" :expenses="summary.expenses" :savings="summary.savings" />
+        </article>
 
-      <article class="surface">
-        <h2>Komende betalingen</h2>
-        <UpcomingPayments :payments="store.upcoming" />
-      </article>
+        <article class="surface area-history">
+          <h2>De laatste 6 maanden</h2>
+          <ChartsHistoryChart :points="store.history" :selected="store.selectedMonth" @select="store.selectMonth" />
+        </article>
 
-      <article class="surface">
-        <h2>Inzichten</h2>
-        <InsightList :insights="store.insights" />
-      </article>
-    </section>
+        <GameLevelCard class="area-level" :progress="store.progress" compact />
+
+        <article class="surface donut-card area-donut">
+          <h2>Kosten per categorie</h2>
+          <ChartsDonutChart :segments="categorySegments" caption="Kosten per maand" aria-label="Kosten per categorie" />
+          <ul class="legend">
+            <li v-for="item in store.categories" :key="item.category">
+              <span class="dot" :style="{ background: categoryColors[item.category] }" />
+              {{ item.label }}
+              <span class="pct">{{ formatPercent(item.share) }}</span>
+            </li>
+          </ul>
+        </article>
+
+        <article class="surface area-rule">
+          <h2>50/30/20-check</h2>
+          <ChartsRuleChart :split="store.rule" />
+        </article>
+
+        <article class="surface area-projection">
+          <div class="card-head">
+            <h2>Je spaarpot het komende jaar</h2>
+            <p class="muted money">Nu {{ formatEuro(store.saved) }} · doel {{ formatEuro(store.target) }}</p>
+          </div>
+          <ChartsProjectionChart :values="store.projection" :target="store.target" />
+        </article>
+
+        <article class="surface area-upcoming">
+          <h2>Komende betalingen</h2>
+          <UpcomingPayments :payments="store.upcoming" />
+        </article>
+
+        <article class="surface area-insights">
+          <h2>Inzichten</h2>
+          <InsightList :insights="store.insights" />
+        </article>
+      </section>
+    </template>
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import { PiggyBank, Plus, ReceiptText, Sparkles, Wallet } from '@lucide/vue'
+import { PiggyBank, ReceiptText, Sparkles, Wallet } from '@lucide/vue'
 import { useBudgetStore } from '~/stores/budget'
 import { categoryColors } from '~/utils/colors'
 import { formatEuro, formatPercent } from '~/utils/format'
@@ -79,9 +96,14 @@ useHead({ title: 'Overzicht' })
 const store = useBudgetStore()
 const summary = computed(() => store.summary)
 
-const today = new Intl.DateTimeFormat('nl-BE', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date())
+const todayLabel = new Intl.DateTimeFormat('nl-BE', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date())
 const costShare = computed(() => (summary.value.income > 0 ? (summary.value.expenses / summary.value.income) * 100 : 0))
-const perDay = computed(() => freePerDay(summary.value.free))
+
+const freeHint = computed(() => {
+  if (summary.value.free < 0) return 'tekort deze maand'
+  if (store.isCurrent) return `± ${formatEuro(freePerDay(summary.value.free))} per dag`
+  return `${formatPercent(summary.value.income > 0 ? (summary.value.free / summary.value.income) * 100 : 0)} van je inkomen`
+})
 
 const categorySegments = computed(() => store.categories.map(item => ({
   label: item.label,
@@ -91,28 +113,66 @@ const categorySegments = computed(() => store.categories.map(item => ({
 </script>
 
 <style scoped lang="scss">
+.empty-state {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(16rem, 1fr);
+  gap: $gap;
+  align-items: start;
+
+  @include tablet { grid-template-columns: minmax(0, 1fr); }
+}
+
 .stat-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: $gap;
   margin-bottom: $gap;
 
-  @include tablet { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  @include mobile { grid-template-columns: 1fr; }
+  @include compact { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @include mobile { gap: .6rem; }
 }
 
 .dash-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-areas:
+    "checkin cash cash"
+    "checkin history history"
+    "level donut rule"
+    "projection projection upcoming"
+    "insights insights insights";
   gap: $gap;
+  align-items: start;
 
-  @include tablet { grid-template-columns: 1fr; }
+  @include compact {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      "checkin level"
+      "checkin cash"
+      "history history"
+      "donut rule"
+      "projection projection"
+      "upcoming insights";
+  }
+
+  @include narrow {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "checkin" "cash" "level" "history" "donut" "rule" "projection" "upcoming" "insights";
+  }
 }
 
-.span-2 {
-  grid-column: span 2;
+.area-checkin { grid-area: checkin; }
+.area-cash { grid-area: cash; }
+.area-history { grid-area: history; }
+.area-level { grid-area: level; }
+.area-donut { grid-area: donut; }
+.area-rule { grid-area: rule; }
+.area-projection { grid-area: projection; }
+.area-upcoming { grid-area: upcoming; }
+.area-insights { grid-area: insights; }
 
-  @include tablet { grid-column: auto; }
+.area-insights :deep(.insights) {
+  grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr));
 }
 
 h2 { margin-bottom: 1rem; font-size: 1.1rem; }
@@ -129,9 +189,7 @@ h2 { margin-bottom: 1rem; font-size: 1.1rem; }
   p { font-size: .85rem; font-weight: 600; }
 }
 
-.donut-card { grid-row: span 2; display: grid; align-content: start; gap: 1rem; }
-
-@include tablet { .donut-card { grid-row: auto; } }
+.donut-card { display: grid; align-content: start; gap: 1rem; }
 
 .legend {
   display: grid;

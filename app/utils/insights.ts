@@ -1,4 +1,4 @@
-import type { BudgetState, Expense } from '../types/budget'
+import type { BudgetView, Expense } from '../types/budget'
 import { monthlyTotal, roundCents, ruleSplit, summarize, toMonthly } from './budget'
 import { goalStatus } from './goals'
 import { formatEuro, formatPercent } from './format'
@@ -13,7 +13,7 @@ export interface Insight {
 }
 
 /** Aanbevolen noodfonds: X maanden noodzakelijke kosten. */
-export function recommendedBuffer(state: BudgetState): number {
+export function recommendedBuffer(state: BudgetView): number {
   const needs = monthlyTotal(state.expenses.filter(e => e.essential))
   return roundCents(needs * state.profile.bufferMonths)
 }
@@ -30,7 +30,7 @@ export function freePerDay(free: number, today = new Date()): number {
 }
 
 /** Slimme opmerkingen over het budget, het belangrijkste eerst. */
-export function buildInsights(state: BudgetState, today = new Date()): Insight[] {
+export function buildInsights(state: BudgetView, today = new Date()): Insight[] {
   const list: Insight[] = []
   const summary = summarize(state.incomes, state.expenses, state.goals)
   const split = ruleSplit(state.incomes, state.expenses, state.goals)
@@ -105,6 +105,16 @@ export function buildInsights(state: BudgetState, today = new Date()): Insight[]
       tone: 'tip',
       title: 'Spaar wat meer',
       text: `Je houdt ${formatEuro(summary.free)} vrij over. Zet een deel ervan opzij voor een doel.`,
+    })
+  }
+
+  const pending = [...state.incomes, ...state.expenses].filter(item => item.pending).length
+  if (pending > 0) {
+    list.push({
+      id: 'te-bevestigen',
+      tone: 'let-op',
+      title: `Nog ${pending} ${pending === 1 ? 'bron' : 'bronnen'} te bevestigen`,
+      text: 'Kijk de bedragen van deze maand na en bevestig ze. Elke bevestigde maand levert XP op.',
     })
   }
 

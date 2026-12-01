@@ -46,4 +46,11 @@ withDefaults(defineProps<{
 }
 
 .hint { margin-top: .15rem; color: var(--ink-faint); font-size: .8rem; font-weight: 600; }
+
+@include mobile {
+  .stat-card { flex-direction: column; gap: .6rem; padding: .9rem; }
+  .icon { width: 2.1rem; height: 2.1rem; }
+  .value { font-size: 1.15rem; }
+  .hint { font-size: .74rem; }
+}
 </style>

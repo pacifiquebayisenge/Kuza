@@ -1,0 +1,61 @@
+<template>
+  <div v-if="store.isClosed" class="banner mint">
+    <Lock :size="18" aria-hidden="true" />
+    <p>{{ monthName }} is afgesloten. Heropen de maand om nog iets te wijzigen.</p>
+    <button type="button" class="btn tactile btn-sm subtle" @click="store.reopenMonth()">Heropenen</button>
+  </div>
+
+  <div v-else-if="store.confirmation.pending > 0" class="banner butter">
+    <ListChecks :size="18" aria-hidden="true" />
+    <div class="banner-text">
+      <p><strong>{{ store.confirmation.confirmed }} / {{ store.confirmation.total }} bevestigd.</strong> Klopt elk bedrag ook deze maand? Pas aan wat anders is.</p>
+      <div class="mini-track" aria-hidden="true">
+        <div :style="{ width: `${store.confirmation.percent}%` }" />
+      </div>
+    </div>
+    <button type="button" class="btn tactile btn-sm mint" @click="store.confirmAll()">
+      <CheckCheck :size="15" aria-hidden="true" /> Alles klopt
+    </button>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { computed } from 'vue'
+import { CheckCheck, ListChecks, Lock } from '@lucide/vue'
+import { useBudgetStore } from '~/stores/budget'
+import { formatMonthTitle } from '~/utils/format'
+
+const store = useBudgetStore()
+
+const monthName = computed(() => formatMonthTitle(store.selectedMonth))
+</script>
+
+<style scoped lang="scss">
+.banner {
+  display: flex;
+  align-items: center;
+  gap: .8rem;
+  margin-bottom: $gap;
+  padding: .8rem 1rem;
+  border: 1px solid var(--edge);
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--fill) 55%, white);
+
+  > p, .banner-text { flex: 1; font-size: .9rem; }
+
+  @include mobile {
+    flex-wrap: wrap;
+
+    .btn { width: 100%; }
+  }
+}
+
+.mini-track {
+  height: .45rem;
+  margin-top: .4rem;
+  border-radius: 999px;
+  background: #fff;
+
+  div { height: 100%; border-radius: inherit; background: var(--mint-edge); transition: width .4s ease; }
+}
+</style>

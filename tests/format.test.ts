@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { plain } from './helpers'
-import { NBSP, formatEuro, formatMonth, formatNumber, formatPercent, parseAmount, shortMonth } from '../app/utils/format'
+import { NBSP, formatEuro, formatMonth, formatMonthTitle, formatNumber, formatPercent, parseAmount, shortMonth } from '../app/utils/format'
 
 describe('formatNumber', () => {
   it('scheidt duizendtallen met een spatie en decimalen met een komma', () => {
@@ -73,6 +73,7 @@ describe('parseAmount', () => {
 describe('maanden', () => {
   it('schrijft een maand voluit', () => {
     expect(formatMonth('2027-07')).toBe('juli 2027')
+    expect(formatMonthTitle('2027-01')).toBe('Januari 2027')
   })
 
   it('geeft korte maandnamen, ook over de jaargrens', () => {
