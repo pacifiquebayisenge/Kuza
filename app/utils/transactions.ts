@@ -1,0 +1,103 @@
+import type { Expense, ExpenseCategory, MonthBudget, Transaction } from '../types/budget'
+import { categoryLabels, roundCents, toMonthly } from './budget'
+
+export function spentTotal(transactions: Transaction[]): number {
+  return roundCents(transactions.reduce((sum, t) => sum + t.amount, 0))
+}
+
+export type BudgetStatus = 'ok' | 'bijna' | 'over' | 'geen-budget'
+
+export interface CategoryBudget {
+  category: ExpenseCategory
+  label: string
+  /** Gepland voor deze maand (uit je kosten). */
+  budget: number
+  spent: number
+  remaining: number
+  /** 0–… procent van het budget dat op is. */
+  percent: number
+  status: BudgetStatus
+}
+
+function statusFor(budget: number, spent: number): BudgetStatus {
+  if (budget <= 0) return spent > 0 ? 'geen-budget' : 'ok'
+  if (spent > budget + 0.005) return 'over'
+  // Precies op (bv. een betaalde vaste kost) is geen waarschuwing waard.
+  if (Math.abs(budget - spent) < 0.01) return 'ok'
+  if (spent >= budget * 0.8) return 'bijna'
+  return 'ok'
+}
+
+/**
+ * Vergelijkt per categorie wat je plande met wat je echt uitgaf.
+ * Volgorde: eerst wat over budget is, daarna wat bijna op is.
+ */
+export function categoryBudgets(month: Pick<MonthBudget, 'expenses' | 'transactions'> | undefined): CategoryBudget[] {
+  if (!month) return []
+  const budgets = new Map<ExpenseCategory, number>()
+  for (const expense of month.expenses) {
+    budgets.set(expense.category, (budgets.get(expense.category) ?? 0) + toMonthly(expense.amount, expense.frequency))
+  }
+  const spent = new Map<ExpenseCategory, number>()
+  for (const t of month.transactions ?? []) {
+    spent.set(t.category, (spent.get(t.category) ?? 0) + t.amount)
+  }
+
+  const categories = new Set<ExpenseCategory>([...budgets.keys(), ...spent.keys()])
+  const order: BudgetStatus[] = ['over', 'geen-budget', 'bijna', 'ok']
+  return [...categories]
+    .map((category) => {
+      const budget = roundCents(budgets.get(category) ?? 0)
+      const used = roundCents(spent.get(category) ?? 0)
+      return {
+        category,
+        label: categoryLabels[category],
+        budget,
+        spent: used,
+        remaining: roundCents(budget - used),
+        percent: budget > 0 ? Math.round((used / budget) * 100) : used > 0 ? 100 : 0,
+        status: statusFor(budget, used),
+      }
+    })
+    .sort((a, b) => order.indexOf(a.status) - order.indexOf(b.status) || b.budget - a.budget)
+}
+
+/** Vaste kosten (met een betaaldag) en of ze deze maand al betaald zijn. */
+export function fixedPayments(month: MonthBudget | undefined): Array<{ expense: Expense, paid: boolean }> {
+  if (!month) return []
+  const paidIds = new Set((month.transactions ?? []).map(t => t.expenseId).filter(Boolean))
+  return month.expenses
+    .filter(e => e.dueDay && e.frequency === 'maandelijks')
+    .sort((a, b) => (a.dueDay ?? 0) - (b.dueDay ?? 0))
+    .map(expense => ({ expense, paid: paidIds.has(expense.id) }))
+}
+
+export interface DayGroup {
+  date: string
+  total: number
+  items: Transaction[]
+}
+
+/** Transacties per dag, nieuwste dag eerst. */
+export function groupByDay(transactions: Transaction[]): DayGroup[] {
+  const groups = new Map<string, Transaction[]>()
+  for (const t of transactions) groups.set(t.date, [...(groups.get(t.date) ?? []), t])
+  return [...groups.entries()]
+    .sort(([a], [b]) => b.localeCompare(a))
+    .map(([date, items]) => ({ date, total: spentTotal(items), items }))
+}
+
+const weekdays = ['zondag', 'maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag']
+const months = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december']
+
+/** "2026-12-04" → "vrijdag 4 december" */
+export function formatDay(date: string): string {
+  const [y, m, d] = date.split('-').map(Number)
+  const day = new Date(y!, m! - 1, d!)
+  return `${weekdays[day.getDay()]} ${d} ${months[m! - 1]}`
+}
+
+/** Vandaag als JJJJ-MM-DD (lokale tijd). */
+export function isoDay(date = new Date()): string {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+}

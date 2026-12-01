@@ -68,7 +68,7 @@ const ariaLabel = computed(() =>
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 1rem;
-  background: #f8f5fb;
+  background: var(--surface-soft);
 }
 
 .part {
@@ -100,7 +100,7 @@ li {
 .overspent {
   padding: .6rem .8rem;
   border-radius: .8rem;
-  color: #7d3440;
+  color: var(--danger-ink);
   background: var(--rose);
   font-weight: 700;
 }

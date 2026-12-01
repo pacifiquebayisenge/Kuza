@@ -106,8 +106,8 @@ const ariaLabel = computed(() => props.points
   outline: none;
   cursor: pointer;
 
-  &:hover, &:focus-visible { background: #f7f3fb; }
-  &.selected { background: #f4effa; box-shadow: inset 0 0 0 1px var(--lavender-edge); }
+  &:hover, &:focus-visible { background: var(--surface-soft); }
+  &.selected { background: var(--track); box-shadow: inset 0 0 0 1px var(--lavender-edge); }
   &.empty .month { opacity: .5; }
 }
 
@@ -140,7 +140,7 @@ const ariaLabel = computed(() => props.points
   padding: .55rem .7rem;
   border: 1px solid var(--lavender-edge);
   border-radius: .8rem;
-  background: #fff;
+  background: var(--surface);
   box-shadow: 0 3px 0 var(--lavender-edge);
   font-size: .76rem;
   transform: translateX(-50%);

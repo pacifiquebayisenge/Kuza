@@ -155,7 +155,7 @@ function remove(expense: Expense) {
   border: 1px solid var(--line);
   border-radius: 999px;
   color: var(--ink-soft);
-  background: #faf8fc;
+  background: var(--surface-soft);
   font-size: .82rem;
   font-weight: 700;
   cursor: pointer;

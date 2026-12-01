@@ -43,6 +43,8 @@
         <p v-if="importMessage" class="note" role="status">{{ importMessage }}</p>
       </section>
 
+      <ThemeCard />
+
       <PwaInstallCard />
 
       <section class="surface">
@@ -155,7 +157,7 @@ h2 {
 
 .small { font-size: .82rem; }
 
-.note { margin-top: .6rem; color: #4f8a6d; font-size: .86rem; font-weight: 700; }
+.note { margin-top: .6rem; color: var(--success-ink); font-size: .86rem; font-weight: 700; }
 
 .form-actions { align-items: center; }
 

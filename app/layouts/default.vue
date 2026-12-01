@@ -17,6 +17,7 @@
         </nav>
 
         <div class="header-end">
+          <ThemeToggle />
           <NuxtLink to="/groei" class="level-chip" :aria-label="`Level ${store.progress.level.level}: ${store.progress.level.name}, ${store.progress.xp} XP`">
             <span class="level-plant"><GamePlantAvatar :level="store.progress.level.level" :animated="false" /></span>
             <span class="level-text">
@@ -40,6 +41,7 @@
       <slot />
     </main>
 
+    <LogbookQuickAdd />
     <GameCelebrationToast />
     <PwaPrompts />
   </div>
@@ -47,7 +49,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import { Flame, LayoutDashboard, PiggyBank, ReceiptText, Sprout, Trophy, Wallet } from '@lucide/vue'
+import { Flame, LayoutDashboard, NotebookPen, PiggyBank, ReceiptText, Sprout, Trophy, Wallet } from '@lucide/vue'
 import { useBudgetStore } from '~/stores/budget'
 import { formatNumber } from '~/utils/format'
 
@@ -57,6 +59,7 @@ const links = [
   { to: '/', label: 'Overzicht', icon: LayoutDashboard },
   { to: '/inkomsten', label: 'Inkomsten', icon: Wallet },
   { to: '/uitgaven', label: 'Kosten', icon: ReceiptText },
+  { to: '/logboek', label: 'Logboek', icon: NotebookPen },
   { to: '/sparen', label: 'Sparen', icon: PiggyBank },
   { to: '/groei', label: 'Groei', icon: Trophy },
 ]
@@ -85,7 +88,7 @@ const initials = computed(() =>
   top: 0;
   z-index: 20;
   border-bottom: 1px solid var(--line);
-  background: rgb(255 253 253 / 92%);
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
   backdrop-filter: blur(8px);
 }
 
@@ -124,7 +127,7 @@ const initials = computed(() =>
   font-weight: 700;
   transition: background .18s ease, color .18s ease;
 
-  &:hover { background: #f4effa; color: var(--ink); }
+  &:hover { background: var(--track); color: var(--ink); }
 
   &.router-link-exact-active {
     color: var(--ink);
@@ -142,7 +145,7 @@ const initials = computed(() =>
   padding: .2rem .65rem .2rem .25rem;
   border: 1px solid var(--mint-edge);
   border-radius: 999px;
-  background: color-mix(in srgb, var(--mint) 45%, white);
+  background: color-mix(in srgb, var(--mint) 45%, var(--surface));
   box-shadow: 0 3px 0 var(--mint-edge);
   transition: transform .18s ease;
 
@@ -154,7 +157,7 @@ const initials = computed(() =>
   height: 2.1rem;
   padding: .1rem;
   border-radius: 50%;
-  background: #fff;
+  background: var(--surface);
 }
 
 .level-text {
@@ -196,9 +199,18 @@ const initials = computed(() =>
   padding: clamp(1rem, 3vw, 2.25rem) clamp(1rem, 4vw, 3rem) 4rem;
 }
 
-@include compact {
+// Volledige naam alleen als er echt plaats is.
+@media (max-width: 1320px) {
   .user-name { display: none; }
-  .nav-link { padding: .5rem .6rem; }
+}
+
+.level-text small, .user-name { white-space: nowrap; }
+
+@include compact {
+  .user-name, .brand-name, .level-text small { display: none; }
+  .site-header-inner { gap: .6rem; }
+  .main-nav { gap: .1rem; }
+  .nav-link { gap: .35rem; padding: .45rem .55rem; font-size: .92rem; }
 }
 
 @include tablet {
@@ -222,7 +234,7 @@ const initials = computed(() =>
     border: 1px solid var(--line);
     border-radius: 1.2rem;
     background: var(--surface);
-    box-shadow: 0 6px 24px rgb(75 74 92 / 14%);
+    box-shadow: 0 6px 24px var(--shadow);
   }
 
   .nav-link {
@@ -231,8 +243,8 @@ const initials = computed(() =>
     justify-content: center;
     gap: .15rem;
     min-height: 3.2rem;
-    padding: .35rem .2rem;
-    font-size: .7rem;
+    padding: .35rem .1rem;
+    font-size: .64rem;
   }
 
   .page { padding-bottom: calc(6.5rem + env(safe-area-inset-bottom)); }

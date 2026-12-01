@@ -35,6 +35,7 @@ export function migrateLegacy(legacy: BudgetView, today = new Date()): BudgetSta
     months: { [month]: { month, incomes: legacy.incomes, expenses: legacy.expenses } },
     goals: legacy.goals,
     deposits: [],
+    loans: [],
     game: { celebrated: [] },
   }
 }
@@ -42,7 +43,13 @@ export function migrateLegacy(legacy: BudgetView, today = new Date()): BudgetSta
 export function parseBudget(json: string, today = new Date()): BudgetState | null {
   try {
     const data: unknown = JSON.parse(json)
-    if (isBudgetState(data)) return { ...data, game: isObject(data.game) ? data.game : { celebrated: [] } }
+    if (isBudgetState(data)) {
+      return {
+        ...data,
+        loans: Array.isArray(data.loans) ? data.loans : [],
+        game: isObject(data.game) ? data.game : { celebrated: [] },
+      }
+    }
     if (isLegacyState(data)) return migrateLegacy(data, today)
     return null
   }

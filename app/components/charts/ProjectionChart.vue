@@ -133,7 +133,7 @@ const ariaLabel = computed(() => {
 svg { display: block; width: 100%; height: auto; overflow: visible; }
 
 .gridlines {
-  line { stroke: #efe9f4; stroke-dasharray: 3 4; }
+  line { stroke: var(--track); stroke-dasharray: 3 4; }
   text { fill: var(--ink-faint); font-size: 11px; font-weight: 600; }
 }
 
@@ -150,7 +150,7 @@ svg { display: block; width: 100%; height: auto; overflow: visible; }
 }
 
 .dot {
-  fill: #fff;
+  fill: var(--surface);
   stroke: #6fbf98;
   stroke-width: 2.5;
   pointer-events: none;
@@ -171,7 +171,7 @@ svg { display: block; width: 100%; height: auto; overflow: visible; }
   padding: .35rem .6rem;
   border: 1px solid var(--mint-edge);
   border-radius: .7rem;
-  background: #fff;
+  background: var(--surface);
   box-shadow: 0 3px 0 var(--mint-edge);
   font-size: .78rem;
   transform: translateX(-50%);

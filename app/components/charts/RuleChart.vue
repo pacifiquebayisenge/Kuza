@@ -50,7 +50,7 @@ const rows = computed(() => [
   position: relative;
   height: .9rem;
   border-radius: 999px;
-  background: #f3eef8;
+  background: var(--track);
 }
 
 .fill {
@@ -74,7 +74,7 @@ const rows = computed(() => [
   font-size: .78rem;
   font-weight: 600;
 
-  &.ok::before { content: '✓ '; color: #5b9f7e; }
-  &.off::before { content: '! '; color: #c07a63; }
+  &.ok::before { content: '✓ '; color: var(--success-ink); }
+  &.off::before { content: '! '; color: var(--warning-ink); }
 }
 </style>

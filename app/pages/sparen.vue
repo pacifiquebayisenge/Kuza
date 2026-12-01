@@ -2,6 +2,9 @@
   <div>
     <PageHeader title="Sparen" intro="Spaar voor meerdere doelen tegelijk. Kuza berekent hoeveel er elke maand naartoe moet.">
       <template #actions>
+        <NuxtLink to="/leningen" class="btn tactile subtle">
+          <Landmark :size="17" aria-hidden="true" /> Leningen
+        </NuxtLink>
         <button type="button" class="btn tactile mint" @click="openNew">
           <Plus :size="17" aria-hidden="true" /> Spaardoel toevoegen
         </button>
@@ -42,6 +45,8 @@
       <ChartsProjectionChart :values="store.projection" :target="store.target" />
     </section>
 
+    <SavingsSimulator class="simulator-block" />
+
     <section class="goals">
       <GoalCard
         v-for="goal in store.goals"
@@ -69,7 +74,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { PiggyBank, Plus } from '@lucide/vue'
+import { Landmark, PiggyBank, Plus } from '@lucide/vue'
 import { useBudgetStore } from '~/stores/budget'
 import type { SavingsGoal } from '~/types/budget'
 import { roundCents } from '~/utils/budget'
@@ -127,7 +132,7 @@ function remove(goal: SavingsGoal) {
   display: grid;
   gap: 1.1rem;
   margin-bottom: $gap;
-  background: radial-gradient(ellipse at 95% 0%, #fff0d7, transparent 50%), linear-gradient(125deg, #fbfffd, #e8f8ef);
+  background: radial-gradient(ellipse at 95% 0%, var(--glow-peach), transparent 50%), linear-gradient(125deg, var(--surface), var(--glow-mint));
 }
 
 .pot-figures {
@@ -163,7 +168,7 @@ function remove(goal: SavingsGoal) {
   height: 1rem;
   padding: 3px;
   border-radius: 999px;
-  background: #ffffffb0;
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
 
   span { min-width: 4px; border-radius: 999px; }
 }
@@ -182,6 +187,8 @@ function remove(goal: SavingsGoal) {
   h2 { margin-bottom: .6rem; font-size: 1.1rem; }
 }
 
+.simulator-block { margin-bottom: $gap; }
+
 .goals {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr));
@@ -197,7 +204,7 @@ function remove(goal: SavingsGoal) {
   border: 2px dashed var(--lavender-edge);
   border-radius: $radius-card;
   color: var(--ink-soft);
-  background: #fbf8fe;
+  background: var(--surface-soft);
   font-weight: 750;
   cursor: pointer;
   transition: background .18s ease, transform .18s ease;

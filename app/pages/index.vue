@@ -38,11 +38,23 @@
         </article>
 
         <article class="surface area-history">
-          <h2>De laatste 6 maanden</h2>
+          <div class="card-head">
+            <h2>De laatste 6 maanden</h2>
+            <NuxtLink to="/jaaroverzicht" class="link">Jaaroverzicht →</NuxtLink>
+          </div>
           <ChartsHistoryChart :points="store.history" :selected="store.selectedMonth" @select="store.selectMonth" />
         </article>
 
         <GameLevelCard class="area-level" :progress="store.progress" compact />
+
+        <article class="surface area-budget">
+          <div class="card-head">
+            <h2>Budget per categorie</h2>
+            <NuxtLink to="/logboek" class="link">Logboek →</NuxtLink>
+          </div>
+          <p class="muted small money">{{ formatEuro(store.spent) }} van {{ formatEuro(summary.expenses) }} uitgegeven</p>
+          <LogbookCategoryBudgets :items="store.budgets" :limit="5" />
+        </article>
 
         <article class="surface donut-card area-donut">
           <h2>Kosten per categorie</h2>
@@ -138,9 +150,9 @@ const categorySegments = computed(() => store.categories.map(item => ({
   grid-template-areas:
     "checkin cash cash"
     "checkin history history"
-    "level donut rule"
-    "projection projection upcoming"
-    "insights insights insights";
+    "level budget donut"
+    "rule projection projection"
+    "upcoming insights insights";
   gap: $gap;
   align-items: start;
 
@@ -150,14 +162,15 @@ const categorySegments = computed(() => store.categories.map(item => ({
       "checkin level"
       "checkin cash"
       "history history"
-      "donut rule"
+      "budget donut"
+      "rule upcoming"
       "projection projection"
-      "upcoming insights";
+      "insights insights";
   }
 
   @include narrow {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "checkin" "cash" "level" "history" "donut" "rule" "projection" "upcoming" "insights";
+    grid-template-areas: "checkin" "budget" "cash" "level" "history" "donut" "rule" "projection" "upcoming" "insights";
   }
 }
 
@@ -165,6 +178,7 @@ const categorySegments = computed(() => store.categories.map(item => ({
 .area-cash { grid-area: cash; }
 .area-history { grid-area: history; }
 .area-level { grid-area: level; }
+.area-budget { grid-area: budget; }
 .area-donut { grid-area: donut; }
 .area-rule { grid-area: rule; }
 .area-projection { grid-area: projection; }
@@ -188,6 +202,13 @@ h2 { margin-bottom: 1rem; font-size: 1.1rem; }
   h2 { margin: 0; }
   p { font-size: .85rem; font-weight: 600; }
 }
+
+.card-head + .small { margin-bottom: .9rem; }
+
+.small { font-size: .82rem; }
+
+.link { color: var(--ink-soft); font-size: .84rem; font-weight: 700; white-space: nowrap; }
+.link:hover { color: var(--ink); text-decoration: underline; }
 
 .donut-card { display: grid; align-content: start; gap: 1rem; }
 

@@ -58,7 +58,7 @@ const nextName = computed(() => levels[props.progress.level.level]?.name ?? '')
   display: flex;
   align-items: center;
   gap: 1.25rem;
-  background: radial-gradient(ellipse at 0% 100%, #e8f8ef, transparent 60%), linear-gradient(135deg, #fffdfd, #f6f0fd);
+  background: radial-gradient(ellipse at 0% 100%, var(--glow-mint), transparent 60%), linear-gradient(135deg, var(--surface), var(--glow-lavender));
 }
 
 .plant-wrap {
@@ -66,7 +66,7 @@ const nextName = computed(() => levels[props.progress.level.level]?.name ?? '')
   width: 8.5rem;
   padding: .4rem;
   border-radius: 1.1rem;
-  background: #ffffffb3;
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
 }
 
 .compact .plant-wrap { width: 6.5rem; }
@@ -82,7 +82,7 @@ h2 { font-size: 1.45rem; line-height: 1.1; }
   padding: 2px;
   border: 1px solid var(--lavender-edge);
   border-radius: 999px;
-  background: #fff;
+  background: var(--surface);
 }
 
 .xp-fill {

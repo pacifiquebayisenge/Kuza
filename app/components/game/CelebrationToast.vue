@@ -85,8 +85,8 @@ onBeforeUnmount(() => clearTimeout(timer))
   padding: .9rem;
   border: 1px solid var(--lavender-edge);
   border-radius: 1.1rem;
-  background: #fff;
-  box-shadow: 0 5px 0 var(--lavender-edge), 0 18px 40px rgb(75 74 92 / 16%);
+  background: var(--surface);
+  box-shadow: 0 5px 0 var(--lavender-edge), 0 18px 40px var(--shadow);
 }
 
 .toast-icon { @include icon-tile(2.6rem); }

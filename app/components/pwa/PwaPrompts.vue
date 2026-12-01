@@ -79,8 +79,8 @@ const visible = computed(() =>
   padding: .9rem;
   border: 1px solid var(--edge);
   border-radius: 1.1rem;
-  background: #fff;
-  box-shadow: 0 5px 0 var(--edge), 0 18px 40px rgb(75 74 92 / 16%);
+  background: var(--surface);
+  box-shadow: 0 5px 0 var(--edge), 0 18px 40px var(--shadow);
   animation: rise .3s ease;
 }
 

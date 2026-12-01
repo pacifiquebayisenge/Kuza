@@ -1,6 +1,6 @@
 @import "tailwindcss";
 @plugin "daisyui" {
-  themes: kuza --default;
+  themes: kuza --default, kuza-dark;
 }
 
 @plugin "daisyui/theme" {
@@ -37,14 +37,59 @@
   --noise: 0;
 }
 
+@plugin "daisyui/theme" {
+  name: "kuza-dark";
+  color-scheme: dark;
+  --color-base-100: #232130;
+  --color-base-200: #1b1926;
+  --color-base-300: #302d40;
+  --color-base-content: #e7e4ef;
+  --color-primary: #3a3352;
+  --color-primary-content: #e7e4ef;
+  --color-secondary: #26423a;
+  --color-secondary-content: #d9f3e6;
+  --color-accent: #4a3229;
+  --color-accent-content: #ffe1d5;
+  --color-neutral: #b9b5c8;
+  --color-neutral-content: #1b1926;
+  --color-info: #243a52;
+  --color-info-content: #d6e8fb;
+  --color-success: #4e8a71;
+  --color-success-content: #e7f8ef;
+  --color-warning: #463d22;
+  --color-warning-content: #fbefc8;
+  --color-error: #4a2a30;
+  --color-error-content: #fcd9dc;
+  --radius-box: 1.25rem;
+  --radius-field: .8rem;
+  --radius-selector: .8rem;
+  --size-selector: .25rem;
+  --size-field: .25rem;
+  --border: 1px;
+  --depth: 1;
+  --noise: 0;
+}
+
 :root {
   /* Geen zwart: alle tekst gebruikt een zacht donkergrijs. */
   --ink: #4b4a5c;
   --ink-soft: #6f6d80;
   --ink-faint: #9896a8;
   --line: #e8e1ef;
+  --line-strong: #ded3e9;
   --surface: #ffffff;
+  --surface-soft: #faf8fc;
+  --track: #f1ecf6;
   --page: #f7f5fa;
+  --danger-ink: #a44a58;
+  --warning-ink: #b0694f;
+  --success-ink: #4f8a6d;
+  --stripe-a: #fffbee;
+  --stripe-b: #fff8e3;
+  --glow-mint: #e8f8ef;
+  --glow-peach: #fff0d7;
+  --glow-lavender: #f6f0fd;
+  --shadow: rgb(75 74 92 / 14%);
 
   --lavender: #e5d8fa;
   --lavender-edge: #bca8df;
@@ -64,7 +109,46 @@
   font-family: "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif;
 }
 
-body { min-height: 100vh; color: var(--ink); }
+/* Donkere modus: dezelfde pastels, maar als gedempte tinten op een diepe paarsgrijze basis. */
+[data-theme="kuza-dark"] {
+  --ink: #e7e4ef;
+  --ink-soft: #b9b5c8;
+  --ink-faint: #8d8aa0;
+  --line: #353247;
+  --line-strong: #45405a;
+  --surface: #232130;
+  --surface-soft: #2a2738;
+  --track: #302d40;
+  --page: #1a1825;
+  --danger-ink: #f3b0b8;
+  --warning-ink: #f2c9a0;
+  --success-ink: #9fdcbf;
+  --stripe-a: #2f2b26;
+  --stripe-b: #2a2722;
+  --glow-mint: #22352f;
+  --glow-peach: #3a2c24;
+  --glow-lavender: #2c2740;
+  --shadow: rgb(0 0 0 / 35%);
+
+  --lavender: #3a3352;
+  --lavender-edge: #6b5a96;
+  --mint: #26423a;
+  --mint-edge: #4e8a71;
+  --peach: #4a3229;
+  --peach-edge: #9a6a58;
+  --butter: #463d22;
+  --butter-edge: #94803f;
+  --sky: #243a52;
+  --sky-edge: #4f77a0;
+  --rose: #4a2a30;
+  --rose-edge: #995a65;
+
+  color-scheme: dark;
+}
+
+[data-theme="kuza-dark"] .subtle { --fill: #2f2c3d; --edge: #4a4560; }
+
+body { min-height: 100vh; color: var(--ink); background: var(--page); }
 h1, h2, h3, h4 { color: var(--ink); }
 h1 { font-weight: 800; letter-spacing: -.045em; line-height: 1.1; }
 h2 { font-weight: 750; letter-spacing: -.02em; }
@@ -107,8 +191,8 @@ button { touch-action: manipulation; }
 .field.input, .field.select {
   width: 100%;
   color: var(--ink);
-  background: #fbf9fd;
-  border-color: #ded3e9;
+  background: var(--surface-soft);
+  border-color: var(--line-strong);
   border-radius: .8rem;
 }
 

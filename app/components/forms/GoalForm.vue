@@ -102,7 +102,7 @@ fieldset { border: 0; padding: 0; margin: 0; }
   display: block;
   width: 2rem;
   height: 2rem;
-  border: 2px solid #fff;
+  border: 2px solid var(--surface);
   border-radius: .7rem;
   box-shadow: 0 0 0 1px var(--line);
   cursor: pointer;
@@ -116,7 +116,7 @@ fieldset { border: 0; padding: 0; margin: 0; }
 .hint {
   padding: .55rem .75rem;
   border-radius: .7rem;
-  background: #f4effa;
+  background: var(--track);
   color: var(--ink-soft);
   font-size: .86rem;
   font-weight: 600;

@@ -43,7 +43,7 @@ li {
 .track {
   height: 1.1rem;
   border-radius: .5rem;
-  background: #f5f1f9;
+  background: var(--track);
 
   @include mobile { grid-column: 1 / -1; grid-row: 2; }
 }

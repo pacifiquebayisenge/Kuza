@@ -1,6 +1,7 @@
 import type { BudgetState, MonthBudget, MonthKey } from '../types/budget'
 import { monthlySavings, monthlyTotal, roundCents } from './budget'
 import { shiftMonth } from './months'
+import { categoryBudgets } from './transactions'
 
 /* ---------- Maandquests ---------- */
 
@@ -81,6 +82,7 @@ export function streak(state: BudgetState, today: MonthKey): Streak {
 export type BadgeId =
   | 'eerste-maand' | 'eerste-storting' | 'drie-doelen' | 'buffer-half' | 'buffer-vol'
   | 'doel-bereikt' | 'reeks-3' | 'reeks-6' | 'spaarquote-20' | 'zuinig' | 'perfecte-maand'
+  | 'boekhouder' | 'binnen-de-lijntjes'
 
 export interface BadgeDefinition {
   id: BadgeId
@@ -102,6 +104,8 @@ export const badgeDefinitions: BadgeDefinition[] = [
   { id: 'spaarquote-20', title: 'Twintig procent', description: 'Spaar in een maand 20 % van je inkomen', xp: 100, pastel: 'mint' },
   { id: 'zuinig', title: 'Zuinig', description: 'Sluit een maand af met wensen onder 5 % van je inkomen', xp: 60, pastel: 'sky' },
   { id: 'perfecte-maand', title: 'Perfecte maand', description: 'Voltooi alle maandquests', xp: 80, pastel: 'lavender' },
+  { id: 'boekhouder', title: 'Boekhouder', description: 'Log 25 echte uitgaven in je logboek', xp: 60, pastel: 'butter' },
+  { id: 'binnen-de-lijntjes', title: 'Binnen de lijntjes', description: 'Sluit een gelogde maand af zonder één categorie over budget', xp: 100, pastel: 'mint' },
 ]
 
 export function earnedBadges(state: BudgetState, today: MonthKey): BadgeId[] {
@@ -119,8 +123,13 @@ export function earnedBadges(state: BudgetState, today: MonthKey): BadgeId[] {
   if (best >= 3) earned.add('reeks-3')
   if (best >= 6) earned.add('reeks-6')
 
+  if (months.reduce((sum, m) => sum + (m.transactions?.length ?? 0), 0) >= 25) earned.add('boekhouder')
+
   for (const month of months) {
     if (!month.closedAt) continue
+    if ((month.transactions?.length ?? 0) > 0 && categoryBudgets(month).every(c => c.status !== 'over' && c.status !== 'geen-budget')) {
+      earned.add('binnen-de-lijntjes')
+    }
     const income = monthlyTotal(month.incomes)
     if (income <= 0) continue
     if (depositedIn(state, month.month) >= income * 0.2) earned.add('spaarquote-20')

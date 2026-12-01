@@ -115,6 +115,54 @@ describe('budget store', () => {
     expect(store.toCelebrate).toEqual([])
   })
 
+  it('logt uitgaven en toont wat er per categorie overblijft', () => {
+    const store = useBudgetStore()
+    const before = store.budgets.find(b => b.category === 'boodschappen')!
+    store.addTransaction({ date: '2026-12-10', amount: 42.3, description: 'Aldi', category: 'boodschappen' })
+    const after = store.budgets.find(b => b.category === 'boodschappen')!
+    expect(after.spent).toBe(Math.round((before.spent + 42.3) * 100) / 100)
+    expect(store.spent).toBeGreaterThan(0)
+
+    const added = store.transactions.at(-1)!
+    store.updateTransaction(added.id, { amount: 50 })
+    expect(store.transactions.at(-1)!.amount).toBe(50)
+    store.removeTransaction(added.id)
+    expect(store.transactions.some(t => t.id === added.id)).toBe(false)
+  })
+
+  it('duidt vaste kosten aan als betaald en weer niet', () => {
+    const store = useBudgetStore()
+    const internet = store.payments.find(p => p.expense.name === 'Internet & telefoon')!
+    expect(internet.paid).toBe(false)
+
+    store.markPaid(internet.expense.id)
+    store.markPaid(internet.expense.id)
+    expect(store.transactions.filter(t => t.expenseId === internet.expense.id)).toHaveLength(1)
+    expect(store.payments.find(p => p.expense.id === internet.expense.id)!.paid).toBe(true)
+
+    store.unmarkPaid(internet.expense.id)
+    expect(store.payments.find(p => p.expense.id === internet.expense.id)!.paid).toBe(false)
+  })
+
+  it('logt niets in een afgesloten maand', () => {
+    const store = useBudgetStore()
+    store.selectMonth('2026-11')
+    const count = store.transactions.length
+    store.addTransaction({ date: '2026-11-20', amount: 10, description: 'Koffie', category: 'vrije-tijd' })
+    expect(store.transactions).toHaveLength(count)
+  })
+
+  it('beheert leningen', () => {
+    const store = useBudgetStore()
+    expect(store.loans).toHaveLength(1)
+    store.addLoan({ name: 'Autolening', balance: 8000, annualRate: 4.5, monthlyPayment: 250, mortgage: false, color: 'sky' })
+    expect(store.loans).toHaveLength(2)
+    store.updateLoan(store.loans[1]!.id, { balance: 7750 })
+    expect(store.loans[1]!.balance).toBe(7750)
+    store.removeLoan(store.loans[1]!.id)
+    expect(store.loans).toHaveLength(1)
+  })
+
   it('houdt maar één noodfonds', () => {
     const store = useBudgetStore()
     store.addGoal({ name: 'Nieuwe buffer', target: 3000, saved: 0, monthly: 50, color: 'sky', emergency: true })
@@ -132,6 +180,7 @@ describe('budget store', () => {
     store.clearAll()
     expect(store.started).toBe(false)
     expect(store.goals).toHaveLength(0)
+    expect(store.loans).toHaveLength(0)
     expect(store.progress.xp).toBe(0)
     expect(store.fullName).toBe('Elise Vandenbroucke')
 

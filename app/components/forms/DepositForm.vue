@@ -49,7 +49,7 @@ function submit() {
 <style scoped lang="scss">
 @use "~/assets/scss/form";
 
-.mode .btn { flex: 1; color: var(--ink); background: #faf8fc; border-color: var(--line); }
+.mode .btn { flex: 1; color: var(--ink); background: var(--surface-soft); border-color: var(--line); }
 .mint-on { background: var(--mint) !important; }
 .peach-on { background: var(--peach) !important; }
 

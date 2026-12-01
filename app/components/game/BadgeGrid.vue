@@ -14,7 +14,7 @@
 <script setup lang="ts">
 import type { Component } from 'vue'
 import {
-  CalendarCheck, Crown, Flame, Footprints, Gem, HandCoins, Leaf, Shield, ShieldCheck, Sparkles, Target,
+  CalendarCheck, Crown, Flame, Footprints, Gem, HandCoins, Leaf, NotebookPen, Ruler, Shield, ShieldCheck, Sparkles, Target,
 } from '@lucide/vue'
 import { badgeDefinitions, type BadgeId } from '~/utils/game'
 
@@ -32,6 +32,8 @@ const icons: Record<BadgeId, Component> = {
   'spaarquote-20': Gem,
   'zuinig': Leaf,
   'perfecte-maand': CalendarCheck,
+  'boekhouder': NotebookPen,
+  'binnen-de-lijntjes': Ruler,
 }
 </script>
 
@@ -52,7 +54,7 @@ const icons: Record<BadgeId, Component> = {
   padding: 1rem .75rem;
   border: 1px solid var(--edge);
   border-radius: 1.1rem;
-  background: color-mix(in srgb, var(--fill) 35%, white);
+  background: color-mix(in srgb, var(--fill) 35%, var(--surface));
   text-align: center;
   transition: transform .18s ease;
 
@@ -60,10 +62,10 @@ const icons: Record<BadgeId, Component> = {
 
   &.locked {
     border-style: dashed;
-    border-color: #ddd5e6;
-    background: #faf8fc;
+    border-color: var(--line-strong);
+    background: var(--surface-soft);
 
-    .medal { color: var(--ink-faint); background: #f1ecf6; box-shadow: 0 3px 0 #ddd5e6; filter: grayscale(1); }
+    .medal { color: var(--ink-faint); background: var(--track); box-shadow: 0 3px 0 var(--line-strong); filter: grayscale(1); }
     .badge-title { color: var(--ink-soft); }
   }
 }
@@ -82,7 +84,7 @@ const icons: Record<BadgeId, Component> = {
   margin-top: .2rem;
   padding: .1rem .5rem;
   border-radius: 999px;
-  background: #fff;
+  background: var(--surface);
   font-size: .7rem;
   font-weight: 800;
 }

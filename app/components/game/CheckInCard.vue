@@ -87,12 +87,12 @@ li {
   padding: .55rem .65rem;
   border: 1px solid var(--line);
   border-radius: .9rem;
-  background: #fcfbfe;
+  background: var(--surface-soft);
   transition: background .2s ease, border-color .2s ease;
 
   &.done {
     border-color: var(--mint-edge);
-    background: color-mix(in srgb, var(--mint) 40%, white);
+    background: color-mix(in srgb, var(--mint) 40%, var(--surface));
 
     .quest-title { text-decoration: line-through; text-decoration-color: var(--mint-edge); }
   }
@@ -105,7 +105,7 @@ li {
   height: 1.6rem;
   border: 2px solid var(--lavender-edge);
   border-radius: .5rem;
-  background: #fff;
+  background: var(--surface);
 
   .done & { border-color: var(--mint-edge); background: var(--mint); }
 }

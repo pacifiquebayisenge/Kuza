@@ -51,7 +51,9 @@ describe('reeksen', () => {
 
 describe('badges', () => {
   it('kent de badges toe die de demo verdiende', () => {
-    expect(earnedBadges(demo(), THIS_MONTH)).toEqual(['eerste-maand', 'eerste-storting', 'drie-doelen', 'reeks-3', 'zuinig', 'perfecte-maand'])
+    expect(earnedBadges(demo(), THIS_MONTH)).toEqual([
+      'eerste-maand', 'eerste-storting', 'drie-doelen', 'reeks-3', 'zuinig', 'perfecte-maand', 'boekhouder', 'binnen-de-lijntjes',
+    ])
   })
 
   it('geeft het noodfonds-badge vanaf de helft', () => {
@@ -65,6 +67,14 @@ describe('badges', () => {
     const state = demo()
     state.goals[2]!.saved = 1200
     expect(earnedBadges(state, THIS_MONTH)).toContain('doel-bereikt')
+  })
+
+  it('geeft "binnen de lijntjes" niet als een gelogde maand over budget ging', () => {
+    const state = demo()
+    for (const key of ['2026-08', '2026-11']) {
+      state.months[key]!.transactions!.push({ id: `x-${key}`, date: `${key}-20`, amount: 500, description: 'Te veel', category: 'boodschappen' })
+    }
+    expect(earnedBadges(state, THIS_MONTH)).not.toContain('binnen-de-lijntjes')
   })
 
   it('heeft niets in een leeg budget', () => {
@@ -86,8 +96,8 @@ describe('levels', () => {
 describe('gameProgress', () => {
   it('leidt XP af uit quests en badges', () => {
     const progress = gameProgress(demo(), THIS_MONTH)
-    // quests: juli 70 + aug–nov 4 × 150 + december 50 = 720; badges: 360
-    expect(progress.xp).toBe(1080)
+    // quests: juli 70 + aug–nov 4 × 150 + december 50 = 720; badges: 360 + boekhouder 60 + binnen de lijntjes 100
+    expect(progress.xp).toBe(1240)
     expect(progress.level.name).toBe('Boompje')
   })
 

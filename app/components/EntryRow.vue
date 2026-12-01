@@ -65,14 +65,14 @@ const emit = defineEmits<{
   align-items: center;
   gap: .85rem;
   padding: .8rem .5rem;
-  border-bottom: 1px solid #f1ecf6;
+  border-bottom: 1px solid var(--track);
   border-radius: .8rem;
   transition: background .2s ease;
 
   &:last-child { border-bottom: 0; }
 
   &.pending {
-    background: repeating-linear-gradient(135deg, #fffbee, #fffbee 10px, #fff8e3 10px, #fff8e3 20px);
+    background: repeating-linear-gradient(135deg, var(--stripe-a), var(--stripe-a) 10px, var(--stripe-b) 10px, var(--stripe-b) 20px);
 
     .main { color: var(--ink-soft); }
   }

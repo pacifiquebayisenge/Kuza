@@ -1,4 +1,5 @@
 import tailwindcss from '@tailwindcss/vite'
+import { earlyThemeScript } from './app/utils/theme'
 
 const description = 'Kuza helpt je je inkomsten, kosten en spaardoelen overzichtelijk te beheren.'
 
@@ -23,6 +24,7 @@ export default defineNuxtConfig({
         { name: 'apple-mobile-web-app-title', content: 'Kuza' },
         { name: 'apple-mobile-web-app-status-bar-style', content: 'default' },
       ],
+      script: [{ innerHTML: earlyThemeScript, tagPosition: 'head' }],
       link: [
         { rel: 'icon', href: '/favicon.ico', sizes: '48x48' },
         { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg', sizes: 'any' },

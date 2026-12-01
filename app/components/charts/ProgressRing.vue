@@ -48,7 +48,7 @@ const clamped = computed(() => Math.min(100, Math.max(0, Math.round(props.value)
 
 svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 
-.track { fill: none; stroke: #f1ecf6; }
+.track { fill: none; stroke: var(--track); }
 
 .value {
   fill: none;

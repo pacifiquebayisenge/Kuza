@@ -64,8 +64,36 @@ export interface MonthBudget {
   month: MonthKey
   incomes: Income[]
   expenses: Expense[]
+  /** Wat je echt uitgaf deze maand. */
+  transactions?: Transaction[]
   /** ISO-datum waarop de maand werd afgesloten. */
   closedAt?: string
+}
+
+/** Een echte uitgave, zoals een kasticket of een betaalde factuur. */
+export interface Transaction {
+  id: string
+  /** JJJJ-MM-DD */
+  date: string
+  amount: number
+  description: string
+  category: ExpenseCategory
+  /** Ingevuld als dit de betaling van een vaste kost is. */
+  expenseId?: string
+}
+
+/** Een lening die je afbetaalt, zoals een woonkrediet. */
+export interface Loan {
+  id: string
+  name: string
+  /** Openstaand kapitaal vandaag. */
+  balance: number
+  /** Jaarlijkse rentevoet in procent, bv. 2.95. */
+  annualRate: number
+  monthlyPayment: number
+  /** Hypothecair krediet: vervroegd terugbetalen kost max. 3 maanden intrest. */
+  mortgage: boolean
+  color: Pastel
 }
 
 /** Een storting in (positief) of opname uit (negatief) een spaarpot. */
@@ -88,6 +116,7 @@ export interface BudgetState {
   months: Record<MonthKey, MonthBudget>
   goals: SavingsGoal[]
   deposits: Deposit[]
+  loans: Loan[]
   game: GameState
 }
 
@@ -100,4 +129,5 @@ export interface BudgetView {
   incomes: Income[]
   expenses: Expense[]
   goals: SavingsGoal[]
+  transactions?: Transaction[]
 }

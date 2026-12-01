@@ -41,7 +41,7 @@ const sourceCount = computed(() => (store.template ? store.template.incomes.leng
   gap: .8rem;
   padding: clamp(1.5rem, 5vw, 3rem) clamp(1rem, 4vw, 2.5rem);
   text-align: center;
-  background: radial-gradient(ellipse at 50% 0%, #e8f8ef, transparent 60%), var(--surface);
+  background: radial-gradient(ellipse at 50% 0%, var(--glow-mint), transparent 60%), var(--surface);
 
   h2 { font-size: clamp(1.3rem, 3vw, 1.7rem); }
   > p { max-width: 46ch; }

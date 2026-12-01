@@ -34,7 +34,7 @@ const tones: Record<InsightTone, { pastel: string, icon: unknown }> = {
   padding: .75rem;
   border: 1px solid var(--edge);
   border-radius: 1rem;
-  background: color-mix(in srgb, var(--fill) 45%, white);
+  background: color-mix(in srgb, var(--fill) 45%, var(--surface));
 }
 
 .icon { @include icon-tile(2rem); }

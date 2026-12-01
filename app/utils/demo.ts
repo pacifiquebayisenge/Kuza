@@ -1,4 +1,4 @@
-import type { BudgetState, Deposit, Expense, Income, MonthBudget, SavingsGoal } from '../types/budget'
+import type { BudgetState, Deposit, Expense, Income, MonthBudget, SavingsGoal, Transaction } from '../types/budget'
 import { gameProgress, uncelebrated } from './game'
 import { monthKey, shiftMonth } from './months'
 
@@ -20,6 +20,10 @@ const baseExpenses: Omit<Expense, 'id'>[] = [
 interface Variation {
   groceries: number
   energy: number
+  /** Hoeveel van het boodschappenbudget echt uitgegeven werd (1 = precies). */
+  groceriesSpent?: number
+  /** Een uitgave die niet gepland was. */
+  unplanned?: Omit<Transaction, 'id' | 'date'> & { day: number }
   extra?: Omit<Expense, 'id'>
   closed: boolean
   /** Deel van het geplande spaarbedrag dat echt gestort werd. */
@@ -30,8 +34,8 @@ interface Variation {
 const history: Variation[] = [
   { groceries: 318.4, energy: 82, closed: false, depositShare: 0.5 },
   { groceries: 289.9, energy: 84, closed: true, depositShare: 1, extra: { name: 'Verjaardagscadeau', amount: 45, frequency: 'maandelijks', category: 'vrije-tijd', essential: false } },
-  { groceries: 305.15, energy: 88, closed: true, depositShare: 1 },
-  { groceries: 296.7, energy: 92, closed: true, depositShare: 1, extra: { name: 'Winterbanden', amount: 140, frequency: 'maandelijks', category: 'vervoer', essential: true } },
+  { groceries: 305.15, energy: 88, closed: true, depositShare: 1, unplanned: { day: 21, amount: 38.5, description: 'Etentje met vrienden', category: 'vrije-tijd' } },
+  { groceries: 296.7, energy: 92, closed: true, depositShare: 1, groceriesSpent: 1.08, extra: { name: 'Winterbanden', amount: 140, frequency: 'maandelijks', category: 'vervoer', essential: true } },
   { groceries: 311.25, energy: 95, closed: true, depositShare: 1 },
 ]
 
@@ -51,6 +55,44 @@ function buildMonth(month: string, variation: Variation): MonthBudget {
   }
 }
 
+const groceryDays = [3, 8, 12, 17, 22, 27]
+const groceryShares = [0.22, 0.15, 0.18, 0.14, 0.2, 0.11]
+const shops = ['Colruyt', 'Delhaize', 'Aldi', 'Colruyt', 'Bakker en slager', 'Lidl']
+
+/** Echte uitgaven van een maand, tot en met `untilDay`. */
+function buildTransactions(month: MonthBudget, variation: Variation, untilDay: number): Transaction[] {
+  const day = (d: number) => `${month.month}-${String(d).padStart(2, '0')}`
+  const list: Transaction[] = []
+
+  for (const expense of month.expenses) {
+    if (expense.dueDay && expense.dueDay <= untilDay) {
+      list.push({ id: `tx-${expense.id}`, date: day(expense.dueDay), amount: expense.amount, description: expense.name, category: expense.category, expenseId: expense.id })
+    }
+  }
+
+  const groceries = month.expenses.find(e => e.name === 'Boodschappen')
+  if (groceries) {
+    const total = groceries.amount * (variation.groceriesSpent ?? 1)
+    groceryDays.forEach((d, i) => {
+      if (d > untilDay) return
+      const amount = i === groceryDays.length - 1
+        ? Math.round((total - groceryShares.slice(0, -1).reduce((s, share) => s + Math.round(total * share * 100) / 100, 0)) * 100) / 100
+        : Math.round(total * groceryShares[i]! * 100) / 100
+      list.push({ id: `tx-${month.month}-g${i}`, date: day(d), amount, description: shops[i]!, category: 'boodschappen' })
+    })
+  }
+
+  for (const extra of month.expenses.filter(e => e.id.endsWith('-extra'))) {
+    if (untilDay >= 15) list.push({ id: `tx-${extra.id}`, date: day(15), amount: extra.amount, description: extra.name, category: extra.category, expenseId: extra.id })
+  }
+
+  if (variation.unplanned && variation.unplanned.day <= untilDay) {
+    const { day: d, ...rest } = variation.unplanned
+    list.push({ ...rest, id: `tx-${month.month}-extra`, date: day(d) })
+  }
+  return list.sort((a, b) => a.date.localeCompare(b.date))
+}
+
 /** Demogebruiker zodat de app meteen iets toont, met vijf maanden geschiedenis. */
 export function createDemoState(today = new Date()): BudgetState {
   const current = monthKey(today)
@@ -66,6 +108,7 @@ export function createDemoState(today = new Date()): BudgetState {
   history.forEach((variation, index) => {
     const key = shiftMonth(current, index - history.length)
     months[key] = buildMonth(key, variation)
+    months[key]!.transactions = buildTransactions(months[key]!, variation, 31)
     for (const goal of goals) {
       deposits.push({
         id: `dep-${key}-${goal.id}`,
@@ -78,7 +121,9 @@ export function createDemoState(today = new Date()): BudgetState {
   })
 
   // Deze maand: loon en woonkrediet zijn al bevestigd, de rest wacht nog op een check.
-  const thisMonth = buildMonth(current, { groceries: 300, energy: 90, closed: false, depositShare: 0 })
+  const thisVariation: Variation = { groceries: 300, energy: 90, closed: false, depositShare: 0 }
+  const thisMonth = buildMonth(current, thisVariation)
+  thisMonth.transactions = buildTransactions(thisMonth, thisVariation, today.getDate())
   thisMonth.expenses.forEach(expense => (expense.pending = expense.name !== 'Woonkrediet'))
   months[current] = thisMonth
   deposits.push({ id: `dep-${current}-goal-buffer`, goalId: 'goal-buffer', amount: 150, month: current, date: today.toISOString() })
@@ -89,6 +134,9 @@ export function createDemoState(today = new Date()): BudgetState {
     months,
     goals,
     deposits,
+    loans: [
+      { id: 'loan-woonkrediet', name: 'Woonkrediet', balance: 182450, annualRate: 2.95, monthlyPayment: 1200.53, mortgage: true, color: 'lavender' },
+    ],
     game: { celebrated: [] },
   }
 

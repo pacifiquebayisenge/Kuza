@@ -1,6 +1,7 @@
 import type { BudgetView, Expense } from '../types/budget'
 import { monthlyTotal, roundCents, ruleSplit, summarize, toMonthly } from './budget'
 import { goalStatus } from './goals'
+import { categoryBudgets } from './transactions'
 import { formatEuro, formatPercent } from './format'
 
 export type InsightTone = 'goed' | 'tip' | 'let-op' | 'probleem'
@@ -105,6 +106,24 @@ export function buildInsights(state: BudgetView, today = new Date()): Insight[] 
       tone: 'tip',
       title: 'Spaar wat meer',
       text: `Je houdt ${formatEuro(summary.free)} vrij over. Zet een deel ervan opzij voor een doel.`,
+    })
+  }
+
+  const budgets = categoryBudgets({ expenses: state.expenses, transactions: state.transactions })
+  for (const item of budgets.filter(b => b.status === 'over')) {
+    list.push({
+      id: `over-${item.category}`,
+      tone: 'probleem',
+      title: `${item.label}: over budget`,
+      text: `Je gaf ${formatEuro(item.spent)} uit, ${formatEuro(-item.remaining)} meer dan gepland.`,
+    })
+  }
+  for (const item of budgets.filter(b => b.status === 'bijna')) {
+    list.push({
+      id: `bijna-${item.category}`,
+      tone: 'let-op',
+      title: `${item.label}: bijna op`,
+      text: `Nog ${formatEuro(item.remaining)} over van ${formatEuro(item.budget)}.`,
     })
   }
 

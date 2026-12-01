@@ -66,7 +66,7 @@ const state = computed(() => {
   font-weight: 750;
 
   &.closed { background: var(--mint); }
-  &.empty { background: #f1ecf6; }
+  &.empty { background: var(--track); }
   &.plan { background: var(--sky); }
   &.pending { background: var(--butter); }
   &.open { background: var(--lavender); }

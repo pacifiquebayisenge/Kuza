@@ -75,7 +75,7 @@ h2 {
 .steps {
   padding: .8rem .9rem;
   border-radius: .9rem;
-  background: #faf8fc;
+  background: var(--surface-soft);
 }
 
 .steps-title { margin-bottom: .35rem; font-weight: 750; }

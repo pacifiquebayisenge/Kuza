@@ -24,11 +24,17 @@ describe('opslag', () => {
     expect(migrated!.months[THIS_MONTH]!.incomes[0]!.amount).toBe(3000)
     expect(migrated!.profile.bufferMonths).toBe(6)
     expect(migrated!.deposits).toEqual([])
+    expect(migrated!.loans).toEqual([])
   })
 
   it('geeft een standaardbuffer als de oude versie er geen had', () => {
     const old = { ...legacy, profile: { firstName: 'Jan', lastName: 'Peeters' } }
     expect(migrateLegacy(old as never, TODAY).profile.bufferMonths).toBe(3)
+  })
+
+  it('vult leningen aan bij een back-up van vóór de leningen', () => {
+    const { loans: _loans, ...older } = createDemoState(TODAY)
+    expect(parseBudget(JSON.stringify({ ...older, version: 2 }), TODAY)!.loans).toEqual([])
   })
 
   it('weigert ongeldige back-ups', () => {

@@ -39,7 +39,7 @@ const monthName = computed(() => formatMonthTitle(store.selectedMonth))
   padding: .8rem 1rem;
   border: 1px solid var(--edge);
   border-radius: 1rem;
-  background: color-mix(in srgb, var(--fill) 55%, white);
+  background: color-mix(in srgb, var(--fill) 55%, var(--surface));
 
   > p, .banner-text { flex: 1; font-size: .9rem; }
 
@@ -54,7 +54,7 @@ const monthName = computed(() => formatMonthTitle(store.selectedMonth))
   height: .45rem;
   margin-top: .4rem;
   border-radius: 999px;
-  background: #fff;
+  background: var(--surface);
 
   div { height: 100%; border-radius: inherit; background: var(--mint-edge); transition: width .4s ease; }
 }

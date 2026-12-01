@@ -6,6 +6,11 @@
 
 - **Elke maand opnieuw**: je geeft per maand je inkomsten en kosten in. Een nieuwe maand begin je leeg of vertrek je van de vorige maand: die bronnen komen er dan als voorstel in, en elk bedrag bevestig je zelf (of pas je aan). Een maand sluit je af zodra alles klopt.
 - **Gamification**: maandquests met XP, een plant die groeit over 9 levels (van Zaadje tot Woud), een reeks van geslaagde maanden, 11 badges en een felicitatie met confetti bij elke nieuwe mijlpaal. XP wordt afgeleid uit je gegevens, dus het klopt altijd.
+- **Logboek**: log je echte uitgaven (ook snel via de +-knop op elke pagina) en zie per categorie hoeveel er nog over is van je budget. Vaste kosten vink je af als betaald; bij een overschrijding krijg je een waarschuwing.
+- **Jaaroverzicht**: verdiend, uitgegeven en gespaard per jaar, je duurste en zuinigste maand, en de evolutie per categorie.
+- **Spaarsimulator**: "wat als ik € 50 meer spaar?" toont meteen de nieuwe einddatum van elk doel en wat je nog vrij overhoudt.
+- **Leningen**: resterende looptijd en intrest van bv. je woonkrediet, en het effect van extra of eenmalig aflossen (inclusief de wederbeleggingsvergoeding bij een hypothecair krediet).
+- **Donkere modus** in dezelfde pastels: licht, donker of volgens je toestel.
 - **Installeerbaar als app (PWA)**: op Android en desktop via de knop "Installeren", op iPhone/iPad via Deel → Zet op beginscherm (uitleg staat in Instellingen). Werkt offline en meldt het wanneer er een nieuwe versie is.
 - **Responsive** van 320 px tot grote schermen: menubalk onderaan op mobiel, formulieren als bottom sheet, grafieken die je kunt aantikken
 - **Overzicht** met kerncijfers, de check-in van de maand, je level, de laatste 6 maanden, de verdeling van je inkomen (kosten, sparen, vrij te besteden), kosten per categorie, een spaarprognose voor 12 maanden, een 50/30/20-check, komende betalingen en automatische inzichten
@@ -45,15 +50,16 @@ Kuza draait volledig in de browser, dus `pnpm build` maakt een statische site. Z
 ```
 app/
   assets/        globale CSS (Tailwind, daisyUI-thema, 3D-knoppen) en SCSS-tokens
-  components/    UI-componenten, grafieken (charts/), formulieren (forms/) en gamification (game/)
-  pages/         overzicht, inkomsten, kosten, sparen, groei, instellingen
+  components/    UI-componenten, grafieken (charts/), formulieren (forms/), logboek (logbook/), gamification (game/) en PWA (pwa/)
+  pages/         overzicht, inkomsten, kosten, logboek, sparen, leningen, groei, jaaroverzicht, instellingen
   plugins/       opslag in localStorage
   stores/        Pinia-store voor het budget
   types/         TypeScript-types
-  utils/         rekenlogica, maanden, XP en badges, opmaak van bedragen, inzichten en demodata
+  utils/         rekenlogica (budget, maanden, logboek, leningen, simulator, jaar), XP en badges, thema, opmaak en demodata
+  composables/   useTheme (licht/donker)
 tests/           Vitest-tests
 ```
 
 ## Demogebruiker
 
-Elise Vandenbroucke, met een nettoloon van € 2 563,23, een woonkrediet, vaste kosten, abonnementen, drie spaardoelen en vijf maanden geschiedenis. De lopende maand wacht nog op een check-in.
+Elise Vandenbroucke, met een nettoloon van € 2 563,23, een woonkrediet, vaste kosten, abonnementen, drie spaardoelen, een woonkrediet en vijf maanden geschiedenis met gelogde uitgaven. De lopende maand wacht nog op een check-in.

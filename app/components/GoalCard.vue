@@ -124,7 +124,7 @@ h3 {
 
   &.ok { background: var(--mint); }
   &.warn { background: var(--butter); }
-  &.neutral { background: #f1ecf6; }
+  &.neutral { background: var(--track); }
 }
 
 .facts {
@@ -133,7 +133,7 @@ h3 {
   gap: .6rem;
   padding: .75rem;
   border-radius: .9rem;
-  background: #faf8fc;
+  background: var(--surface-soft);
 
   dt { color: var(--ink-faint); font-size: .74rem; font-weight: 700; }
   dd { font-weight: 750; }
