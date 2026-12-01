@@ -120,11 +120,19 @@ export function createDemoState(today = new Date()): BudgetState {
     }
   })
 
+  // Het woonkrediet: € 254 557 over 25 jaar aan 2,95 %, eerste afbetaling ruim 9 jaar geleden.
+  const mortgage = { principal: 254557, annualRate: 2.95, termMonths: 300, start: shiftMonth(current, -109), mortgage: true }
+  const withCredit = (month: MonthBudget) => month.expenses.forEach((e) => {
+    if (e.name === 'Woonkrediet') e.credit = { ...mortgage }
+  })
+  Object.values(months).forEach(withCredit)
+
   // Deze maand: loon en woonkrediet zijn al bevestigd, de rest wacht nog op een check.
   const thisVariation: Variation = { groceries: 300, energy: 90, closed: false, depositShare: 0 }
   const thisMonth = buildMonth(current, thisVariation)
   thisMonth.transactions = buildTransactions(thisMonth, thisVariation, today.getDate())
   thisMonth.expenses.forEach(expense => (expense.pending = expense.name !== 'Woonkrediet'))
+  withCredit(thisMonth)
   months[current] = thisMonth
   deposits.push({ id: `dep-${current}-goal-buffer`, goalId: 'goal-buffer', amount: 150, month: current, date: today.toISOString() })
 
@@ -134,9 +142,8 @@ export function createDemoState(today = new Date()): BudgetState {
     months,
     goals,
     deposits,
-    loans: [
-      { id: 'loan-woonkrediet', name: 'Woonkrediet', balance: 182450, annualRate: 2.95, monthlyPayment: 1200.53, mortgage: true, color: 'lavender' },
-    ],
+    // Het woonkrediet staat bij de kosten (met kredietgegevens); hier komen andere leningen.
+    loans: [],
     extras: [
       // Elke week € 25: in een maand met 5 zaterdagen telt het 5 keer.
       { id: 'extra-bijles', kind: 'inkomen', name: 'Bijles wiskunde', amount: 25, date: `${shiftMonth(current, -2)}-07`, repeat: 'wekelijks' },

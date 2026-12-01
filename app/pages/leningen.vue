@@ -11,19 +11,24 @@
       </template>
     </PageHeader>
 
-    <section v-if="store.loans.length > 1" class="total surface">
+    <section v-if="allCount > 1" class="total surface">
       <span class="muted">Samen nog af te betalen</span>
       <strong class="money">{{ formatEuro(totalBalance) }}</strong>
     </section>
 
     <div class="loans">
+      <LoanCard v-for="loan in store.creditLoans" :key="loan.id" :loan="loan" readonly />
       <LoanCard v-for="loan in store.loans" :key="loan.id" :loan="loan" @edit="openEdit" @remove="remove" />
     </div>
 
-    <section v-if="store.loans.length === 0" class="empty surface">
+    <p v-if="store.creditLoans.length > 0" class="muted hint">
+      Kredieten die je bij je kosten aanduidde, verschijnen hier automatisch. Andere leningen voeg je hier toe.
+    </p>
+
+    <section v-if="allCount === 0" class="empty surface">
       <span class="empty-icon lavender"><Landmark :size="26" aria-hidden="true" /></span>
       <h2>Nog geen leningen</h2>
-      <p class="muted">Voeg je woonkrediet of autolening toe om te zien wat extra aflossen oplevert.</p>
+      <p class="muted">Duid bij een kost aan dat het een krediet is, of voeg hier een lening toe om te zien wat extra aflossen oplevert.</p>
       <button type="button" class="btn tactile mint" @click="openNew">Lening toevoegen</button>
     </section>
 
@@ -47,7 +52,9 @@ const store = useBudgetStore()
 const modalOpen = ref(false)
 const editing = ref<Loan | null>(null)
 
-const totalBalance = computed(() => roundCents(store.loans.reduce((sum, l) => sum + l.balance, 0)))
+const allLoans = computed(() => [...store.creditLoans, ...store.loans])
+const allCount = computed(() => allLoans.value.length)
+const totalBalance = computed(() => roundCents(allLoans.value.reduce((sum, l) => sum + l.balance, 0)))
 
 function openNew() {
   editing.value = null
@@ -83,6 +90,8 @@ function remove(loan: Loan) {
 }
 
 .loans { display: grid; gap: $gap; }
+
+.hint { margin-top: .8rem; font-size: .84rem; }
 
 .empty {
   display: grid;

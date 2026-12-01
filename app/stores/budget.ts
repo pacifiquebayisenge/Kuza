@@ -11,6 +11,7 @@ import { monthHistory } from '../utils/history'
 import { buildInsights, upcomingPayments } from '../utils/insights'
 import { categoryBudgets, fixedPayments, isoDay, spentTotal } from '../utils/transactions'
 import { effectiveMonth, extrasInMonth } from '../utils/extras'
+import { creditAsLoan } from '../utils/credit'
 import { confirmationProgress, monthKey, previousFilledMonth, shiftMonth, startMonth as buildMonth } from '../utils/months'
 
 export const STORAGE_KEY = 'kuza:budget:v2'
@@ -66,6 +67,12 @@ export const useBudgetStore = defineStore('budget', () => {
   const allIncomes = computed(() => withExtras.value?.incomes ?? [])
   const allExpenses = computed(() => withExtras.value?.expenses ?? [])
   const monthExtras = computed(() => extrasInMonth(extras.value, selectedMonth.value))
+  /** Kosten die de afbetaling van een krediet zijn, in de gekozen maand. */
+  const credits = computed(() => allExpenses.value.filter(e => e.credit))
+  /** Lopende kredieten van vandaag, als leningen (voor de leningenpagina). */
+  const creditLoans = computed(() => (effectiveMonth(state.value, today.value)?.expenses ?? [])
+    .map(e => creditAsLoan(e, today.value))
+    .filter(loan => loan !== null))
   const template = computed(() => previousFilledMonth(months.value, selectedMonth.value))
   const confirmation = computed(() => confirmationProgress(month.value))
   const canGoForward = computed(() => selectedMonth.value < shiftMonth(today.value, 1))
@@ -280,7 +287,7 @@ export const useBudgetStore = defineStore('budget', () => {
 
   return {
     today, selectedMonth, profile, months, goals, deposits, loans, extras, game,
-    allIncomes, allExpenses, monthExtras,
+    allIncomes, allExpenses, monthExtras, credits, creditLoans,
     transactions, budgets, spent, payments,
     state, month, started, isClosed, isCurrent, incomes, expenses, template, confirmation, canGoForward,
     fullName, summary, categories, rule, insights, upcoming, history, depositedThisMonth,

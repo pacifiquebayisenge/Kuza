@@ -47,6 +47,8 @@ export interface Expense {
   essential: boolean
   /** Dag van de maand waarop de kost betaald wordt (1–31); bij wekelijks de eerste keer in de maand. */
   dueDay?: number
+  /** Ingevuld als deze kost de afbetaling van een krediet is. */
+  credit?: CreditInfo
   /** Overgenomen van vorige maand en nog niet bevestigd voor deze maand. */
   pending?: boolean
   /** Berekend uit een extra (niet zelf opgeslagen in de maand). */
@@ -93,6 +95,20 @@ export interface Transaction {
 }
 
 export type Repeat = Frequency
+
+/** Een krediet met vaste maandlast (annuïteit), zoals een woon- of autokrediet. */
+export interface CreditInfo {
+  /** Het volledige geleende bedrag. */
+  principal: number
+  /** Jaarlijkse rentevoet in procent, bv. 2.95. */
+  annualRate: number
+  /** Looptijd in maanden. */
+  termMonths: number
+  /** Maand van de eerste afbetaling (JJJJ-MM). */
+  start: MonthKey
+  /** Hypothecair krediet (voor een woning). */
+  mortgage?: boolean
+}
 
 /**
  * Een extra inkomen of extra uitgave op een gekozen datum. Bij herhaling telt het

@@ -6,7 +6,8 @@
         <h2>{{ loan.name }}</h2>
         <p class="muted">{{ formatNumber(loan.annualRate, 2) }} % per jaar · <span class="money">{{ formatEuro(loan.monthlyPayment) }}</span> per maand</p>
       </div>
-      <div class="loan-actions">
+      <NuxtLink v-if="readonly" to="/uitgaven" class="from-costs">Uit je kosten</NuxtLink>
+      <div v-else class="loan-actions">
         <button type="button" class="btn tactile btn-sm subtle btn-square" :aria-label="`${loan.name} bewerken`" @click="emit('edit', loan)">
           <Pencil :size="15" aria-hidden="true" />
         </button>
@@ -75,7 +76,7 @@ import { formatEuro, formatMonth, formatNumber } from '~/utils/format'
 import { extraRepayment, formatDuration } from '~/utils/loans'
 import { monthKey } from '~/utils/months'
 
-const props = defineProps<{ loan: Loan }>()
+const props = withDefaults(defineProps<{ loan: Loan, readonly?: boolean }>(), { readonly: false })
 const emit = defineEmits<{
   edit: [loan: Loan]
   remove: [loan: Loan]
@@ -126,6 +127,16 @@ function formatInterest(value: number): string {
 }
 
 .loan-actions { display: flex; gap: .4rem; }
+
+.from-costs {
+  padding: .2rem .6rem;
+  border: 1px solid var(--peach-edge);
+  border-radius: 999px;
+  background: var(--peach);
+  font-size: .76rem;
+  font-weight: 750;
+  white-space: nowrap;
+}
 
 .facts {
   display: grid;

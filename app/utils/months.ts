@@ -44,6 +44,10 @@ function copySources<T extends Source>(items: T[], prefix: string, month: MonthK
 }
 
 const repeatsMonthly = (item: Source) => item.frequency === 'maandelijks' || item.frequency === 'wekelijks'
+
+/** Een krediet dat in deze maand al volledig afbetaald is, komt niet meer terug. */
+const creditEnded = (item: Source, month: MonthKey) =>
+  'credit' in item && item.credit !== undefined && monthDiff(item.credit.start, month) >= item.credit.termMonths
 const repeatsYearly = (item: Source) => item.frequency === 'jaarlijks'
 
 /**
@@ -62,7 +66,7 @@ export function startMonth(month: MonthKey, template: MonthBudget | null, yearAg
     expenses: copySources([
       ...(template?.expenses.filter(repeatsMonthly) ?? []),
       ...(yearAgo?.expenses.filter(repeatsYearly) ?? []),
-    ], 'exp', month),
+    ].filter(item => !creditEnded(item, month)), 'exp', month),
   }
 }
 

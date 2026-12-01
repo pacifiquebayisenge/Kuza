@@ -1,6 +1,6 @@
 <template>
   <dialog ref="dialog" class="modal modal-bottom sm:modal-middle" :aria-labelledby="titleId" @close="open = false">
-    <div class="modal-box sheet">
+    <div class="modal-box sheet" :class="{ wide }">
       <header class="sheet-head">
         <h2 :id="titleId">{{ title }}</h2>
         <button type="button" class="btn tactile subtle btn-sm btn-square" aria-label="Sluiten" @click="open = false">
@@ -19,7 +19,7 @@
 import { onMounted, ref, useId, watch } from 'vue'
 import { X } from '@lucide/vue'
 
-defineProps<{ title: string }>()
+withDefaults(defineProps<{ title: string, wide?: boolean }>(), { wide: false })
 
 const open = defineModel<boolean>('open', { default: false })
 const dialog = ref<HTMLDialogElement | null>(null)
@@ -39,6 +39,9 @@ onMounted(() => sync(open.value))
 <style scoped lang="scss">
 .sheet {
   max-width: 32rem;
+
+  &.wide { max-width: 50rem; }
+
   max-height: calc(100dvh - 2rem);
   border: 1px solid var(--line);
   border-radius: $radius-card;

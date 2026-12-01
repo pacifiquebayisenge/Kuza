@@ -11,6 +11,7 @@
 - **Logboek**: log je echte uitgaven (ook snel via de +-knop op elke pagina) en zie per categorie hoeveel er nog over is van je budget. Vaste kosten vink je af als betaald; bij een overschrijding krijg je een waarschuwing.
 - **Jaaroverzicht**: verdiend, uitgegeven en gespaard per jaar, je duurste en zuinigste maand, en de evolutie per categorie.
 - **Spaarsimulator**: "wat als ik € 50 meer spaar?" toont meteen de nieuwe einddatum van elk doel en wat je nog vrij overhoudt.
+- **Kredieten bij je kosten**: vink bij een kost "Dit is een krediet" aan en vul het geleende bedrag, de looptijd, de rente en de eerste afbetaling in. Kuza berekent de maandlast en toont je lopende kredieten. Een klik opent de details: hoeveel al betaald en nog open is, opgesplitst in kapitaal en intrest, de totale kost en een aflossingstabel per jaar. Een afbetaald krediet komt niet meer terug in een nieuwe maand.
 - **Leningen**: resterende looptijd en intrest van bv. je woonkrediet, en het effect van extra of eenmalig aflossen (inclusief de wederbeleggingsvergoeding bij een hypothecair krediet).
 - **Donkere modus** in dezelfde pastels: licht, donker of volgens je toestel.
 - **Installeerbaar als app (PWA)**: op Android en desktop via de knop "Installeren", op iPhone/iPad via Deel → Zet op beginscherm (uitleg staat in Instellingen). Werkt offline en meldt het wanneer er een nieuwe versie is.

@@ -5,7 +5,7 @@
       <input v-model.trim="name" class="input field" required maxlength="60" placeholder="bv. Huur">
     </label>
 
-    <FormsFrequencyPicker v-model="frequency" />
+    <FormsFrequencyPicker v-if="!isCredit" v-model="frequency" />
 
     <div class="split">
       <FormsMoneyInput v-model="amount" :label="frequency === 'wekelijks' ? 'Bedrag per week' : 'Bedrag'" />
@@ -15,7 +15,17 @@
       </label>
     </div>
 
-    <FormsFrequencyHint :frequency="frequency" :amount="amount" :month="month" :due-day="dueDay" />
+    <FormsFrequencyHint v-if="!isCredit" :frequency="frequency" :amount="amount" :month="month" :due-day="dueDay" />
+
+    <label class="check credit-check">
+      <input v-model="isCredit" type="checkbox" class="checkbox checkbox-sm">
+      <span>
+        Dit is een krediet
+        <small>Woonkrediet, autolening, persoonlijke lening… Dan volg je ook de aflossing op.</small>
+      </span>
+    </label>
+
+    <FormsCreditFields v-if="isCredit" v-model="credit" :amount="amount" :month="month" @use-payment="amount = $event" />
 
     <div class="split">
       <label class="row">
@@ -38,8 +48,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
-import type { Expense, ExpenseCategory, Frequency, MonthKey } from '~/types/budget'
+import { computed, ref, watch } from 'vue'
+import type { CreditInfo, Expense, ExpenseCategory, Frequency, MonthKey } from '~/types/budget'
 import { categoryOptions } from '~/utils/options'
 
 const props = defineProps<{ initial?: Expense | null, month: MonthKey }>()
@@ -54,9 +64,17 @@ const frequency = ref<Frequency>(props.initial?.frequency ?? 'maandelijks')
 const category = ref<ExpenseCategory>(props.initial?.category ?? 'overig')
 const essential = ref(props.initial?.essential ?? true)
 const dueDay = ref<number | ''>(props.initial?.dueDay ?? '')
+const isCredit = ref(Boolean(props.initial?.credit))
+const credit = ref<CreditInfo | null>(props.initial?.credit ?? null)
+
+// Een krediet betaal je elke maand af.
+watch(isCredit, (on) => {
+  if (on) frequency.value = 'maandelijks'
+})
 
 const dayValid = computed(() => dueDay.value === '' || (Number.isInteger(dueDay.value) && dueDay.value >= 1 && dueDay.value <= 31))
-const valid = computed(() => name.value.length > 0 && amount.value !== null && amount.value >= 0 && dayValid.value)
+const valid = computed(() => name.value.length > 0 && amount.value !== null && amount.value >= 0 && dayValid.value
+  && (!isCredit.value || credit.value !== null))
 
 function submit() {
   if (!valid.value || amount.value === null) return
@@ -67,6 +85,7 @@ function submit() {
     category: category.value,
     essential: essential.value,
     dueDay: dueDay.value === '' ? undefined : dueDay.value,
+    credit: isCredit.value && credit.value ? credit.value : undefined,
   })
 }
 </script>
@@ -75,4 +94,18 @@ function submit() {
 @use "~/assets/scss/form";
 
 .check { align-self: end; min-height: 2.5rem; }
+
+.credit-check {
+  align-items: flex-start;
+  padding: .7rem .8rem;
+  border: 1px solid var(--line-strong);
+  border-radius: .8rem;
+  background: var(--surface-soft);
+  cursor: pointer;
+
+  .checkbox { margin-top: .15rem; }
+
+  span { display: grid; gap: .1rem; }
+  small { color: var(--ink-faint); font-size: .78rem; font-weight: 600; }
+}
 </style>

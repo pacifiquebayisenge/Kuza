@@ -61,6 +61,8 @@
       </aside>
     </div>
 
+    <CreditsCreditList v-if="store.started" :expenses="store.allExpenses" :month="store.selectedMonth" class="extras-block" />
+
     <ExtrasSection kind="uitgave" class="extras-block" />
 
     <AppModal v-model:open="modalOpen" :title="editing ? 'Kost bewerken' : 'Nieuwe kost'">
@@ -116,6 +118,7 @@ function metaFor(expense: Expense): string[] {
   const meta = [categoryLabels[expense.category], frequencyLabel(expense.frequency)]
   if (expense.dueDay) meta.push(expense.frequency === 'wekelijks' ? `vanaf dag ${expense.dueDay}` : `dag ${expense.dueDay}`)
   meta.push(expense.essential ? 'noodzakelijk' : 'wens')
+  if (expense.credit) meta.push('krediet')
   return meta
 }
 

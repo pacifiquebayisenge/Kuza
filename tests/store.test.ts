@@ -205,13 +205,30 @@ describe('budget store', () => {
 
   it('beheert leningen', () => {
     const store = useBudgetStore()
-    expect(store.loans).toHaveLength(1)
+    expect(store.loans).toHaveLength(0)
     store.addLoan({ name: 'Autolening', balance: 8000, annualRate: 4.5, monthlyPayment: 250, mortgage: false, color: 'sky' })
-    expect(store.loans).toHaveLength(2)
-    store.updateLoan(store.loans[1]!.id, { balance: 7750 })
-    expect(store.loans[1]!.balance).toBe(7750)
-    store.removeLoan(store.loans[1]!.id)
     expect(store.loans).toHaveLength(1)
+    store.updateLoan(store.loans[0]!.id, { balance: 7750 })
+    expect(store.loans[0]!.balance).toBe(7750)
+    store.removeLoan(store.loans[0]!.id)
+    expect(store.loans).toHaveLength(0)
+  })
+
+  it('toont kredieten uit je kosten, ook op de leningenpagina', () => {
+    const store = useBudgetStore()
+    expect(store.credits.map(c => c.name)).toEqual(['Woonkrediet'])
+    expect(store.creditLoans).toHaveLength(1)
+    expect(store.creditLoans[0]).toMatchObject({ name: 'Woonkrediet', monthlyPayment: 1200.53, mortgage: true })
+  })
+
+  it('bewaart een kost als krediet', () => {
+    const store = useBudgetStore()
+    store.addExpense({
+      name: 'Autolening', amount: 300.24, frequency: 'maandelijks', category: 'vervoer', essential: true,
+      credit: { principal: 15000, annualRate: 4.5, termMonths: 60, start: '2025-06' },
+    })
+    expect(store.credits.map(c => c.name)).toContain('Autolening')
+    expect(store.creditLoans.map(l => l.name)).toContain('Autolening')
   })
 
   it('houdt maar één noodfonds', () => {
