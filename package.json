@@ -4,13 +4,13 @@
   "type": "module",
   "scripts": {
     "dev": "nuxt dev",
-    "build": "nuxt build",
-    "generate": "nuxt generate",
+    "build": "nuxt generate",
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
     "test": "vitest run",
     "test:watch": "vitest",
-    "typecheck": "nuxt typecheck"
+    "typecheck": "nuxt typecheck",
+    "generate-pwa-assets": "pwa-assets-generator"
   },
   "packageManager": "pnpm@10.34.9",
   "dependencies": {
@@ -23,6 +23,8 @@
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",
+    "@vite-pwa/assets-generator": "^2.0.0",
+    "@vite-pwa/nuxt": "^2.0.5",
     "@vitejs/plugin-vue": "^6.1.0",
     "@vue/test-utils": "^2.6.0",
     "daisyui": "^5.8.3",
@@ -36,7 +38,8 @@
   "pnpm": {
     "onlyBuiltDependencies": [
       "@parcel/watcher",
-      "esbuild"
+      "esbuild",
+      "sharp"
     ]
   }
 }

@@ -41,6 +41,7 @@
     </main>
 
     <GameCelebrationToast />
+    <PwaPrompts />
   </div>
 </template>
 

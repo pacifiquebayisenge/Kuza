@@ -43,6 +43,8 @@
         <p v-if="importMessage" class="note" role="status">{{ importMessage }}</p>
       </section>
 
+      <PwaInstallCard />
+
       <section class="surface">
         <h2><span class="icon peach"><RotateCcw :size="18" aria-hidden="true" /></span> Opnieuw beginnen</h2>
         <p class="muted">Zet de demogegevens terug of maak alles leeg om je eigen budget in te geven.</p>

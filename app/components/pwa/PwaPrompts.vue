@@ -1,0 +1,109 @@
+<template>
+  <div v-if="visible" class="pwa-prompts" role="status" aria-live="polite">
+    <!-- Nieuwe versie beschikbaar -->
+    <div v-if="pwa?.needRefresh" class="prompt-card sky">
+      <span class="prompt-icon"><RefreshCw :size="20" aria-hidden="true" /></span>
+      <div class="prompt-text">
+        <p class="prompt-title">Nieuwe versie van Kuza</p>
+        <p class="prompt-body">Vernieuw om de laatste verbeteringen te krijgen. Je gegevens blijven bewaard.</p>
+      </div>
+      <div class="prompt-actions">
+        <button type="button" class="btn tactile btn-sm subtle" @click="pwa.cancelPrompt()">Later</button>
+        <button type="button" class="btn tactile btn-sm mint" @click="pwa.updateServiceWorker(true)">Vernieuwen</button>
+      </div>
+    </div>
+
+    <!-- Klaar voor offline gebruik -->
+    <div v-else-if="pwa?.offlineReady" class="prompt-card mint">
+      <span class="prompt-icon"><WifiOff :size="20" aria-hidden="true" /></span>
+      <div class="prompt-text">
+        <p class="prompt-title">Kuza werkt nu ook offline</p>
+        <p class="prompt-body">Je kunt de app openen zonder internetverbinding.</p>
+      </div>
+      <div class="prompt-actions">
+        <button type="button" class="btn tactile btn-sm subtle" @click="pwa.cancelPrompt()">Oké</button>
+      </div>
+    </div>
+
+    <!-- Installatievoorstel -->
+    <div v-else-if="showInstall" class="prompt-card lavender">
+      <span class="prompt-icon"><img src="/pwa-64x64.png" alt="" width="32" height="32"></span>
+      <div class="prompt-text">
+        <p class="prompt-title">Installeer Kuza</p>
+        <p class="prompt-body">Open je budget met één tik vanaf je beginscherm, ook zonder internet.</p>
+      </div>
+      <div class="prompt-actions">
+        <button type="button" class="btn tactile btn-sm subtle" @click="later = true">Later</button>
+        <button type="button" class="btn tactile btn-sm mint" @click="pwa?.install()">
+          <Download :size="15" aria-hidden="true" /> Installeren
+        </button>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+import { Download, RefreshCw, WifiOff } from '@lucide/vue'
+import { useBudgetStore } from '~/stores/budget'
+
+const { $pwa: pwa } = useNuxtApp()
+const store = useBudgetStore()
+
+/** "Later" verbergt de vraag tot de volgende keer dat je Kuza opent. */
+const later = ref(false)
+
+const showInstall = computed(() => Boolean(pwa?.showInstallPrompt && !pwa.isPWAInstalled && !later.value))
+
+// Felicitaties gaan voor, zodat er nooit twee meldingen over elkaar liggen.
+const visible = computed(() =>
+  store.toCelebrate.length === 0 && Boolean(pwa?.needRefresh || pwa?.offlineReady || showInstall.value),
+)
+</script>
+
+<style scoped lang="scss">
+.pwa-prompts {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 55;
+  width: min(26rem, calc(100vw - 2rem));
+
+  @include narrow { right: .75rem; bottom: calc(5.75rem + env(safe-area-inset-bottom)); left: .75rem; width: auto; }
+}
+
+.prompt-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: .6rem .8rem;
+  padding: .9rem;
+  border: 1px solid var(--edge);
+  border-radius: 1.1rem;
+  background: #fff;
+  box-shadow: 0 5px 0 var(--edge), 0 18px 40px rgb(75 74 92 / 16%);
+  animation: rise .3s ease;
+}
+
+.prompt-icon {
+  @include icon-tile(2.6rem);
+  overflow: hidden;
+
+  img { width: 100%; height: 100%; }
+}
+
+.prompt-title { font-weight: 800; }
+
+.prompt-body { color: var(--ink-soft); font-size: .84rem; }
+
+.prompt-actions {
+  display: flex;
+  grid-column: 1 / -1;
+  justify-content: flex-end;
+  gap: .5rem;
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+</style>

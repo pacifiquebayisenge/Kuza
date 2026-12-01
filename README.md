@@ -6,6 +6,7 @@
 
 - **Elke maand opnieuw**: je geeft per maand je inkomsten en kosten in. Een nieuwe maand begin je leeg of vertrek je van de vorige maand: die bronnen komen er dan als voorstel in, en elk bedrag bevestig je zelf (of pas je aan). Een maand sluit je af zodra alles klopt.
 - **Gamification**: maandquests met XP, een plant die groeit over 9 levels (van Zaadje tot Woud), een reeks van geslaagde maanden, 11 badges en een felicitatie met confetti bij elke nieuwe mijlpaal. XP wordt afgeleid uit je gegevens, dus het klopt altijd.
+- **Installeerbaar als app (PWA)**: op Android en desktop via de knop "Installeren", op iPhone/iPad via Deel → Zet op beginscherm (uitleg staat in Instellingen). Werkt offline en meldt het wanneer er een nieuwe versie is.
 - **Responsive** van 320 px tot grote schermen: menubalk onderaan op mobiel, formulieren als bottom sheet, grafieken die je kunt aantikken
 - **Overzicht** met kerncijfers, de check-in van de maand, je level, de laatste 6 maanden, de verdeling van je inkomen (kosten, sparen, vrij te besteden), kosten per categorie, een spaarprognose voor 12 maanden, een 50/30/20-check, komende betalingen en automatische inzichten
 - **Inkomsten**: meerdere bronnen, maandelijks, per kwartaal of per jaar (alles wordt omgerekend naar een maandbedrag)
@@ -19,7 +20,7 @@ Bedragen worden geschreven als `€ 2 563,23`: duizendtallen met een (vaste) spa
 
 ## Stack
 
-Nuxt 4 · TypeScript · Pinia · Tailwind CSS 4 · daisyUI 5 · SCSS · Vitest
+Nuxt 4 · TypeScript · Pinia · Tailwind CSS 4 · daisyUI 5 · SCSS · Vitest · @vite-pwa/nuxt
 
 Elk `.vue`-bestand volgt dezelfde volgorde: `<template>`, `<script setup lang="ts">`, `<style scoped lang="scss">`.
 
@@ -30,8 +31,14 @@ pnpm install
 pnpm dev          # http://localhost:3000
 pnpm test         # Vitest
 pnpm typecheck
-pnpm build
+pnpm build        # statische site in .output/public (nuxt generate)
+pnpm preview
+pnpm generate-pwa-assets   # app-iconen opnieuw maken uit public/pwa-icon.svg
 ```
+
+## Publiceren
+
+Kuza draait volledig in de browser, dus `pnpm build` maakt een statische site. Zet de map `.output/public` op een statische host met HTTPS, zoals Netlify, Vercel, Cloudflare Pages of GitHub Pages. HTTPS is nodig om de app te kunnen installeren. De service worker werkt niet in `pnpm dev`; test installeren en offline gebruik dus met `pnpm build` en daarna `pnpm preview`.
 
 ## Structuur
 
