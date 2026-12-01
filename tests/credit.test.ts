@@ -55,11 +55,10 @@ describe('vergelijking met een echte aflossingstabel van de bank', () => {
     expect(creditTerms(mortgage)).toMatchObject({ payment: 1120.59, followsBank: true })
   })
 
-  it('splitst elke maand op de cent na zoals de bank', () => {
+  it('splitst elke maand op de cent zoals de bank', () => {
     const rows = creditSchedule(mortgage)
     bank.forEach((expected, i) => {
-      expect(Math.abs(rows[i]!.interest - expected.interest)).toBeLessThanOrEqual(0.02)
-      expect(Math.abs(rows[i]!.capital - expected.capital)).toBeLessThanOrEqual(0.02)
+      expect(rows[i]).toMatchObject(expected)
     })
   })
 
@@ -67,9 +66,28 @@ describe('vergelijking met een echte aflossingstabel van de bank', () => {
     const status = creditStatus(mortgage, '2026-12')
     expect(status.paymentsMade).toBe(8)
     expect(status.paymentsLeft).toBe(292)
-    expect(status.paidCapital).toBeCloseTo(3786.44, 0)
-    expect(status.remainingCapital).toBeCloseTo(220213.56, 0)
+    expect(status.paidCapital).toBe(3786.44)
+    expect(status.remainingCapital).toBe(220213.56)
     expect(status.endMonth).toBe('2051-04')
+  })
+
+  it('heeft dezelfde aflossingstabel per jaar als de bank, tot de laatste betaling', () => {
+    const bankYears: Record<number, [number, number]> = {
+      2026: [3786.44, 5178.28], 2027: [5847.35, 7599.73], 2028: [6054.91, 7392.17], 2029: [6269.83, 7177.25],
+      2030: [6492.41, 6954.67], 2031: [6722.9, 6724.18], 2032: [6961.55, 6485.53], 2033: [7208.64, 6238.44],
+      2034: [7464.55, 5982.53], 2035: [7729.52, 5717.56], 2036: [8003.91, 5443.17], 2037: [8288.03, 5159.05],
+      2038: [8582.25, 4864.83], 2039: [8886.89, 4560.19], 2040: [9202.36, 4244.72], 2041: [9529.04, 3918.04],
+      2042: [9867.3, 3579.78], 2043: [10217.57, 3229.51], 2044: [10580.26, 2866.82], 2045: [10955.84, 2491.24],
+      2046: [11344.73, 2102.35], 2047: [11747.46, 1699.62], 2048: [12164.46, 1282.62], 2049: [12596.27, 850.81],
+      2050: [13043.44, 403.64], 2051: [4452.09, 32.46],
+    }
+    const years = creditStatus(mortgage, '2026-12').years
+    expect(years).toHaveLength(26)
+    for (const year of years) {
+      expect([year.capital, year.interest]).toEqual(bankYears[year.year])
+    }
+    // Laatste betaling (april 2051) vangt de afronding op, net als bij de bank: 2051 = € 4 484,55.
+    expect(creditSchedule(mortgage).at(-1)!.payment).toBe(1122.78)
   })
 
   it('negeert een maandlast die te ver afwijkt (dan klopt er iets niet)', () => {

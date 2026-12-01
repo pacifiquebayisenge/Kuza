@@ -40,25 +40,25 @@
 @plugin "daisyui/theme" {
   name: "kuza-dark";
   color-scheme: dark;
-  --color-base-100: #232130;
-  --color-base-200: #1b1926;
-  --color-base-300: #302d40;
-  --color-base-content: #e7e4ef;
-  --color-primary: #3a3352;
-  --color-primary-content: #e7e4ef;
-  --color-secondary: #26423a;
+  --color-base-100: #363444;
+  --color-base-200: #2c2a38;
+  --color-base-300: #464357;
+  --color-base-content: #ecebf3;
+  --color-primary: #4c436a;
+  --color-primary-content: #ecebf3;
+  --color-secondary: #31564a;
   --color-secondary-content: #d9f3e6;
-  --color-accent: #4a3229;
+  --color-accent: #5d4237;
   --color-accent-content: #ffe1d5;
   --color-neutral: #b9b5c8;
-  --color-neutral-content: #1b1926;
-  --color-info: #243a52;
+  --color-neutral-content: #2c2a38;
+  --color-info: #304b67;
   --color-info-content: #d6e8fb;
-  --color-success: #4e8a71;
+  --color-success: #5f9f85;
   --color-success-content: #e7f8ef;
-  --color-warning: #463d22;
+  --color-warning: #585030;
   --color-warning-content: #fbefc8;
-  --color-error: #4a2a30;
+  --color-error: #5d3842;
   --color-error-content: #fcd9dc;
   --radius-box: 1.25rem;
   --radius-field: .8rem;
@@ -111,42 +111,42 @@
 
 /* Donkere modus: dezelfde pastels, maar als gedempte tinten op een diepe paarsgrijze basis. */
 [data-theme="kuza-dark"] {
-  --ink: #e7e4ef;
-  --ink-soft: #b9b5c8;
-  --ink-faint: #8d8aa0;
-  --line: #353247;
-  --line-strong: #45405a;
-  --surface: #232130;
-  --surface-soft: #2a2738;
-  --track: #302d40;
-  --page: #1a1825;
-  --danger-ink: #f3b0b8;
-  --warning-ink: #f2c9a0;
-  --success-ink: #9fdcbf;
-  --stripe-a: #2f2b26;
-  --stripe-b: #2a2722;
-  --glow-mint: #22352f;
-  --glow-peach: #3a2c24;
-  --glow-lavender: #2c2740;
-  --shadow: rgb(0 0 0 / 35%);
+  --ink: #ecebf3;
+  --ink-soft: #c9c6d6;
+  --ink-faint: #a29fb3;
+  --line: #4a475b;
+  --line-strong: #59556d;
+  --surface: #363444;
+  --surface-soft: #3d3b4c;
+  --track: #464357;
+  --page: #2c2a38;
+  --danger-ink: #f6bcc3;
+  --warning-ink: #f4d0aa;
+  --success-ink: #ace4c8;
+  --stripe-a: #403d38;
+  --stripe-b: #3a3833;
+  --glow-mint: #31483f;
+  --glow-peach: #4b3c33;
+  --glow-lavender: #3e3856;
+  --shadow: rgb(0 0 0 / 28%);
 
-  --lavender: #3a3352;
-  --lavender-edge: #6b5a96;
-  --mint: #26423a;
-  --mint-edge: #4e8a71;
-  --peach: #4a3229;
-  --peach-edge: #9a6a58;
-  --butter: #463d22;
-  --butter-edge: #94803f;
-  --sky: #243a52;
-  --sky-edge: #4f77a0;
-  --rose: #4a2a30;
-  --rose-edge: #995a65;
+  --lavender: #4c436a;
+  --lavender-edge: #8070b2;
+  --mint: #31564a;
+  --mint-edge: #5f9f85;
+  --peach: #5d4237;
+  --peach-edge: #b07e69;
+  --butter: #585030;
+  --butter-edge: #ab9552;
+  --sky: #304b67;
+  --sky-edge: #628db6;
+  --rose: #5d3842;
+  --rose-edge: #b06e7a;
 
   color-scheme: dark;
 }
 
-[data-theme="kuza-dark"] .subtle { --fill: #2f2c3d; --edge: #4a4560; }
+[data-theme="kuza-dark"] .subtle { --fill: #42404f; --edge: #5d5970; }
 
 body { min-height: 100vh; color: var(--ink); background: var(--page); }
 h1, h2, h3, h4 { color: var(--ink); }

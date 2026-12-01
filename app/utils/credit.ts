@@ -21,7 +21,11 @@ export function annuityPayment(principal: number, annualRate: number, termMonths
   return roundCents(annuity(principal, equivalentMonthlyRate(annualRate), termMonths))
 }
 
-/** Zoekt de maandrente die precies bij een gegeven maandlast past. */
+/**
+ * Zoekt de maandrente die bij de maandlast van je bank past. Banken werken met een
+ * maandrente met 5 decimalen in procent (bv. 0,29111 %); valt de afgeronde rente
+ * op dezelfde maandlast uit, dan gebruiken we die, zodat elke maand op de cent klopt.
+ */
 function rateForPayment(principal: number, payment: number, termMonths: number): number {
   let low = 0
   let high = 0.05
@@ -30,7 +34,9 @@ function rateForPayment(principal: number, payment: number, termMonths: number):
     if (annuity(principal, mid, termMonths) > payment) high = mid
     else low = mid
   }
-  return (low + high) / 2
+  const exact = (low + high) / 2
+  const bankRate = Math.round(exact * 1e7) / 1e7
+  return roundCents(annuity(principal, bankRate, termMonths)) === roundCents(payment) ? bankRate : exact
 }
 
 /** Hoe ver de maandlast van je bank mag afwijken van de berekende om ze te volgen (2 %). */
