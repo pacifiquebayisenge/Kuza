@@ -85,7 +85,7 @@ const focused = computed(() => (active.value === null ? null : arcs.value[active
 
 svg { width: 100%; height: 100%; overflow: visible; }
 
-.track { fill: none; stroke: #edeae4; }
+.track { fill: none; stroke: #f3eef8; }
 
 .arc {
   fill: none;

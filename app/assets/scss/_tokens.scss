@@ -1,6 +1,6 @@
 // Gedeelde SCSS-tokens; automatisch beschikbaar in elk <style lang="scss">-blok.
-$radius-card: 1rem;
-$radius-small: .65rem;
+$radius-card: 1.25rem;
+$radius-small: .8rem;
 $gap: 1rem;
 
 $bp-desktop: 1100px;
@@ -34,6 +34,6 @@ $bp-mobile: 560px;
   height: $size;
   border-radius: $radius-small;
   color: var(--ink);
-  background: var(--fill, var(--slate));
-  box-shadow: 0 2px 0 var(--edge, var(--slate-edge));
+  background: var(--fill, var(--lavender));
+  box-shadow: 0 3px 0 var(--edge, var(--lavender-edge));
 }

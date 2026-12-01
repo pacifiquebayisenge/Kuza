@@ -17,7 +17,7 @@
 
     <footer class="form-actions">
       <button type="button" class="btn tactile subtle" @click="emit('cancel')">Annuleren</button>
-      <button type="submit" class="btn tactile primary" :disabled="!valid">Bewaren</button>
+      <button type="submit" class="btn tactile mint" :disabled="!valid">Bewaren</button>
     </footer>
   </form>
 </template>

@@ -1,6 +1,6 @@
 <template>
   <ul class="badges">
-    <li v-for="badge in badgeDefinitions" :key="badge.id" class="badge-item" :class="[badge.accent, { locked: !earned.includes(badge.id) }]">
+    <li v-for="badge in badgeDefinitions" :key="badge.id" class="badge-item" :class="[badge.pastel, { locked: !earned.includes(badge.id) }]">
       <span class="medal">
         <component :is="icons[badge.id]" :size="24" aria-hidden="true" />
       </span>
@@ -60,10 +60,10 @@ const icons: Record<BadgeId, Component> = {
 
   &.locked {
     border-style: dashed;
-    border-color: #dcd7ce;
-    background: #f8f7f4;
+    border-color: #ddd5e6;
+    background: #faf8fc;
 
-    .medal { color: var(--ink-faint); background: #eeebe5; box-shadow: 0 3px 0 #dcd7ce; filter: grayscale(1); }
+    .medal { color: var(--ink-faint); background: #f1ecf6; box-shadow: 0 3px 0 #ddd5e6; filter: grayscale(1); }
     .badge-title { color: var(--ink-soft); }
   }
 }

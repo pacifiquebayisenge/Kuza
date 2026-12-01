@@ -1,7 +1,7 @@
 <template>
   <ol class="upcoming">
     <li v-for="payment in payments.slice(0, limit)" :key="payment.id">
-      <span class="date" :class="payment.inDays <= 3 ? 'clay' : 'subtle'">
+      <span class="date" :class="payment.inDays <= 3 ? 'peach' : 'subtle'">
         <strong>{{ payment.date.getDate() }}</strong>
         <small>{{ shortMonth(payment.date.getMonth()) }}</small>
       </span>

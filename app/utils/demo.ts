@@ -55,9 +55,9 @@ function buildMonth(month: string, variation: Variation): MonthBudget {
 export function createDemoState(today = new Date()): BudgetState {
   const current = monthKey(today)
   const goals: SavingsGoal[] = [
-    { id: 'goal-buffer', name: 'Noodfonds', target: 5000, saved: 1850, monthly: 150, color: 'sage', emergency: true },
-    { id: 'goal-portugal', name: 'Zomerreis Portugal', target: 1600, saved: 420, monthly: 170, deadline: shiftMonth(current, 7), color: 'clay' },
-    { id: 'goal-laptop', name: 'Nieuwe laptop', target: 1200, saved: 310, monthly: 60, deadline: shiftMonth(current, 9), color: 'sand' },
+    { id: 'goal-buffer', name: 'Noodfonds', target: 5000, saved: 1850, monthly: 150, color: 'mint', emergency: true },
+    { id: 'goal-portugal', name: 'Zomerreis Portugal', target: 1600, saved: 420, monthly: 170, deadline: shiftMonth(current, 7), color: 'peach' },
+    { id: 'goal-laptop', name: 'Nieuwe laptop', target: 1200, saved: 310, monthly: 60, deadline: shiftMonth(current, 9), color: 'sky' },
   ]
 
   const months: Record<string, MonthBudget> = {}

@@ -23,9 +23,9 @@
     <fieldset class="row">
       <legend class="field-label">Kleur</legend>
       <div class="swatches">
-        <label v-for="option in accentOptions" :key="option.value" class="swatch" :title="option.label">
+        <label v-for="option in pastelOptions" :key="option.value" class="swatch" :title="option.label">
           <input v-model="color" type="radio" name="goal-color" :value="option.value" class="sr-only">
-          <span :style="{ background: accentHex[option.value] }" :class="{ picked: color === option.value }" />
+          <span :style="{ background: pastelHex[option.value] }" :class="{ picked: color === option.value }" />
           <span class="sr-only">{{ option.label }}</span>
         </label>
       </div>
@@ -38,15 +38,15 @@
 
     <footer class="form-actions">
       <button type="button" class="btn tactile subtle" @click="emit('cancel')">Annuleren</button>
-      <button type="submit" class="btn tactile primary" :disabled="!valid">Bewaren</button>
+      <button type="submit" class="btn tactile mint" :disabled="!valid">Bewaren</button>
     </footer>
   </form>
 </template>
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import type { Accent, SavingsGoal } from '~/types/budget'
-import { accentHex, accentOptions } from '~/utils/colors'
+import type { Pastel, SavingsGoal } from '~/types/budget'
+import { pastelHex, pastelOptions } from '~/utils/colors'
 import { formatEuro } from '~/utils/format'
 import { requiredMonthly } from '~/utils/goals'
 
@@ -64,7 +64,7 @@ const target = ref<number | null>(props.initial?.target ?? null)
 const saved = ref<number | null>(props.initial?.saved ?? 0)
 const monthly = ref<number | null>(props.initial?.monthly ?? 0)
 const deadline = ref(props.initial?.deadline ?? '')
-const color = ref<Accent>(props.initial?.color ?? 'slate')
+const color = ref<Pastel>(props.initial?.color ?? 'lavender')
 const emergency = ref(props.initial?.emergency ?? false)
 
 const valid = computed(() => name.value.length > 0 && target.value !== null && target.value > 0)
@@ -111,12 +111,12 @@ fieldset { border: 0; padding: 0; margin: 0; }
   &.picked { transform: translateY(-2px); box-shadow: 0 0 0 2px var(--ink-soft); }
 }
 
-.swatch:has(input:focus-visible) span:first-of-type { outline: 3px solid #5b7a99; outline-offset: 2px; }
+.swatch:has(input:focus-visible) span:first-of-type { outline: 3px solid #8e6cc0; outline-offset: 2px; }
 
 .hint {
   padding: .55rem .75rem;
   border-radius: .7rem;
-  background: #efece6;
+  background: #f4effa;
   color: var(--ink-soft);
   font-size: .86rem;
   font-weight: 600;

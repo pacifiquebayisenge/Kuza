@@ -18,8 +18,8 @@ describe('StatCard', () => {
 
 describe('DonutChart', () => {
   const segments = [
-    { label: 'Wonen', value: 1200, color: '#5b7a99' },
-    { label: 'Eten', value: 300, color: '#7fa58f' },
+    { label: 'Wonen', value: 1200, color: '#cbb5f0' },
+    { label: 'Eten', value: 300, color: '#9fdcbf' },
     { label: 'Leeg', value: 0, color: '#eee' },
   ]
 

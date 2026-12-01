@@ -1,7 +1,7 @@
 <template>
   <div v-if="visible" class="pwa-prompts" role="status" aria-live="polite">
     <!-- Nieuwe versie beschikbaar -->
-    <div v-if="pwa?.needRefresh" class="prompt-card sand">
+    <div v-if="pwa?.needRefresh" class="prompt-card sky">
       <span class="prompt-icon"><RefreshCw :size="20" aria-hidden="true" /></span>
       <div class="prompt-text">
         <p class="prompt-title">Nieuwe versie van Kuza</p>
@@ -9,12 +9,12 @@
       </div>
       <div class="prompt-actions">
         <button type="button" class="btn tactile btn-sm subtle" @click="pwa.cancelPrompt()">Later</button>
-        <button type="button" class="btn tactile btn-sm primary" @click="pwa.updateServiceWorker(true)">Vernieuwen</button>
+        <button type="button" class="btn tactile btn-sm mint" @click="pwa.updateServiceWorker(true)">Vernieuwen</button>
       </div>
     </div>
 
     <!-- Klaar voor offline gebruik -->
-    <div v-else-if="pwa?.offlineReady" class="prompt-card sage">
+    <div v-else-if="pwa?.offlineReady" class="prompt-card mint">
       <span class="prompt-icon"><WifiOff :size="20" aria-hidden="true" /></span>
       <div class="prompt-text">
         <p class="prompt-title">Kuza werkt nu ook offline</p>
@@ -26,7 +26,7 @@
     </div>
 
     <!-- Installatievoorstel -->
-    <div v-else-if="showInstall" class="prompt-card slate">
+    <div v-else-if="showInstall" class="prompt-card lavender">
       <span class="prompt-icon"><img src="/pwa-64x64.png" alt="" width="32" height="32"></span>
       <div class="prompt-text">
         <p class="prompt-title">Installeer Kuza</p>
@@ -34,7 +34,7 @@
       </div>
       <div class="prompt-actions">
         <button type="button" class="btn tactile btn-sm subtle" @click="later = true">Later</button>
-        <button type="button" class="btn tactile btn-sm primary" @click="pwa?.install()">
+        <button type="button" class="btn tactile btn-sm mint" @click="pwa?.install()">
           <Download :size="15" aria-hidden="true" /> Installeren
         </button>
       </div>
@@ -80,7 +80,7 @@ const visible = computed(() =>
   border: 1px solid var(--edge);
   border-radius: 1.1rem;
   background: #fff;
-  box-shadow: 0 5px 0 var(--edge), 0 18px 40px rgb(63 67 73 / 16%);
+  box-shadow: 0 5px 0 var(--edge), 0 18px 40px rgb(75 74 92 / 16%);
   animation: rise .3s ease;
 }
 

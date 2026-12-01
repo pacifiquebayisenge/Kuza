@@ -87,21 +87,21 @@ export interface BadgeDefinition {
   title: string
   description: string
   xp: number
-  accent: 'slate' | 'sage' | 'clay' | 'ochre' | 'sand' | 'brick'
+  pastel: 'lavender' | 'mint' | 'peach' | 'butter' | 'sky' | 'rose'
 }
 
 export const badgeDefinitions: BadgeDefinition[] = [
-  { id: 'eerste-maand', title: 'Eerste stap', description: 'Geef alle inkomsten en kosten van een maand in', xp: 50, accent: 'slate' },
-  { id: 'eerste-storting', title: 'Eerste euro', description: 'Stort voor het eerst in een spaarpot', xp: 30, accent: 'sage' },
-  { id: 'drie-doelen', title: 'Dromer', description: 'Spaar voor drie doelen tegelijk', xp: 40, accent: 'sand' },
-  { id: 'buffer-half', title: 'Vangnet', description: 'Vul je noodfonds voor de helft', xp: 80, accent: 'ochre' },
-  { id: 'buffer-vol', title: 'Onverwoestbaar', description: 'Vul je noodfonds helemaal', xp: 150, accent: 'sage' },
-  { id: 'doel-bereikt', title: 'Doel bereikt', description: 'Haal het doelbedrag van een spaarpot', xp: 120, accent: 'clay' },
-  { id: 'reeks-3', title: 'Op dreef', description: 'Drie geslaagde maanden op rij', xp: 100, accent: 'clay' },
-  { id: 'reeks-6', title: 'Halfjaarheld', description: 'Zes geslaagde maanden op rij', xp: 200, accent: 'brick' },
-  { id: 'spaarquote-20', title: 'Twintig procent', description: 'Spaar in een maand 20 % van je inkomen', xp: 100, accent: 'sage' },
-  { id: 'zuinig', title: 'Zuinig', description: 'Sluit een maand af met wensen onder 5 % van je inkomen', xp: 60, accent: 'sand' },
-  { id: 'perfecte-maand', title: 'Perfecte maand', description: 'Voltooi alle maandquests', xp: 80, accent: 'slate' },
+  { id: 'eerste-maand', title: 'Eerste stap', description: 'Geef alle inkomsten en kosten van een maand in', xp: 50, pastel: 'lavender' },
+  { id: 'eerste-storting', title: 'Eerste euro', description: 'Stort voor het eerst in een spaarpot', xp: 30, pastel: 'mint' },
+  { id: 'drie-doelen', title: 'Dromer', description: 'Spaar voor drie doelen tegelijk', xp: 40, pastel: 'sky' },
+  { id: 'buffer-half', title: 'Vangnet', description: 'Vul je noodfonds voor de helft', xp: 80, pastel: 'butter' },
+  { id: 'buffer-vol', title: 'Onverwoestbaar', description: 'Vul je noodfonds helemaal', xp: 150, pastel: 'mint' },
+  { id: 'doel-bereikt', title: 'Doel bereikt', description: 'Haal het doelbedrag van een spaarpot', xp: 120, pastel: 'peach' },
+  { id: 'reeks-3', title: 'Op dreef', description: 'Drie geslaagde maanden op rij', xp: 100, pastel: 'peach' },
+  { id: 'reeks-6', title: 'Halfjaarheld', description: 'Zes geslaagde maanden op rij', xp: 200, pastel: 'rose' },
+  { id: 'spaarquote-20', title: 'Twintig procent', description: 'Spaar in een maand 20 % van je inkomen', xp: 100, pastel: 'mint' },
+  { id: 'zuinig', title: 'Zuinig', description: 'Sluit een maand af met wensen onder 5 % van je inkomen', xp: 60, pastel: 'sky' },
+  { id: 'perfecte-maand', title: 'Perfecte maand', description: 'Voltooi alle maandquests', xp: 80, pastel: 'lavender' },
 ]
 
 export function earnedBadges(state: BudgetState, today: MonthKey): BadgeId[] {

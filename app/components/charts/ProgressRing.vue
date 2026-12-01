@@ -27,7 +27,7 @@ const props = withDefaults(defineProps<{
   color?: string
   size?: number
 }>(), {
-  color: '#7fa58f',
+  color: '#9fdcbf',
   size: 84,
 })
 
@@ -48,7 +48,7 @@ const clamped = computed(() => Math.min(100, Math.max(0, Math.round(props.value)
 
 svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 
-.track { fill: none; stroke: #eeebe5; }
+.track { fill: none; stroke: #f1ecf6; }
 
 .value {
   fill: none;

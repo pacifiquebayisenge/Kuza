@@ -1,10 +1,10 @@
 <template>
-  <div ref="wrapper" class="projection">
+  <div class="projection">
     <svg :viewBox="`0 0 ${width} ${height}`" role="img" :aria-label="ariaLabel" @mouseleave="active = null">
       <defs>
         <linearGradient id="projection-fill" x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0%" stop-color="#7fa58f" stop-opacity=".55" />
-          <stop offset="100%" stop-color="#7fa58f" stop-opacity="0" />
+          <stop offset="0%" stop-color="#9fdcbf" stop-opacity=".55" />
+          <stop offset="100%" stop-color="#9fdcbf" stop-opacity="0" />
         </linearGradient>
       </defs>
 
@@ -20,7 +20,7 @@
       <path class="line" :d="linePath" />
 
       <g v-for="(point, index) in points" :key="index">
-        <text class="month" :class="{ hidden: compact && index % 2 === 1 }" :x="point.x" :y="height - 6" text-anchor="middle">{{ point.month }}</text>
+        <text class="month" :class="{ odd: index % 2 === 1 }" :x="point.x" :y="height - 6" text-anchor="middle">{{ point.month }}</text>
         <rect
           class="hit"
           :x="point.x - step / 2"
@@ -47,7 +47,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, ref } from 'vue'
 import { formatEuro, formatMonth, formatNumber, shortMonth } from '~/utils/format'
 
 const props = withDefaults(defineProps<{
@@ -59,27 +59,13 @@ const props = withDefaults(defineProps<{
   start: () => new Date(),
 })
 
-// De grafiek tekent op de echte breedte van zijn kaart, zodat tekst overal even groot blijft.
-const wrapper = ref<HTMLElement | null>(null)
-const width = ref(640)
+const width = 640
 const height = 240
-const compact = computed(() => width.value < 520)
-let observer: ResizeObserver | undefined
-
-onMounted(() => {
-  if (!wrapper.value || typeof ResizeObserver === 'undefined') return
-  observer = new ResizeObserver(([entry]) => {
-    if (entry) width.value = Math.max(280, Math.round(entry.contentRect.width))
-  })
-  observer.observe(wrapper.value)
-})
-
-onBeforeUnmount(() => observer?.disconnect())
 const pad = { top: 16, right: 16, bottom: 30, left: 62 }
 const active = ref<number | null>(null)
 
 const max = computed(() => niceMax(Math.max(...props.values, props.target, 1)))
-const step = computed(() => (width.value - pad.left - pad.right) / Math.max(props.values.length - 1, 1))
+const step = computed(() => (width - pad.left - pad.right) / Math.max(props.values.length - 1, 1))
 
 function y(value: number): number {
   return pad.top + (1 - value / max.value) * (height - pad.top - pad.bottom)
@@ -133,17 +119,17 @@ const ariaLabel = computed(() => {
 svg { display: block; width: 100%; height: auto; overflow: visible; }
 
 .gridlines {
-  line { stroke: #e9e6e0; stroke-dasharray: 3 4; }
+  line { stroke: #efe9f4; stroke-dasharray: 3 4; }
   text { fill: var(--ink-faint); font-size: 11px; font-weight: 600; }
 }
 
 .month { fill: var(--ink-faint); font-size: 11px; font-weight: 600; }
 
-.target { stroke: #cfa48f; stroke-width: 2; stroke-dasharray: 6 5; }
+.target { stroke: #e8bbaa; stroke-width: 2; stroke-dasharray: 6 5; }
 
 .line {
   fill: none;
-  stroke: #4f7d68;
+  stroke: #6fbf98;
   stroke-width: 3;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -151,16 +137,19 @@ svg { display: block; width: 100%; height: auto; overflow: visible; }
 
 .dot {
   fill: #fff;
-  stroke: #4f7d68;
+  stroke: #6fbf98;
   stroke-width: 2.5;
   pointer-events: none;
   transition: r .15s ease;
 
-  &.on { fill: #dde8e1; }
+  &.on { fill: #c8f0dd; }
 }
 
 // Op een smal scherm schaalt de grafiek sterk terug: grotere letters, minder labels.
-.month.hidden { display: none; }
+@include mobile {
+  .gridlines text, .month { font-size: 20px; }
+  .month.odd { display: none; }
+}
 
 .hit { fill: transparent; }
 
@@ -169,10 +158,10 @@ svg { display: block; width: 100%; height: auto; overflow: visible; }
   top: 0;
   display: grid;
   padding: .35rem .6rem;
-  border: 1px solid var(--sage-edge);
+  border: 1px solid var(--mint-edge);
   border-radius: .7rem;
   background: #fff;
-  box-shadow: 0 3px 0 var(--sage-edge);
+  box-shadow: 0 3px 0 var(--mint-edge);
   font-size: .78rem;
   transform: translateX(-50%);
   pointer-events: none;

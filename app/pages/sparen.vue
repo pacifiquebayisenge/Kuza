@@ -2,7 +2,7 @@
   <div>
     <PageHeader title="Sparen" intro="Spaar voor meerdere doelen tegelijk. Kuza berekent hoeveel er elke maand naartoe moet.">
       <template #actions>
-        <button type="button" class="btn tactile primary" @click="openNew">
+        <button type="button" class="btn tactile mint" @click="openNew">
           <Plus :size="17" aria-hidden="true" /> Spaardoel toevoegen
         </button>
       </template>
@@ -11,7 +11,7 @@
     <section class="pot surface">
       <div class="pot-figures">
         <div class="pot-main">
-          <span class="pot-icon sage"><PiggyBank :size="26" aria-hidden="true" /></span>
+          <span class="pot-icon mint"><PiggyBank :size="26" aria-hidden="true" /></span>
           <div>
             <p class="muted pot-label">In je spaarpot</p>
             <p class="money big">{{ formatEuro(store.saved) }}</p>
@@ -28,7 +28,7 @@
         <span
           v-for="goal in store.goals"
           :key="goal.id"
-          :style="{ flexGrow: goal.saved, background: accentHex[goal.color] }"
+          :style="{ flexGrow: goal.saved, background: pastelHex[goal.color] }"
           :title="`${goal.name}: ${formatEuro(goal.saved)}`"
         />
       </div>
@@ -73,7 +73,7 @@ import { PiggyBank, Plus } from '@lucide/vue'
 import { useBudgetStore } from '~/stores/budget'
 import type { SavingsGoal } from '~/types/budget'
 import { roundCents } from '~/utils/budget'
-import { accentHex } from '~/utils/colors'
+import { pastelHex } from '~/utils/colors'
 import { formatEuro } from '~/utils/format'
 import { requiredMonthly } from '~/utils/goals'
 
@@ -127,7 +127,7 @@ function remove(goal: SavingsGoal) {
   display: grid;
   gap: 1.1rem;
   margin-bottom: $gap;
-  background: radial-gradient(ellipse at 95% 0%, #f5efe4, transparent 50%), linear-gradient(125deg, #fbfcfa, #eef2ee);
+  background: radial-gradient(ellipse at 95% 0%, #fff0d7, transparent 50%), linear-gradient(125deg, #fbfffd, #e8f8ef);
 }
 
 .pot-figures {
@@ -171,7 +171,7 @@ function remove(goal: SavingsGoal) {
 .warn {
   padding: .55rem .8rem;
   border-radius: .8rem;
-  background: var(--ochre);
+  background: var(--butter);
   font-size: .88rem;
   font-weight: 650;
 }
@@ -194,14 +194,14 @@ function remove(goal: SavingsGoal) {
   justify-items: center;
   gap: .4rem;
   min-height: 14rem;
-  border: 2px dashed var(--slate-edge);
+  border: 2px dashed var(--lavender-edge);
   border-radius: $radius-card;
   color: var(--ink-soft);
-  background: #f8f7f4;
+  background: #fbf8fe;
   font-weight: 750;
   cursor: pointer;
   transition: background .18s ease, transform .18s ease;
 
-  &:hover { background: var(--slate); transform: translateY(-2px); }
+  &:hover { background: var(--lavender); transform: translateY(-2px); }
 }
 </style>

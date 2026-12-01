@@ -10,17 +10,17 @@
 </template>
 
 <script setup lang="ts">
-import type { Accent } from '~/types/budget'
+import type { Pastel } from '~/types/budget'
 import { formatEuro } from '~/utils/format'
 
 withDefaults(defineProps<{
   label: string
   value: number
   hint?: string
-  tone?: Accent
+  tone?: Pastel
 }>(), {
   hint: '',
-  tone: 'slate',
+  tone: 'lavender',
 })
 </script>
 

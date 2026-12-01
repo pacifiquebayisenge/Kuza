@@ -1,13 +1,13 @@
 <template>
   <section class="month-start surface">
-    <div class="sprout sage"><Sprout :size="30" aria-hidden="true" /></div>
+    <div class="sprout mint"><Sprout :size="30" aria-hidden="true" /></div>
     <h2>{{ formatMonthTitle(store.selectedMonth) }} is nog leeg</h2>
     <p class="muted">
       Geef elke maand opnieuw je inkomsten en kosten in. Zo klopt je budget altijd met wat er echt binnenkwam en buitenging.
     </p>
 
     <div class="choices">
-      <button v-if="store.template" type="button" class="choice slate" @click="store.startMonth(true)">
+      <button v-if="store.template" type="button" class="choice lavender" @click="store.startMonth(true)">
         <Copy :size="20" aria-hidden="true" />
         <strong>Vertrek van {{ formatMonth(store.template.month) }}</strong>
         <span>{{ sourceCount }} bronnen als voorstel. Je bevestigt elk bedrag zelf.</span>
@@ -41,7 +41,7 @@ const sourceCount = computed(() => (store.template ? store.template.incomes.leng
   gap: .8rem;
   padding: clamp(1.5rem, 5vw, 3rem) clamp(1rem, 4vw, 2.5rem);
   text-align: center;
-  background: radial-gradient(ellipse at 50% 0%, #eef2ee, transparent 60%), var(--surface);
+  background: radial-gradient(ellipse at 50% 0%, #e8f8ef, transparent 60%), var(--surface);
 
   h2 { font-size: clamp(1.3rem, 3vw, 1.7rem); }
   > p { max-width: 46ch; }

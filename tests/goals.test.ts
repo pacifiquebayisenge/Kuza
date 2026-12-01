@@ -8,7 +8,7 @@ import {
 const today = new Date(2026, 11, 1) // 1 december 2026
 
 function goal(overrides: Partial<SavingsGoal> = {}): SavingsGoal {
-  return { id: 'g', name: 'Reis', target: 1200, saved: 200, monthly: 100, color: 'clay', ...overrides }
+  return { id: 'g', name: 'Reis', target: 1200, saved: 200, monthly: 100, color: 'peach', ...overrides }
 }
 
 describe('monthsBetween', () => {

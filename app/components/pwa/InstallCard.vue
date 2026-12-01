@@ -1,6 +1,6 @@
 <template>
   <section class="surface install">
-    <h2><span class="icon slate"><Smartphone :size="18" aria-hidden="true" /></span> App installeren</h2>
+    <h2><span class="icon lavender"><Smartphone :size="18" aria-hidden="true" /></span> App installeren</h2>
 
     <p v-if="installed" class="done">
       <CircleCheck :size="18" aria-hidden="true" /> Kuza is geïnstalleerd op dit toestel.
@@ -9,7 +9,7 @@
     <template v-else>
       <p class="muted">Zet Kuza op je beginscherm of bureaublad. Dan opent hij als een gewone app, ook offline.</p>
 
-      <button v-if="canPrompt" type="button" class="btn tactile primary install-btn" @click="pwa?.install()">
+      <button v-if="canPrompt" type="button" class="btn tactile mint install-btn" @click="pwa?.install()">
         <Download :size="16" aria-hidden="true" /> Kuza installeren
       </button>
 
@@ -66,7 +66,7 @@ h2 {
   gap: .45rem;
   padding: .65rem .8rem;
   border-radius: .8rem;
-  background: var(--sage);
+  background: var(--mint);
   font-weight: 700;
 }
 
@@ -75,7 +75,7 @@ h2 {
 .steps {
   padding: .8rem .9rem;
   border-radius: .9rem;
-  background: #f8f7f4;
+  background: #faf8fc;
 }
 
 .steps-title { margin-bottom: .35rem; font-weight: 750; }

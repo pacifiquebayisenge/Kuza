@@ -5,7 +5,7 @@
         <h2>Maandelijkse check-in</h2>
         <p class="muted">{{ subtitle }}</p>
       </div>
-      <ChartsProgressRing :value="questPercent" color="#5b7a99" :size="64" />
+      <ChartsProgressRing :value="questPercent" color="#cbb5f0" :size="64" />
     </header>
 
     <ol class="quests">
@@ -28,12 +28,12 @@
         <button type="button" class="btn tactile btn-sm subtle" @click="store.reopenMonth()">Heropenen</button>
       </template>
       <template v-else>
-        <NuxtLink v-if="store.confirmation.pending > 0" to="/uitgaven" class="btn tactile btn-sm ochre">
+        <NuxtLink v-if="store.confirmation.pending > 0" to="/uitgaven" class="btn tactile btn-sm butter">
           {{ store.confirmation.pending }} te bevestigen
         </NuxtLink>
         <button
           type="button"
-          class="btn tactile btn-sm primary"
+          class="btn tactile btn-sm mint"
           :disabled="store.confirmation.pending > 0 || store.confirmation.total === 0"
           @click="store.closeMonth()"
         >
@@ -87,14 +87,14 @@ li {
   padding: .55rem .65rem;
   border: 1px solid var(--line);
   border-radius: .9rem;
-  background: #fafaf8;
+  background: #fcfbfe;
   transition: background .2s ease, border-color .2s ease;
 
   &.done {
-    border-color: var(--sage-edge);
-    background: color-mix(in srgb, var(--sage) 40%, white);
+    border-color: var(--mint-edge);
+    background: color-mix(in srgb, var(--mint) 40%, white);
 
-    .quest-title { text-decoration: line-through; text-decoration-color: var(--sage-edge); }
+    .quest-title { text-decoration: line-through; text-decoration-color: var(--mint-edge); }
   }
 }
 
@@ -103,11 +103,11 @@ li {
   place-items: center;
   width: 1.6rem;
   height: 1.6rem;
-  border: 2px solid var(--slate-edge);
+  border: 2px solid var(--lavender-edge);
   border-radius: .5rem;
   background: #fff;
 
-  .done & { border-color: var(--sage-edge); background: var(--sage); }
+  .done & { border-color: var(--mint-edge); background: var(--mint); }
 }
 
 .quest-title { font-size: .92rem; font-weight: 750; }
@@ -117,7 +117,7 @@ li {
 .xp-pill {
   padding: .15rem .5rem;
   border-radius: 999px;
-  background: var(--slate);
+  background: var(--lavender);
   font-size: .72rem;
   font-weight: 800;
   white-space: nowrap;

@@ -5,7 +5,7 @@
         <span v-for="piece in pieces" :key="piece.id" :style="piece.style" />
       </div>
       <div class="toast-card">
-        <span class="toast-icon" :class="current.accent"><PartyPopper :size="22" aria-hidden="true" /></span>
+        <span class="toast-icon" :class="current.pastel"><PartyPopper :size="22" aria-hidden="true" /></span>
         <div class="toast-text">
           <p class="toast-kicker">{{ current.kicker }}</p>
           <p class="toast-title">{{ current.title }}</p>
@@ -37,13 +37,13 @@ const current = computed(() => {
   const more = extra > 0 ? ` (+${extra} meer)` : ''
   if (kind === 'level') {
     const level = levels[Number(value) - 1]
-    return { id, kicker: `Level ${value}${more}`, title: `Je groeide naar ${level?.name ?? 'een nieuw level'}!`, body: 'Je plant is weer een stukje groter.', accent: 'sage' }
+    return { id, kicker: `Level ${value}${more}`, title: `Je groeide naar ${level?.name ?? 'een nieuw level'}!`, body: 'Je plant is weer een stukje groter.', pastel: 'mint' }
   }
   const badge = badgeDefinitions.find(b => b.id === value)
-  return { id, kicker: `Nieuwe badge${more}`, title: badge?.title ?? 'Badge behaald', body: badge?.description ?? '', accent: badge?.accent ?? 'slate' }
+  return { id, kicker: `Nieuwe badge${more}`, title: badge?.title ?? 'Badge behaald', body: badge?.description ?? '', pastel: badge?.pastel ?? 'lavender' }
 })
 
-const colors = ['#5b7a99', '#7fa58f', '#cf8f72', '#d2ae62', '#9fb3c8', '#c48a8a']
+const colors = ['#cbb5f0', '#9fdcbf', '#ffc2ab', '#f2d88a', '#a9cdf2', '#f3b0b8']
 const pieces = Array.from({ length: 28 }, (_, i) => ({
   id: i,
   style: {
@@ -83,10 +83,10 @@ onBeforeUnmount(() => clearTimeout(timer))
   align-items: flex-start;
   gap: .8rem;
   padding: .9rem;
-  border: 1px solid var(--slate-edge);
+  border: 1px solid var(--lavender-edge);
   border-radius: 1.1rem;
   background: #fff;
-  box-shadow: 0 5px 0 var(--slate-edge), 0 18px 40px rgb(63 67 73 / 16%);
+  box-shadow: 0 5px 0 var(--lavender-edge), 0 18px 40px rgb(75 74 92 / 16%);
 }
 
 .toast-icon { @include icon-tile(2.6rem); }

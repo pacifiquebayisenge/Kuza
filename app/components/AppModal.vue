@@ -55,7 +55,7 @@ onMounted(() => sync(open.value))
   h2 { font-size: 1.3rem; }
 }
 
-.modal-backdrop { background: rgb(63 67 73 / 25%); }
+.modal-backdrop { background: rgb(75 74 92 / 25%); }
 
 @media (max-width: 639px) {
   .sheet {
@@ -71,7 +71,7 @@ onMounted(() => sync(open.value))
     height: .3rem;
     margin: -.6rem auto .8rem;
     border-radius: 999px;
-    background: #dcd7ce;
+    background: #e3dbea;
   }
 }
 </style>

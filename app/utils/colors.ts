@@ -1,32 +1,32 @@
-import type { ExpenseCategory, Accent } from '../types/budget'
+import type { ExpenseCategory, Pastel } from '../types/budget'
 
-/** Gedempte, volle tinten voor grafieken: leesbaar zonder schreeuwerig te worden. */
-export const accentHex: Record<Accent, string> = {
-  slate: '#5b7a99',
-  sage: '#7fa58f',
-  clay: '#cf8f72',
-  ochre: '#d2ae62',
-  sand: '#9fb3c8',
-  brick: '#c48a8a',
+/** Iets voller dan de achtergrondpastels, zodat grafieken leesbaar blijven. */
+export const pastelHex: Record<Pastel, string> = {
+  lavender: '#cbb5f0',
+  mint: '#9fdcbf',
+  peach: '#ffc2ab',
+  butter: '#f2d88a',
+  sky: '#a9cdf2',
+  rose: '#f3b0b8',
 }
 
 export const categoryColors: Record<ExpenseCategory, string> = {
-  'wonen': '#5b7a99',
-  'boodschappen': '#7fa58f',
-  'nutsvoorzieningen': '#9fb3c8',
-  'abonnementen': '#cf8f72',
-  'gezondheid': '#c48a8a',
-  'vervoer': '#d2ae62',
-  'verzekeringen': '#8f9d74',
-  'vrije-tijd': '#9b88a8',
-  'overig': '#b3a898',
+  'wonen': '#cbb5f0',
+  'boodschappen': '#9fdcbf',
+  'nutsvoorzieningen': '#a9cdf2',
+  'abonnementen': '#ffc2ab',
+  'gezondheid': '#f3b0b8',
+  'vervoer': '#f2d88a',
+  'verzekeringen': '#c5d9a8',
+  'vrije-tijd': '#e3c2ea',
+  'overig': '#e2d4c3',
 }
 
-export const accentOptions: Array<{ value: Accent, label: string }> = [
-  { value: 'slate', label: 'Leisteen' },
-  { value: 'sage', label: 'Salie' },
-  { value: 'clay', label: 'Klei' },
-  { value: 'ochre', label: 'Oker' },
-  { value: 'sand', label: 'Zand' },
-  { value: 'brick', label: 'Baksteen' },
+export const pastelOptions: Array<{ value: Pastel, label: string }> = [
+  { value: 'lavender', label: 'Lavendel' },
+  { value: 'mint', label: 'Mint' },
+  { value: 'peach', label: 'Perzik' },
+  { value: 'butter', label: 'Boter' },
+  { value: 'sky', label: 'Hemel' },
+  { value: 'rose', label: 'Roos' },
 ]
