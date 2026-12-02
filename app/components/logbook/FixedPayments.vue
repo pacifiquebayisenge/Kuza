@@ -56,7 +56,7 @@ function toggle(id: string, paid: boolean) {
 
 .paid .pay-row { background: color-mix(in srgb, var(--mint) 35%, transparent); }
 
-.paid .name { color: var(--ink-soft); text-decoration: line-through; text-decoration-color: var(--mint-edge); }
+.paid .name { color: var(--ink-soft); text-decoration: line-through; text-decoration-color: var(--success-ink); text-decoration-thickness: .14em; }
 
 .day {
   display: grid;
