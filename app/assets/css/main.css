@@ -40,26 +40,26 @@
 @plugin "daisyui/theme" {
   name: "kuza-dark";
   color-scheme: dark;
-  --color-base-100: #55516b;
-  --color-base-200: #4a4660;
-  --color-base-300: #67637e;
-  --color-base-content: #f6f4fb;
-  --color-primary: #675e8c;
-  --color-primary-content: #f6f4fb;
-  --color-secondary: #4c7268;
-  --color-secondary-content: #d9f3e6;
-  --color-accent: #7d5d54;
-  --color-accent-content: #ffe1d5;
+  --color-base-100: #2f2850;
+  --color-base-200: #241e3d;
+  --color-base-300: #3f3666;
+  --color-base-content: #f5f2ff;
+  --color-primary: #d4c6f2;
+  --color-primary-content: #2c2a38;
+  --color-secondary: #b4e6cd;
+  --color-secondary-content: #2c2a38;
+  --color-accent: #f4ccbd;
+  --color-accent-content: #2c2a38;
   --color-neutral: #b9b5c8;
-  --color-neutral-content: #4a4660;
-  --color-info: #4f6a8a;
-  --color-info-content: #d6e8fb;
-  --color-success: #7fbca2;
-  --color-success-content: #e7f8ef;
-  --color-warning: #776d4c;
-  --color-warning-content: #fbefc8;
-  --color-error: #7c5563;
-  --color-error-content: #fcd9dc;
+  --color-neutral-content: #241e3d;
+  --color-info: #c4dbf2;
+  --color-info-content: #2c2a38;
+  --color-success: #6fb294;
+  --color-success-content: #2c2a38;
+  --color-warning: #efe0ae;
+  --color-warning-content: #2c2a38;
+  --color-error: #f1c3c9;
+  --color-error-content: #2c2a38;
   --radius-box: 1.25rem;
   --radius-field: .8rem;
   --radius-selector: .8rem;
@@ -111,43 +111,43 @@
 
 /* Donkere modus: dezelfde pastels, maar als gedempte tinten op een diepe paarsgrijze basis. */
 [data-theme="kuza-dark"] {
-  /* Schemering in plaats van nacht: zacht paarsgrijs dat bij de pastels past. */
-  --ink: #f6f4fb;
-  --ink-soft: #ded9ec;
-  --ink-faint: #bbb6cd;
-  --line: #6a6681;
-  --line-strong: #7b7792;
-  --surface: #55516b;
-  --surface-soft: #5d5974;
-  --track: #67637e;
-  --page: #4a4660;
-  --danger-ink: #ffd0d6;
-  --warning-ink: #fde2c0;
-  --success-ink: #c4f0d9;
-  --stripe-a: #615b56;
-  --stripe-b: #5b5550;
-  --glow-mint: #4d6a63;
-  --glow-peach: #6e5a55;
-  --glow-lavender: #5f5781;
-  --shadow: rgb(30 27 45 / 30%);
+  /* Middernachtpaars: diep paars dat aansluit bij de lavendel; de pastels worden er zachte tinten op. */
+  --ink: #f5f2ff;
+  --ink-soft: #d8d1f2;
+  --ink-faint: #aaa1cf;
+  --line: #463d70;
+  --line-strong: #554b84;
+  --surface: #2f2850;
+  --surface-soft: #362e5a;
+  --track: #3f3666;
+  --page: #241e3d;
+  --danger-ink: #ffc4cb;
+  --warning-ink: #fbd9b0;
+  --success-ink: #b8edd2;
+  --stripe-a: color-mix(in srgb, #fbefc8 10%, #2f2850);
+  --stripe-b: color-mix(in srgb, #fbefc8 6%, #2f2850);
+  --glow-mint: color-mix(in srgb, #c8f0dd 14%, #2f2850);
+  --glow-peach: color-mix(in srgb, #ffe1d5 14%, #2f2850);
+  --glow-lavender: color-mix(in srgb, #e5d8fa 14%, #2f2850);
+  --shadow: rgb(12 8 30 / 35%);
 
-  --lavender: #675e8c;
-  --lavender-edge: #9a8bd0;
-  --mint: #4c7268;
-  --mint-edge: #7fbca2;
-  --peach: #7d5d54;
-  --peach-edge: #c99a86;
-  --butter: #776d4c;
-  --butter-edge: #c7b06a;
-  --sky: #4f6a8a;
-  --sky-edge: #87aed6;
-  --rose: #7c5563;
-  --rose-edge: #c88e99;
+  --lavender: color-mix(in srgb, #e5d8fa 22%, #2f2850);
+  --lavender-edge: color-mix(in srgb, #e5d8fa 55%, #2f2850);
+  --mint: color-mix(in srgb, #c8f0dd 22%, #2f2850);
+  --mint-edge: color-mix(in srgb, #c8f0dd 55%, #2f2850);
+  --peach: color-mix(in srgb, #ffe1d5 22%, #2f2850);
+  --peach-edge: color-mix(in srgb, #ffe1d5 55%, #2f2850);
+  --butter: color-mix(in srgb, #fbefc8 22%, #2f2850);
+  --butter-edge: color-mix(in srgb, #fbefc8 55%, #2f2850);
+  --sky: color-mix(in srgb, #d6e8fb 22%, #2f2850);
+  --sky-edge: color-mix(in srgb, #d6e8fb 55%, #2f2850);
+  --rose: color-mix(in srgb, #fcd9dc 22%, #2f2850);
+  --rose-edge: color-mix(in srgb, #fcd9dc 55%, #2f2850);
 
   color-scheme: dark;
 }
 
-[data-theme="kuza-dark"] .subtle { --fill: #635f7a; --edge: #7d7996; }
+[data-theme="kuza-dark"] .subtle { --fill: #362e5a; --edge: #554b84; }
 
 /*
  * Knoppen en icoontegels blijven in donkere modus gewoon pastel met donkere tekst,
@@ -160,7 +160,7 @@
 [data-theme="kuza-dark"] .butter { --btn-fill: #efe0ae; --btn-edge: #bfa65c; }
 [data-theme="kuza-dark"] .sky { --btn-fill: #c4dbf2; --btn-edge: #7fa3c9; }
 [data-theme="kuza-dark"] .rose { --btn-fill: #f1c3c9; --btn-edge: #c4808b; }
-[data-theme="kuza-dark"] .subtle { --btn-fill: #6a6684; --btn-edge: #85819f; --btn-ink: #f6f4fb; }
+[data-theme="kuza-dark"] .subtle { --btn-fill: #3f3666; --btn-edge: #554b84; --btn-ink: #f5f2ff; }
 
 body { min-height: 100vh; color: var(--ink); background: var(--page); }
 h1, h2, h3, h4 { color: var(--ink); }
