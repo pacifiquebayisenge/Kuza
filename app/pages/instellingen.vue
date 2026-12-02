@@ -72,7 +72,7 @@
 </template>
 
 <script setup lang="ts">
-import { t } from '~/utils/i18n'
+import { t, tn } from '~/utils/i18n'
 import { computed, ref } from 'vue'
 import { Download, HardDriveDownload, RotateCcw, Upload, UserRound } from '@lucide/vue'
 import { useBudgetStore } from '~/stores/budget'
@@ -108,14 +108,31 @@ function saveProfile() {
   setTimeout(() => (savedNote.value = false), 2000)
 }
 
-function exportData() {
-  const blob = new Blob([serializeBudget(store.state)], { type: 'application/json' })
-  const url = URL.createObjectURL(blob)
+/**
+ * Op een telefoon openen we het deelmenu (bewaren in Bestanden, iCloud, mail…):
+ * een gewone download werkt slecht in een app op het beginscherm.
+ * Op een computer of als delen niet kan, downloaden we het bestand.
+ */
+async function exportData() {
+  const name = `kuza-backup-${new Date().toISOString().slice(0, 10)}.json`
+  const file = new File([serializeBudget(store.state)], name, { type: 'application/json' })
+  const touch = window.matchMedia?.('(pointer: coarse)').matches
+  if (touch && navigator.canShare?.({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file], title: t('Kuza-back-up') })
+      return
+    }
+    catch (error) {
+      // Zelf geannuleerd: niets aan de hand. Een andere fout: val terug op downloaden.
+      if ((error as DOMException)?.name === 'AbortError') return
+    }
+  }
+  const url = URL.createObjectURL(file)
   const link = document.createElement('a')
   link.href = url
-  link.download = `kuza-backup-${new Date().toISOString().slice(0, 10)}.json`
+  link.download = name
   link.click()
-  URL.revokeObjectURL(url)
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
 async function importData(event: Event) {
@@ -124,9 +141,20 @@ async function importData(event: Event) {
   if (!file) return
   const data = parseBudget(await file.text())
   if (data) {
-    store.load(data)
-    syncForm()
-    importMessage.value = 'Back-up teruggezet ✓'
+    const months = Object.keys(data.months ?? {}).length
+    const goals = data.goals?.length ?? 0
+    const question = t('Deze back-up terugzetten? Ze bevat {maanden} en {doelen}. Al je huidige gegevens worden vervangen.', {
+      maanden: tn(months, '{n} maand', '{n} maanden'),
+      doelen: tn(goals, '{n} spaarpot', '{n} spaarpotten'),
+    })
+    if (!window.confirm(question)) {
+      importMessage.value = t('Niets veranderd.')
+    }
+    else {
+      store.load(data)
+      syncForm()
+      importMessage.value = t('Back-up teruggezet ✓')
+    }
   }
   else {
     importMessage.value = t('Dit bestand is geen geldige Kuza-back-up.')

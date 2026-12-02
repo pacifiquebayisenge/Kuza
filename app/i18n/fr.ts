@@ -815,4 +815,10 @@ export const fr: Record<string, string> = {
   "nog {n} dag deze week": "encore {n} jour cette semaine",
   "nog {n} dagen deze maand": "encore {n} jours ce mois-ci",
   "nog {n} dagen deze week": "encore {n} jours cette semaine",
+  "Back-up teruggezet ✓": "Sauvegarde restaurée ✓",
+  "Deze back-up terugzetten? Ze bevat {maanden} en {doelen}. Al je huidige gegevens worden vervangen.": "Restaurer cette sauvegarde ? Elle contient {maanden} et {doelen}. Toutes tes données actuelles seront remplacées.",
+  "Kuza-back-up": "Sauvegarde Kuza",
+  "Niets veranderd.": "Rien n'a changé.",
+  "{n} spaarpot": "{n} tirelire",
+  "{n} spaarpotten": "{n} tirelires",
 }
