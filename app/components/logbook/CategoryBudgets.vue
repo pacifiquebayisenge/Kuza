@@ -1,6 +1,6 @@
 <template>
   <ul class="budgets">
-    <li v-for="item in visible" :key="item.category" :class="item.status">
+    <li v-for="item in visible" :key="item.category" :class="[item.status, { 'from-free': fromFree(item) }]">
       <div class="row-head">
         <span class="name">
           <span class="dot" :style="{ background: categoryColor(item.category) }" />
@@ -20,7 +20,7 @@
       <div class="track" role="progressbar" :aria-valuenow="item.percent" aria-valuemin="0" :aria-valuemax="100" :aria-label="t('{a}: {b} % van het budget gebruikt', { a: item.label, b: item.percent })">
         <div class="fill" :style="{ width: `${Math.min(item.percent, 100)}%`, background: barColor(item) }" />
       </div>
-      <p class="sub money">{{ t('{uitgegeven} van {budget}', { uitgegeven: formatEuro(item.spent), budget: formatEuro(item.budget) }) }}</p>
+      <p class="sub money">{{ item.budget > 0 ? t('{uitgegeven} van {budget}', { uitgegeven: formatEuro(item.spent), budget: formatEuro(item.budget) }) : t('{bedrag} uitgegeven, zonder budget', { bedrag: formatEuro(item.spent) }) }}</p>
     </li>
     <li v-if="visible.length === 0" class="empty muted">{{ t('Nog geen kosten gepland deze maand.') }}</li>
   </ul>
@@ -28,11 +28,14 @@
 
 <script setup lang="ts">
 import { t } from '~/utils/i18n'
+import { useBudgetStore } from '~/stores/budget'
 import { computed } from 'vue'
 import { categoryColor } from '~/utils/categories'
 import type { CategoryChange } from '~/utils/changes'
 import { formatEuro, formatPercent } from '~/utils/format'
 import type { CategoryBudget } from '~/utils/transactions'
+
+const store = useBudgetStore()
 
 const props = withDefaults(defineProps<{
   items: CategoryBudget[]
@@ -50,7 +53,16 @@ function changeFor(category: string): CategoryChange | undefined {
 
 const visible = computed(() => (props.limit > 0 ? props.items.slice(0, props.limit) : props.items))
 
+/**
+ * Iets zonder budget betaal je met je vrij te besteden geld. Zolang dat volstaat is dat gewoon
+ * zo bedoeld, geen fout: dan tonen we het rustig in plaats van in het rood.
+ */
+function fromFree(item: CategoryBudget): boolean {
+  return item.status === 'geen-budget' && store.freeLeft >= 0
+}
+
 function leftText(item: CategoryBudget): string {
+  if (fromFree(item)) return t('uit vrij te besteden')
   if (item.status === 'geen-budget') return t('niet gepland')
   if (item.remaining < 0) return t('{bedrag} te veel', { bedrag: formatEuro(-item.remaining) })
   if (item.remaining === 0 && item.spent > 0) return t('volledig besteed')
@@ -58,6 +70,7 @@ function leftText(item: CategoryBudget): string {
 }
 
 function barColor(item: CategoryBudget): string {
+  if (fromFree(item)) return categoryColor(item.category)
   if (item.status === 'over' || item.status === 'geen-budget') return '#f3b0b8'
   if (item.status === 'bijna') return '#f2d88a'
   return categoryColor(item.category)
@@ -88,6 +101,8 @@ function barColor(item: CategoryBudget): string {
 .left { font-size: .86rem; font-weight: 750; }
 
 .over .left, .geen-budget .left { color: var(--danger-ink); }
+
+.geen-budget.from-free .left { color: var(--ink-soft); font-weight: 700; }
 .bijna .left { color: var(--warning-ink); }
 
 .track {

@@ -30,12 +30,14 @@ export const MIN_EUR = 20
 /** Vergelijken met zoveel maanden ervoor. */
 const LOOKBACK = 3
 
-/** Echt uitgegeven per categorie (genoteerde uitgaven), eventueel tot en met een bepaalde dag. */
+/** Wat je zelf uitgaf per categorie (zonder vaste kosten), eventueel tot en met een bepaalde dag. */
 function spentByCategory(month: MonthBudget | undefined, untilDay = 31): Map<ExpenseCategory, number> | null {
   const list = month?.transactions ?? []
   if (list.length === 0) return null
   const out = new Map<ExpenseCategory, number>()
   for (const tx of list) {
+    // Vaste kosten (huur, abonnementen, …) zijn je plan, geen gedrag: niet vergelijken.
+    if (tx.expenseId) continue
     if (Number(tx.date.slice(8, 10)) > untilDay) continue
     out.set(tx.category, (out.get(tx.category) ?? 0) + tx.amount)
   }

@@ -1,5 +1,7 @@
 /** Engels. Sleutel = de Nederlandse zin, zoals ze in de code staat. */
 export const en: Record<string, string> = {
+  "{bedrag} uitgegeven, zonder budget": "{bedrag} spent, no budget",
+  "uit vrij te besteden": "from free to spend",
   "Vaste afschrijvingen": "Fixed debits",
   "Geen kosten die vanzelf van je rekening gaan.": "No costs that leave your account automatically.",
   "Kosten die vanzelf van je rekening gaan, staan bij Uitgegeven zodra je ze bevestigt. Ging iets niet af? Vink het uit.": "Costs that leave your account automatically show up under Spent as soon as you confirm them. Didn't something go out? Untick it.",

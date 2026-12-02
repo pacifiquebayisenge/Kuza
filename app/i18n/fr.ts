@@ -1,5 +1,7 @@
 /** Frans (België). Sleutel = de Nederlandse zin, zoals ze in de code staat. */
 export const fr: Record<string, string> = {
+  "{bedrag} uitgegeven, zonder budget": "{bedrag} dépensé, sans budget",
+  "uit vrij te besteden": "pris sur ton disponible",
   "Vaste afschrijvingen": "Prélèvements fixes",
   "Geen kosten die vanzelf van je rekening gaan.": "Aucune dépense prélevée automatiquement.",
   "Kosten die vanzelf van je rekening gaan, staan bij Uitgegeven zodra je ze bevestigt. Ging iets niet af? Vink het uit.": "Les dépenses prélevées automatiquement apparaissent dans Dépensé dès que tu les confirmes. Quelque chose n'a pas été prélevé ? Décoche-le.",
