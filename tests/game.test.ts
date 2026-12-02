@@ -119,6 +119,22 @@ describe('uncelebrated', () => {
     const state = demo()
     state.goals[0]!.saved = 2600
     const open = uncelebrated(gameProgress(state, THIS_MONTH), state.game.celebrated)
-    expect(open).toEqual(['badge:buffer-half'])
+    expect(open).toContain('badge:buffer-half')
+    expect(open.filter(id => id.startsWith('badge:')).every(id => ['badge:buffer-half', 'badge:halfweg'].includes(id))).toBe(true)
+  })
+
+  it('viert per spaarpot alleen de hoogste nieuwe mijlpaal', () => {
+    const state = demo()
+    const goal = state.goals.find(g => g.target > 0)!
+    const celebrated = uncelebrated(gameProgress(state, THIS_MONTH), [], state.goals)
+    goal.saved = goal.target * 0.8
+    const open = uncelebrated(gameProgress(state, THIS_MONTH), celebrated, state.goals)
+    expect(open).toContain(`goal:${goal.id}:75`)
+    expect(open.some(id => id === `goal:${goal.id}:25` || id === `goal:${goal.id}:50`)).toBe(false)
+  })
+
+  it('start de demo zonder openstaande vieringen', () => {
+    const state = demo()
+    expect(uncelebrated(gameProgress(state, THIS_MONTH), state.game.celebrated, state.goals)).toEqual([])
   })
 })

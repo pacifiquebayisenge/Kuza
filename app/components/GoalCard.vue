@@ -17,6 +17,15 @@
       </div>
     </header>
 
+    <ol v-if="withTarget" class="milestones" aria-label="Mijlpalen">
+      <li v-for="step in milestoneSteps" :key="step" :class="{ reached: progress + 1e-9 >= step }">
+        <span class="milestone-dot">
+          <Check v-if="progress + 1e-9 >= step" :size="12" :stroke-width="3" aria-hidden="true" />
+        </span>
+        <span class="milestone-label">{{ step }} %</span>
+      </li>
+    </ol>
+
     <dl class="facts">
       <div>
         <dt>Per maand</dt>
@@ -56,11 +65,11 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import { Pencil, PiggyBank, Plus, Trash2 } from '@lucide/vue'
+import { Check, Pencil, PiggyBank, Plus, Trash2 } from '@lucide/vue'
 import type { SavingsGoal } from '~/types/budget'
 import { pastelHex } from '~/utils/colors'
 import { formatEuro, formatMonth } from '~/utils/format'
-import { expectedDate, goalProgress, goalRemaining, goalStatus, hasTarget, requiredMonthly } from '~/utils/goals'
+import { expectedDate, goalProgress, goalRemaining, goalStatus, hasTarget, milestoneSteps, requiredMonthly } from '~/utils/goals'
 
 const props = defineProps<{ goal: SavingsGoal }>()
 const emit = defineEmits<{
@@ -150,4 +159,55 @@ h3 {
 }
 
 .goal-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.milestones {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin: -.2rem 0 0;
+
+  // Verbindingslijn achter de bolletjes
+  &::before {
+    position: absolute;
+    top: .7rem;
+    right: 12.5%;
+    left: 12.5%;
+    height: 3px;
+    border-radius: 3px;
+    background: var(--track);
+    content: '';
+  }
+
+  li {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: .2rem;
+  }
+}
+
+.milestone-dot {
+  display: grid;
+  place-items: center;
+  width: 1.4rem;
+  height: 1.4rem;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+
+  .reached & {
+    border-color: var(--btn-edge, var(--edge));
+    background: var(--btn-fill, var(--fill));
+    box-shadow: 0 2px 0 var(--btn-edge, var(--edge));
+    color: var(--btn-ink, var(--ink));
+  }
+}
+
+.milestone-label {
+  color: var(--ink-faint);
+  font-size: .7rem;
+  font-weight: 750;
+
+  .reached & { color: var(--ink-soft); }
+}
 </style>

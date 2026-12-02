@@ -154,6 +154,6 @@ export function createDemoState(today = new Date()): BudgetState {
   }
 
   // De demo start zonder een stapel felicitaties voor wat al behaald is.
-  state.game.celebrated = uncelebrated(gameProgress(state, current), [])
+  state.game.celebrated = uncelebrated(gameProgress(state, current), [], state.goals)
   return state
 }

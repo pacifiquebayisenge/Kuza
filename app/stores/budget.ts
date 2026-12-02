@@ -115,7 +115,7 @@ export const useBudgetStore = defineStore('budget', () => {
 
   const progress = computed(() => gameProgress(state.value, today.value))
   const quests = computed(() => monthQuests(state.value, selectedMonth.value))
-  const toCelebrate = computed(() => uncelebrated(progress.value, game.value.celebrated))
+  const toCelebrate = computed(() => uncelebrated(progress.value, game.value.celebrated, goals.value))
 
   function markCelebrated(ids: string[]) {
     game.value = { celebrated: [...new Set([...game.value.celebrated, ...ids])] }

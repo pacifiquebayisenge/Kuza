@@ -1,4 +1,5 @@
-import type { BudgetState, MonthBudget, MonthKey } from '../types/budget'
+import type { BudgetState, MonthBudget, MonthKey, SavingsGoal } from '../types/budget'
+import { goalMilestoneIds } from './goals'
 import { monthlySavings, monthlyTotal, roundCents } from './budget'
 import { shiftMonth } from './months'
 import { categoryBudgets } from './transactions'
@@ -84,7 +85,7 @@ export function streak(state: BudgetState, today: MonthKey): Streak {
 export type BadgeId =
   | 'eerste-maand' | 'eerste-storting' | 'drie-doelen' | 'buffer-half' | 'buffer-vol'
   | 'doel-bereikt' | 'reeks-3' | 'reeks-6' | 'spaarquote-20' | 'zuinig' | 'perfecte-maand'
-  | 'boekhouder' | 'binnen-de-lijntjes'
+  | 'boekhouder' | 'binnen-de-lijntjes' | 'halfweg'
 
 export interface BadgeDefinition {
   id: BadgeId
@@ -100,6 +101,7 @@ export const badgeDefinitions: BadgeDefinition[] = [
   { id: 'drie-doelen', title: 'Dromer', description: 'Heb drie spaarpotten tegelijk', xp: 40, pastel: 'sky' },
   { id: 'buffer-half', title: 'Vangnet', description: 'Vul je noodfonds voor de helft', xp: 80, pastel: 'butter' },
   { id: 'buffer-vol', title: 'Onverwoestbaar', description: 'Vul je noodfonds helemaal', xp: 150, pastel: 'mint' },
+  { id: 'halfweg', title: 'Halfweg', description: 'Vul een spaarpot met doelbedrag tot de helft', xp: 50, pastel: 'sky' },
   { id: 'doel-bereikt', title: 'Doel bereikt', description: 'Haal het doelbedrag van een spaarpot', xp: 120, pastel: 'peach' },
   { id: 'reeks-3', title: 'Op dreef', description: 'Drie geslaagde maanden op rij', xp: 100, pastel: 'peach' },
   { id: 'reeks-6', title: 'Halfjaarheld', description: 'Zes geslaagde maanden op rij', xp: 200, pastel: 'rose' },
@@ -121,6 +123,7 @@ export function earnedBadges(state: BudgetState, today: MonthKey): BadgeId[] {
   if (state.goals.length >= 3) earned.add('drie-doelen')
   if (buffer && buffer.target > 0 && buffer.saved >= buffer.target / 2) earned.add('buffer-half')
   if (buffer && buffer.target > 0 && buffer.saved >= buffer.target) earned.add('buffer-vol')
+  if (state.goals.some(g => g.target > 0 && g.saved >= g.target / 2)) earned.add('halfweg')
   if (state.goals.some(g => g.target > 0 && g.saved >= g.target)) earned.add('doel-bereikt')
   if (best >= 3) earned.add('reeks-3')
   if (best >= 6) earned.add('reeks-6')
@@ -198,8 +201,12 @@ export function gameProgress(state: BudgetState, today: MonthKey): GameProgress 
   return { xp, level: levelFor(xp), streak: streak(state, today), badges, quests: monthQuests(state, today) }
 }
 
-/** Ids van mijlpalen (badges en levels) die je nog niet gevierd hebt. */
-export function uncelebrated(progress: GameProgress, celebrated: string[]): string[] {
-  const ids = [...progress.badges.map(b => `badge:${b}`), ...Array.from({ length: progress.level.level - 1 }, (_, i) => `level:${i + 2}`)]
+/** Ids van mijlpalen (spaarpotten, badges en levels) die je nog niet gevierd hebt. */
+export function uncelebrated(progress: GameProgress, celebrated: string[], goals: SavingsGoal[] = []): string[] {
+  const ids = [
+    ...goalMilestoneIds(goals),
+    ...progress.badges.map(b => `badge:${b}`),
+    ...Array.from({ length: progress.level.level - 1 }, (_, i) => `level:${i + 2}`),
+  ]
   return ids.filter(id => !celebrated.includes(id))
 }

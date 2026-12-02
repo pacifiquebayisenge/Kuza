@@ -85,3 +85,26 @@ export function totalSaved(goals: SavingsGoal[]): number {
 export function totalTarget(goals: SavingsGoal[]): number {
   return roundCents(goals.reduce((sum, goal) => sum + goal.target, 0))
 }
+
+/* ---------- Mijlpalen ---------- */
+
+export const milestoneSteps = [25, 50, 75, 100] as const
+
+/** De hoogste mijlpaal (25/50/75/100 %) die een spaarpot met doelbedrag haalde, of null. */
+export function reachedMilestone(goal: SavingsGoal): number | null {
+  if (!hasTarget(goal)) return null
+  const progress = (goal.saved / goal.target) * 100 + 1e-9
+  const reached = milestoneSteps.filter(step => progress >= step)
+  return reached.length ? reached[reached.length - 1]! : null
+}
+
+/**
+ * Vieringen voor spaarpotten: per pot enkel de hoogste behaalde mijlpaal,
+ * zodat je na een grote storting niet drie felicitaties na elkaar krijgt.
+ */
+export function goalMilestoneIds(goals: SavingsGoal[]): string[] {
+  return goals.flatMap((goal) => {
+    const step = reachedMilestone(goal)
+    return step === null ? [] : [`goal:${goal.id}:${step}`]
+  })
+}

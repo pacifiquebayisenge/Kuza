@@ -55,7 +55,8 @@ export default defineNuxtConfig({
         { src: 'maskable-icon-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
       ],
       shortcuts: [
-        { name: 'Kosten', short_name: 'Kosten', url: '/uitgaven', icons: [{ src: 'pwa-192x192.png', sizes: '192x192' }] },
+        { name: 'Uitgave noteren', short_name: 'Noteren', url: '/logboek?nieuw=1', icons: [{ src: 'pwa-192x192.png', sizes: '192x192' }] },
+        { name: 'Maandrapport', short_name: 'Rapport', url: '/maandrapport', icons: [{ src: 'pwa-192x192.png', sizes: '192x192' }] },
         { name: 'Sparen', short_name: 'Sparen', url: '/sparen', icons: [{ src: 'pwa-192x192.png', sizes: '192x192' }] },
         { name: 'Je groei', short_name: 'Groei', url: '/groei', icons: [{ src: 'pwa-192x192.png', sizes: '192x192' }] },
       ],

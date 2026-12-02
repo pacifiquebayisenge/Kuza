@@ -4,6 +4,7 @@ import {
   expectedDate, goalProgress, goalRemaining, goalStatus, hasTarget, monthsBetween,
   monthsToGoal, requiredMonthly, savingsProjection, totalSaved, totalTarget,
 } from '../app/utils/goals'
+import { goalMilestoneIds, reachedMilestone } from '../app/utils/goals'
 
 const today = new Date(2026, 11, 1) // 1 december 2026
 
@@ -99,5 +100,23 @@ describe('savingsProjection', () => {
 
   it('verliest geen geld als er al meer dan het doel gespaard is', () => {
     expect(savingsProjection([goal({ saved: 1500 })], 2)).toEqual([1500, 1500, 1500])
+  })
+})
+
+describe('mijlpalen', () => {
+  const goal = (saved: number, target = 1000) => ({ id: 'reis', name: 'Reis', saved, target, monthly: 50, color: 'sky' as const })
+
+  it('geeft de hoogste behaalde stap', () => {
+    expect(reachedMilestone(goal(0))).toBeNull()
+    expect(reachedMilestone(goal(249.99))).toBeNull()
+    expect(reachedMilestone(goal(250))).toBe(25)
+    expect(reachedMilestone(goal(740))).toBe(50)
+    expect(reachedMilestone(goal(750))).toBe(75)
+    expect(reachedMilestone(goal(1200))).toBe(100)
+  })
+
+  it('negeert spaarpotten zonder doelbedrag', () => {
+    expect(reachedMilestone(goal(500, 0))).toBeNull()
+    expect(goalMilestoneIds([goal(500, 0), goal(500)])).toEqual(['goal:reis:50'])
   })
 })

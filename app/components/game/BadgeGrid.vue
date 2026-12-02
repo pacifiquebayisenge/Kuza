@@ -14,6 +14,7 @@
 <script setup lang="ts">
 import type { Component } from 'vue'
 import {
+  Milestone,
   CalendarCheck, Crown, Flame, Footprints, Gem, HandCoins, Leaf, NotebookPen, Ruler, Shield, ShieldCheck, Sparkles, Target,
 } from '@lucide/vue'
 import { badgeDefinitions, type BadgeId } from '~/utils/game'
@@ -26,6 +27,7 @@ const icons: Record<BadgeId, Component> = {
   'drie-doelen': Sparkles,
   'buffer-half': Shield,
   'buffer-vol': ShieldCheck,
+  'halfweg': Milestone,
   'doel-bereikt': Target,
   'reeks-3': Flame,
   'reeks-6': Crown,

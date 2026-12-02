@@ -1,8 +1,8 @@
 <template>
   <Transition name="pop">
     <div v-if="current" class="celebration" role="status" aria-live="polite">
-      <div class="confetti" aria-hidden="true">
-        <span v-for="piece in pieces" :key="piece.id" :style="piece.style" />
+      <div class="confetti" :class="{ big: current.big }" aria-hidden="true">
+        <span v-for="piece in pieces" :key="piece.id" :class="{ extra: piece.extra }" :style="piece.style" />
       </div>
       <div class="toast-card">
         <span class="toast-icon" :class="current.pastel"><PartyPopper :size="22" aria-hidden="true" /></span>
@@ -23,6 +23,7 @@
 import { computed, onBeforeUnmount, watch } from 'vue'
 import { PartyPopper, X } from '@lucide/vue'
 import { useBudgetStore } from '~/stores/budget'
+import { formatEuro } from '~/utils/format'
 import { badgeDefinitions, levels } from '~/utils/game'
 
 const store = useBudgetStore()
@@ -32,19 +33,29 @@ let timer: ReturnType<typeof setTimeout> | undefined
 const current = computed(() => {
   const id = store.toCelebrate[0]
   if (!id) return null
-  const [kind, value] = id.split(':')
+  const [kind, value, step] = id.split(':')
   const extra = store.toCelebrate.length - 1
   const more = extra > 0 ? ` (+${extra} meer)` : ''
+  if (kind === 'goal') {
+    const goal = store.goals.find(g => g.id === value)
+    const name = goal?.name ?? 'Je spaarpot'
+    if (step === '100') {
+      return { id, kicker: `Doel bereikt${more}`, title: `${name} is vol! 🎉`, body: `Je spaarde ${formatEuro(goal?.target ?? 0)} bij elkaar. Tijd om ervan te genieten.`, pastel: goal?.color ?? 'mint', big: true }
+    }
+    const left = goal ? formatEuro(Math.max(0, goal.target - goal.saved)) : ''
+    const cheer = step === '25' ? 'Mooie start!' : step === '50' ? 'Halfweg!' : 'Bijna daar!'
+    return { id, kicker: `Mijlpaal ${step} %${more}`, title: `${cheer} ${name} is voor ${step} % gevuld`, body: `Nog ${left} te gaan.`, pastel: goal?.color ?? 'mint', big: false }
+  }
   if (kind === 'level') {
     const level = levels[Number(value) - 1]
-    return { id, kicker: `Level ${value}${more}`, title: `Je groeide naar ${level?.name ?? 'een nieuw level'}!`, body: 'Je plant is weer een stukje groter.', pastel: 'mint' }
+    return { id, kicker: `Level ${value}${more}`, title: `Je groeide naar ${level?.name ?? 'een nieuw level'}!`, body: 'Je plant is weer een stukje groter.', pastel: 'mint', big: false }
   }
   const badge = badgeDefinitions.find(b => b.id === value)
-  return { id, kicker: `Nieuwe badge${more}`, title: badge?.title ?? 'Badge behaald', body: badge?.description ?? '', pastel: badge?.pastel ?? 'lavender' }
+  return { id, kicker: `Nieuwe badge${more}`, title: badge?.title ?? 'Badge behaald', body: badge?.description ?? '', pastel: badge?.pastel ?? 'lavender', big: false }
 })
 
 const colors = ['#cbb5f0', '#9fdcbf', '#ffc2ab', '#f2d88a', '#a9cdf2', '#f3b0b8']
-const pieces = Array.from({ length: 28 }, (_, i) => ({
+const pieces = Array.from({ length: 44 }, (_, i) => ({
   id: i,
   style: {
     left: `${(i * 37) % 100}%`,
@@ -52,6 +63,8 @@ const pieces = Array.from({ length: 28 }, (_, i) => ({
     animationDelay: `${(i % 7) * 0.08}s`,
     transform: `rotate(${i * 29}deg)`,
   },
+  // De laatste stukjes verschijnen enkel bij een volle spaarpot.
+  extra: i >= 28,
 }))
 
 function dismiss() {
@@ -112,6 +125,14 @@ onBeforeUnmount(() => clearTimeout(timer))
     height: .75rem;
     border-radius: 2px;
     animation: fall 1.4s ease-out forwards;
+  }
+
+  span.extra { display: none; }
+
+  &.big span {
+    display: block;
+    animation-duration: 2.2s;
+    animation-iteration-count: 2;
   }
 }
 

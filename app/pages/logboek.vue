@@ -72,7 +72,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { CalendarRange, ClipboardList, Plus, Receipt, Wallet } from '@lucide/vue'
 import { useBudgetStore } from '~/stores/budget'
 import type { Transaction } from '~/types/budget'
@@ -98,6 +98,15 @@ function openNew() {
   editing.value = null
   modalOpen.value = true
 }
+
+// Snelkoppeling vanaf het app-icoon: /logboek?nieuw=1 opent meteen het formulier.
+const route = useRoute()
+onMounted(() => {
+  if (route.query.nieuw !== undefined && store.started && !store.isClosed) {
+    openNew()
+    navigateTo({ query: {} }, { replace: true })
+  }
+})
 
 function openEdit(item: Transaction) {
   editing.value = item
