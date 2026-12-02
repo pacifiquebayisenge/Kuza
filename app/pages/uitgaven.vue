@@ -119,12 +119,12 @@ const visible = computed(() => {
 })
 
 /*
- * Eigen, iets voller gekleurde tinten: de pastels hierboven horen bij de categorieën,
+ * Eigen pastels (aqua en roze) die geen enkele standaardcategorie gebruikt,
  * zodat je behoeften en wensen niet met "Energie" of "Abonnementen" verwart.
  */
 const needsVsWants = computed(() => [
-  { label: t('Noodzakelijk'), value: store.rule.needs, color: '#5fb3a1' },
-  { label: t('Wensen'), value: store.rule.wants, color: '#e0a34a' },
+  { label: t('Noodzakelijk'), value: store.rule.needs, color: '#94dbe0' },
+  { label: t('Wensen'), value: store.rule.wants, color: '#f6b3dc' },
 ])
 
 const needsTotal = computed(() => needsVsWants.value.reduce((sum, s) => sum + s.value, 0))
