@@ -1,5 +1,7 @@
 /** Frans (België). Sleutel = de Nederlandse zin, zoals ze in de code staat. */
 export const fr: Record<string, string> = {
+  "Tik om te wisselen": "Touche pour changer",
+  "i.p.v. {duur}": "au lieu de {duur}",
   "Na de eenmalige aflossing": "Après le remboursement unique",
   "Nieuwe maandlast": "Nouvelle mensualité",
   "{bedrag} minder per maand": "{bedrag} de moins par mois",

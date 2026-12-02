@@ -60,11 +60,23 @@
           <strong class="money">{{ formatEuro(effect.newPayment) }}</strong>
           <small>{{ t('{bedrag} minder per maand', { bedrag: formatEuro(effect.paymentSaved) }) }}<template v-if="extraMonthly > 0"> · {{ t('klaar in {datum}', { datum: endDate(effect.withExtra.months) }) }}</template></small>
         </div>
-        <div v-else class="outcome-item mint">
-          <span>{{ t('Sneller afbetaald') }}</span>
-          <strong>{{ effect.monthsSaved !== null ? formatDuration(effect.monthsSaved) : '–' }}</strong>
-          <small>{{ t('klaar in {datum}', { datum: endDate(effect.withExtra.months) }) }}</small>
-        </div>
+        <button
+          v-else
+          type="button"
+          class="outcome-item mint switchable"
+          :aria-pressed="showRemaining"
+          :title="t('Tik om te wisselen')"
+          @click="showRemaining = !showRemaining"
+        >
+          <span class="switch-head">
+            {{ showRemaining ? t('Nog te gaan') : t('Sneller afbetaald') }}
+            <ArrowLeftRight :size="14" aria-hidden="true" />
+          </span>
+          <strong>{{ showRemaining ? formatDuration(effect.withExtra.months) : (effect.monthsSaved !== null ? formatDuration(effect.monthsSaved) : '–') }}</strong>
+          <small>
+            <template v-if="showRemaining">{{ t('i.p.v. {duur}', { duur: formatDuration(effect.base.months) }) }} · </template>{{ t('klaar in {datum}', { datum: endDate(effect.withExtra.months) }) }}
+          </small>
+        </button>
         <div class="outcome-item butter">
           <span>{{ t('Minder intrest') }}</span>
           <strong class="money">{{ formatEuro(Math.max(0, effect.interestSaved)) }}</strong>
@@ -87,7 +99,7 @@
 <script setup lang="ts">
 import { t } from '~/utils/i18n'
 import { computed, ref } from 'vue'
-import { Landmark, Pencil, Trash2 } from '@lucide/vue'
+import { ArrowLeftRight, Landmark, Pencil, Trash2 } from '@lucide/vue'
 import type { Loan } from '~/types/budget'
 import { formatEuro, formatMonth, formatNumber } from '~/utils/format'
 import { type RepaymentChoice, extraRepayment, formatDuration } from '~/utils/loans'
@@ -102,6 +114,8 @@ const emit = defineEmits<{
 const extraMonthly = ref(0)
 const lumpSum = ref(0)
 const choice = ref<RepaymentChoice>('korter')
+/** Tik op het kader: wisselen tussen gewonnen tijd en resterende looptijd. */
+const showRemaining = ref(false)
 
 const choiceOptions: Array<{ value: RepaymentChoice, label: string, hint: string }> = [
   { value: 'korter', label: t('Sneller klaar'), hint: t('zelfde maandlast') },
@@ -251,4 +265,17 @@ h3 { font-size: 1rem; font-weight: 800; }
 
   &:has(input:focus-visible) { outline: 3px solid #8e6cc0; outline-offset: 2px; }
 }
+.switchable {
+  width: 100%;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+  transition: transform .15s ease;
+
+  &:hover { transform: translateY(-1px); }
+  &:focus-visible { outline: 3px solid #8e6cc0; outline-offset: 2px; }
+}
+
+.switch-head { display: flex; align-items: center; gap: .35rem; }
 </style>

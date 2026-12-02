@@ -1,5 +1,7 @@
 /** Engels. Sleutel = de Nederlandse zin, zoals ze in de code staat. */
 export const en: Record<string, string> = {
+  "Tik om te wisselen": "Tap to switch",
+  "i.p.v. {duur}": "instead of {duur}",
   "Na de eenmalige aflossing": "After the one-off repayment",
   "Nieuwe maandlast": "New monthly payment",
   "{bedrag} minder per maand": "{bedrag} less per month",
