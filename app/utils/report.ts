@@ -2,6 +2,7 @@ import type { BudgetState, ExpenseCategory, MonthKey } from '../types/budget'
 import { monthlySavings, monthlyTotal, roundCents } from './budget'
 import { categoryLabel } from './categories'
 import { effectiveMonth } from './extras'
+import { categoryChanges } from './changes'
 import { formatEuro, formatPercent } from './format'
 import { t } from './i18n'
 import { depositedIn, monthQuests } from './game'
@@ -53,7 +54,7 @@ function figures(state: BudgetState, key: MonthKey) {
 }
 
 /** Alles wat je over één maand wilt weten, in gewone taal. */
-export function monthReport(state: BudgetState, key: MonthKey): MonthReport {
+export function monthReport(state: BudgetState, key: MonthKey, today?: Date): MonthReport {
   const now = figures(state, key)
   const before = figures(state, shiftMonth(key, -1))
   const quests = monthQuests(state, key)
@@ -102,6 +103,9 @@ export function monthReport(state: BudgetState, key: MonthKey): MonthReport {
         : { tone: 'let-op', text: t('Je gaf {bedrag} meer uit dan vorige maand.', { bedrag: formatEuro(diff) }) })
     }
   }
+
+  // Wat opviel tegenover vorige maanden (maximaal 3 zinnen).
+  for (const change of categoryChanges(state.months, key, today).slice(0, 3)) lines.push({ tone: change.tone, text: change.text })
 
   return {
     month: key,

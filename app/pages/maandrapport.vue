@@ -57,7 +57,7 @@
 
         <section class="surface">
           <h2>{{ report.logged ? t('Uitgegeven per categorie') : t('Gepland per categorie') }}</h2>
-          <LogbookCategoryBudgets v-if="report.logged" :items="store.budgets" />
+          <LogbookCategoryBudgets v-if="report.logged" :items="store.budgets" :changes="store.changes" />
           <ChartsCategoryBars v-else :items="store.categories" />
         </section>
       </div>
@@ -80,7 +80,7 @@ useHead({ title: t('Maandrapport') })
 const store = useBudgetStore()
 const copied = ref(false)
 
-const report = computed(() => monthReport(store.state, store.selectedMonth))
+const report = computed(() => monthReport(store.state, store.selectedMonth, new Date()))
 
 const tiles = computed(() => {
   const r = report.value

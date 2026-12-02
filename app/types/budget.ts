@@ -51,6 +51,12 @@ export interface Settings {
   language: 'nl' | 'fr' | 'en'
   /** Voorstellen voor vaste kosten die je wegklikte. */
   dismissedRecurring: string[]
+  /** Weggetikte meldingen over opvallende veranderingen. */
+  dismissedChanges: string[]
+  /** Korte trilling bij bevestigen, afsluiten en vieren. */
+  haptics: boolean
+  /** Zachte geluidjes bij dezelfde momenten. */
+  sound: boolean
   /** Alleen wat afwijkt van de standaard: hernoemd, andere kleur, verborgen of zelf toegevoegd. */
   categories: CategoryOverride[]
 }

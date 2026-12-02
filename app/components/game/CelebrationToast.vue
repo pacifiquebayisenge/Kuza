@@ -24,6 +24,7 @@ import { t } from '~/utils/i18n'
 import { computed, onBeforeUnmount, watch } from 'vue'
 import { PartyPopper, X } from '@lucide/vue'
 import { useBudgetStore } from '~/stores/budget'
+import { feedback } from '~/utils/feedback'
 import { formatEuro } from '~/utils/format'
 import { badgeDefinitions, levels } from '~/utils/game'
 
@@ -74,7 +75,10 @@ function dismiss() {
 
 watch(() => current.value?.id, (id) => {
   clearTimeout(timer)
-  if (id) timer = setTimeout(dismiss, 6000)
+  if (id) {
+    timer = setTimeout(dismiss, 6000)
+    feedback('celebrate')
+  }
 }, { immediate: true })
 
 onBeforeUnmount(() => clearTimeout(timer))

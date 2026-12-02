@@ -13,9 +13,11 @@ import { categoryBudgets, fixedPayments, isoDay, quickPicks, spentTotal } from '
 import { effectiveMonth, extrasInMonth } from '../utils/extras'
 import { creditAsLoan } from '../utils/credit'
 import { applyCategories, builtinCategories, categoryPalette, FALLBACK_CATEGORY, mergeCategories, newCategoryId } from '../utils/categories'
+import { feedback, feedbackPrefs } from '../utils/feedback'
 import { privacy } from '../utils/format'
 import { locale, t } from '../utils/i18n'
 import { normalizeSettings, validRule } from '../utils/settings'
+import { categoryChanges } from '../utils/changes'
 import { recurringSuggestions, type RecurringSuggestion } from '../utils/recurring'
 import { confirmationProgress, monthKey, previousFilledMonth, shiftMonth, startMonth as buildMonth } from '../utils/months'
 
@@ -55,6 +57,7 @@ export const useBudgetStore = defineStore('budget', () => {
   // Standaardcategorieën volgen de taal, dus ook bij een taalwissel opnieuw opbouwen.
   watch([() => settings.value.categories, locale], ([list]) => applyCategories(list), { immediate: true, deep: true, flush: 'sync' })
   watch(() => settings.value.hideAmounts, hidden => (privacy.hidden = hidden), { immediate: true, flush: 'sync' })
+  watch(() => [settings.value.haptics, settings.value.sound] as const, ([haptics, sound]) => Object.assign(feedbackPrefs, { haptics, sound }), { immediate: true, flush: 'sync' })
 
   const state = computed<BudgetState>(() => ({
     version: 2,
@@ -162,7 +165,10 @@ export const useBudgetStore = defineStore('budget', () => {
 
   function closeMonth() {
     const current = month.value
-    if (current && confirmation.value.pending === 0) current.closedAt = new Date().toISOString()
+    if (current && confirmation.value.pending === 0) {
+      current.closedAt = new Date().toISOString()
+      feedback('close')
+    }
   }
 
   function reopenMonth() {
@@ -179,7 +185,10 @@ export const useBudgetStore = defineStore('budget', () => {
     const current = editable()
     if (current) replaceById(current.incomes, id, { ...changes, pending: false })
   }
-  function confirmIncome(id: string) { updateIncome(id, {}) }
+  function confirmIncome(id: string) {
+    updateIncome(id, {})
+    feedback('confirm')
+  }
   function removeIncome(id: string) {
     const current = editable()
     if (current) current.incomes = current.incomes.filter(i => i.id !== id)
@@ -197,7 +206,10 @@ export const useBudgetStore = defineStore('budget', () => {
     const current = editable()
     if (current) replaceById(current.expenses, id, { ...changes, pending: false })
   }
-  function confirmExpense(id: string) { updateExpense(id, {}) }
+  function confirmExpense(id: string) {
+    updateExpense(id, {})
+    feedback('confirm')
+  }
   function removeExpense(id: string) {
     const current = editable()
     if (current) current.expenses = current.expenses.filter(e => e.id !== id)
@@ -208,6 +220,7 @@ export const useBudgetStore = defineStore('budget', () => {
     if (!current) return
     current.incomes.forEach(i => (i.pending = false))
     current.expenses.forEach(e => (e.pending = false))
+    feedback('confirm')
   }
 
   /* ---------- Logboek ---------- */
@@ -217,6 +230,7 @@ export const useBudgetStore = defineStore('budget', () => {
     const current = editable()
     if (!current) return
     current.transactions = [...(current.transactions ?? []), { ...draft, id: newId('tx') }]
+    feedback('confirm')
   }
   function updateTransaction(id: string, changes: Partial<Omit<Transaction, 'id'>>) {
     const current = editable()
@@ -284,6 +298,7 @@ export const useBudgetStore = defineStore('budget', () => {
     if (actual === 0) return
     goal.saved = roundCents(goal.saved + actual)
     const reason = actual < 0 ? note?.trim() : undefined
+    feedback(actual > 0 ? 'confirm' : 'tap')
     deposits.value.push({ id: newId('dep'), goalId: id, amount: actual, month: today.value, date: new Date().toISOString(), ...(reason ? { note: reason } : {}) })
   }
 
@@ -349,6 +364,17 @@ export const useBudgetStore = defineStore('budget', () => {
     settings.value = { ...settings.value, categories: settings.value.categories.filter(c => c.id !== id) }
   }
 
+  /* ---------- Opvallende veranderingen ---------- */
+
+  const changes = computed(() => categoryChanges(months.value, selectedMonth.value, new Date()))
+  /** Wat nog niet weggetikt is, voor het overzicht. */
+  const openChanges = computed(() => changes.value.filter(c => !settings.value.dismissedChanges.includes(c.id)))
+
+  function dismissChange(id: string) {
+    // Oude ids opruimen: enkel de laatste 50 bewaren.
+    settings.value = { ...settings.value, dismissedChanges: [...new Set([...settings.value.dismissedChanges, id])].slice(-50) }
+  }
+
   /* ---------- Terugkerende uitgaven ---------- */
 
   const recurring = computed(() => (isCurrent.value && !isClosed.value)
@@ -408,7 +434,7 @@ export const useBudgetStore = defineStore('budget', () => {
 
   return {
     today, selectedMonth, profile, months, goals, deposits, loans, extras, game, settings,
-    categoryDefs, updateSettings, toggleHideAmounts, addCategory, updateCategory, removeCategory, categoryUsage, restoreCategories, builtinsChanged, recurring, acceptRecurring, dismissRecurring,
+    categoryDefs, updateSettings, toggleHideAmounts, addCategory, updateCategory, removeCategory, categoryUsage, restoreCategories, builtinsChanged, recurring, acceptRecurring, dismissRecurring, changes, openChanges, dismissChange,
     allIncomes, allExpenses, monthExtras, credits, creditLoans,
     transactions, budgets, spent, payments, outsidePlan, freeLeft, picks,
     state, month, started, isClosed, isCurrent, incomes, expenses, template, confirmation, canGoForward,

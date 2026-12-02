@@ -49,6 +49,8 @@
 
       <SettingsHabitsCard />
 
+      <SettingsFeedbackCard />
+
       <SettingsRuleCard />
 
       <SettingsCategoriesCard />

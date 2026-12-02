@@ -5,6 +5,15 @@
         <span class="name">
           <span class="dot" :style="{ background: categoryColor(item.category) }" />
           {{ item.label }}
+          <span
+            v-if="changeFor(item.category)"
+            class="change"
+            :class="changeFor(item.category)!.direction"
+            :title="changeFor(item.category)!.text"
+          >
+            {{ changeFor(item.category)!.direction === 'meer' ? '▲' : '▼' }} {{ formatPercent(Math.abs(changeFor(item.category)!.pct)) }}
+            <span class="sr-only">{{ changeFor(item.category)!.text }}</span>
+          </span>
         </span>
         <span class="money left">{{ leftText(item) }}</span>
       </div>
@@ -21,15 +30,23 @@
 import { t } from '~/utils/i18n'
 import { computed } from 'vue'
 import { categoryColor } from '~/utils/categories'
-import { formatEuro } from '~/utils/format'
+import type { CategoryChange } from '~/utils/changes'
+import { formatEuro, formatPercent } from '~/utils/format'
 import type { CategoryBudget } from '~/utils/transactions'
 
 const props = withDefaults(defineProps<{
   items: CategoryBudget[]
   limit?: number
+  /** Opvallende verschillen met vorige maanden, voor een pijltje ▲▼ bij de categorie. */
+  changes?: CategoryChange[]
 }>(), {
   limit: 0,
+  changes: () => [],
 })
+
+function changeFor(category: string): CategoryChange | undefined {
+  return props.changes.find(c => c.category === category && c.kind === 'verschil')
+}
 
 const visible = computed(() => (props.limit > 0 ? props.items.slice(0, props.limit) : props.items))
 
@@ -88,4 +105,14 @@ function barColor(item: CategoryBudget): string {
 }
 
 .sub { margin-top: .2rem; color: var(--ink-faint); font-size: .76rem; font-weight: 600; }
+.change {
+  padding: .05rem .4rem;
+  border-radius: 999px;
+  font-size: .7rem;
+  font-weight: 800;
+  white-space: nowrap;
+
+  &.meer { background: var(--rose); color: var(--danger-ink); }
+  &.minder { background: var(--mint); color: var(--success-ink); }
+}
 </style>

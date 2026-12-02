@@ -54,7 +54,7 @@
             <NuxtLink to="/logboek" class="link">{{ t('Uitgegeven →') }}</NuxtLink>
           </div>
           <p class="muted small money">{{ t('{uitgegeven} van {totaal} uitgegeven', { uitgegeven: formatEuro(store.spent), totaal: formatEuro(summary.expenses) }) }}</p>
-          <LogbookCategoryBudgets :items="store.budgets" :limit="5" />
+          <LogbookCategoryBudgets :items="store.budgets" :changes="store.changes" :limit="5" />
         </article>
 
         <article class="surface donut-card area-donut">
@@ -89,6 +89,7 @@
 
         <article class="surface area-insights">
           <h2>{{ t('Inzichten') }}</h2>
+          <ChangeNotes />
           <InsightList :insights="store.insights" />
         </article>
       </section>

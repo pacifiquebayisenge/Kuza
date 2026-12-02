@@ -39,7 +39,7 @@
           <PaceCard v-if="store.isCurrent" />
           <section class="surface">
             <h2>{{ t('Budget per categorie') }}</h2>
-            <LogbookCategoryBudgets :items="store.budgets" />
+            <LogbookCategoryBudgets :items="store.budgets" :changes="store.changes" />
           </section>
           <section class="surface">
             <div class="side-head">

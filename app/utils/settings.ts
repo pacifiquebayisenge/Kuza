@@ -4,7 +4,7 @@ import { isLocale } from './i18n'
 export const defaultRule: RuleTargets = { needs: 50, wants: 30, savings: 20 }
 
 export function defaultSettings(): Settings {
-  return { rule: { ...defaultRule }, weekStart: 'maandag', hideAmounts: false, language: 'nl', dismissedRecurring: [], categories: [] }
+  return { rule: { ...defaultRule }, weekStart: 'maandag', hideAmounts: false, language: 'nl', dismissedRecurring: [], dismissedChanges: [], haptics: true, sound: false, categories: [] }
 }
 
 /** Vult ontbrekende of ongeldige waarden aan, bv. uit een oudere back-up. */
@@ -18,6 +18,9 @@ export function normalizeSettings(input?: Partial<Settings> | null): Settings {
     hideAmounts: input.hideAmounts === true,
     language: isLocale(input.language) ? input.language : 'nl',
     dismissedRecurring: Array.isArray(input.dismissedRecurring) ? input.dismissedRecurring.filter(k => typeof k === 'string') : [],
+    dismissedChanges: Array.isArray(input.dismissedChanges) ? input.dismissedChanges.filter(k => typeof k === 'string') : [],
+    haptics: input.haptics !== false,
+    sound: input.sound === true,
     categories: Array.isArray(input.categories) ? input.categories.filter(c => c && typeof c.id === 'string') : [],
   }
 }
