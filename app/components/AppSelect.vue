@@ -17,26 +17,34 @@
       <ChevronDown :size="17" class="chevron" aria-hidden="true" />
     </button>
 
-    <dialog ref="dialog" class="menu" :class="{ sheet: asSheet, up: openUp }" :style="menuStyle" @close="open = false" @click="onBackdrop">
-      <p v-if="asSheet && label" class="menu-title">{{ label }}</p>
-      <ul ref="list" role="listbox" :aria-label="label" @keydown="onKey">
-        <li v-for="(option, index) in options" :key="String(option.value)">
-          <button
-            type="button"
-            role="option"
-            class="option"
-            :class="{ on: option.value === model }"
-            :aria-selected="option.value === model"
-            :data-index="index"
-            @click="choose(option.value)"
-          >
-            <span v-if="option.color" class="dot" :style="{ background: option.color }" aria-hidden="true" />
-            <span class="option-label">{{ option.label }}</span>
-            <Check v-if="option.value === model" :size="16" class="tick" aria-hidden="true" />
-          </button>
-        </li>
-      </ul>
-    </dialog>
+    <!--
+      Geen geneste <dialog>: Safari op iOS legt die soms niet bovenop en dan hangt de app.
+      De laag komt in het open venster (of in de pagina), zodat ze altijd bovenaan ligt en klikbaar blijft.
+    -->
+    <Teleport v-if="open && host" :to="host">
+      <div class="kz-select-layer" :class="{ sheet: asSheet }" @click.self="close" @keydown.esc.stop.prevent="close">
+        <div class="kz-select-menu" :class="{ sheet: asSheet, up: openUp }" :style="menuStyle">
+          <p v-if="asSheet && label" class="menu-title">{{ label }}</p>
+          <ul ref="list" role="listbox" :aria-label="label" @keydown="onKey">
+            <li v-for="(option, index) in options" :key="String(option.value)">
+              <button
+                type="button"
+                role="option"
+                class="option"
+                :class="{ on: option.value === model }"
+                :aria-selected="option.value === model"
+                :data-index="index"
+                @click="choose(option.value)"
+              >
+                <span v-if="option.color" class="dot" :style="{ background: option.color }" aria-hidden="true" />
+                <span class="option-label">{{ option.label }}</span>
+                <Check v-if="option.value === model" :size="16" class="tick" aria-hidden="true" />
+              </button>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </Teleport>
   </div>
 </template>
 
@@ -59,7 +67,7 @@ const props = withDefaults(defineProps<{
 const model = defineModel<T>({ required: true })
 
 const trigger = ref<HTMLButtonElement | null>(null)
-const dialog = ref<HTMLDialogElement | null>(null)
+const host = ref<HTMLElement | null>(null)
 const list = ref<HTMLUListElement | null>(null)
 const open = ref(false)
 const asSheet = ref(false)
@@ -71,12 +79,13 @@ const current = computed(() => props.options.find(o => o.value === model.value))
 /**
  * Op een telefoon schuift het menu van onderen in, zoals de andere vensters.
  * Op een groter scherm hangt het onder (of boven) de knop.
- * Een <dialog> ligt altijd bovenop, ook in een ander venster, dus niets wordt afgeknipt.
+ * De laag gaat in het open venster (of de pagina), dus niets wordt afgeknipt.
  */
 async function show() {
-  const element = dialog.value
   const button = trigger.value
-  if (!element || !button || open.value) return
+  if (!button || open.value) return
+  // In een open venster moet de laag in dat venster; daarbuiten is alles onklikbaar.
+  host.value = button.closest('dialog[open]') ?? document.body
   asSheet.value = window.matchMedia('(max-width: 639px)').matches
   if (asSheet.value) {
     menuStyle.value = {}
@@ -93,29 +102,22 @@ async function show() {
       ...(openUp.value ? { bottom: `${window.innerHeight - rect.top + 6}px` } : { top: `${rect.bottom + 6}px` }),
     }
   }
-  element.showModal()
   open.value = true
   feedback('tap')
   await nextTick()
   const selected = list.value?.querySelector<HTMLButtonElement>('.option.on') ?? list.value?.querySelector<HTMLButtonElement>('.option')
-  selected?.focus()
+  selected?.focus({ preventScroll: true })
   selected?.scrollIntoView({ block: 'nearest' })
 }
 
 function close() {
-  dialog.value?.close()
   open.value = false
-  trigger.value?.focus()
+  trigger.value?.focus({ preventScroll: true })
 }
 
 function choose(value: T) {
   model.value = value
   close()
-}
-
-/** Een tik naast het menu sluit het. */
-function onBackdrop(event: MouseEvent) {
-  if (event.target === dialog.value) close()
 }
 
 /** Pijltjes, Home en End springen tussen de opties. */
@@ -169,35 +171,38 @@ function onKey(event: KeyboardEvent) {
 
 .dot { flex: none; width: .7rem; height: .7rem; border-radius: .25rem; }
 
-.menu {
+.kz-select-layer {
   position: fixed;
-  inset: auto;
-  margin: 0;
-  padding: .35rem;
+  inset: 0;
+  z-index: 1000;
+
+  &.sheet { background: rgb(40 38 54 / 35%); animation: fade .2s ease-out; }
+}
+
+.kz-select-menu {
+  position: fixed;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: .35rem;
   border: 1px solid var(--line-strong);
   border-radius: 1rem;
   background: var(--surface);
   box-shadow: 0 4px 0 var(--line-strong), 0 18px 40px var(--shadow);
   color: var(--ink);
+  animation: drop .16s ease-out;
 
-  &::backdrop { background: transparent; }
-
-  &[open] { animation: drop .16s ease-out; }
-  &.up[open] { animation-name: rise; }
+  &.up { animation-name: rise; }
 
   // Telefoon: een blad dat van onderen inschuift.
   &.sheet {
-    inset: auto 0 0;
-    width: 100%;
-    max-width: none;
+    right: 0;
+    bottom: 0;
+    left: 0;
     max-height: 70dvh;
     padding: .9rem .9rem calc(1rem + env(safe-area-inset-bottom));
     border-radius: 1.4rem 1.4rem 0 0;
     box-shadow: 0 -10px 40px var(--shadow);
-
-    &::backdrop { background: rgb(40 38 54 / 35%); }
-    &[open] { animation: slide-up .22s ease-out; }
+    animation: slide-up .22s ease-out;
 
     &::before {
       content: '';
@@ -213,7 +218,7 @@ function onKey(event: KeyboardEvent) {
 
 .menu-title { margin: 0 .4rem .5rem; color: var(--ink-soft); font-size: .82rem; font-weight: 800; letter-spacing: .03em; text-transform: uppercase; }
 
-ul { display: grid; gap: .15rem; }
+ul { display: grid; gap: .15rem; margin: 0; padding: 0; list-style: none; }
 
 .option {
   display: flex;
@@ -231,7 +236,7 @@ ul { display: grid; gap: .15rem; }
   &:hover, &:focus-visible { background: var(--surface-soft); outline: none; }
   &.on { background: var(--lavender); color: var(--btn-ink, var(--ink)); }
 
-  .sheet & { padding: .8rem .8rem; font-size: 1rem; }
+  .sheet & { padding: .8rem; font-size: 1rem; }
 }
 
 .option-label { flex: 1; min-width: 0; }
@@ -241,4 +246,5 @@ ul { display: grid; gap: .15rem; }
 @keyframes drop { from { opacity: 0; transform: translateY(-6px); } }
 @keyframes rise { from { opacity: 0; transform: translateY(6px); } }
 @keyframes slide-up { from { transform: translateY(100%); } }
+@keyframes fade { from { opacity: 0; } }
 </style>
