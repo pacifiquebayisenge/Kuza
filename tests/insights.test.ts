@@ -6,7 +6,7 @@ const today = new Date(2026, 11, 10) // 10 december 2026
 
 describe('recommendedBuffer', () => {
   it('is X maanden noodzakelijke kosten', () => {
-    expect(recommendedBuffer(demoView())).toBe(4996.59)
+    expect(recommendedBuffer(demoView())).toBe(4096.59)
   })
 })
 
@@ -45,7 +45,7 @@ describe('buildInsights', () => {
 
   it('vraagt om bronnen te bevestigen', () => {
     const insight = buildInsights(demoView(), today).find(i => i.id === 'te-bevestigen')
-    expect(insight?.title).toBe('Nog 7 bronnen te bevestigen')
+    expect(insight?.title).toBe('Nog 6 bronnen te bevestigen')
   })
 
   it('geeft een compliment bij een goede spaarquote', () => {
@@ -56,7 +56,7 @@ describe('buildInsights', () => {
     const state = demoView()
     state.goals = []
     const text = buildInsights(state, today).find(i => i.id === 'buffer-ontbreekt')?.text ?? ''
-    expect(plain(text)).toContain('€ 4 996,59')
+    expect(plain(text)).toContain('€ 4 096,59')
   })
 })
 

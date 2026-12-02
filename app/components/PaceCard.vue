@@ -1,5 +1,15 @@
 <template>
-  <article class="pace surface">
+  <article
+    v-bind="$attrs"
+    class="pace surface"
+    role="button"
+    tabindex="0"
+    :aria-label="t('Uitleg bij deze week nog vrij')"
+    @click="open = true"
+    @keydown.enter.prevent="open = true"
+    @keydown.space.prevent="open = true"
+  >
+    <ChevronRight class="go" :size="16" aria-hidden="true" />
     <div class="week">
       <span class="icon sky"><CalendarDays :size="18" aria-hidden="true" /></span>
       <div>
@@ -19,17 +29,24 @@
       </span>
     </p>
   </article>
+
+  <AppModal v-model:open="open" :title="t('Deze week nog vrij')">
+    <PaceDetail v-if="open" />
+  </AppModal>
 </template>
 
 <script setup lang="ts">
 import { t, tn } from '~/utils/i18n'
-import { computed } from 'vue'
-import { CalendarDays, TrendingDown, TrendingUp } from '@lucide/vue'
+import { computed, ref } from 'vue'
+import { CalendarDays, ChevronRight, TrendingDown, TrendingUp } from '@lucide/vue'
 import { useBudgetStore } from '~/stores/budget'
 import { formatDayMonth, formatEuro } from '~/utils/format'
 import { monthPace } from '~/utils/pace'
 
+defineOptions({ inheritAttrs: false })
+
 const store = useBudgetStore()
+const open = ref(false)
 
 const pace = computed(() => monthPace(store.summary.free, store.outsidePlan, new Date(), store.settings.weekStart))
 const dayMonth = computed(() => formatDayMonth(pace.value.lastDay, Number(store.today.split('-')[1]) - 1))
@@ -43,7 +60,20 @@ const tone = computed(() => {
 </script>
 
 <style scoped lang="scss">
-.pace { display: grid; gap: .8rem; align-content: start; }
+.pace {
+  position: relative;
+  display: grid;
+  gap: .8rem;
+  align-content: start;
+  cursor: pointer;
+  transition: transform .15s ease;
+
+  &:hover { transform: translateY(-2px); }
+  &:hover .go { color: var(--ink-soft); }
+  &:focus-visible { outline: 3px solid #8e6cc0; outline-offset: 3px; }
+}
+
+.go { position: absolute; top: 1rem; right: 1rem; color: var(--ink-faint); transition: color .15s ease; }
 
 .week { display: flex; align-items: flex-start; gap: .8rem; }
 

@@ -4,13 +4,14 @@ import { useBudgetStore } from '../app/stores/budget'
 import { applyCategories, categoryChoices, categoryLabel, categoryLabels, mergeCategories, newCategoryId } from '../app/utils/categories'
 import { formatAxis, formatEuro, NBSP, privacy } from '../app/utils/format'
 import { monthPace } from '../app/utils/pace'
-import { normalizeSettings, ruleName, validRule } from '../app/utils/settings'
+import { dropGroceryCosts, hasGroceries } from '../app/utils/groceries'
+import { defaultOverview, normalizeSettings, ruleName, validRule } from '../app/utils/settings'
 import { parseBudget, serializeBudget } from '../app/utils/storage'
 import { TODAY } from './helpers'
 
 describe('instellingen', () => {
   it('vult ontbrekende instellingen aan met de standaard', () => {
-    expect(normalizeSettings(undefined)).toEqual({ rule: { needs: 50, wants: 30, savings: 20 }, weekStart: 'maandag', hideAmounts: false, language: 'nl', dismissedRecurring: [], dismissedChanges: [], haptics: true, sound: false, categories: [] })
+    expect(normalizeSettings(undefined)).toEqual({ rule: { needs: 50, wants: 30, savings: 20 }, weekStart: 'maandag', hideAmounts: false, language: 'nl', dismissedRecurring: [], dismissedChanges: [], haptics: true, sound: false, categories: [], overview: defaultOverview() })
     expect(normalizeSettings({ rule: { needs: 80, wants: 30, savings: 20 } }).rule).toEqual({ needs: 50, wants: 30, savings: 20 })
     expect(normalizeSettings({ weekStart: 'zondag', hideAmounts: true }).weekStart).toBe('zondag')
   })
@@ -106,9 +107,10 @@ describe('instellingen in de store', () => {
 
   it('hernoemt een categorie overal meteen', () => {
     const store = useBudgetStore()
+    store.addTransaction({ date: '2026-12-05', amount: 12, description: 'Bakker', category: 'boodschappen' })
     store.updateCategory('boodschappen', { label: 'Eten' })
     expect(categoryLabels.boodschappen).toBe('Eten')
-    expect(store.categories.find(c => c.category === 'boodschappen')?.label).toBe('Eten')
+    expect(store.budgets.find(c => c.category === 'boodschappen')?.label).toBe('Eten')
   })
 
   it('verplaatst bedragen naar Overig als je een eigen categorie verwijdert', () => {
@@ -140,5 +142,25 @@ describe('instellingen in de store', () => {
     store.updateSettings({ weekStart: 'zondag' })
     store.resetToDemo()
     expect(store.settings.weekStart).toBe('zondag')
+  })
+})
+
+describe('overzicht en boodschappen', () => {
+  it('verbergt "Budget per categorie" standaard en bewaart je keuze', () => {
+    expect(defaultOverview().budget).toBe(false)
+    expect(defaultOverview().pace).toBe(true)
+    expect(normalizeSettings({ overview: { budget: true, pace: 'ja' } as never }).overview).toMatchObject({ budget: true, pace: true })
+  })
+
+  it('haalt boodschappen uit de kosten van open maanden, niet uit afgesloten', () => {
+    const groceries = { id: 'g', name: 'Boodschappen', amount: 300, frequency: 'maandelijks' as const, category: 'boodschappen', essential: true }
+    const months = dropGroceryCosts({
+      '2026-11': { month: '2026-11', incomes: [], expenses: [groceries], closedAt: '2026-11-30' },
+      '2026-12': { month: '2026-12', incomes: [], expenses: [groceries] },
+    })
+    expect(months['2026-11']!.expenses).toHaveLength(1)
+    expect(months['2026-12']!.expenses).toHaveLength(0)
+    expect(hasGroceries({ transactions: [{ id: 't', date: '2026-12-01', amount: 5, description: 'Bakker', category: 'boodschappen' }] })).toBe(true)
+    expect(hasGroceries({ transactions: [] })).toBe(false)
   })
 })

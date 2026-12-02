@@ -1,18 +1,18 @@
 <template>
-  <section class="explainer" :aria-label="t('Zo werkt Uitgegeven')">
+  <section class="explainer" :aria-label="t('Zo werken Uitgaves')">
     <div class="side lavender">
       <span class="icon"><ClipboardList :size="18" aria-hidden="true" /></span>
       <div>
         <p class="title">{{ t('Kosten = je plan') }}</p>
-        <p class="text">{{ t('Wat je deze maand verwacht uit te geven: huur € 800, boodschappen € 300…') }}</p>
+        <p class="text">{{ t('Wat vast van je rekening gaat: huur € 800, internet € 60, abonnementen…') }}</p>
       </div>
     </div>
     <ArrowRight :size="18" class="arrow" aria-hidden="true" />
     <div class="side mint">
       <span class="icon"><Receipt :size="18" aria-hidden="true" /></span>
       <div>
-        <p class="title">{{ t('Uitgegeven = wat je echt betaalde') }}</p>
-        <p class="text">{{ t('Elk kasticket of elke betaling. Hoort het bij je plan, dan zie je wat er nog over is ("boodschappen: nog € 84"). Iets extra\'s, zoals een etentje, gaat van je vrij te besteden geld af.') }}</p>
+        <p class="title">{{ t('Uitgaves = van je vrij te besteden geld') }}</p>
+        <p class="text">{{ t('Boodschappen, een etentje, kleren… Alles wat je hier noteert, gaat van je vrij te besteden geld af.') }}</p>
       </div>
     </div>
   </section>

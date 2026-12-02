@@ -45,16 +45,16 @@ describe('demo-budget', () => {
   })
 
   it('telt alle kosten correct op', () => {
-    // 1200,53 + 300 + 60 + 15 + 90 + 15 + 15 + 15
-    expect(monthlyTotal(demo.expenses)).toBe(1710.53)
+    // 1200,53 + 60 + 15 + 90 + 15 + 15 + 15 (boodschappen zijn uitgaven, geen kost)
+    expect(monthlyTotal(demo.expenses)).toBe(1410.53)
   })
 
   it('maakt een sluitende maandsamenvatting', () => {
     const summary = summarize(demo.incomes, demo.expenses, demo.goals)
     expect(summary.income).toBe(2563.23)
-    expect(summary.expenses).toBe(1710.53)
+    expect(summary.expenses).toBe(1410.53)
     expect(summary.savings).toBe(380)
-    expect(summary.free).toBe(472.7)
+    expect(summary.free).toBe(772.7)
     expect(summary.savingsRate).toBeCloseTo(14.83, 2)
   })
 })
@@ -93,7 +93,7 @@ describe('ruleSplit', () => {
   it('splitst in behoeften, wensen en sparen', () => {
     const demo = demoView()
     const split = ruleSplit(demo.incomes, demo.expenses, demo.goals)
-    expect(split.needs).toBe(1665.53)
+    expect(split.needs).toBe(1365.53)
     expect(split.wants).toBe(45)
     expect(split.savings).toBe(380)
     expect(split.needsPct).toBeGreaterThan(50)

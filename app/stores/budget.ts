@@ -1,10 +1,11 @@
 import { defineStore } from 'pinia'
 import { computed, ref, watch } from 'vue'
-import type {
+import type { OverviewCardId,
   BudgetState, BudgetView, CategoryDef, CategoryOverride, Deposit, Expense, ExpenseCategory, ExtraItem, GameState, Income, Loan, MonthBudget, MonthKey, Profile, SavingsGoal, Settings, Transaction,
 } from '../types/budget'
 import { roundCents, ruleSplit, summarize, totalsByCategory } from '../utils/budget'
 import { createDemoState } from '../utils/demo'
+import { dropGroceryCosts } from '../utils/groceries'
 import { depositedIn, gameProgress, monthQuests, uncelebrated } from '../utils/game'
 import { savingsProjection, totalSaved, totalTarget } from '../utils/goals'
 import { monthHistory } from '../utils/history'
@@ -347,6 +348,10 @@ export const useBudgetStore = defineStore('budget', () => {
     settings.value = { ...settings.value, ...changes }
   }
 
+  function setOverviewCard(id: OverviewCardId, on: boolean) {
+    settings.value = { ...settings.value, overview: { ...settings.value.overview, [id]: on } }
+  }
+
   function toggleHideAmounts() {
     settings.value = { ...settings.value, hideAmounts: !settings.value.hideAmounts }
   }
@@ -445,7 +450,7 @@ export const useBudgetStore = defineStore('budget', () => {
 
   function load(data: BudgetState, keepSettings = false) {
     profile.value = { ...initial.profile, ...data.profile }
-    months.value = data.months ?? {}
+    months.value = dropGroceryCosts(data.months ?? {})
     goals.value = data.goals ?? []
     deposits.value = data.deposits ?? []
     loans.value = data.loans ?? []
@@ -466,7 +471,7 @@ export const useBudgetStore = defineStore('budget', () => {
 
   return {
     today, selectedMonth, profile, months, goals, deposits, loans, extras, game, settings,
-    categoryDefs, updateSettings, toggleHideAmounts, addCategory, updateCategory, removeCategory, categoryUsage, restoreCategories, builtinsChanged, recurring, acceptRecurring, dismissRecurring, changes, openChanges, dismissChange,
+    categoryDefs, updateSettings, setOverviewCard, toggleHideAmounts, addCategory, updateCategory, removeCategory, categoryUsage, restoreCategories, builtinsChanged, recurring, acceptRecurring, dismissRecurring, changes, openChanges, dismissChange,
     allIncomes, allExpenses, monthExtras, credits, creditLoans,
     transactions, budgets, spent, payments, outsidePlan, freeLeft, picks,
     state, month, started, isClosed, isCurrent, incomes, expenses, template, confirmation, canGoForward,

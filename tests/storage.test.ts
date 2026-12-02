@@ -61,7 +61,7 @@ describe('monthHistory', () => {
     // juli: 190 gestort, 280 opgenomen voor autopech
     expect(history[0]!.saved).toBe(-90)
     expect(history[4]!.saved).toBe(380)
-    expect(history[3]!.expenses).toBe(1849.23)
+    expect(history[3]!.expenses).toBe(1552.53)
   })
 
   it('markeert maanden zonder gegevens', () => {

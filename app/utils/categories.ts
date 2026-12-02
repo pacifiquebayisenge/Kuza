@@ -66,9 +66,9 @@ export function categoryColor(id: ExpenseCategory): string {
 }
 
 /** Keuzes voor een formulier: zichtbare categorieën, plus de huidige als die verborgen is. */
-export function categoryChoices(current?: ExpenseCategory): Array<{ value: ExpenseCategory, label: string }> {
+export function categoryChoices(current?: ExpenseCategory, exclude: ExpenseCategory[] = []): Array<{ value: ExpenseCategory, label: string }> {
   return categoryList.value
-    .filter(c => !c.hidden || c.id === current)
+    .filter(c => (!c.hidden && !exclude.includes(c.id)) || c.id === current)
     .map(c => ({ value: c.id, label: c.label }))
 }
 

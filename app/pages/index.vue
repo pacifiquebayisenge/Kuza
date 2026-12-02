@@ -15,13 +15,13 @@
       <MonthBanner />
 
       <section class="stat-grid" :aria-label="t('Kerncijfers van deze maand')">
-        <StatCard :label="t('Inkomen')" :value="summary.income" tone="lavender" :hint="tn(store.allIncomes.length, '{n} bron', '{n} bronnen')">
+        <StatCard :label="t('Inkomen')" :value="summary.income" tone="lavender" to="/inkomsten" :hint="tn(store.allIncomes.length, '{n} bron', '{n} bronnen')">
           <template #icon><Wallet :size="20" /></template>
         </StatCard>
-        <StatCard :label="t('Kosten')" :value="summary.expenses" tone="peach" :hint="t('{a} van je inkomen', { a: formatPercent(costShare) })">
+        <StatCard :label="t('Kosten')" :value="summary.expenses" tone="peach" to="/uitgaven" :hint="t('{a} van je inkomen', { a: formatPercent(costShare) })">
           <template #icon><ReceiptText :size="20" /></template>
         </StatCard>
-        <StatCard :label="t('Naar spaarpotten')" :value="summary.savings" tone="mint" :hint="t('al gestort: {a}', { a: formatEuro(store.depositedThisMonth) })">
+        <StatCard :label="t('Sparen')" :value="summary.savings" tone="mint" to="/sparen" :hint="t('al gestort: {a}', { a: formatEuro(store.depositedThisMonth) })">
           <template #icon><PiggyBank :size="20" /></template>
         </StatCard>
         <StatCard :label="t('Vrij te besteden')" :value="store.freeLeft" :tone="store.freeLeft < 0 ? 'rose' : 'sky'" :hint="freeHint">
@@ -29,15 +29,17 @@
         </StatCard>
       </section>
 
-      <section class="dash-grid" :class="{ 'with-pace': store.isCurrent }">
-        <PaceCard v-if="store.isCurrent" class="area-pace" />
-        <GameCheckInCard class="area-checkin" />
+      <GroceriesNudge v-if="show.groceries" />
 
-        <article class="surface area-cash">
-          <button type="button" class="title-button" :aria-label="t('Details van je inkomen bekijken')" @click="flowOpen = true">
+      <section class="dash-grid">
+        <PaceCard v-if="store.isCurrent && show.pace" class="dash-wide" />
+        <GameCheckInCard v-if="show.checkin" class="dash-tall" />
+
+        <article v-if="show.cash" class="surface dash-wide">
+          <div class="card-head">
             <h2>{{ t('Waar gaat je inkomen naartoe?') }}</h2>
-            <span class="details">{{ t('Details') }} <ChevronRight :size="16" aria-hidden="true" /></span>
-          </button>
+            <button type="button" class="link" @click="flowOpen = true">{{ t('Details →') }}</button>
+          </div>
           <ChartsCashflowBar :income="summary.income" :expenses="summary.expenses" :savings="summary.savings" />
         </article>
 
@@ -45,7 +47,7 @@
           <MoneyFlowDetail v-if="flowOpen" />
         </AppModal>
 
-        <article class="surface area-history">
+        <article v-if="show.history" class="surface dash-wide">
           <div class="card-head">
             <h2>{{ t('De laatste 6 maanden') }}</h2>
             <NuxtLink to="/jaaroverzicht" class="link">{{ t('Jaaroverzicht →') }}</NuxtLink>
@@ -53,18 +55,18 @@
           <ChartsHistoryChart :points="store.history" :selected="store.selectedMonth" @select="store.selectMonth" />
         </article>
 
-        <GameLevelCard class="area-level" :progress="store.progress" compact />
+        <GameLevelCard v-if="show.level" :progress="store.progress" compact />
 
-        <article class="surface area-budget">
+        <article v-if="show.budget" class="surface">
           <div class="card-head">
             <h2>{{ t('Budget per categorie') }}</h2>
-            <NuxtLink to="/logboek" class="link">{{ t('Uitgegeven →') }}</NuxtLink>
+            <NuxtLink to="/logboek" class="link">{{ t('Uitgaves →') }}</NuxtLink>
           </div>
           <p class="muted small money">{{ t('{uitgegeven} van {totaal} uitgegeven', { uitgegeven: formatEuro(store.spent), totaal: formatEuro(summary.expenses) }) }}</p>
           <LogbookCategoryBudgets :items="store.budgets" :changes="store.changes" :limit="5" />
         </article>
 
-        <article class="surface donut-card area-donut">
+        <article v-if="show.donut" class="surface donut-card">
           <h2>{{ t('Kosten per categorie') }}</h2>
           <ChartsDonutChart :segments="categorySegments" :caption="t('Kosten per maand')" :aria-label="t('Kosten per categorie')" />
           <ul class="legend">
@@ -76,12 +78,12 @@
           </ul>
         </article>
 
-        <article class="surface area-rule">
+        <article v-if="show.rule" class="surface">
           <h2>{{ t('{verdeling}-check', { verdeling: ruleName(store.settings.rule) }) }}</h2>
           <ChartsRuleChart :split="store.rule" />
         </article>
 
-        <article class="surface area-projection">
+        <article v-if="show.projection" class="surface dash-wide">
           <div class="card-head">
             <h2>{{ t('Je spaarpot het komende jaar') }}</h2>
             <p class="muted money">{{ t('Nu {nu} · doel {doel}', { nu: formatEuro(store.saved), doel: formatEuro(store.target) }) }}</p>
@@ -89,7 +91,7 @@
           <ChartsProjectionChart :values="store.projection" :target="store.target" />
         </article>
 
-        <article class="surface area-upcoming">
+        <article v-if="show.upcoming" class="surface">
           <div class="card-head">
             <h2>{{ t('Vaste afschrijvingen') }}</h2>
             <span class="muted">{{ t('{n} / {totaal} betaald', { n: store.payments.filter(p => p.paid).length, totaal: store.payments.length }) }}</span>
@@ -97,7 +99,7 @@
           <LogbookFixedPayments :payments="store.payments" :locked="store.isClosed" @pay="store.markPaid" @unpay="store.unmarkPaid" />
         </article>
 
-        <article class="surface area-insights">
+        <article v-if="show.insights" class="surface dash-wide insights-card">
           <h2>{{ t('Inzichten') }}</h2>
           <ChangeNotes />
           <InsightList :insights="store.insights" />
@@ -111,7 +113,7 @@
 import { t, tn } from '~/utils/i18n'
 import { computed, ref } from 'vue'
 import { categoryColor } from '~/utils/categories'
-import { ChevronRight, PiggyBank, ReceiptText, Sparkles, Wallet } from '@lucide/vue'
+import { PiggyBank, ReceiptText, Sparkles, Wallet } from '@lucide/vue'
 import { useBudgetStore } from '~/stores/budget'
 import { ruleName } from '~/utils/settings'
 import { capitalize, formatDayMonth, formatEuro, formatPercent, weekdayName } from '~/utils/format'
@@ -123,6 +125,8 @@ const store = useBudgetStore()
 /** Detail van "Waar gaat je inkomen naartoe?" */
 const flowOpen = ref(false)
 const summary = computed(() => store.summary)
+/** Welke kaarten je in de instellingen aanzette. */
+const show = computed(() => store.settings.overview)
 
 const now = new Date()
 const todayLabel = capitalize(`${weekdayName(now.getDay())} ${formatDayMonth(now.getDate(), now.getMonth())}`)
@@ -163,74 +167,32 @@ const categorySegments = computed(() => store.categories.map(item => ({
 }
 
 .dash-grid {
+  // Kaarten schuiven vanzelf op als je er een verbergt in de instellingen.
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-template-areas:
-    "checkin cash cash"
-    "checkin history history"
-    "level budget donut"
-    "rule projection projection"
-    "upcoming insights insights";
+  grid-auto-flow: row dense;
   gap: $gap;
   align-items: start;
 
+  // :deep zodat het ook werkt op kaarten met meer dan één root (bv. de weekkaart met popup).
+  > :deep(.dash-wide) { grid-column: span 2; }
+  > :deep(.dash-tall) { grid-row: span 3; }
+
   @include compact {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-areas:
-      "checkin level"
-      "checkin cash"
-      "history history"
-      "budget donut"
-      "rule upcoming"
-      "projection projection"
-      "insights insights";
+
+    > :deep(.dash-tall) { grid-row: span 2; }
   }
 
   @include narrow {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "checkin" "budget" "cash" "level" "history" "donut" "rule" "projection" "upcoming" "insights";
-  }
 
-  // In de lopende maand staat het weekbudget bovenaan.
-  &.with-pace {
-    grid-template-areas:
-      "checkin pace pace"
-      "checkin cash cash"
-      "checkin history history"
-      "level budget donut"
-      "rule projection projection"
-      "upcoming insights insights";
-
-    @include compact {
-      grid-template-areas:
-        "pace level"
-        "checkin cash"
-        "checkin history"
-        "budget donut"
-        "rule upcoming"
-        "projection projection"
-        "insights insights";
-    }
-
-    @include narrow {
-      grid-template-areas: "pace" "checkin" "budget" "cash" "level" "history" "donut" "rule" "projection" "upcoming" "insights";
-    }
+    > :deep(.dash-wide) { grid-column: auto; }
+    > :deep(.dash-tall) { grid-row: auto; }
   }
 }
 
-.area-checkin { grid-area: checkin; }
-.area-pace { grid-area: pace; }
-.area-cash { grid-area: cash; }
-.area-history { grid-area: history; }
-.area-level { grid-area: level; }
-.area-budget { grid-area: budget; }
-.area-donut { grid-area: donut; }
-.area-rule { grid-area: rule; }
-.area-projection { grid-area: projection; }
-.area-upcoming { grid-area: upcoming; }
-.area-insights { grid-area: insights; }
-
-.area-insights :deep(.insights) {
+.insights-card :deep(.insights) {
   grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr));
 }
 
@@ -252,7 +214,7 @@ h2 { margin-bottom: 1rem; font-size: 1.1rem; }
 
 .small { font-size: .82rem; }
 
-.link { color: var(--ink-soft); font-size: .84rem; font-weight: 700; white-space: nowrap; }
+.link { color: var(--ink-soft); font-size: .84rem; font-weight: 700; white-space: nowrap; cursor: pointer; }
 .link:hover { color: var(--ink); text-decoration: underline; }
 
 .donut-card { display: grid; align-content: start; gap: 1rem; }
@@ -268,30 +230,4 @@ h2 { margin-bottom: 1rem; font-size: 1.1rem; }
 .dot { width: .7rem; height: .7rem; flex: none; border-radius: .25rem; }
 
 .pct { margin-left: auto; color: var(--ink-faint); font-weight: 700; }
-.title-button {
-  display: flex;
-  width: 100%;
-  align-items: center;
-  justify-content: space-between;
-  gap: .6rem;
-  margin-bottom: .9rem;
-  color: inherit;
-  text-align: left;
-  cursor: pointer;
-
-  h2 { margin: 0; }
-
-  &:hover .details { color: var(--ink); }
-  &:focus-visible { outline: 3px solid #8e6cc0; outline-offset: 4px; border-radius: .5rem; }
-}
-
-.details {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  gap: .1rem;
-  color: var(--ink-soft);
-  font-size: .84rem;
-  font-weight: 750;
-}
 </style>

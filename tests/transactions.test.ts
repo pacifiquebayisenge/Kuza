@@ -89,8 +89,9 @@ describe('demo-logboek', () => {
     expect(tx.map(t => t.description)).not.toContain('Internet & telefoon')
   })
 
-  it('heeft in oktober te veel boodschappen gedaan', () => {
+  it('noteert boodschappen als uitgaven, zonder kost', () => {
     const october = createDemoState(TODAY).months['2026-10']!
-    expect(categoryBudgets(october).find(b => b.category === 'boodschappen')?.status).toBe('over')
+    expect(october.expenses.some(e => e.category === 'boodschappen')).toBe(false)
+    expect(categoryBudgets(october).find(b => b.category === 'boodschappen')).toMatchObject({ status: 'geen-budget', spent: 320.44 })
   })
 })

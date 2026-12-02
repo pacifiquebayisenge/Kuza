@@ -109,8 +109,8 @@ export const badgeDefinitions: BadgeDefinition[] = [
   { id: 'spaarquote-20', title: 'Twintig procent', description: 'Spaar in een maand 20 % van je inkomen', xp: 100, pastel: 'mint' },
   { id: 'zuinig', title: 'Zuinig', description: 'Sluit een maand af met wensen onder 5 % van je inkomen', xp: 60, pastel: 'sky' },
   { id: 'perfecte-maand', title: 'Perfecte maand', description: 'Voltooi alle maandquests', xp: 80, pastel: 'lavender' },
-  { id: 'boekhouder', title: 'Boekhouder', description: 'Noteer 25 echte uitgaven bij Uitgegeven', xp: 60, pastel: 'butter' },
-  { id: 'binnen-de-lijntjes', title: 'Binnen de lijntjes', description: 'Sluit een maand met genoteerde uitgaven af zonder één categorie over budget', xp: 100, pastel: 'mint' },
+  { id: 'boekhouder', title: 'Boekhouder', description: 'Noteer 25 echte uitgaven bij Uitgaves', xp: 60, pastel: 'butter' },
+  { id: 'binnen-de-lijntjes', title: 'Binnen de lijntjes', description: 'Sluit een maand met genoteerde uitgaven af zonder meer uit te geven dan vrij te besteden', xp: 100, pastel: 'mint' },
 ]
 
 export function earnedBadges(state: BudgetState, today: MonthKey): BadgeId[] {
@@ -134,7 +134,10 @@ export function earnedBadges(state: BudgetState, today: MonthKey): BadgeId[] {
   for (const own of months) {
     if (!own.closedAt) continue
     const month = effectiveMonth(state, own.month) ?? own
-    if ((month.transactions?.length ?? 0) > 0 && categoryBudgets(month).every(c => c.status !== 'over' && c.status !== 'geen-budget')) {
+    // Binnen de lijntjes: wat je noteerde, past in je vrij te besteden geld.
+    const outside = categoryBudgets(month).reduce((sum, c) => sum + Math.max(0, c.spent - c.budget), 0)
+    const free = monthlyTotal(month.incomes) - monthlyTotal(month.expenses) - monthlySavings(state.goals)
+    if ((month.transactions?.length ?? 0) > 0 && free - outside >= 0) {
       earned.add('binnen-de-lijntjes')
     }
     const income = monthlyTotal(month.incomes)

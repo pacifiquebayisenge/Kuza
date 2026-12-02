@@ -85,7 +85,8 @@ describe('monthReport', () => {
   it('schrijft wat goed ging en waar je op moet letten, met spaties als duizendtalscheiding', () => {
     const october = monthReport(state, '2026-10')
     const texts = october.lines.map(l => plain(l.text))
-    expect(texts.some(t => t.startsWith('Boodschappen:') && t.includes('meer uitgegeven dan gepland'))).toBe(true)
+    expect(texts.some(t => t.startsWith('Abonnementen:') && t.includes('meer uitgegeven dan gepland'))).toBe(true)
+    expect(texts.some(t => t.startsWith('Boodschappen:'))).toBe(false)
     expect(texts.some(t => t.includes('volledige spaarbedrag'))).toBe(true)
     expect(october.lines.find(l => l.text.includes('binnen je inkomen'))?.tone).toBe('goed')
   })

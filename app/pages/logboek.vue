@@ -1,6 +1,6 @@
 <template>
   <div>
-    <PageHeader :title="t('Uitgegeven')" :intro="t('Noteer hier wat je echt betaald hebt, en zie per categorie hoeveel er nog over is van je budget.')">
+    <PageHeader :title="t('Uitgaves')" :intro="t('Noteer hier wat je echt betaalt, zoals boodschappen of een etentje. Dit is wat er van je vrij te besteden geld afgaat.')">
       <template #actions>
         <MonthSwitcher />
         <button v-if="store.started && !store.isClosed" type="button" class="btn tactile mint" @click="openNew">
@@ -30,7 +30,7 @@
         <div class="main-col">
           <LogbookRecurringCard />
           <section class="surface">
-            <h2>{{ t('Uitgaven') }}</h2>
+            <h2>{{ t('Uitgaves') }}</h2>
             <LogbookTransactionList :transactions="store.transactions" :locked="store.isClosed" @edit="openEdit" @remove="remove" />
           </section>
         </div>
@@ -84,7 +84,7 @@ import { formatEuro } from '~/utils/format'
 import { freePerDay } from '~/utils/insights'
 import { showSpendNote, spendNote } from '~/utils/spendNote'
 
-useHead({ title: t('Uitgegeven') })
+useHead({ title: t('Uitgaves') })
 
 const store = useBudgetStore()
 const modalOpen = ref(false)

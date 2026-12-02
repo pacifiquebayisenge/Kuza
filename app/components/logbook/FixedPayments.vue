@@ -20,7 +20,7 @@
     </li>
     <li v-if="payments.length === 0" class="muted empty">{{ t('Geen kosten die vanzelf van je rekening gaan.') }}</li>
   </ul>
-  <p v-if="payments.length" class="muted note">{{ t('Kosten die vanzelf van je rekening gaan, staan bij Uitgegeven zodra je ze bevestigt. Ging iets niet af? Vink het uit.') }}</p>
+  <p v-if="payments.length" class="muted note">{{ t('Kosten die vanzelf van je rekening gaan, staan bij Uitgaves zodra je ze bevestigt. Ging iets niet af? Vink het uit.') }}</p>
 </template>
 
 <script setup lang="ts">

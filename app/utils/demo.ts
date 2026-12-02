@@ -13,7 +13,6 @@ const baseIncomes: Omit<Income, 'id'>[] = [
 
 const baseExpenses: Omit<Expense, 'id'>[] = [
   { name: 'Woonkrediet', amount: 1200.53, frequency: 'maandelijks', category: 'wonen', essential: true },
-  { name: 'Boodschappen', amount: 300, frequency: 'maandelijks', category: 'boodschappen', essential: true },
   { name: 'Internet & telefoon', amount: 60, frequency: 'maandelijks', category: 'nutsvoorzieningen', essential: true },
   { name: 'Water', amount: 15, frequency: 'maandelijks', category: 'nutsvoorzieningen', essential: true },
   { name: 'Gas en elektriciteit', amount: 90, frequency: 'maandelijks', category: 'nutsvoorzieningen', essential: true },
@@ -25,7 +24,7 @@ const baseExpenses: Omit<Expense, 'id'>[] = [
 interface Variation {
   groceries: number
   energy: number
-  /** Hoeveel van het boodschappenbudget echt uitgegeven werd (1 = precies). */
+  /** Hoeveel er meer of minder dan gewoonlijk aan boodschappen ging (1 = gewoon). */
   groceriesSpent?: number
   /** Een uitgave die niet gepland was. */
   unplanned?: Omit<Transaction, 'id' | 'date'> & { day: number }
@@ -47,7 +46,6 @@ const history: Variation[] = [
 function buildMonth(month: string, variation: Variation): MonthBudget {
   const expenses: Expense[] = baseExpenses.map((expense, index) => {
     let amount = expense.amount
-    if (expense.name === 'Boodschappen') amount = variation.groceries
     if (expense.name === 'Gas en elektriciteit') amount = variation.energy
     return { ...expense, amount, id: `exp-${month}-${index}` }
   })
@@ -69,9 +67,9 @@ function buildTransactions(month: MonthBudget, variation: Variation, untilDay: n
   const day = (d: number) => `${month.month}-${String(d).padStart(2, '0')}`
   const list: Transaction[] = []
 
-  const groceries = month.expenses.find(e => e.name === 'Boodschappen')
-  if (groceries) {
-    const total = groceries.amount * (variation.groceriesSpent ?? 1)
+  // Boodschappen zijn uitgaven: ze gaan van het vrij te besteden geld af.
+  {
+    const total = variation.groceries * (variation.groceriesSpent ?? 1)
     groceryDays.forEach((d, i) => {
       if (d > untilDay) return
       const amount = i === groceryDays.length - 1

@@ -22,23 +22,23 @@ describe('budget store', () => {
     expect(store.summary.income).toBe(2688.23)
     expect(store.incomes).toHaveLength(1)
     expect(store.allIncomes).toHaveLength(2)
-    expect(store.confirmation).toMatchObject({ total: 9, pending: 7 })
+    expect(store.confirmation).toMatchObject({ total: 8, pending: 6 })
   })
 
   it('bevestigt bronnen één voor één of allemaal tegelijk', () => {
     const store = useBudgetStore()
     store.confirmExpense(store.expenses[1]!.id)
-    expect(store.confirmation.pending).toBe(6)
+    expect(store.confirmation.pending).toBe(5)
     store.confirmAll()
     expect(store.confirmation.pending).toBe(0)
   })
 
   it('bevestigt een bron ook als je ze bewerkt', () => {
     const store = useBudgetStore()
-    const groceries = store.expenses.find(e => e.name === 'Boodschappen')!
-    store.updateExpense(groceries.id, { amount: 342.1 })
-    const updated = store.expenses.find(e => e.id === groceries.id)!
-    expect(updated.amount).toBe(342.1)
+    const water = store.expenses.find(e => e.name === 'Water')!
+    store.updateExpense(water.id, { amount: 17.5 })
+    const updated = store.expenses.find(e => e.id === water.id)!
+    expect(updated.amount).toBe(17.5)
     expect(updated.pending).toBe(false)
   })
 
@@ -71,7 +71,7 @@ describe('budget store', () => {
 
     store.startMonth(true)
     expect(store.started).toBe(true)
-    expect(store.confirmation).toMatchObject({ total: 9, pending: 9 })
+    expect(store.confirmation).toMatchObject({ total: 8, pending: 8 })
   })
 
   it('kan een nieuwe maand ook leeg beginnen', () => {
@@ -136,17 +136,18 @@ describe('budget store', () => {
 
   it('trekt uitgaven buiten je plan af van vrij te besteden', () => {
     const store = useBudgetStore()
-    const free = store.summary.free
-    expect(store.freeLeft).toBe(free)
+    // De demo noteerde al wat boodschappen deze maand.
+    const free = store.freeLeft
+    const outside = store.outsidePlan
 
-    // Boodschappen binnen budget: geen invloed op vrij te besteden.
+    // Boodschappen zijn geen kost: ze gaan van vrij te besteden af.
     store.addTransaction({ date: '2026-12-10', amount: 50, description: 'Colruyt', category: 'boodschappen' })
-    expect(store.freeLeft).toBe(free)
+    expect(store.freeLeft).toBe(Math.round((free - 50) * 100) / 100)
 
-    // Een etentje zonder budget gaat er wel af.
+    // Een etentje ook.
     store.addTransaction({ date: '2026-12-10', amount: 45, description: 'Restaurant', category: 'vrije-tijd' })
-    expect(store.outsidePlan).toBe(45)
-    expect(store.freeLeft).toBe(Math.round((free - 45) * 100) / 100)
+    expect(store.outsidePlan).toBe(Math.round((outside + 95) * 100) / 100)
+    expect(store.freeLeft).toBe(Math.round((free - 95) * 100) / 100)
   })
 
   it('bewaart een bestaande spaarpot zonder doelbedrag', () => {

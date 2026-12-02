@@ -73,7 +73,7 @@ export interface FixedPayment {
   auto: boolean
   /** Door jou uitgevinkt: wordt niet vanzelf betaald. */
   skipped: boolean
-  /** Nog niet bevestigd voor deze maand: komt bij Uitgegeven zodra je bevestigt. */
+  /** Nog niet bevestigd voor deze maand: komt bij Uitgaves zodra je bevestigt. */
   pending: boolean
 }
 

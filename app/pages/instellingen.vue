@@ -43,6 +43,8 @@
         <p v-if="importMessage" class="note" role="status">{{ importMessage }}</p>
       </section>
 
+      <SettingsOverviewCard />
+
       <SettingsLanguageCard />
 
       <ThemeCard />

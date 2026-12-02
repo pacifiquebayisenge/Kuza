@@ -59,7 +59,13 @@ export interface Settings {
   sound: boolean
   /** Alleen wat afwijkt van de standaard: hernoemd, andere kleur, verborgen of zelf toegevoegd. */
   categories: CategoryOverride[]
+  /** Welke kaarten je op het overzicht ziet. */
+  overview: OverviewCards
 }
+
+export type OverviewCardId = 'pace' | 'checkin' | 'groceries' | 'cash' | 'history' | 'level' | 'budget' | 'donut' | 'rule' | 'projection' | 'upcoming' | 'insights'
+
+export type OverviewCards = Record<OverviewCardId, boolean>
 
 export type Pastel = 'lavender' | 'mint' | 'peach' | 'butter' | 'sky' | 'rose'
 

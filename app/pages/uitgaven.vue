@@ -13,6 +13,14 @@
 
     <MonthBanner v-if="store.started" />
 
+    <p v-if="store.started" class="groceries-note">
+      <span aria-hidden="true">🛒</span>
+      <span>
+        <I18nStrong text="Boodschappen horen niet bij je kosten. Noteer ze bij {uitgaves}: ze gaan van je vrij te besteden geld af." :values="{ uitgaves: t('Uitgaves') }" strong-class="" />
+        <NuxtLink to="/logboek" class="go">{{ t('Naar Uitgaves →') }}</NuxtLink>
+      </span>
+    </p>
+
     <div v-if="store.started" class="layout">
       <section class="surface">
         <div class="total">
@@ -164,6 +172,24 @@ function remove(expense: Expense) {
 
 <style scoped lang="scss">
 @use "~/assets/scss/list-page";
+
+.groceries-note {
+  display: flex;
+  align-items: flex-start;
+  gap: .6rem;
+  margin-bottom: $gap;
+  padding: .65rem .9rem;
+  border: 1px dashed var(--mint-edge);
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--mint) 30%, var(--surface));
+  color: var(--ink-soft);
+  font-size: .86rem;
+  line-height: 1.4;
+
+  .go { margin-left: .35rem; color: var(--ink); font-weight: 750; white-space: nowrap; }
+  .go:hover { text-decoration: underline; }
+}
+
 
 .extras-block { margin-top: $gap; }
 

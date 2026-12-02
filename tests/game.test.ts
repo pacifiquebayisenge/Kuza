@@ -69,10 +69,10 @@ describe('badges', () => {
     expect(earnedBadges(state, THIS_MONTH)).toContain('doel-bereikt')
   })
 
-  it('geeft "binnen de lijntjes" niet als een gelogde maand over budget ging', () => {
+  it('geeft "binnen de lijntjes" niet als je in elke maand meer uitgaf dan vrij te besteden', () => {
     const state = demo()
-    for (const key of ['2026-08', '2026-11']) {
-      state.months[key]!.transactions!.push({ id: `x-${key}`, date: `${key}-20`, amount: 500, description: 'Te veel', category: 'boodschappen' })
+    for (const key of ['2026-08', '2026-09', '2026-10', '2026-11']) {
+      state.months[key]!.transactions!.push({ id: `x-${key}`, date: `${key}-20`, amount: 900, description: 'Te veel', category: 'boodschappen' })
     }
     expect(earnedBadges(state, THIS_MONTH)).not.toContain('binnen-de-lijntjes')
   })

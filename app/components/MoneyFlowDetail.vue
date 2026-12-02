@@ -24,7 +24,7 @@
         <span class="step-title">{{ t('Je kosten (plan)') }}</span>
         <strong class="money">{{ formatEuro(summary.expenses) }}</strong>
       </header>
-      <p class="step-note">{{ t('Wat je bij Kosten invulde. Een budget zoals boodschappen vul je zelf op met je uitgaven.') }}</p>
+      <p class="step-note">{{ t('Wat je bij Kosten invulde: je vaste lasten en abonnementen.') }}</p>
       <ul class="items">
         <li v-for="item in planned" :key="item.category">
           <span class="with-dot"><span class="dot" :style="{ background: categoryColor(item.category) }" />{{ item.label }}</span>
@@ -40,7 +40,7 @@
     <section v-if="summary.savings > 0" class="step mint">
       <header class="step-head">
         <span class="sign">−</span>
-        <span class="step-title">{{ t('Naar spaarpotten') }}</span>
+        <span class="step-title">{{ t('Sparen') }}</span>
         <strong class="money">{{ formatEuro(summary.savings) }}</strong>
       </header>
       <ul class="items">
@@ -64,7 +64,7 @@
         <span class="step-title">{{ t('Daarvan al uitgegeven') }}</span>
         <strong class="money">{{ formatEuro(store.outsidePlan) }}</strong>
       </header>
-      <p class="step-note">{{ t('Uitgaven die niet in je plan staan, of wat een budget overschreed. Die betaal je met je vrij te besteden geld.') }}</p>
+      <p class="step-note">{{ t('Wat je bij Uitgaves noteerde, zoals boodschappen of een etentje. Dat betaal je met je vrij te besteden geld.') }}</p>
       <ul v-if="fromFree.length" class="items">
         <li v-for="item in fromFree" :key="item.key">
           <span class="with-dot"><span class="dot" :style="{ background: categoryColor(item.category) }" />{{ item.label }}</span>
@@ -72,7 +72,7 @@
           <small v-if="item.sub" class="sub">{{ item.sub }}</small>
         </li>
       </ul>
-      <p v-else class="muted empty">{{ t('Nog niets: alles wat je uitgaf, past in je plan.') }}</p>
+      <p v-else class="muted empty">{{ t('Er ging nog niets van af.') }}</p>
     </section>
 
     <!-- = Nog vrij -->
@@ -91,103 +91,20 @@ import { toMonthly } from '~/utils/budget'
 import { categoryColor } from '~/utils/categories'
 import { formatEuro } from '~/utils/format'
 import { t } from '~/utils/i18n'
-import { formatDay } from '~/utils/transactions'
+import { useFreeSpending } from '~/composables/useFreeSpending'
 
 const store = useBudgetStore()
 const summary = computed(() => store.summary)
 
-/** Je plan per categorie; budgetten (boodschappen, …) tonen ook hoeveel je al gebruikte. */
+/** Je plan per categorie; budgetten (bv. tanken) tonen ook hoeveel je al gebruikte. */
 const planned = computed(() => store.budgets
   .filter(b => b.budget > 0)
   .map(b => ({ ...b, isBudget: BUDGET_CATEGORIES.includes(b.category) }))
   .sort((a, b) => b.budget - a.budget))
 
-/**
- * Wat van je vrij te besteden geld afging: elke uitgave in een categorie zonder plan,
- * en per budget het stuk boven wat je plande.
- */
-const fromFree = computed(() => {
-  const out: Array<{ key: string, category: string, label: string, amount: number, sub?: string }> = []
-  for (const b of store.budgets) {
-    if (b.spent <= b.budget) continue
-    if (b.budget <= 0) {
-      for (const tx of store.transactions.filter(x => x.category === b.category)) {
-        out.push({ key: tx.id, category: tx.category, label: tx.description, amount: tx.amount, sub: `${b.label} · ${formatDay(tx.date)}` })
-      }
-    }
-    else {
-      out.push({ key: b.category, category: b.category, label: b.label, amount: b.spent - b.budget, sub: t('meer dan de geplande {bedrag}', { bedrag: formatEuro(b.budget) }) })
-    }
-  }
-  return out.sort((a, b) => b.amount - a.amount)
-})
+const fromFree = useFreeSpending()
 </script>
 
 <style scoped lang="scss">
-.flow { display: grid; gap: .7rem; }
-
-.lead { font-size: .88rem; }
-
-.step {
-  padding: .8rem .9rem;
-  border: 1px solid var(--edge);
-  border-left-width: 5px;
-  border-radius: 1rem;
-  background: color-mix(in srgb, var(--fill) 25%, var(--surface));
-}
-
-.step-head {
-  display: grid;
-  grid-template-columns: 1.4rem minmax(0, 1fr) auto;
-  align-items: baseline;
-  gap: .4rem;
-
-  strong { font-size: 1.05rem; font-weight: 850; }
-}
-
-.sign { color: var(--ink-soft); font-size: 1.15rem; font-weight: 850; }
-
-.step-title { font-weight: 800; }
-
-.step-note { margin: .2rem 0 0 1.8rem; color: var(--ink-faint); font-size: .78rem; line-height: 1.4; }
-
-.items {
-  display: grid;
-  gap: .3rem;
-  margin: .55rem 0 0 1.8rem;
-
-  li {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: .1rem .6rem;
-    font-size: .86rem;
-  }
-
-  .money { color: var(--ink-soft); font-weight: 700; }
-}
-
-.sub { grid-column: 1 / -1; color: var(--ink-faint); font-size: .74rem; }
-
-.with-dot { display: flex; align-items: center; gap: .4rem; min-width: 0; }
-
-.dot { flex: none; width: .55rem; height: .55rem; border-radius: 50%; }
-
-.empty { margin: .4rem 0 0 1.8rem; font-size: .82rem; }
-
-.total {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  padding: .75rem .95rem;
-  border: 1px solid var(--edge);
-  border-radius: 1rem;
-  background: var(--fill);
-  box-shadow: 0 3px 0 var(--edge);
-  color: var(--btn-ink, var(--ink));
-  font-weight: 800;
-
-  strong { font-size: 1.15rem; font-weight: 850; }
-
-  &.final strong { font-size: 1.3rem; }
-}
+@use "~/assets/scss/flow";
 </style>

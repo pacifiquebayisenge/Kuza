@@ -15,12 +15,12 @@
       <p class="lead">{{ t('Iets betaald? Noteer het hier, dan weet je altijd hoeveel je nog kunt uitgeven.') }}</p>
       <ul class="cases">
         <li>
-          <span class="case-icon lavender"><ClipboardCheck :size="16" aria-hidden="true" /></span>
-          <span><strong>{{ t('Hoort het bij je plan?') }}</strong> {{ t('Bv. boodschappen. Dan zie je hoeveel er nog over is in die categorie.') }}</span>
+          <span class="case-icon peach"><ShoppingBag :size="16" aria-hidden="true" /></span>
+          <span><strong>{{ t('Boodschappen of iets extra\'s?') }}</strong> {{ t('Bv. de Colruyt, een etentje of kleren. Dat gaat van je vrij te besteden geld af.') }}</span>
         </li>
         <li>
-          <span class="case-icon peach"><ShoppingBag :size="16" aria-hidden="true" /></span>
-          <span><strong>{{ t('Iets extra\'s?') }}</strong> {{ t('Bv. restaurant of kleren. Dan gaat het van je vrij te besteden geld af.') }}</span>
+          <span class="case-icon lavender"><ClipboardCheck :size="16" aria-hidden="true" /></span>
+          <span><strong>{{ t('Hoort het bij een budget?') }}</strong> {{ t('Heb je bij Kosten een budget, bv. voor tanken? Dan zie je wat daar nog over is.') }}</span>
         </li>
       </ul>
       <p class="free money">{{ t('Nu nog vrij te besteden:') }} <strong>{{ formatEuro(freeLeft) }}</strong></p>

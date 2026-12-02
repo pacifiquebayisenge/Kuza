@@ -5,6 +5,7 @@ import { effectiveMonth } from './extras'
 import { categoryChanges } from './changes'
 import { personalRecords } from './records'
 import { formatEuro, formatPercent } from './format'
+import { GROCERIES } from './groceries'
 import { t } from './i18n'
 import { depositedIn, monthQuests } from './game'
 import { shiftMonth } from './months'
@@ -83,7 +84,8 @@ export function monthReport(state: BudgetState, key: MonthKey, today?: Date): Mo
       : { tone: 'let-op', text: t('Je stortte {gestort} van de geplande {gepland} in je spaarpotten.', { gestort: formatEuro(now.saved), gepland: formatEuro(plannedSavings) }) })
   }
   if (now.logged) {
-    const over = budgets.filter(b => b.status === 'over' || b.status === 'geen-budget')
+    // Boodschappen hebben bewust geen budget: die gaan gewoon van je vrij te besteden geld af.
+    const over = budgets.filter(b => b.status === 'over' || (b.status === 'geen-budget' && b.category !== GROCERIES))
     const within = budgets.filter(b => b.budget > 0 && b.spent <= b.budget + 0.005)
     if (over.length === 0) lines.push({ tone: 'goed', text: t('Geen enkele categorie ging over budget.') })
     for (const b of over) {
