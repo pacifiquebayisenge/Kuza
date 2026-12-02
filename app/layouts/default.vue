@@ -44,6 +44,7 @@
 
     <LogbookQuickAdd />
     <LogbookSpendToast />
+    <ConfirmDialog />
     <GameCelebrationToast />
     <PwaPrompts />
   </div>

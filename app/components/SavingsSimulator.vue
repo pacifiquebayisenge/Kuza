@@ -16,13 +16,10 @@
           <strong class="money value">+ {{ formatEuro(extra, 0) }}</strong>
         </span>
       </label>
-      <label class="control">
+      <div class="control">
         <span class="field-label">{{ t('Naar welk doel?') }}</span>
-        <select v-model="split" class="select field">
-          <option value="evenredig">{{ t('Verdeeld over alle doelen') }}</option>
-          <option v-for="goal in openGoals" :key="goal.id" :value="goal.id">{{ goal.name }}</option>
-        </select>
-      </label>
+        <AppSelect v-model="split" :options="splitOptions" :label="t('Naar welk doel?')" />
+      </div>
     </div>
 
     <p class="budget-note" :class="{ warn: freeAfter < 0 }">
@@ -77,6 +74,10 @@ import { canReceiveExtra, simulateSavings, type GoalSimulation } from '~/utils/s
 const store = useBudgetStore()
 const extra = ref(50)
 const split = ref('evenredig')
+const splitOptions = computed(() => [
+  { value: 'evenredig', label: t('Verdeeld over alle doelen') },
+  ...openGoals.value.map(goal => ({ value: goal.id, label: goal.name, color: `var(--${goal.color})` })),
+])
 
 const openGoals = computed(() => store.goals.filter(canReceiveExtra))
 const results = computed(() => simulateSavings(store.goals, extra.value, split.value))

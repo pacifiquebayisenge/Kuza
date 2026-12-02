@@ -26,12 +26,10 @@
     </label>
 
     <div class="split">
-      <label class="row">
+      <div class="row">
         <span class="field-label">{{ t('Categorie') }}</span>
-        <select v-model="category" class="select field">
-          <option v-for="option in categoryList" :key="option.value" :value="option.value">{{ option.label }}</option>
-        </select>
-      </label>
+        <AppSelect v-model="category" :options="categoryOptions" :label="t('Categorie')" />
+      </div>
       <label class="row">
         <span class="field-label">{{ t('Datum') }}</span>
         <input v-model="date" class="input field" type="date" :min="`${month}-01`" :max="`${month}-${lastDay}`" required>
@@ -67,6 +65,7 @@ const props = defineProps<{
 
 /** Zichtbare categorieën, plus de huidige als die intussen verborgen is. */
 const categoryList = computed(() => categoryChoices(props.initial?.category))
+const categoryOptions = computed(() => categoryList.value.map(c => ({ ...c, color: categoryColor(c.value) })))
 
 const emit = defineEmits<{
   save: [draft: Omit<Transaction, 'id'>]

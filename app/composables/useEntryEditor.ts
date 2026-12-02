@@ -4,6 +4,7 @@ import { useBudgetStore } from '~/stores/budget'
 import { repeatLabels } from '~/utils/extras'
 import { formatDayMonth, formatMonth } from '~/utils/format'
 import { t } from '~/utils/i18n'
+import { askConfirm } from '~/utils/confirm'
 
 /**
  * Gedeelde logica voor de pagina's Inkomsten en Kosten: één formulier voor een gewone bron
@@ -72,12 +73,18 @@ export function useEntryEditor<T extends Income | Expense>(kind: ExtraItem['kind
   }
 
   /** Een herhaling die al eerder liep, stopt vanaf deze maand; anders verdwijnt ze helemaal. */
-  function removePlanned(item: ExtraItem) {
+  async function removePlanned(item: ExtraItem) {
     const repeating = item.repeat !== 'eenmalig' && item.date.slice(0, 7) < store.selectedMonth
     if (repeating) {
-      if (window.confirm(t('"{naam}" stoppen vanaf {maand}? Vroegere maanden blijven ongewijzigd.', { naam: item.name, maand: formatMonth(store.selectedMonth) }))) store.stopExtra(item.id)
+      const ok = await askConfirm({
+        title: t('"{naam}" stoppen vanaf {maand}?', { naam: item.name, maand: formatMonth(store.selectedMonth) }),
+        message: t('Vroegere maanden blijven ongewijzigd.'),
+        confirm: t('Stoppen'),
+        tone: 'danger',
+      })
+      if (ok) store.stopExtra(item.id)
     }
-    else if (window.confirm(t('"{naam}" verwijderen?', { naam: item.name }))) {
+    else if (await askConfirm({ title: t('"{naam}" verwijderen?', { naam: item.name }), confirm: t('Verwijderen'), tone: 'danger' })) {
       store.removeExtra(item.id)
     }
   }

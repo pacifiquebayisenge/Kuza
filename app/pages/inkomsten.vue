@@ -66,6 +66,7 @@
 
 <script setup lang="ts">
 import { t } from '~/utils/i18n'
+import { askConfirm } from '~/utils/confirm'
 import { computed, ref } from 'vue'
 import { Plus } from '@lucide/vue'
 import { useBudgetStore } from '~/stores/budget'
@@ -95,8 +96,8 @@ function incomeMeta(income: Income): string[] {
   return meta
 }
 
-function remove(income: Income) {
-  if (window.confirm(t('"{naam}" verwijderen?', { naam: income.name }))) store.removeIncome(income.id)
+async function remove(income: Income) {
+  if (await askConfirm({ title: t('"{naam}" verwijderen?', { naam: income.name }), confirm: t('Verwijderen'), tone: 'danger' })) store.removeIncome(income.id)
 }
 </script>
 

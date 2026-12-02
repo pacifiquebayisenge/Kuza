@@ -76,6 +76,7 @@
 
 <script setup lang="ts">
 import { t } from '~/utils/i18n'
+import { askConfirm } from '~/utils/confirm'
 import { computed, ref } from 'vue'
 import { Landmark, PiggyBank, Plus } from '@lucide/vue'
 import { useBudgetStore } from '~/stores/budget'
@@ -125,8 +126,8 @@ function deposit(amount: number, note?: string) {
   depositOpen.value = false
 }
 
-function remove(goal: SavingsGoal) {
-  if (window.confirm(t('Spaardoel "{naam}" verwijderen?', { naam: goal.name }))) store.removeGoal(goal.id)
+async function remove(goal: SavingsGoal) {
+  if (await askConfirm({ title: t('Spaardoel "{naam}" verwijderen?', { naam: goal.name }), message: t('Wat je al stortte, verdwijnt mee uit je overzicht.'), confirm: t('Verwijderen'), tone: 'danger' })) store.removeGoal(goal.id)
 }
 </script>
 

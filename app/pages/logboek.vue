@@ -76,6 +76,7 @@
 
 <script setup lang="ts">
 import { t, tn } from '~/utils/i18n'
+import { askConfirm } from '~/utils/confirm'
 import { computed, onMounted, ref } from 'vue'
 import { CalendarRange, ClipboardList, Plus, Receipt, Wallet } from '@lucide/vue'
 import { useBudgetStore } from '~/stores/budget'
@@ -127,8 +128,8 @@ function save(draft: Omit<Transaction, 'id'>) {
   modalOpen.value = false
 }
 
-function remove(item: Transaction) {
-  if (window.confirm(t('"{naam}" verwijderen?', { naam: item.description }))) store.removeTransaction(item.id)
+async function remove(item: Transaction) {
+  if (await askConfirm({ title: t('"{naam}" verwijderen?', { naam: item.description }), confirm: t('Verwijderen'), tone: 'danger' })) store.removeTransaction(item.id)
 }
 </script>
 

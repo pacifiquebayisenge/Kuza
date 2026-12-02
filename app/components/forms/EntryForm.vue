@@ -26,12 +26,10 @@
 
       <FormsCreditFields v-if="isCredit" v-model="credit" :amount="amount" :month="month" @use-payment="amount = $event" />
 
-      <label class="row">
+      <div class="row">
         <span class="field-label">{{ t('Categorie') }}</span>
-        <select v-model="category" class="select field">
-          <option v-for="option in categoryList" :key="option.value" :value="option.value">{{ option.label }}</option>
-        </select>
-      </label>
+        <AppSelect v-model="category" :options="categoryList" :label="t('Categorie')" />
+      </div>
 
       <label class="check">
         <input v-model="essential" type="checkbox" class="toggle toggle-success" @change="essentialTouched = true">
@@ -77,7 +75,7 @@
 import { computed, ref, watch } from 'vue'
 import { CalendarClock } from '@lucide/vue'
 import type { CreditInfo, EntryResult, Expense, ExpenseCategory, ExtraItem, Frequency, Income, MonthKey } from '~/types/budget'
-import { categoryChoices, defaultEssential } from '~/utils/categories'
+import { categoryChoices, categoryColor, defaultEssential } from '~/utils/categories'
 import { GROCERIES } from '~/utils/groceries'
 import { formatMonth } from '~/utils/format'
 import { t } from '~/utils/i18n'
@@ -123,7 +121,7 @@ const more = ref(Boolean(planned0 || props.initial?.until || props.initial?.note
 
 // Boodschappen zijn geen kost: die noteer je bij Uitgaves. Een oude kost met die categorie blijft wel kiesbaar.
 const startCategory = category.value
-const categoryList = computed(() => categoryChoices(startCategory, [GROCERIES]))
+const categoryList = computed(() => categoryChoices(startCategory, [GROCERIES]).map(c => ({ ...c, color: categoryColor(c.value) })))
 
 // Behoefte of wens volgt de categorie, tot je het zelf aanpast.
 watch(category, (value) => {

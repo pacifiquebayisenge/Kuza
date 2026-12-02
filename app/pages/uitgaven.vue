@@ -101,6 +101,7 @@
 
 <script setup lang="ts">
 import { t } from '~/utils/i18n'
+import { askConfirm } from '~/utils/confirm'
 import { computed, ref } from 'vue'
 import { categoryColor, categoryLabel } from '~/utils/categories'
 import { Plus } from '@lucide/vue'
@@ -165,8 +166,8 @@ function metaFor(expense: Expense): string[] {
   return meta
 }
 
-function remove(expense: Expense) {
-  if (window.confirm(t('"{naam}" verwijderen?', { naam: expense.name }))) store.removeExpense(expense.id)
+async function remove(expense: Expense) {
+  if (await askConfirm({ title: t('"{naam}" verwijderen?', { naam: expense.name }), confirm: t('Verwijderen'), tone: 'danger' })) store.removeExpense(expense.id)
 }
 </script>
 

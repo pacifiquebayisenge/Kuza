@@ -92,6 +92,7 @@
 
 <script setup lang="ts">
 import { t, tn } from '~/utils/i18n'
+import { askConfirm } from '~/utils/confirm'
 import { computed, ref } from 'vue'
 import { Check, Eye, EyeOff, Lock, Plus, RotateCcw, Tags, Trash2 } from '@lucide/vue'
 import type { ExpenseCategory } from '~/types/budget'
@@ -110,8 +111,8 @@ const groups = computed(() => [
 
 const visibleCount = computed(() => store.categoryDefs.filter(c => !c.hidden).length)
 
-function restore() {
-  if (window.confirm(t('Alle standaardcategorieën weer tonen met hun oorspronkelijke naam en kleur? Je eigen categorieën blijven.'))) store.restoreCategories()
+async function restore() {
+  if (await askConfirm({ title: t('Standaardcategorieën herstellen?'), message: t('Alle standaardcategorieën weer tonen met hun oorspronkelijke naam en kleur? Je eigen categorieën blijven.'), confirm: t('Herstellen') })) store.restoreCategories()
 }
 
 function rename(id: ExpenseCategory, label: string) {
@@ -127,12 +128,12 @@ function add() {
   if (store.addCategory(newName.value)) newName.value = ''
 }
 
-function remove(id: ExpenseCategory, label: string) {
+async function remove(id: ExpenseCategory, label: string) {
   const used = store.categoryUsage(id)
   const message = used > 0
-    ? tn(used, '{naam} verwijderen? {n} bedrag gaat naar "{overig}".', '{naam} verwijderen? {n} bedragen gaan naar "{overig}".', { naam: label, overig: categoryLabel('overig') })
-    : t('{naam} verwijderen?', { naam: label })
-  if (window.confirm(message)) store.removeCategory(id)
+    ? tn(used, '{n} bedrag gaat naar "{overig}".', '{n} bedragen gaan naar "{overig}".', { overig: categoryLabel('overig') })
+    : undefined
+  if (await askConfirm({ title: t('{naam} verwijderen?', { naam: label }), message, confirm: t('Verwijderen'), tone: 'danger' })) store.removeCategory(id)
 }
 </script>
 

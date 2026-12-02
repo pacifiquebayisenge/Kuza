@@ -73,6 +73,7 @@
 
 <script setup lang="ts">
 import { t, tn } from '~/utils/i18n'
+import { askConfirm } from '~/utils/confirm'
 import { computed, ref } from 'vue'
 import { Download, HardDriveDownload, RotateCcw, Upload, UserRound } from '@lucide/vue'
 import { useBudgetStore } from '~/stores/budget'
@@ -143,11 +144,15 @@ async function importData(event: Event) {
   if (data) {
     const months = Object.keys(data.months ?? {}).length
     const goals = data.goals?.length ?? 0
-    const question = t('Deze back-up terugzetten? Ze bevat {maanden} en {doelen}. Al je huidige gegevens worden vervangen.', {
-      maanden: tn(months, '{n} maand', '{n} maanden'),
-      doelen: tn(goals, '{n} spaarpot', '{n} spaarpotten'),
+    const ok = await askConfirm({
+      title: t('Deze back-up terugzetten?'),
+      message: t('Ze bevat {maanden} en {doelen}. Al je huidige gegevens worden vervangen.', {
+        maanden: tn(months, '{n} maand', '{n} maanden'),
+        doelen: tn(goals, '{n} spaarpot', '{n} spaarpotten'),
+      }),
+      confirm: t('Terugzetten'),
     })
-    if (!window.confirm(question)) {
+    if (!ok) {
       importMessage.value = t('Niets veranderd.')
     }
     else {
@@ -162,14 +167,14 @@ async function importData(event: Event) {
   input.value = ''
 }
 
-function resetDemo() {
-  if (!window.confirm(t('Al je gegevens vervangen door de demo?'))) return
+async function resetDemo() {
+  if (!await askConfirm({ title: t('Al je gegevens vervangen door de demo?'), message: t('Maak eerst een back-up als je je eigen gegevens wilt houden.'), confirm: t('Vervangen'), tone: 'danger' })) return
   store.resetToDemo()
   syncForm()
 }
 
-function clearAll() {
-  if (!window.confirm(t('Alle maanden, spaardoelen en je XP wissen?'))) return
+async function clearAll() {
+  if (!await askConfirm({ title: t('Alle maanden, spaardoelen en je XP wissen?'), message: t('Dit kun je niet ongedaan maken.'), confirm: t('Wissen'), tone: 'danger' })) return
   store.clearAll()
 }
 </script>

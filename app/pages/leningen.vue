@@ -40,6 +40,7 @@
 
 <script setup lang="ts">
 import { t } from '~/utils/i18n'
+import { askConfirm } from '~/utils/confirm'
 import { computed, ref } from 'vue'
 import { Landmark, PiggyBank, Plus } from '@lucide/vue'
 import { useBudgetStore } from '~/stores/budget'
@@ -73,8 +74,8 @@ function save(draft: Omit<Loan, 'id'>) {
   modalOpen.value = false
 }
 
-function remove(loan: Loan) {
-  if (window.confirm(t('Lening "{naam}" verwijderen?', { naam: loan.name }))) store.removeLoan(loan.id)
+async function remove(loan: Loan) {
+  if (await askConfirm({ title: t('Lening "{naam}" verwijderen?', { naam: loan.name }), confirm: t('Verwijderen'), tone: 'danger' })) store.removeLoan(loan.id)
 }
 </script>
 
