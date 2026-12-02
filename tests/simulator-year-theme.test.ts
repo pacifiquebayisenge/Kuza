@@ -81,3 +81,23 @@ describe('thema', () => {
     expect(() => new Function(earlyThemeScript)).not.toThrow()
   })
 })
+
+describe('simulator met spaarpotten zonder doelbedrag', () => {
+  const buffer = { id: 'buffer', name: 'Noodbuffer', target: 0, saved: 1000, monthly: 100, color: 'lavender' as const }
+  const trip = { id: 'reis', name: 'Reis', target: 2000, saved: 500, monthly: 100, color: 'sky' as const }
+
+  it('verdeelt gelijk als er enkel potten zonder doelbedrag zijn', () => {
+    const [row] = simulateSavings([buffer], 50, 'evenredig', TODAY)
+    expect(row).toMatchObject({ extra: 50, withoutTarget: true, inYearNow: 2200, inYearNew: 2800, becomesReachable: false })
+  })
+
+  it('geeft een pot zonder doelbedrag niets bij evenredig verdelen als er echte doelen zijn', () => {
+    const rows = simulateSavings([buffer, trip], 50, 'evenredig', TODAY)
+    expect(rows.map(r => r.extra)).toEqual([0, 50])
+  })
+
+  it('laat je een pot zonder doelbedrag kiezen', () => {
+    const rows = simulateSavings([buffer, trip], 50, 'buffer', TODAY)
+    expect(rows.map(r => r.extra)).toEqual([50, 0])
+  })
+})

@@ -1,5 +1,6 @@
 /** Engels. Sleutel = de Nederlandse zin, zoals ze in de code staat. */
 export const en: Record<string, string> = {
+  "+ {bedrag} na een jaar": "+ {bedrag} after a year",
   "Zuinigste maand": "Thriftiest month",
   "Goedkoopste boodschappen": "Cheapest groceries",
   "Meest gespaard in één maand": "Most saved in one month",

@@ -40,12 +40,18 @@
           <strong>{{ row.goal.name }}</strong>
           <span v-if="row.extra > 0" class="money extra">+ {{ t('{bedrag} / maand', { bedrag: formatEuro(row.extra) }) }}</span>
         </div>
-        <div class="dates">
+        <div v-if="row.withoutTarget" class="dates">
+          <span class="muted year-label">{{ t('Over een jaar') }}</span>
+          <span class="date-old money">{{ formatEuro(row.inYearNow) }}</span>
+          <ArrowRight :size="15" aria-hidden="true" />
+          <span class="date-new money">{{ formatEuro(row.inYearNew) }}</span>
+        </div>
+        <div v-else class="dates">
           <span class="date-old">{{ dateText(row.currentDate) }}</span>
           <ArrowRight :size="15" aria-hidden="true" />
           <span class="date-new">{{ dateText(row.newDate) }}</span>
         </div>
-        <span class="gain" :class="{ none: !row.monthsFaster && !row.becomesReachable }">{{ gainText(row) }}</span>
+        <span class="gain" :class="{ none: row.withoutTarget ? row.extra <= 0 : !row.monthsFaster && !row.becomesReachable }">{{ gainText(row) }}</span>
       </li>
       <li v-if="results.length === 0" class="muted">{{ t('Voeg eerst een spaardoel toe.') }}</li>
     </ul>
@@ -66,14 +72,13 @@ import { ArrowRight, Check, FlaskConical } from '@lucide/vue'
 import { useBudgetStore } from '~/stores/budget'
 import { roundCents } from '~/utils/budget'
 import { formatEuro, formatMonth } from '~/utils/format'
-import { goalRemaining } from '~/utils/goals'
-import { simulateSavings, type GoalSimulation } from '~/utils/simulator'
+import { canReceiveExtra, simulateSavings, type GoalSimulation } from '~/utils/simulator'
 
 const store = useBudgetStore()
 const extra = ref(50)
 const split = ref('evenredig')
 
-const openGoals = computed(() => store.goals.filter(g => goalRemaining(g) > 0))
+const openGoals = computed(() => store.goals.filter(canReceiveExtra))
 const results = computed(() => simulateSavings(store.goals, extra.value, split.value))
 const freeAfter = computed(() => roundCents(store.summary.free - extra.value))
 
@@ -83,7 +88,7 @@ function dateText(date: string | null): string {
 
 function gainText(row: GoalSimulation): string {
   if (row.becomesReachable) return t('wordt haalbaar')
-  if (row.goal.target <= 0) return t('geen doelbedrag')
+  if (row.withoutTarget) return row.extra > 0 ? t('+ {bedrag} na een jaar', { bedrag: formatEuro(row.inYearNew - row.inYearNow) }) : t('geen verschil')
   if (!row.monthsFaster) return row.goal.saved >= row.goal.target ? t('al bereikt') : t('geen verschil')
   return tn(row.monthsFaster, '{n} maand sneller', '{n} maanden sneller')
 }
@@ -187,4 +192,6 @@ function apply() {
 }
 
 .sim-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: .5rem; }
+
+.year-label { margin-right: .2rem; font-size: .82rem; }
 </style>

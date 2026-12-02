@@ -1,6 +1,6 @@
 import type { SavingsGoal } from '../types/budget'
 import { roundCents } from './budget'
-import { expectedDate, goalRemaining, monthsToGoal } from './goals'
+import { expectedDate, goalRemaining, hasTarget, monthsToGoal } from './goals'
 
 export type ExtraSplit = 'evenredig' | string
 
@@ -14,6 +14,15 @@ export interface GoalSimulation {
   monthsFaster: number | null
   /** Zonder inleg nu, met extra wel haalbaar. */
   becomesReachable: boolean
+  /** Spaarpot zonder doelbedrag: daar vergelijken we het saldo over een jaar. */
+  withoutTarget: boolean
+  inYearNow: number
+  inYearNew: number
+}
+
+/** Spaarpotten waar extra geld naartoe kan: een doel dat nog niet bereikt is, of een pot zonder doelbedrag. */
+export function canReceiveExtra(goal: SavingsGoal): boolean {
+  return !hasTarget(goal) || goalRemaining(goal) > 0
 }
 
 /**
@@ -22,20 +31,25 @@ export interface GoalSimulation {
  */
 export function splitExtra(goals: SavingsGoal[], extra: number, split: ExtraSplit): Map<string, number> {
   const result = new Map<string, number>()
-  const open = goals.filter(g => goalRemaining(g) > 0)
-  if (extra <= 0 || open.length === 0) return result
+  if (extra <= 0) return result
 
   if (split !== 'evenredig') {
-    if (open.some(g => g.id === split)) result.set(split, roundCents(extra))
+    const chosen = goals.find(g => g.id === split)
+    if (chosen && canReceiveExtra(chosen)) result.set(split, roundCents(extra))
     return result
   }
 
-  const totalRemaining = open.reduce((sum, g) => sum + goalRemaining(g), 0)
+  // Evenredig met wat nog nodig is; heb je enkel potten zonder doelbedrag, dan gelijk verdeeld.
+  const withTarget = goals.filter(g => hasTarget(g) && goalRemaining(g) > 0)
+  const open = withTarget.length > 0 ? withTarget : goals.filter(g => !hasTarget(g))
+  if (open.length === 0) return result
+  const weight = (g: SavingsGoal) => (withTarget.length > 0 ? goalRemaining(g) : 1)
+  const totalWeight = open.reduce((sum, g) => sum + weight(g), 0)
   let assigned = 0
   open.forEach((goal, index) => {
     const share = index === open.length - 1
       ? roundCents(extra - assigned)
-      : roundCents((goalRemaining(goal) / totalRemaining) * extra)
+      : roundCents((weight(goal) / totalWeight) * extra)
     assigned += share
     result.set(goal.id, share)
   })
@@ -56,7 +70,10 @@ export function simulateSavings(goals: SavingsGoal[], extra: number, split: Extr
       currentDate: expectedDate(goal, today),
       newDate: expectedDate(boosted, today),
       monthsFaster: now !== null && later !== null ? now - later : null,
-      becomesReachable: now === null && later !== null,
+      becomesReachable: hasTarget(goal) && now === null && later !== null,
+      withoutTarget: !hasTarget(goal),
+      inYearNow: roundCents(goal.saved + goal.monthly * 12),
+      inYearNew: roundCents(goal.saved + boosted.monthly * 12),
     }
   })
 }
