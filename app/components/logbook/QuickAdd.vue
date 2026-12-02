@@ -77,9 +77,9 @@ function save(draft: Omit<Transaction, 'id'>) {
   right: 1.25rem;
   bottom: 1.25rem;
   z-index: 25;
-  width: 3.5rem;
-  height: 3.5rem;
-  border-radius: 50%;
+  width: 3.6rem;
+  height: 3.6rem;
+  border-radius: 1.2rem;
 
   @include narrow { right: 1rem; bottom: calc(5.6rem + env(safe-area-inset-bottom)); }
 }
