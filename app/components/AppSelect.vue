@@ -234,6 +234,7 @@ ul { display: grid; gap: .15rem; margin: 0; padding: 0; list-style: none; }
   cursor: pointer;
 
   &:hover, &:focus-visible { background: var(--surface-soft); outline: none; }
+  &:focus { outline: none; }
   &.on { background: var(--lavender); color: var(--btn-ink, var(--ink)); }
 
   .sheet & { padding: .8rem; font-size: 1rem; }

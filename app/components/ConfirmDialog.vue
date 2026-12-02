@@ -1,6 +1,6 @@
 <template>
   <dialog ref="dialog" class="confirm" :aria-labelledby="titleId" :aria-describedby="request?.message ? messageId : undefined" @cancel.prevent="answerConfirm(false)" @click="onBackdrop">
-    <div v-if="request" class="card">
+    <div v-if="request" ref="card" class="card" tabindex="-1">
       <span class="icon" :class="danger ? 'rose' : 'lavender'" aria-hidden="true">
         <Trash2 v-if="danger" :size="22" />
         <CircleHelp v-else :size="22" />
@@ -9,7 +9,7 @@
       <p v-if="request.message" :id="messageId" class="message">{{ request.message }}</p>
       <footer class="actions">
         <button type="button" class="btn tactile subtle" @click="answerConfirm(false)">{{ request.cancel ?? t('Annuleren') }}</button>
-        <button ref="okButton" type="button" class="btn tactile" :class="danger ? 'rose' : 'mint'" @click="answerConfirm(true)">
+        <button type="button" class="btn tactile" :class="danger ? 'rose' : 'mint'" @click="answerConfirm(true)">
           {{ request.confirm ?? t('Bevestigen') }}
         </button>
       </footer>
@@ -25,7 +25,7 @@ import { feedback } from '~/utils/feedback'
 import { t } from '~/utils/i18n'
 
 const dialog = ref<HTMLDialogElement | null>(null)
-const okButton = ref<HTMLButtonElement | null>(null)
+const card = ref<HTMLDivElement | null>(null)
 const titleId = useId()
 const messageId = useId()
 
@@ -40,7 +40,9 @@ watch(request, async (value) => {
     element.showModal()
     feedback('tap')
     await nextTick()
-    okButton.value?.focus()
+    // De focus op het venster zelf, niet op een knop: anders tekent Safari er een rand rond.
+    // Met Tab kom je daarna gewoon bij Annuleren en Bevestigen.
+    card.value?.focus({ preventScroll: true })
   }
   if (!value && element.open) element.close()
 })
@@ -75,6 +77,8 @@ function onBackdrop(event: MouseEvent) {
   box-shadow: 0 6px 0 var(--line-strong), 0 24px 60px var(--shadow);
   color: var(--ink);
   text-align: center;
+
+  &:focus { outline: none; }
 }
 
 .icon { @include icon-tile(3rem); margin-bottom: .2rem; }
