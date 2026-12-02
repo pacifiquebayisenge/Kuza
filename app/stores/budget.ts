@@ -18,6 +18,7 @@ import { privacy } from '../utils/format'
 import { locale, t } from '../utils/i18n'
 import { normalizeSettings, validRule } from '../utils/settings'
 import { categoryChanges } from '../utils/changes'
+import { newRecordIds, personalRecords } from '../utils/records'
 import { recurringSuggestions, type RecurringSuggestion } from '../utils/recurring'
 import { confirmationProgress, monthKey, previousFilledMonth, shiftMonth, startMonth as buildMonth } from '../utils/months'
 
@@ -133,7 +134,9 @@ export const useBudgetStore = defineStore('budget', () => {
 
   const progress = computed(() => gameProgress(state.value, today.value))
   const quests = computed(() => monthQuests(state.value, selectedMonth.value))
-  const toCelebrate = computed(() => uncelebrated(progress.value, game.value.celebrated, goals.value))
+  /** Persoonlijke records over alle afgeronde maanden. */
+  const records = computed(() => personalRecords(state.value, today.value, progress.value.streak.best))
+  const toCelebrate = computed(() => uncelebrated(progress.value, game.value.celebrated, goals.value, newRecordIds(records.value)))
 
   function markCelebrated(ids: string[]) {
     game.value = { celebrated: [...new Set([...game.value.celebrated, ...ids])] }
@@ -440,7 +443,7 @@ export const useBudgetStore = defineStore('budget', () => {
     state, month, started, isClosed, isCurrent, incomes, expenses, template, confirmation, canGoForward,
     fullName, summary, categories, rule, insights, upcoming, history, depositedThisMonth,
     saved, target, projection,
-    progress, quests, toCelebrate, markCelebrated,
+    progress, quests, records, toCelebrate, markCelebrated,
     selectMonth, startMonth, closeMonth, reopenMonth,
     addIncome, updateIncome, confirmIncome, removeIncome,
     addExpense, updateExpense, confirmExpense, removeExpense, confirmAll,

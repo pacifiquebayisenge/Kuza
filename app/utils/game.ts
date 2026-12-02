@@ -203,9 +203,10 @@ export function gameProgress(state: BudgetState, today: MonthKey): GameProgress 
 }
 
 /** Ids van mijlpalen (spaarpotten, badges en levels) die je nog niet gevierd hebt. */
-export function uncelebrated(progress: GameProgress, celebrated: string[], goals: SavingsGoal[] = []): string[] {
+export function uncelebrated(progress: GameProgress, celebrated: string[], goals: SavingsGoal[] = [], records: string[] = []): string[] {
   const ids = [
     ...goalMilestoneIds(goals),
+    ...records,
     ...progress.badges.map(b => `badge:${b}`),
     ...Array.from({ length: progress.level.level - 1 }, (_, i) => `level:${i + 2}`),
   ]

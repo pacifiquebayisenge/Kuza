@@ -3,6 +3,7 @@ import { monthlySavings, monthlyTotal, roundCents } from './budget'
 import { categoryLabel } from './categories'
 import { effectiveMonth } from './extras'
 import { categoryChanges } from './changes'
+import { personalRecords } from './records'
 import { formatEuro, formatPercent } from './format'
 import { t } from './i18n'
 import { depositedIn, monthQuests } from './game'
@@ -102,6 +103,11 @@ export function monthReport(state: BudgetState, key: MonthKey, today?: Date): Mo
         ? { tone: 'goed', text: t('Je gaf {bedrag} minder uit dan vorige maand.', { bedrag: formatEuro(-diff) }) }
         : { tone: 'let-op', text: t('Je gaf {bedrag} meer uit dan vorige maand.', { bedrag: formatEuro(diff) }) })
     }
+  }
+
+  // Records die je deze maand brak.
+  for (const record of personalRecords(state, shiftMonth(key, 1)).filter(r => r.month === key && r.isNew)) {
+    lines.unshift({ tone: 'goed', text: t('🏆 Nieuw record: {record} ({waarde}).', { record: record.title.toLowerCase(), waarde: record.value }) })
   }
 
   // Wat opviel tegenover vorige maanden (maximaal 3 zinnen).

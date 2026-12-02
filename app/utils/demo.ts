@@ -1,5 +1,6 @@
 import type { BudgetState, Deposit, Expense, Income, MonthBudget, SavingsGoal, Transaction } from '../types/budget'
 import { gameProgress, uncelebrated } from './game'
+import { newRecordIds, personalRecords } from './records'
 import { monthKey, shiftMonth } from './months'
 import { defaultSettings } from './settings'
 
@@ -163,6 +164,7 @@ export function createDemoState(today = new Date()): BudgetState {
   }
 
   // De demo start zonder een stapel felicitaties voor wat al behaald is.
-  state.game.celebrated = uncelebrated(gameProgress(state, current), [], state.goals)
+  const progress = gameProgress(state, current)
+  state.game.celebrated = uncelebrated(progress, [], state.goals, newRecordIds(personalRecords(state, current, progress.streak.best)))
   return state
 }

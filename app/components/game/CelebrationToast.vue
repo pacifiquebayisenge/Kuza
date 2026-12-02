@@ -25,7 +25,7 @@ import { computed, onBeforeUnmount, watch } from 'vue'
 import { PartyPopper, X } from '@lucide/vue'
 import { useBudgetStore } from '~/stores/budget'
 import { feedback } from '~/utils/feedback'
-import { formatEuro } from '~/utils/format'
+import { formatEuro, formatMonth } from '~/utils/format'
 import { badgeDefinitions, levels } from '~/utils/game'
 
 const store = useBudgetStore()
@@ -38,6 +38,10 @@ const current = computed(() => {
   const [kind, value, step] = id.split(':')
   const extra = store.toCelebrate.length - 1
   const more = extra > 0 ? ` ${t('(+{n} meer)', { n: extra })}` : ''
+  if (kind === 'record') {
+    const record = store.records.find(r => r.id === value)
+    return { id, kicker: `${t('Nieuw record')}${more}`, title: `🏆 ${record?.title ?? t('Persoonlijk record')}`, body: record ? t('{waarde} in {maand}, beter dan ooit tevoren.', { waarde: record.value, maand: formatMonth(step!) }) : '', pastel: record?.pastel ?? 'butter', big: false }
+  }
   if (kind === 'goal') {
     const goal = store.goals.find(g => g.id === value)
     const name = goal?.name ?? t('Je spaarpot')

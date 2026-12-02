@@ -24,6 +24,14 @@
       </article>
     </div>
 
+    <section class="surface records-section">
+      <div class="section-head">
+        <h2>{{ t('Persoonlijke records') }}</h2>
+        <span class="muted">{{ t('Je beste maanden ooit') }}</span>
+      </div>
+      <GameRecordGrid :records="store.records" />
+    </section>
+
     <section class="surface">
       <div class="section-head">
         <h2>{{ t('Badges') }}</h2>
@@ -197,4 +205,5 @@ section.surface { margin-bottom: $gap; }
   font-weight: 800;
   text-align: center;
 }
+
 </style>
