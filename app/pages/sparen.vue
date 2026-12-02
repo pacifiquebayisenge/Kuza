@@ -1,12 +1,12 @@
 <template>
   <div>
-    <PageHeader title="Sparen" intro="Spaar voor meerdere doelen tegelijk. Kuza berekent hoeveel er elke maand naartoe moet.">
+    <PageHeader title="Sparen" intro="Je spaarpotten: een bestaande spaarrekening of een doel waarvoor je spaart. Kuza berekent hoeveel er elke maand naartoe moet.">
       <template #actions>
         <NuxtLink to="/leningen" class="btn tactile subtle">
           <Landmark :size="17" aria-hidden="true" /> Leningen
         </NuxtLink>
         <button type="button" class="btn tactile mint" @click="openNew">
-          <Plus :size="17" aria-hidden="true" /> Spaardoel toevoegen
+          <Plus :size="17" aria-hidden="true" /> Spaarpot
         </button>
       </template>
     </PageHeader>
@@ -58,11 +58,11 @@
       />
       <button type="button" class="add-card" @click="openNew">
         <Plus :size="22" aria-hidden="true" />
-        Nieuw spaardoel
+        Nieuwe spaarpot
       </button>
     </section>
 
-    <AppModal v-model:open="goalOpen" :title="editing ? 'Spaardoel bewerken' : 'Nieuw spaardoel'">
+    <AppModal v-model:open="goalOpen" :title="editing ? 'Spaarpot bewerken' : 'Nieuwe spaarpot'">
       <FormsGoalForm v-if="goalOpen" :initial="editing" @save="save" @cancel="goalOpen = false" />
     </AppModal>
 

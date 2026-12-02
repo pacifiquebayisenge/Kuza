@@ -1,17 +1,23 @@
 <template>
   <form class="form" @submit.prevent="submit">
     <label class="row">
-      <span class="field-label">Waarvoor spaar je?</span>
-      <input v-model.trim="name" class="input field" required maxlength="60" placeholder="bv. Nieuwe fiets">
+      <span class="field-label">Naam van de spaarpot</span>
+      <input v-model.trim="name" class="input field" required maxlength="60" placeholder="bv. Spaarrekening, nieuwe fiets">
     </label>
 
     <div class="split">
-      <FormsMoneyInput v-model="target" label="Doelbedrag" />
-      <FormsMoneyInput v-model="saved" label="Al gespaard" :required="false" />
+      <FormsMoneyInput v-model="saved" label="Staat er nu al op" :required="false" />
+      <FormsMoneyInput v-model="monthly" label="Elke maand erbij" :required="false" />
     </div>
+    <p class="small muted">Heb je al een spaarrekening of potje? Vul in hoeveel erop staat; Kuza telt vanaf daar verder.</p>
 
-    <div class="split">
-      <FormsMoneyInput v-model="monthly" label="Per maand" :required="false" />
+    <label class="check">
+      <input v-model="withTarget" type="checkbox" class="toggle toggle-success">
+      Ik spaar naar een bepaald bedrag
+    </label>
+
+    <div v-if="withTarget" class="split">
+      <FormsMoneyInput v-model="target" label="Doelbedrag" />
       <label class="row">
         <span class="field-label">Tegen (optioneel)</span>
         <input v-model="deadline" class="input field" type="month" :min="thisMonth">
@@ -60,17 +66,19 @@ const now = new Date()
 const thisMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
 
 const name = ref(props.initial?.name ?? '')
-const target = ref<number | null>(props.initial?.target ?? null)
+const target = ref<number | null>(props.initial?.target ? props.initial.target : null)
+// Nieuwe potten starten met een doelbedrag; een bestaande pot zonder doel blijft zo.
+const withTarget = ref(props.initial ? props.initial.target > 0 : true)
 const saved = ref<number | null>(props.initial?.saved ?? 0)
 const monthly = ref<number | null>(props.initial?.monthly ?? 0)
 const deadline = ref(props.initial?.deadline ?? '')
 const color = ref<Pastel>(props.initial?.color ?? 'lavender')
 const emergency = ref(props.initial?.emergency ?? false)
 
-const valid = computed(() => name.value.length > 0 && target.value !== null && target.value > 0)
+const valid = computed(() => name.value.length > 0 && (!withTarget.value || (target.value !== null && target.value > 0)))
 
 const hint = computed(() => {
-  if (!deadline.value || !target.value) return ''
+  if (!withTarget.value || !deadline.value || !target.value) return ''
   const needed = requiredMonthly({
     id: '', name: '', color: color.value, target: target.value, saved: saved.value ?? 0, monthly: 0, deadline: deadline.value,
   })
@@ -78,13 +86,14 @@ const hint = computed(() => {
 })
 
 function submit() {
-  if (!valid.value || target.value === null) return
+  if (!valid.value) return
   emit('save', {
     name: name.value,
-    target: target.value,
+    // 0 = geen doelbedrag: gewoon een pot die groeit.
+    target: withTarget.value ? target.value ?? 0 : 0,
     saved: saved.value ?? 0,
     monthly: monthly.value ?? 0,
-    deadline: deadline.value || undefined,
+    deadline: withTarget.value && deadline.value ? deadline.value : undefined,
     color: color.value,
     emergency: emergency.value,
   })
@@ -95,6 +104,8 @@ function submit() {
 @use "~/assets/scss/form";
 
 fieldset { border: 0; padding: 0; margin: 0; }
+
+.small { margin-top: -.4rem; font-size: .8rem; }
 
 .swatches { display: flex; flex-wrap: wrap; gap: .5rem; }
 

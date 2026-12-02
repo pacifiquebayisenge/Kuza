@@ -148,6 +148,19 @@
 
 [data-theme="kuza-dark"] .subtle { --fill: #42404f; --edge: #5d5970; }
 
+/*
+ * Knoppen en icoontegels blijven in donkere modus gewoon pastel met donkere tekst,
+ * net als overdag. Alleen vlakken en kaarten krijgen de gedempte tinten.
+ */
+[data-theme="kuza-dark"] :is(.lavender, .mint, .peach, .butter, .sky, .rose) { --btn-ink: #2c2a38; }
+[data-theme="kuza-dark"] .lavender { --btn-fill: #d4c6f2; --btn-edge: #9a86cf; }
+[data-theme="kuza-dark"] .mint { --btn-fill: #b4e6cd; --btn-edge: #6fb294; }
+[data-theme="kuza-dark"] .peach { --btn-fill: #f4ccbd; --btn-edge: #c58e78; }
+[data-theme="kuza-dark"] .butter { --btn-fill: #efe0ae; --btn-edge: #bfa65c; }
+[data-theme="kuza-dark"] .sky { --btn-fill: #c4dbf2; --btn-edge: #7fa3c9; }
+[data-theme="kuza-dark"] .rose { --btn-fill: #f1c3c9; --btn-edge: #c4808b; }
+[data-theme="kuza-dark"] .subtle { --btn-fill: #4a475b; --btn-edge: #625e78; --btn-ink: #ecebf3; }
+
 body { min-height: 100vh; color: var(--ink); background: var(--page); }
 h1, h2, h3, h4 { color: var(--ink); }
 h1 { font-weight: 800; letter-spacing: -.045em; line-height: 1.1; }
@@ -167,16 +180,16 @@ button { touch-action: manipulation; }
 /* 3D-knoppen in de stijl van Night Shift. */
 .tactile.btn {
   min-height: 2.65rem;
-  border: 1px solid var(--edge, var(--lavender-edge));
+  border: 1px solid var(--btn-edge, var(--edge, var(--lavender-edge)));
   border-radius: .8rem;
-  color: var(--ink);
-  background: var(--fill, var(--lavender));
-  box-shadow: 0 4px 0 var(--edge, var(--lavender-edge));
+  color: var(--btn-ink, var(--ink));
+  background: var(--btn-fill, var(--fill, var(--lavender)));
+  box-shadow: 0 4px 0 var(--btn-edge, var(--edge, var(--lavender-edge)));
   font-weight: 750;
   transition: transform .18s ease, box-shadow .18s ease;
 }
-.tactile.btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 0 var(--edge); }
-.tactile.btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--edge); }
+.tactile.btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 0 var(--btn-edge, var(--edge)); }
+.tactile.btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--btn-edge, var(--edge)); }
 .tactile.btn:disabled { opacity: .55; }
 .tactile.btn-sm { min-height: 2.1rem; height: 2.1rem; border-radius: .65rem; }
 .tactile.btn-square { padding: 0; }

@@ -12,7 +12,7 @@
       <span class="icon"><Receipt :size="18" aria-hidden="true" /></span>
       <div>
         <p class="title">Uitgegeven = wat je echt betaalde</p>
-        <p class="text">Elk kasticket of elke betaling. Kuza trekt het af van je plan: "boodschappen: nog € 84 over".</p>
+        <p class="text">Elk kasticket of elke betaling. Hoort het bij je plan, dan zie je wat er nog over is ("boodschappen: nog € 84"). Iets extra's, zoals een etentje, gaat van je vrij te besteden geld af.</p>
       </div>
     </div>
   </section>

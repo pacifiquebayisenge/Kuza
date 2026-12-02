@@ -1,7 +1,8 @@
 <template>
   <article class="goal surface" :class="goal.color">
     <header class="goal-head">
-      <ChartsProgressRing :value="progress" :color="pastelHex[goal.color]" />
+      <ChartsProgressRing v-if="withTarget" :value="progress" :color="pastelHex[goal.color]" />
+      <span v-else class="pot-icon" :class="goal.color"><PiggyBank :size="30" aria-hidden="true" /></span>
       <div class="title">
         <h3>
           {{ goal.name }}
@@ -9,7 +10,8 @@
         </h3>
         <p class="money amounts">
           <strong>{{ formatEuro(goal.saved) }}</strong>
-          <span> van {{ formatEuro(goal.target) }}</span>
+          <span v-if="withTarget"> van {{ formatEuro(goal.target) }}</span>
+          <span v-else> op deze pot</span>
         </p>
         <span class="goal-status" :class="statusInfo.tone">{{ statusInfo.text }}</span>
       </div>
@@ -20,15 +22,19 @@
         <dt>Per maand</dt>
         <dd class="money">{{ formatEuro(goal.monthly) }}</dd>
       </div>
-      <div>
+      <div v-if="withTarget">
         <dt>Nog nodig</dt>
         <dd class="money">{{ formatEuro(remaining) }}</dd>
+      </div>
+      <div v-else>
+        <dt>Over een jaar</dt>
+        <dd class="money">{{ formatEuro(goal.saved + goal.monthly * 12) }}</dd>
       </div>
       <div v-if="needed !== null">
         <dt>Nodig per maand</dt>
         <dd class="money">{{ formatEuro(needed) }}</dd>
       </div>
-      <div>
+      <div v-if="withTarget">
         <dt>{{ goal.deadline ? 'Doel' : 'Verwacht' }}</dt>
         <dd>{{ dateText }}</dd>
       </div>
@@ -50,11 +56,11 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import { Pencil, Plus, Trash2 } from '@lucide/vue'
+import { Pencil, PiggyBank, Plus, Trash2 } from '@lucide/vue'
 import type { SavingsGoal } from '~/types/budget'
 import { pastelHex } from '~/utils/colors'
 import { formatEuro, formatMonth } from '~/utils/format'
-import { expectedDate, goalProgress, goalRemaining, goalStatus, requiredMonthly } from '~/utils/goals'
+import { expectedDate, goalProgress, goalRemaining, goalStatus, hasTarget, requiredMonthly } from '~/utils/goals'
 
 const props = defineProps<{ goal: SavingsGoal }>()
 const emit = defineEmits<{
@@ -63,6 +69,7 @@ const emit = defineEmits<{
   remove: [goal: SavingsGoal]
 }>()
 
+const withTarget = computed(() => hasTarget(props.goal))
 const progress = computed(() => goalProgress(props.goal))
 const remaining = computed(() => goalRemaining(props.goal))
 const needed = computed(() => requiredMonthly(props.goal))
@@ -73,6 +80,7 @@ const statusInfo = computed(() => {
     case 'op-schema': return { tone: 'ok', text: 'Op schema' }
     case 'achter': return { tone: 'warn', text: 'Loopt achter' }
     case 'geen-inleg': return { tone: 'warn', text: 'Geen maandbedrag' }
+    case 'zonder-doel': return { tone: 'neutral', text: 'Zonder doelbedrag' }
     default: return { tone: 'neutral', text: 'Zonder einddatum' }
   }
 })
@@ -92,6 +100,8 @@ const dateText = computed(() => {
 }
 
 .goal-head { display: flex; align-items: center; gap: 1rem; }
+
+.pot-icon { @include icon-tile(84px); border-radius: 50%; }
 
 .title { min-width: 0; }
 

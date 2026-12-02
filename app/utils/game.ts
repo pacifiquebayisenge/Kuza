@@ -97,7 +97,7 @@ export interface BadgeDefinition {
 export const badgeDefinitions: BadgeDefinition[] = [
   { id: 'eerste-maand', title: 'Eerste stap', description: 'Geef alle inkomsten en kosten van een maand in', xp: 50, pastel: 'lavender' },
   { id: 'eerste-storting', title: 'Eerste euro', description: 'Stort voor het eerst in een spaarpot', xp: 30, pastel: 'mint' },
-  { id: 'drie-doelen', title: 'Dromer', description: 'Spaar voor drie doelen tegelijk', xp: 40, pastel: 'sky' },
+  { id: 'drie-doelen', title: 'Dromer', description: 'Heb drie spaarpotten tegelijk', xp: 40, pastel: 'sky' },
   { id: 'buffer-half', title: 'Vangnet', description: 'Vul je noodfonds voor de helft', xp: 80, pastel: 'butter' },
   { id: 'buffer-vol', title: 'Onverwoestbaar', description: 'Vul je noodfonds helemaal', xp: 150, pastel: 'mint' },
   { id: 'doel-bereikt', title: 'Doel bereikt', description: 'Haal het doelbedrag van een spaarpot', xp: 120, pastel: 'peach' },

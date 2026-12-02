@@ -134,6 +134,31 @@ describe('budget store', () => {
     expect(store.transactions.some(t => t.id === added.id)).toBe(false)
   })
 
+  it('trekt uitgaven buiten je plan af van vrij te besteden', () => {
+    const store = useBudgetStore()
+    const free = store.summary.free
+    expect(store.freeLeft).toBe(free)
+
+    // Boodschappen binnen budget: geen invloed op vrij te besteden.
+    store.addTransaction({ date: '2026-12-10', amount: 50, description: 'Colruyt', category: 'boodschappen' })
+    expect(store.freeLeft).toBe(free)
+
+    // Een etentje zonder budget gaat er wel af.
+    store.addTransaction({ date: '2026-12-10', amount: 45, description: 'Restaurant', category: 'vrije-tijd' })
+    expect(store.outsidePlan).toBe(45)
+    expect(store.freeLeft).toBe(Math.round((free - 45) * 100) / 100)
+  })
+
+  it('bewaart een bestaande spaarpot zonder doelbedrag', () => {
+    const store = useBudgetStore()
+    store.addGoal({ name: 'Spaarrekening', target: 0, saved: 4250, monthly: 0, color: 'sky' })
+    const pot = store.goals.at(-1)!
+    expect(pot).toMatchObject({ target: 0, saved: 4250 })
+    expect(store.saved).toBe(1850 + 420 + 310 + 4250)
+    store.deposit(pot.id, 100)
+    expect(store.goals.at(-1)!.saved).toBe(4350)
+  })
+
   it('duidt vaste kosten aan als betaald en weer niet', () => {
     const store = useBudgetStore()
     const internet = store.payments.find(p => p.expense.name === 'Internet & telefoon')!

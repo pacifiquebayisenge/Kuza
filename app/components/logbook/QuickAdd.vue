@@ -2,16 +2,29 @@
   <button
     v-if="visible"
     type="button"
-    class="quick-add btn tactile mint"
-    title="Noteer iets wat je net betaald hebt"
+    class="quick-add btn tactile mint btn-square"
+    aria-label="Uitgave noteren"
+    title="Uitgave noteren"
     @click="open = true"
   >
-    <Plus :size="20" aria-hidden="true" />
-    <span>Uitgave noteren</span>
+    <Plus :size="26" aria-hidden="true" />
   </button>
 
   <AppModal v-model:open="open" title="Uitgave noteren">
-    <p class="quick-explain">Iets betaald? Noteer het hier. Het wordt afgetrokken van je budget voor die categorie.</p>
+    <div class="explain">
+      <p class="lead">Iets betaald? Noteer het hier, dan weet je altijd hoeveel je nog kunt uitgeven.</p>
+      <ul class="cases">
+        <li>
+          <span class="case-icon lavender"><ClipboardCheck :size="16" aria-hidden="true" /></span>
+          <span><strong>Hoort het bij je plan?</strong> Bv. boodschappen. Dan zie je hoeveel er nog over is in die categorie.</span>
+        </li>
+        <li>
+          <span class="case-icon peach"><ShoppingBag :size="16" aria-hidden="true" /></span>
+          <span><strong>Iets extra's?</strong> Bv. restaurant of kleren. Dan gaat het van je vrij te besteden geld af.</span>
+        </li>
+      </ul>
+      <p class="free money">Nu nog vrij te besteden: <strong>{{ formatEuro(freeLeft) }}</strong></p>
+    </div>
     <FormsTransactionForm
       v-if="open"
       :month="store.today"
@@ -24,9 +37,12 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { Plus } from '@lucide/vue'
+import { ClipboardCheck, Plus, ShoppingBag } from '@lucide/vue'
 import { useBudgetStore } from '~/stores/budget'
 import type { Transaction } from '~/types/budget'
+import { roundCents, summarize } from '~/utils/budget'
+import { effectiveMonth } from '~/utils/extras'
+import { formatEuro } from '~/utils/format'
 import { categoryBudgets } from '~/utils/transactions'
 
 const store = useBudgetStore()
@@ -34,11 +50,19 @@ const route = useRoute()
 const open = ref(false)
 
 // Snel noteren gaat altijd naar de lopende maand.
-const currentMonth = computed(() => store.months[store.today])
+const currentMonth = computed(() => effectiveMonth(store.state, store.today))
 const budgets = computed(() => categoryBudgets(currentMonth.value))
+const freeLeft = computed(() => {
+  const month = currentMonth.value
+  if (!month) return 0
+  const free = summarize(month.incomes, month.expenses, store.goals).free
+  const outside = budgets.value.reduce((sum, b) => sum + Math.max(0, b.spent - b.budget), 0)
+  return roundCents(free - outside)
+})
+
 // Niet op de pagina's waar je je budget plant: daar zou de knop verwarren met "toevoegen".
 const hiddenOn = ['/logboek', '/inkomsten', '/uitgaven', '/instellingen']
-const visible = computed(() => !currentMonth.value?.closedAt && !hiddenOn.includes(route.path))
+const visible = computed(() => !store.months[store.today]?.closedAt && !hiddenOn.includes(route.path))
 
 function save(draft: Omit<Transaction, 'id'>) {
   store.selectMonth(store.today)
@@ -53,13 +77,39 @@ function save(draft: Omit<Transaction, 'id'>) {
   right: 1.25rem;
   bottom: 1.25rem;
   z-index: 25;
-  gap: .4rem;
-  height: 3.2rem;
-  padding: 0 1.1rem 0 .9rem;
-  border-radius: 999px;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 50%;
 
-  @include narrow { right: 1rem; bottom: calc(5.6rem + env(safe-area-inset-bottom)); height: 2.9rem; }
+  @include narrow { right: 1rem; bottom: calc(5.6rem + env(safe-area-inset-bottom)); }
 }
 
-.quick-explain { margin: -.4rem 0 .9rem; color: var(--ink-soft); font-size: .86rem; }
+.explain {
+  display: grid;
+  gap: .6rem;
+  margin: -.3rem 0 1rem;
+  padding: .8rem .9rem;
+  border-radius: .9rem;
+  background: var(--surface-soft);
+}
+
+.lead { font-weight: 700; }
+
+.cases {
+  display: grid;
+  gap: .45rem;
+
+  li { display: flex; align-items: flex-start; gap: .55rem; color: var(--ink-soft); font-size: .85rem; }
+  strong { color: var(--ink); }
+}
+
+.case-icon { @include icon-tile(1.7rem); border-radius: .5rem; }
+
+.free {
+  padding-top: .5rem;
+  border-top: 1px solid var(--line);
+  font-size: .86rem;
+
+  strong { font-size: 1rem; }
+}
 </style>

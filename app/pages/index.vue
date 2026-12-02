@@ -24,7 +24,7 @@
         <StatCard label="Naar spaarpotten" :value="summary.savings" tone="mint" :hint="`al gestort: ${formatEuro(store.depositedThisMonth)}`">
           <template #icon><PiggyBank :size="20" /></template>
         </StatCard>
-        <StatCard label="Vrij te besteden" :value="summary.free" :tone="summary.free < 0 ? 'rose' : 'sky'" :hint="freeHint">
+        <StatCard label="Vrij te besteden" :value="store.freeLeft" :tone="store.freeLeft < 0 ? 'rose' : 'sky'" :hint="freeHint">
           <template #icon><Sparkles :size="20" /></template>
         </StatCard>
       </section>
@@ -112,8 +112,9 @@ const todayLabel = new Intl.DateTimeFormat('nl-BE', { weekday: 'long', day: 'num
 const costShare = computed(() => (summary.value.income > 0 ? (summary.value.expenses / summary.value.income) * 100 : 0))
 
 const freeHint = computed(() => {
-  if (summary.value.free < 0) return 'tekort deze maand'
-  if (store.isCurrent) return `± ${formatEuro(freePerDay(summary.value.free))} per dag`
+  if (store.freeLeft < 0) return 'tekort deze maand'
+  if (store.outsidePlan > 0) return `${formatEuro(store.outsidePlan)} al uitgegeven buiten je plan`
+  if (store.isCurrent) return `± ${formatEuro(freePerDay(store.freeLeft))} per dag`
   return `${formatPercent(summary.value.income > 0 ? (summary.value.free / summary.value.income) * 100 : 0)} van je inkomen`
 })
 

@@ -21,7 +21,7 @@
         <StatCard label="Echt uitgegeven" :value="store.spent" tone="peach" :hint="`${store.transactions.length} ${store.transactions.length === 1 ? 'uitgave' : 'uitgaven'} genoteerd`">
           <template #icon><Receipt :size="20" /></template>
         </StatCard>
-        <StatCard label="Nog te besteden" :value="leftToSpend" :tone="leftToSpend < 0 ? 'rose' : 'mint'" :hint="leftHint">
+        <StatCard label="Vrij te besteden" :value="store.freeLeft" :tone="store.freeLeft < 0 ? 'rose' : 'mint'" :hint="leftHint">
           <template #icon><Wallet :size="20" /></template>
         </StatCard>
       </section>
@@ -74,7 +74,6 @@ import { computed, ref } from 'vue'
 import { CalendarRange, ClipboardList, Plus, Receipt, Wallet } from '@lucide/vue'
 import { useBudgetStore } from '~/stores/budget'
 import type { Transaction } from '~/types/budget'
-import { roundCents } from '~/utils/budget'
 import { formatEuro } from '~/utils/format'
 import { freePerDay } from '~/utils/insights'
 
@@ -84,13 +83,13 @@ const store = useBudgetStore()
 const modalOpen = ref(false)
 const editing = ref<Transaction | null>(null)
 
-const leftToSpend = computed(() => roundCents(store.summary.expenses - store.spent))
 const paidCount = computed(() => store.payments.filter(p => p.paid).length)
 
 const leftHint = computed(() => {
-  if (leftToSpend.value < 0) return 'meer uitgegeven dan gepland'
-  if (store.isCurrent) return `± ${formatEuro(freePerDay(leftToSpend.value))} per dag`
-  return 'van je geplande kosten'
+  if (store.freeLeft < 0) return 'meer uitgegeven dan je hebt'
+  if (store.outsidePlan > 0) return `${formatEuro(store.outsidePlan)} buiten je plan uitgegeven`
+  if (store.isCurrent) return `± ${formatEuro(freePerDay(store.freeLeft))} per dag`
+  return 'na je kosten en sparen'
 })
 
 function openNew() {

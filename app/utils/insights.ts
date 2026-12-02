@@ -54,7 +54,7 @@ export function buildInsights(state: BudgetView, today = new Date()): Insight[] 
       title: 'Nog geen noodfonds',
       text: `Een buffer van ${formatEuro(advised)} (${state.profile.bufferMonths} maanden vaste kosten) vangt onverwachte uitgaven op.`,
     })
-  } else if (buffer.target < advised) {
+  } else if (buffer.target > 0 && buffer.target < advised) {
     list.push({
       id: 'buffer-te-klein',
       tone: 'tip',

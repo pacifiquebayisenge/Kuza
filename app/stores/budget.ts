@@ -81,6 +81,8 @@ export const useBudgetStore = defineStore('budget', () => {
   const budgets = computed(() => categoryBudgets(withExtras.value))
   const spent = computed(() => spentTotal(transactions.value))
   const payments = computed(() => fixedPayments(withExtras.value))
+  /** Wat je uitgaf bovenop je plan: in categorieën zonder budget of boven het budget. */
+  const outsidePlan = computed(() => roundCents(budgets.value.reduce((sum, b) => sum + Math.max(0, b.spent - b.budget), 0)))
 
   const view = computed<BudgetView>(() => ({
     profile: profile.value,
@@ -92,6 +94,8 @@ export const useBudgetStore = defineStore('budget', () => {
 
   const fullName = computed(() => `${profile.value.firstName} ${profile.value.lastName}`.trim())
   const summary = computed(() => summarize(allIncomes.value, allExpenses.value, goals.value))
+  /** Vrij te besteden min wat je al uitgaf buiten je plan. */
+  const freeLeft = computed(() => roundCents(summary.value.free - outsidePlan.value))
   const categories = computed(() => totalsByCategory(allExpenses.value))
   const rule = computed(() => ruleSplit(allIncomes.value, allExpenses.value, goals.value))
   const insights = computed(() => buildInsights(view.value))
@@ -288,7 +292,7 @@ export const useBudgetStore = defineStore('budget', () => {
   return {
     today, selectedMonth, profile, months, goals, deposits, loans, extras, game,
     allIncomes, allExpenses, monthExtras, credits, creditLoans,
-    transactions, budgets, spent, payments,
+    transactions, budgets, spent, payments, outsidePlan, freeLeft,
     state, month, started, isClosed, isCurrent, incomes, expenses, template, confirmation, canGoForward,
     fullName, summary, categories, rule, insights, upcoming, history, depositedThisMonth,
     saved, target, projection,

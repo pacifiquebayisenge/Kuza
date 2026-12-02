@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import type { SavingsGoal } from '../app/types/budget'
 import {
-  expectedDate, goalProgress, goalRemaining, goalStatus, monthsBetween,
-  monthsToGoal, requiredMonthly, savingsProjection, totalSaved,
+  expectedDate, goalProgress, goalRemaining, goalStatus, hasTarget, monthsBetween,
+  monthsToGoal, requiredMonthly, savingsProjection, totalSaved, totalTarget,
 } from '../app/utils/goals'
 
 const today = new Date(2026, 11, 1) // 1 december 2026
@@ -64,6 +64,24 @@ describe('goalStatus', () => {
 describe('expectedDate', () => {
   it('geeft de maand waarin het doel bereikt wordt', () => {
     expect(expectedDate(goal(), today)).toBe('2027-10')
+  })
+})
+
+describe('spaarpot zonder doelbedrag', () => {
+  const pot = goal({ target: 0, saved: 3200, monthly: 50 })
+
+  it('heeft geen doel, einddatum of achterstand', () => {
+    expect(hasTarget(pot)).toBe(false)
+    expect(goalRemaining(pot)).toBe(0)
+    expect(goalProgress(pot)).toBe(0)
+    expect(monthsToGoal(pot)).toBeNull()
+    expect(requiredMonthly({ ...pot, deadline: '2027-06' }, today)).toBeNull()
+    expect(goalStatus(pot, today)).toBe('zonder-doel')
+  })
+
+  it('blijft groeien in de prognose', () => {
+    expect(savingsProjection([pot], 3)).toEqual([3200, 3250, 3300, 3350])
+    expect(totalTarget([pot, goal()])).toBe(1200)
   })
 })
 

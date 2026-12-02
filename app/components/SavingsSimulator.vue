@@ -82,6 +82,7 @@ function dateText(date: string | null): string {
 
 function gainText(row: GoalSimulation): string {
   if (row.becomesReachable) return 'wordt haalbaar'
+  if (row.goal.target <= 0) return 'geen doelbedrag'
   if (!row.monthsFaster) return row.goal.saved >= row.goal.target ? 'al bereikt' : 'geen verschil'
   return `${row.monthsFaster} ${row.monthsFaster === 1 ? 'maand' : 'maanden'} sneller`
 }
