@@ -134,7 +134,7 @@ const costShare = computed(() => (summary.value.income > 0 ? (summary.value.expe
 
 const freeHint = computed(() => {
   if (store.freeLeft < 0) return t('tekort deze maand')
-  if (store.outsidePlan > 0) return t('{a} al uitgegeven buiten je plan', { a: formatEuro(store.outsidePlan) })
+  if (store.outsidePlan > 0) return t('{a} al uitgegeven', { a: formatEuro(store.outsidePlan) })
   if (store.isCurrent) return t('± {a} per dag', { a: formatEuro(freePerDay(store.freeLeft)) })
   return t('{pct} van je inkomen', { pct: formatPercent(summary.value.income > 0 ? (summary.value.free / summary.value.income) * 100 : 0) })
 })

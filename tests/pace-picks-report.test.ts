@@ -22,6 +22,13 @@ describe('monthPace', () => {
     expect(pace.perDay).toBe(Math.round((400 / 22) * 100) / 100)
   })
 
+  it('trekt een grote aankoop in de eerste week niet door', () => {
+    // Dag 2: € 256 uitgegeven. Doorgetrokken zou dat € 3 968 zijn; nu blijft het bij wat er over is.
+    const pace = monthPace(1574, 256, new Date(2026, 11, 2))
+    expect(pace.hasTrend).toBe(false)
+    expect(pace.forecast).toBe(1318)
+  })
+
   it('stopt de week aan het einde van de maand', () => {
     expect(monthPace(100, 0, new Date(2026, 11, 30)).daysLeftInWeek).toBe(2)
   })

@@ -686,7 +686,7 @@ export const en: Record<string, string> = {
   "wederbeleggingsvergoeding": "reinvestment fee",
   "wens": "want",
   "wordt haalbaar": "becomes reachable",
-  "{a} al uitgegeven buiten je plan": "{a} already spent outside your plan",
+  "{a} al uitgegeven": "{a} already spent",
   "{a} bereikt": "{a} reached",
   "{a} bewerken": "Edit {a}",
   "{a} buiten je plan uitgegeven": "{a} spent outside your plan",

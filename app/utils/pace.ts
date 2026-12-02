@@ -17,6 +17,12 @@ export interface Pace {
 }
 
 /**
+ * Pas vanaf deze dag trekken we je tempo door. Daarvoor zegt één grote aankoop
+ * (bv. een volle kar boodschappen op dag 2) nog niets over de rest van de maand.
+ */
+export const TREND_FROM_DAY = 7
+
+/**
  * Weekbudget en verwachting voor de lopende maand.
  * - `free`: vrij te besteden volgens je plan (inkomen − kosten − sparen)
  * - `outsidePlan`: wat je tot nu toe uitgaf buiten je plan
@@ -33,8 +39,9 @@ export function monthPace(free: number, outsidePlan: number, today = new Date(),
   const daysLeftInWeek = Math.min(8 - weekday, daysLeft)
 
   // Tempo van extra uitgaven tot nu toe, doorgetrokken tot het einde van de maand.
-  const ratePerDay = outsidePlan / day
-  const forecast = free - ratePerDay * lastDay
+  // In de eerste week nog niet: dan tonen we wat er over is als je niets extra uitgeeft.
+  const hasTrend = outsidePlan > 0 && day >= TREND_FROM_DAY
+  const forecast = hasTrend ? free - (outsidePlan / day) * lastDay : left
 
   return {
     daysLeft,
@@ -43,6 +50,6 @@ export function monthPace(free: number, outsidePlan: number, today = new Date(),
     daysLeftInWeek,
     forecast: roundCents(forecast),
     lastDay,
-    hasTrend: outsidePlan > 0,
+    hasTrend,
   }
 }
