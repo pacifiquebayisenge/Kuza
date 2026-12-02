@@ -142,32 +142,3 @@ export function buildInsights(state: BudgetView, today = new Date(), targets: Ru
   const order: InsightTone[] = ['probleem', 'let-op', 'tip', 'goed']
   return list.sort((a, b) => order.indexOf(a.tone) - order.indexOf(b.tone))
 }
-
-export interface UpcomingPayment {
-  id: string
-  name: string
-  amount: number
-  date: Date
-  inDays: number
-}
-
-/** Betalingen met een vaste dag in de komende `days` dagen, eerstvolgende eerst. */
-export function upcomingPayments(expenses: Expense[], today = new Date(), days = 31): UpcomingPayment[] {
-  const start = new Date(today.getFullYear(), today.getMonth(), today.getDate())
-  const result: UpcomingPayment[] = []
-  for (const expense of expenses) {
-    // Wekelijkse kosten (meerdere keren per maand) hebben geen vaste betaaldag.
-    if (!expense.dueDay || expense.frequency === 'wekelijks') continue
-    let date = dueDate(start.getFullYear(), start.getMonth(), expense.dueDay)
-    if (date < start) date = dueDate(start.getFullYear(), start.getMonth() + 1, expense.dueDay)
-    const inDays = Math.round((date.getTime() - start.getTime()) / 86_400_000)
-    if (inDays <= days) result.push({ id: expense.id, name: expense.name, amount: expense.amount, date, inDays })
-  }
-  return result.sort((a, b) => a.inDays - b.inDays)
-}
-
-/** Dag 31 in een maand van 30 dagen wordt de laatste dag van die maand. */
-function dueDate(year: number, month: number, day: number): Date {
-  const last = new Date(year, month + 1, 0).getDate()
-  return new Date(year, month, Math.min(day, last))
-}

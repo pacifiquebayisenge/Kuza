@@ -8,7 +8,7 @@ import { createDemoState } from '../utils/demo'
 import { depositedIn, gameProgress, monthQuests, uncelebrated } from '../utils/game'
 import { savingsProjection, totalSaved, totalTarget } from '../utils/goals'
 import { monthHistory } from '../utils/history'
-import { buildInsights, upcomingPayments } from '../utils/insights'
+import { buildInsights } from '../utils/insights'
 import { categoryBudgets, fixedPayments, isoDay, quickPicks, spentTotal } from '../utils/transactions'
 import { effectiveMonth, extrasInMonth } from '../utils/extras'
 import { syncAutoPayments } from '../utils/autopay'
@@ -100,7 +100,8 @@ export const useBudgetStore = defineStore('budget', () => {
   const transactions = computed(() => month.value?.transactions ?? [])
   const budgets = computed(() => categoryBudgets(withExtras.value))
   const spent = computed(() => spentTotal(transactions.value))
-  const payments = computed(() => fixedPayments(withExtras.value))
+  // Enkel je eigen vaste kosten (geen extra's): die gaan vanzelf van je rekening.
+  const payments = computed(() => fixedPayments(month.value))
   /** Wat je uitgaf bovenop je plan: in categorieën zonder budget of boven het budget. */
   /** Vaak genoteerde uitgaven, voor de snelkeuze. */
   const picks = computed(() => quickPicks(Object.values(months.value)))
@@ -121,7 +122,6 @@ export const useBudgetStore = defineStore('budget', () => {
   const categories = computed(() => totalsByCategory(allExpenses.value))
   const rule = computed(() => ruleSplit(allIncomes.value, allExpenses.value, goals.value, settings.value.rule))
   const insights = computed(() => buildInsights(view.value, new Date(), settings.value.rule))
-  const upcoming = computed(() => upcomingPayments(effectiveMonth(state.value, today.value)?.expenses ?? []))
   const history = computed(() => monthHistory(state.value, selectedMonth.value, 6))
   const depositedThisMonth = computed(() => depositedIn(state.value, selectedMonth.value))
 
@@ -258,9 +258,8 @@ export const useBudgetStore = defineStore('budget', () => {
     current.notPaid = (current.notPaid ?? []).filter(id => id !== expenseId)
     syncAuto()
     if (transactions.value.some(t => t.expenseId === expenseId)) return
-    // Nog niet vervallen, maar al betaald: vandaag noteren.
-    const dueDay = `${selectedMonth.value}-${String(Math.min(expense.dueDay ?? 1, 28)).padStart(2, '0')}`
-    const date = isCurrent.value ? isoDay() : dueDay
+    // Geen automatische kost (of nog niet bevestigd), maar wel betaald: vandaag noteren.
+    const date = isCurrent.value ? isoDay() : `${selectedMonth.value}-01`
     addTransaction({ date, amount: expense.amount, description: expense.name, category: expense.category, expenseId })
   }
   /** Uitvinken: de betaling verdwijnt en wordt ook niet vanzelf opnieuw genoteerd. */
@@ -273,19 +272,18 @@ export const useBudgetStore = defineStore('budget', () => {
 
   /* ---------- Vaste kosten vanzelf als betaald ---------- */
 
-  /** Noteert vervallen vaste kosten als uitgegeven, in elke open maand tot vandaag. */
+  /** Noteert bevestigde automatische kosten als uitgegeven, in elke open maand tot en met deze maand. */
   function syncAuto(now = new Date()) {
-    const today = isoDay(now)
-    const thisMonth = today.slice(0, 7)
+    const thisMonth = isoDay(now).slice(0, 7)
     for (const m of Object.values(months.value)) {
       if (m.month > thisMonth || m.closedAt) continue
-      const next = syncAutoPayments(m, today)
+      const next = syncAutoPayments(m)
       if (next) m.transactions = next
     }
   }
 
   // Elke wijziging aan je kosten (nieuw, bevestigd, ander bedrag of andere dag) meteen doortrekken.
-  watch(months, () => syncAuto(), { deep: true, immediate: true })
+  watch(months, () => syncAuto(), { deep: true, immediate: true, flush: 'sync' })
 
   /* ---------- Extra inkomsten en uitgaven ---------- */
 
@@ -471,7 +469,7 @@ export const useBudgetStore = defineStore('budget', () => {
     allIncomes, allExpenses, monthExtras, credits, creditLoans,
     transactions, budgets, spent, payments, outsidePlan, freeLeft, picks,
     state, month, started, isClosed, isCurrent, incomes, expenses, template, confirmation, canGoForward,
-    fullName, summary, categories, rule, insights, upcoming, history, depositedThisMonth,
+    fullName, summary, categories, rule, insights, history, depositedThisMonth,
     saved, target, projection,
     progress, quests, records, toCelebrate, markCelebrated,
     selectMonth, startMonth, closeMonth, reopenMonth,

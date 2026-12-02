@@ -7,17 +7,14 @@
 
     <FormsFrequencyPicker v-model="frequency" />
 
-    <div class="split">
+    <div :class="frequency === 'wekelijks' ? 'split' : ''">
       <FormsMoneyInput v-model="amount" :label="frequency === 'wekelijks' ? t('Bedrag per week') : t('Bedrag')" />
-      <label class="row">
-        <span class="field-label">{{ frequency === 'wekelijks' ? t('Eerste keer deze maand (dag)') : t('Dag dat het binnenkomt (optioneel)') }}</span>
-        <input v-model.number="dueDay" class="input field" type="number" min="1" max="31" :placeholder="frequency === 'wekelijks' ? 'bv. 3' : 'bv. 25'">
+      <label v-if="frequency === 'wekelijks'" class="row">
+        <span class="field-label">{{ t('Eerste keer deze maand (dag)') }}</span>
+        <input v-model.number="dueDay" class="input field" type="number" min="1" max="31" :placeholder="t('bv. 1')">
       </label>
     </div>
-    <p class="field-hint">
-      <template v-if="frequency === 'wekelijks'">{{ t('Op welke dag valt de eerste keer deze maand? Zo weet Kuza of het 4 of 5 keer is.') }}</template>
-      <template v-else>{{ t('Op welke dag van de maand staat dit op je rekening (bv. 25 = de 25e)? Puur ter info, je budget telt het hoe dan ook mee.') }}</template>
-    </p>
+    <p v-if="frequency === 'wekelijks'" class="field-hint">{{ t('Op welke dag valt de eerste keer deze maand? Zo weet Kuza of het 4 of 5 keer is.') }}</p>
 
     <FormsFrequencyHint :frequency="frequency" :amount="amount" :month="month" :due-day="dueDay" />
 
@@ -53,7 +50,7 @@ function submit() {
     name: name.value,
     amount: amount.value,
     frequency: frequency.value,
-    dueDay: dueDay.value === '' ? undefined : dueDay.value,
+    dueDay: frequency.value === 'wekelijks' && dueDay.value !== '' ? dueDay.value : undefined,
   })
 }
 </script>

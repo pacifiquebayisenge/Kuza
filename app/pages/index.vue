@@ -83,8 +83,11 @@
         </article>
 
         <article class="surface area-upcoming">
-          <h2>{{ t('Komende betalingen') }}</h2>
-          <UpcomingPayments :payments="store.upcoming" />
+          <div class="card-head">
+            <h2>{{ t('Vaste afschrijvingen') }}</h2>
+            <span class="muted">{{ t('{n} / {totaal} betaald', { n: store.payments.filter(p => p.paid).length, totaal: store.payments.length }) }}</span>
+          </div>
+          <LogbookFixedPayments :payments="store.payments" :locked="store.isClosed" @pay="store.markPaid" @unpay="store.unmarkPaid" />
         </article>
 
         <article class="surface area-insights">

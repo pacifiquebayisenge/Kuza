@@ -91,8 +91,13 @@ export interface Expense {
   category: ExpenseCategory
   /** Noodzakelijke kost (behoefte) of eerder een wens. */
   essential: boolean
-  /** Dag van de maand waarop de kost betaald wordt (1–31); bij wekelijks de eerste keer in de maand. */
+  /** Enkel bij wekelijks: de dag van de eerste keer in de maand (bepaalt 4 of 5 keer). */
   dueDay?: number
+  /**
+   * Gaat vanzelf van je rekening (domiciliëring, doorlopende opdracht): staat dan bij Uitgegeven zodra je de kost bevestigt.
+   * Niet ingevuld: de standaard van de categorie (zie defaultAutoPay).
+   */
+  autoPay?: boolean
   /** Ingevuld als deze kost de afbetaling van een krediet is. */
   credit?: CreditInfo
   /** Overgenomen van vorige maand en nog niet bevestigd voor deze maand. */

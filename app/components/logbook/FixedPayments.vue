@@ -1,6 +1,6 @@
 <template>
   <ul class="payments">
-    <li v-for="{ expense, paid, auto, skipped } in payments" :key="expense.id" :class="{ paid }">
+    <li v-for="{ expense, paid, auto, skipped, pending } in payments" :key="expense.id" :class="{ paid }">
       <label class="pay-row">
         <input
           type="checkbox"
@@ -9,18 +9,18 @@
           :disabled="locked"
           @change="toggle(expense.id, paid)"
         >
-        <span class="day">{{ expense.dueDay }}</span>
         <span class="name">
           {{ expense.name }}
           <small v-if="auto" class="tag auto">{{ t('automatisch') }}</small>
           <small v-else-if="skipped" class="tag skipped">{{ t('niet afgeschreven') }}</small>
+          <small v-else-if="pending" class="tag pending">{{ t('te bevestigen') }}</small>
         </span>
         <span class="money amount">{{ formatEuro(expense.amount) }}</span>
       </label>
     </li>
-    <li v-if="payments.length === 0" class="muted empty">{{ t('Geen vaste kosten met een betaaldag.') }}</li>
+    <li v-if="payments.length === 0" class="muted empty">{{ t('Geen kosten die vanzelf van je rekening gaan.') }}</li>
   </ul>
-  <p v-if="payments.length" class="muted note">{{ t('Op hun betaaldag staan je vaste kosten vanzelf bij Uitgegeven. Ging iets niet af? Vink het uit.') }}</p>
+  <p v-if="payments.length" class="muted note">{{ t('Kosten die vanzelf van je rekening gaan, staan bij Uitgegeven zodra je ze bevestigt. Ging iets niet af? Vink het uit.') }}</p>
 </template>
 
 <script setup lang="ts">
@@ -49,7 +49,7 @@ function toggle(id: string, paid: boolean) {
 
 .pay-row {
   display: grid;
-  grid-template-columns: auto 2rem minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: .6rem;
   padding: .45rem .55rem;
@@ -64,16 +64,6 @@ function toggle(id: string, paid: boolean) {
 
 .paid .name { color: var(--ink-soft); text-decoration: line-through; text-decoration-color: var(--success-ink); text-decoration-thickness: .14em; }
 
-.day {
-  display: grid;
-  place-items: center;
-  height: 1.7rem;
-  border-radius: .5rem;
-  background: var(--track);
-  color: var(--ink-soft);
-  font-size: .78rem;
-  font-weight: 800;
-}
 
 .name { font-weight: 650; overflow-wrap: anywhere; }
 
@@ -91,6 +81,7 @@ function toggle(id: string, paid: boolean) {
 
   &.auto { background: var(--sky); color: var(--btn-ink, var(--ink)); }
   &.skipped { background: var(--butter); color: var(--btn-ink, var(--ink)); }
+  &.pending { background: var(--track); color: var(--ink-soft); }
 }
 
 // De doorstreping van een betaalde kost niet over het label trekken.

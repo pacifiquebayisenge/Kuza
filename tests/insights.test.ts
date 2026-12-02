@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { demoView, plain } from './helpers'
-import { buildInsights, freePerDay, recommendedBuffer, upcomingPayments, yearlyCost } from '../app/utils/insights'
+import { buildInsights, freePerDay, recommendedBuffer, yearlyCost } from '../app/utils/insights'
 
 const today = new Date(2026, 11, 10) // 10 december 2026
 
@@ -60,25 +60,3 @@ describe('buildInsights', () => {
   })
 })
 
-describe('upcomingPayments', () => {
-  it('sorteert op eerstvolgende betaaldag', () => {
-    const payments = upcomingPayments(demoView().expenses, today)
-    expect(payments.map(p => p.name).slice(0, 3)).toEqual(['Internet & telefoon', 'Netflix', 'Water'])
-    expect(payments[0]?.inDays).toBe(2)
-  })
-
-  it('schuift betalingen die al voorbij zijn naar volgende maand', () => {
-    const payments = upcomingPayments(demoView().expenses, today)
-    const loan = payments.find(p => p.name === 'Woonkrediet')
-    expect(loan?.date.getMonth()).toBe(0)
-    expect(loan?.date.getFullYear()).toBe(2027)
-  })
-
-  it('gebruikt de laatste dag van korte maanden', () => {
-    const payments = upcomingPayments(
-      [{ id: 'x', name: 'Huur', amount: 700, frequency: 'maandelijks', category: 'wonen', essential: true, dueDay: 31 }],
-      new Date(2027, 1, 1),
-    )
-    expect(payments[0]?.date.getDate()).toBe(28)
-  })
-})

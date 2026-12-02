@@ -73,6 +73,7 @@
 
 <script setup lang="ts">
 import { t } from '~/utils/i18n'
+import { isAutoPay } from '~/utils/autopay'
 import { computed, ref } from 'vue'
 import { categoryColor, categoryLabel } from '~/utils/categories'
 import { Plus } from '@lucide/vue'
@@ -117,9 +118,10 @@ const needsVsWants = computed(() => [
 
 function metaFor(expense: Expense): string[] {
   const meta = [categoryLabel(expense.category), frequencyLabel(expense.frequency)]
-  if (expense.dueDay) meta.push(expense.frequency === 'wekelijks' ? t('vanaf dag {a}', { a: expense.dueDay }) : t('dag {a}', { a: expense.dueDay }))
+  if (expense.dueDay && expense.frequency === 'wekelijks') meta.push(t('vanaf dag {a}', { a: expense.dueDay }))
   meta.push(expense.essential ? t('noodzakelijk') : t('wens'))
   if (expense.credit) meta.push(t('krediet'))
+  else if (expense.frequency !== 'wekelijks' && isAutoPay(expense)) meta.push(t('automatisch'))
   return meta
 }
 

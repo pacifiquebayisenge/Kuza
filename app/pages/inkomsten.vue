@@ -78,7 +78,7 @@ const segments = computed(() => store.allIncomes.map((income, index) => ({
 
 function incomeMeta(income: Income): string[] {
   const meta = [frequencyLabel(income.frequency)]
-  if (income.dueDay) meta.push(income.frequency === 'wekelijks' ? t('vanaf dag {a}', { a: income.dueDay }) : t('dag {a}', { a: income.dueDay }))
+  if (income.dueDay && income.frequency === 'wekelijks') meta.push(t('vanaf dag {a}', { a: income.dueDay }))
   return meta
 }
 

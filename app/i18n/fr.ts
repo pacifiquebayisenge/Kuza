@@ -1,5 +1,10 @@
 /** Frans (België). Sleutel = de Nederlandse zin, zoals ze in de code staat. */
 export const fr: Record<string, string> = {
+  "Vaste afschrijvingen": "Prélèvements fixes",
+  "Geen kosten die vanzelf van je rekening gaan.": "Aucune dépense prélevée automatiquement.",
+  "Kosten die vanzelf van je rekening gaan, staan bij Uitgegeven zodra je ze bevestigt. Ging iets niet af? Vink het uit.": "Les dépenses prélevées automatiquement apparaissent dans Dépensé dès que tu les confirmes. Quelque chose n'a pas été prélevé ? Décoche-le.",
+  "Gaat vanzelf van mijn rekening": "Prélevé automatiquement de mon compte",
+  "Domiciliëring of doorlopende opdracht, zoals huur of Netflix. Dan staat het bij Uitgegeven zodra je de kost bevestigt. Laat uit voor een budget dat je zelf opmaakt, zoals boodschappen.": "Domiciliation ou ordre permanent, comme le loyer ou Netflix. Cela apparaît alors dans Dépensé dès que tu confirmes la dépense. Laisse décoché pour un budget que tu dépenses toi-même, comme les courses.",
   "Op welke dag van de maand gaat dit van je rekening (bv. 1 = de 1e)? Op die dag staat het vanzelf bij Uitgegeven. Laat leeg voor een budget dat je zelf opmaakt, zoals boodschappen.": "Quel jour du mois est-ce prélevé de ton compte (p. ex. 1 = le 1er) ? Ce jour-là, cela apparaît automatiquement dans Dépensé. Laisse vide pour un budget que tu dépenses toi-même, comme les courses.",
   "automatisch": "automatique",
   "niet afgeschreven": "pas prélevé",

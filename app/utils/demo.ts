@@ -4,21 +4,20 @@ import { syncAutoPayments } from './autopay'
 import { newRecordIds, personalRecords } from './records'
 import { monthKey, shiftMonth } from './months'
 import { defaultSettings } from './settings'
-import { isoDay } from './transactions'
 
 const baseIncomes: Omit<Income, 'id'>[] = [
   { name: 'Nettoloon', amount: 2563.23, frequency: 'maandelijks' },
 ]
 
 const baseExpenses: Omit<Expense, 'id'>[] = [
-  { name: 'Woonkrediet', amount: 1200.53, frequency: 'maandelijks', category: 'wonen', essential: true, dueDay: 1 },
+  { name: 'Woonkrediet', amount: 1200.53, frequency: 'maandelijks', category: 'wonen', essential: true },
   { name: 'Boodschappen', amount: 300, frequency: 'maandelijks', category: 'boodschappen', essential: true },
-  { name: 'Internet & telefoon', amount: 60, frequency: 'maandelijks', category: 'nutsvoorzieningen', essential: true, dueDay: 12 },
-  { name: 'Water', amount: 15, frequency: 'maandelijks', category: 'nutsvoorzieningen', essential: true, dueDay: 20 },
-  { name: 'Gas en elektriciteit', amount: 90, frequency: 'maandelijks', category: 'nutsvoorzieningen', essential: true, dueDay: 8 },
-  { name: 'Gym', amount: 15, frequency: 'maandelijks', category: 'gezondheid', essential: false, dueDay: 3 },
-  { name: 'Netflix', amount: 15, frequency: 'maandelijks', category: 'abonnementen', essential: false, dueDay: 17 },
-  { name: 'Spotify', amount: 15, frequency: 'maandelijks', category: 'abonnementen', essential: false, dueDay: 24 },
+  { name: 'Internet & telefoon', amount: 60, frequency: 'maandelijks', category: 'nutsvoorzieningen', essential: true },
+  { name: 'Water', amount: 15, frequency: 'maandelijks', category: 'nutsvoorzieningen', essential: true },
+  { name: 'Gas en elektriciteit', amount: 90, frequency: 'maandelijks', category: 'nutsvoorzieningen', essential: true },
+  { name: 'Gym', amount: 15, frequency: 'maandelijks', category: 'gezondheid', essential: false },
+  { name: 'Netflix', amount: 15, frequency: 'maandelijks', category: 'abonnementen', essential: false },
+  { name: 'Spotify', amount: 15, frequency: 'maandelijks', category: 'abonnementen', essential: false },
 ]
 
 interface Variation {
@@ -67,12 +66,6 @@ const shops = ['Colruyt', 'Delhaize', 'Aldi', 'Colruyt', 'Bakker en slager', 'Li
 function buildTransactions(month: MonthBudget, variation: Variation, untilDay: number): Transaction[] {
   const day = (d: number) => `${month.month}-${String(d).padStart(2, '0')}`
   const list: Transaction[] = []
-
-  for (const expense of month.expenses) {
-    if (expense.dueDay && expense.dueDay <= untilDay) {
-      list.push({ id: `tx-${expense.id}`, date: day(expense.dueDay), amount: expense.amount, description: expense.name, category: expense.category, expenseId: expense.id })
-    }
-  }
 
   const groceries = month.expenses.find(e => e.name === 'Boodschappen')
   if (groceries) {
@@ -166,9 +159,11 @@ export function createDemoState(today = new Date()): BudgetState {
   }
 
   // De demo start zonder een stapel felicitaties voor wat al behaald is.
-  // Vaste kosten met een betaaldag staan vanzelf bij Uitgegeven, ook in de demo.
+  // Vaste kosten die vanzelf afgaan staan bij Uitgegeven, ook in de demo.
   for (const m of Object.values(state.months)) {
-    const next = syncAutoPayments(m, isoDay(today))
+    if (m.month > current) continue
+    // Ook in de al afgesloten demomaanden: die werden "betaald" voor ze afgesloten werden.
+    const next = syncAutoPayments({ ...m, closedAt: undefined })
     if (next) m.transactions = next
   }
   const progress = gameProgress(state, current)

@@ -1,5 +1,10 @@
 /** Engels. Sleutel = de Nederlandse zin, zoals ze in de code staat. */
 export const en: Record<string, string> = {
+  "Vaste afschrijvingen": "Fixed debits",
+  "Geen kosten die vanzelf van je rekening gaan.": "No costs that leave your account automatically.",
+  "Kosten die vanzelf van je rekening gaan, staan bij Uitgegeven zodra je ze bevestigt. Ging iets niet af? Vink het uit.": "Costs that leave your account automatically show up under Spent as soon as you confirm them. Didn't something go out? Untick it.",
+  "Gaat vanzelf van mijn rekening": "Leaves my account automatically",
+  "Domiciliëring of doorlopende opdracht, zoals huur of Netflix. Dan staat het bij Uitgegeven zodra je de kost bevestigt. Laat uit voor een budget dat je zelf opmaakt, zoals boodschappen.": "Direct debit or standing order, like rent or Netflix. It then shows up under Spent as soon as you confirm the cost. Leave off for a budget you spend yourself, like groceries.",
   "Op welke dag van de maand gaat dit van je rekening (bv. 1 = de 1e)? Op die dag staat het vanzelf bij Uitgegeven. Laat leeg voor een budget dat je zelf opmaakt, zoals boodschappen.": "On which day of the month does this leave your account (e.g. 1 = the 1st)? On that day it shows up under Spent automatically. Leave empty for a budget you spend yourself, like groceries.",
   "automatisch": "automatic",
   "niet afgeschreven": "not debited",

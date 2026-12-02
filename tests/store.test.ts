@@ -205,7 +205,8 @@ describe('budget store', () => {
     store.addExtra({ kind: 'uitgave', name: 'Verjaardag', amount: 120, date: '2026-12-20', repeat: 'eenmalig', category: 'vrije-tijd', essential: false })
     expect(store.summary.expenses).toBe(Math.round((before + 120) * 100) / 100)
     expect(store.budgets.find(b => b.category === 'vrije-tijd')?.budget).toBe(120)
-    expect(store.payments.some(p => p.expense.name === 'Verjaardag')).toBe(true)
+    // Een extra uitgave noteer je zelf; ze staat niet bij de vaste afschrijvingen.
+    expect(store.payments.some(p => p.expense.name === 'Verjaardag')).toBe(false)
 
     store.selectMonth('2027-01')
     expect(store.monthExtras.some(e => e.item.name === 'Verjaardag')).toBe(false)

@@ -2,6 +2,7 @@ import type { Expense, ExpenseCategory, MonthBudget, Transaction } from '../type
 import { roundCents, toMonthly } from './budget'
 import { categoryLabel } from './categories'
 import { formatDayMonth, weekdayName } from './format'
+import { isAutoPay } from './autopay'
 
 export function spentTotal(transactions: Transaction[]): number {
   return roundCents(transactions.reduce((sum, t) => sum + t.amount, 0))
@@ -72,17 +73,19 @@ export interface FixedPayment {
   auto: boolean
   /** Door jou uitgevinkt: wordt niet vanzelf betaald. */
   skipped: boolean
+  /** Nog niet bevestigd voor deze maand: komt bij Uitgegeven zodra je bevestigt. */
+  pending: boolean
 }
 
-/** Vaste kosten met een betaaldag (niet wekelijks), gesorteerd op die dag. */
+/** Vaste kosten die vanzelf van je rekening gaan (niet wekelijks), grootste eerst. */
 export function fixedPayments(month: MonthBudget | undefined): FixedPayment[] {
   if (!month) return []
   const linked = new Map((month.transactions ?? []).filter(t => t.expenseId).map(t => [t.expenseId!, t]))
   const skipped = new Set(month.notPaid ?? [])
   return month.expenses
-    .filter(e => e.dueDay && e.frequency !== 'wekelijks')
-    .sort((a, b) => (a.dueDay ?? 0) - (b.dueDay ?? 0))
-    .map(expense => ({ expense, paid: linked.has(expense.id), auto: linked.get(expense.id)?.auto === true, skipped: skipped.has(expense.id) }))
+    .filter(e => isAutoPay(e) && e.frequency !== 'wekelijks')
+    .sort((a, b) => b.amount - a.amount)
+    .map(expense => ({ expense, paid: linked.has(expense.id), auto: linked.get(expense.id)?.auto === true, skipped: skipped.has(expense.id), pending: expense.pending === true }))
 }
 
 export interface DayGroup {
