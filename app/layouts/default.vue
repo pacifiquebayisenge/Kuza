@@ -154,8 +154,8 @@ const initials = computed(() =>
   transition: transform .18s ease;
 
   &:hover { transform: translateY(-1px); }
-  // Op de groeipagina toont de chip dat je daar bent, want Groei staat niet meer in het menu.
-  &.router-link-active { outline: 2px solid var(--mint-edge); outline-offset: 2px; }
+  // Op de groeipagina is de chip iets voller, zonder extra rand: zo zie je dat je daar bent.
+  &.router-link-active { background: var(--mint); }
 }
 
 .level-plant {
