@@ -34,9 +34,16 @@
         <GameCheckInCard class="area-checkin" />
 
         <article class="surface area-cash">
-          <h2>{{ t('Waar gaat je inkomen naartoe?') }}</h2>
+          <button type="button" class="title-button" :aria-label="t('Details van je inkomen bekijken')" @click="flowOpen = true">
+            <h2>{{ t('Waar gaat je inkomen naartoe?') }}</h2>
+            <span class="details">{{ t('Details') }} <ChevronRight :size="16" aria-hidden="true" /></span>
+          </button>
           <ChartsCashflowBar :income="summary.income" :expenses="summary.expenses" :savings="summary.savings" />
         </article>
+
+        <AppModal v-model:open="flowOpen" :title="t('Waar gaat je inkomen naartoe?')">
+          <MoneyFlowDetail v-if="flowOpen" />
+        </AppModal>
 
         <article class="surface area-history">
           <div class="card-head">
@@ -102,9 +109,9 @@
 
 <script setup lang="ts">
 import { t, tn } from '~/utils/i18n'
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { categoryColor } from '~/utils/categories'
-import { PiggyBank, ReceiptText, Sparkles, Wallet } from '@lucide/vue'
+import { ChevronRight, PiggyBank, ReceiptText, Sparkles, Wallet } from '@lucide/vue'
 import { useBudgetStore } from '~/stores/budget'
 import { ruleName } from '~/utils/settings'
 import { capitalize, formatDayMonth, formatEuro, formatPercent, weekdayName } from '~/utils/format'
@@ -113,6 +120,8 @@ import { freePerDay } from '~/utils/insights'
 useHead({ title: t('Overzicht') })
 
 const store = useBudgetStore()
+/** Detail van "Waar gaat je inkomen naartoe?" */
+const flowOpen = ref(false)
 const summary = computed(() => store.summary)
 
 const now = new Date()
@@ -259,4 +268,30 @@ h2 { margin-bottom: 1rem; font-size: 1.1rem; }
 .dot { width: .7rem; height: .7rem; flex: none; border-radius: .25rem; }
 
 .pct { margin-left: auto; color: var(--ink-faint); font-weight: 700; }
+.title-button {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: .6rem;
+  margin-bottom: .9rem;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  h2 { margin: 0; }
+
+  &:hover .details { color: var(--ink); }
+  &:focus-visible { outline: 3px solid #8e6cc0; outline-offset: 4px; border-radius: .5rem; }
+}
+
+.details {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: .1rem;
+  color: var(--ink-soft);
+  font-size: .84rem;
+  font-weight: 750;
+}
 </style>

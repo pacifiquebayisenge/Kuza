@@ -1,5 +1,16 @@
 /** Engels. Sleutel = de Nederlandse zin, zoals ze in de code staat. */
 export const en: Record<string, string> = {
+  "Zo wordt je inkomen deze maand verdeeld, stap voor stap.": "This is how your income is split this month, step by step.",
+  "Je kosten (plan)": "Your costs (plan)",
+  "Wat je bij Kosten invulde. Een budget zoals boodschappen vul je zelf op met je uitgaven.": "What you entered under Costs. A budget like groceries fills up with your spending.",
+  "{uitgegeven} van {budget} gebruikt": "{uitgegeven} of {budget} used",
+  "Daarvan al uitgegeven": "Already spent from it",
+  "Uitgaven die niet in je plan staan, of wat een budget overschreed. Die betaal je met je vrij te besteden geld.": "Spending that isn't in your plan, or what went over a budget. You pay it from your money to spend.",
+  "Nog niets: alles wat je uitgaf, past in je plan.": "Nothing yet: everything you spent fits your plan.",
+  "Nog vrij te besteden": "Still free to spend",
+  "meer dan de geplande {bedrag}": "more than the planned {bedrag}",
+  "Details van je inkomen bekijken": "View the details of your income",
+  "Details": "Details",
   "Ingepland vanaf {datum}. Het volledige bedrag telt telkens mee.": "Planned from {datum}. The full amount counts each time.",
   "Je vaste lasten, abonnementen en budgetten. Iets voor later, zoals de tandarts in maart? Kies bij Meer opties een andere startdatum.": "Your fixed costs, subscriptions and budgets. Something for later, like the dentist in March? Pick another start date under More options.",
   "Later ingepland": "Planned for later",

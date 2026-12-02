@@ -1,5 +1,16 @@
 /** Frans (België). Sleutel = de Nederlandse zin, zoals ze in de code staat. */
 export const fr: Record<string, string> = {
+  "Zo wordt je inkomen deze maand verdeeld, stap voor stap.": "Voici comment ton revenu est réparti ce mois-ci, étape par étape.",
+  "Je kosten (plan)": "Tes dépenses (plan)",
+  "Wat je bij Kosten invulde. Een budget zoals boodschappen vul je zelf op met je uitgaven.": "Ce que tu as saisi dans Dépenses. Un budget comme les courses se remplit avec tes dépenses.",
+  "{uitgegeven} van {budget} gebruikt": "{uitgegeven} sur {budget} utilisés",
+  "Daarvan al uitgegeven": "Déjà dépensé",
+  "Uitgaven die niet in je plan staan, of wat een budget overschreed. Die betaal je met je vrij te besteden geld.": "Les dépenses hors de ton plan, ou ce qui dépasse un budget. Tu les payes avec ton argent disponible.",
+  "Nog niets: alles wat je uitgaf, past in je plan.": "Rien pour l'instant : tout ce que tu as dépensé rentre dans ton plan.",
+  "Nog vrij te besteden": "Encore disponible",
+  "meer dan de geplande {bedrag}": "de plus que les {bedrag} prévus",
+  "Details van je inkomen bekijken": "Voir le détail de ton revenu",
+  "Details": "Détails",
   "Ingepland vanaf {datum}. Het volledige bedrag telt telkens mee.": "Planifié à partir du {datum}. Le montant complet compte à chaque fois.",
   "Je vaste lasten, abonnementen en budgetten. Iets voor later, zoals de tandarts in maart? Kies bij Meer opties een andere startdatum.": "Tes charges fixes, abonnements et budgets. Quelque chose pour plus tard, comme le dentiste en mars ? Choisis une autre date de début dans Plus d'options.",
   "Later ingepland": "Planifié plus tard",
