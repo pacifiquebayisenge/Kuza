@@ -755,4 +755,11 @@ export const fr: Record<string, string> = {
   "± {a} per dag": "± {a} par jour",
   "· hoogste level bereikt": "· niveau maximum atteint",
   "· vaste kost": "· charge fixe",
+  "Nog {a} vrij te besteden.": "Encore {a} disponible.",
+  "Je vrij te besteden geld is op: {a} te veel.": "Ton argent disponible est épuisé : {a} de trop.",
+  "Uit je budget voor {cat}": "Pris sur ton budget {cat}",
+  "Nog {a} van {b} over.": "Encore {a} sur {b}.",
+  "{a} meer dan gepland voor {cat}": "{a} de plus que prévu pour {cat}",
+  "Dat gaat van je vrij te besteden geld af.": "C'est déduit de ton argent disponible.",
+  "{a} uit vrij te besteden": "{a} pris sur ton disponible",
 }

@@ -82,6 +82,7 @@ import { useBudgetStore } from '~/stores/budget'
 import type { Transaction } from '~/types/budget'
 import { formatEuro } from '~/utils/format'
 import { freePerDay } from '~/utils/insights'
+import { showSpendNote, spendNote } from '~/utils/spendNote'
 
 useHead({ title: t('Uitgegeven') })
 
@@ -119,7 +120,10 @@ function openEdit(item: Transaction) {
 
 function save(draft: Omit<Transaction, 'id'>) {
   if (editing.value) store.updateTransaction(editing.value.id, draft)
-  else store.addTransaction(draft)
+  else {
+    store.addTransaction(draft)
+    showSpendNote(spendNote(store.budgets, store.freeLeft, draft.category, draft.amount))
+  }
   modalOpen.value = false
 }
 

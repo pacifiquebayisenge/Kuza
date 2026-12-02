@@ -43,6 +43,7 @@
     </main>
 
     <LogbookQuickAdd />
+    <LogbookSpendToast />
     <GameCelebrationToast />
     <PwaPrompts />
   </div>

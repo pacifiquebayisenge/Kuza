@@ -46,6 +46,7 @@ import { roundCents, summarize } from '~/utils/budget'
 import { effectiveMonth } from '~/utils/extras'
 import { formatEuro } from '~/utils/format'
 import { categoryBudgets } from '~/utils/transactions'
+import { showSpendNote, spendNote } from '~/utils/spendNote'
 
 const store = useBudgetStore()
 const route = useRoute()
@@ -70,6 +71,7 @@ function save(draft: Omit<Transaction, 'id'>) {
   store.selectMonth(store.today)
   store.addTransaction(draft)
   open.value = false
+  showSpendNote(spendNote(store.budgets, store.freeLeft, draft.category, draft.amount))
 }
 </script>
 
