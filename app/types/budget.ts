@@ -4,7 +4,8 @@
  */
 export type Frequency = 'eenmalig' | 'wekelijks' | 'maandelijks' | 'jaarlijks'
 
-export type ExpenseCategory =
+/** De standaardcategorieën; eigen categorieën krijgen een id als "eigen-…". */
+export type BuiltinCategory =
   | 'wonen'
   | 'boodschappen'
   | 'nutsvoorzieningen'
@@ -14,6 +15,38 @@ export type ExpenseCategory =
   | 'verzekeringen'
   | 'vrije-tijd'
   | 'overig'
+
+// eslint-disable-next-line @typescript-eslint/no-empty-object-type
+export type ExpenseCategory = BuiltinCategory | (string & {})
+
+export interface CategoryDef {
+  id: ExpenseCategory
+  label: string
+  /** Kleur in grafieken (hex). */
+  color: string
+  /** Verborgen categorieën verschijnen niet meer in de keuzelijsten. */
+  hidden?: boolean
+  /** Zelf toegevoegd (en dus ook te verwijderen). */
+  custom?: boolean
+}
+
+export interface RuleTargets {
+  needs: number
+  wants: number
+  savings: number
+}
+
+export type WeekStart = 'maandag' | 'zondag'
+
+export interface Settings {
+  /** Verdeling van je inkomen, standaard 50/30/20. */
+  rule: RuleTargets
+  weekStart: WeekStart
+  /** Toon "€ •••" in plaats van bedragen. */
+  hideAmounts: boolean
+  /** Alleen wat afwijkt van de standaard: hernoemd, andere kleur, verborgen of zelf toegevoegd. */
+  categories: CategoryDef[]
+}
 
 export type Pastel = 'lavender' | 'mint' | 'peach' | 'butter' | 'sky' | 'rose'
 
@@ -168,6 +201,8 @@ export interface BudgetState {
   loans: Loan[]
   extras: ExtraItem[]
   game: GameState
+  /** Ontbreekt in oudere back-ups; dan gelden de standaardinstellingen. */
+  settings?: Settings
 }
 
 /**

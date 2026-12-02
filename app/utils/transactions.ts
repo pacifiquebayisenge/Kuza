@@ -1,5 +1,6 @@
 import type { Expense, ExpenseCategory, MonthBudget, Transaction } from '../types/budget'
-import { categoryLabels, roundCents, toMonthly } from './budget'
+import { roundCents, toMonthly } from './budget'
+import { categoryLabel } from './categories'
 
 export function spentTotal(transactions: Transaction[]): number {
   return roundCents(transactions.reduce((sum, t) => sum + t.amount, 0))
@@ -51,7 +52,7 @@ export function categoryBudgets(month: Pick<MonthBudget, 'expenses' | 'transacti
       const used = roundCents(spent.get(category) ?? 0)
       return {
         category,
-        label: categoryLabels[category],
+        label: categoryLabel(category),
         budget,
         spent: used,
         remaining: roundCents(budget - used),

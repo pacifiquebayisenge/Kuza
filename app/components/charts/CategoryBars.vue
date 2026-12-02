@@ -5,7 +5,7 @@
       <div class="track">
         <div
           class="fill"
-          :style="{ width: `${(item.amount / max) * 100}%`, background: categoryColors[item.category] }"
+          :style="{ width: `${(item.amount / max) * 100}%`, background: categoryColor(item.category) }"
         />
       </div>
       <span class="money amount">{{ formatEuro(item.amount) }}</span>
@@ -16,8 +16,8 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import { categoryColor } from '~/utils/categories'
 import type { CategoryTotal } from '~/utils/budget'
-import { categoryColors } from '~/utils/colors'
 import { formatEuro } from '~/utils/format'
 
 const props = defineProps<{ items: CategoryTotal[] }>()

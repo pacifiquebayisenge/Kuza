@@ -3,7 +3,7 @@
     <li v-for="item in visible" :key="item.category" :class="item.status">
       <div class="row-head">
         <span class="name">
-          <span class="dot" :style="{ background: categoryColors[item.category] }" />
+          <span class="dot" :style="{ background: categoryColor(item.category) }" />
           {{ item.label }}
         </span>
         <span class="money left">{{ leftText(item) }}</span>
@@ -19,7 +19,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import { categoryColors } from '~/utils/colors'
+import { categoryColor } from '~/utils/categories'
 import { formatEuro } from '~/utils/format'
 import type { CategoryBudget } from '~/utils/transactions'
 
@@ -42,7 +42,7 @@ function leftText(item: CategoryBudget): string {
 function barColor(item: CategoryBudget): string {
   if (item.status === 'over' || item.status === 'geen-budget') return '#f3b0b8'
   if (item.status === 'bijna') return '#f2d88a'
-  return categoryColors[item.category]
+  return categoryColor(item.category)
 }
 </script>
 

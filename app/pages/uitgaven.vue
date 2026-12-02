@@ -42,7 +42,7 @@
             :amount="expense.amount"
             :monthly="toMonthly(expense.amount, expense.frequency, store.selectedMonth, expense.dueDay)"
             :meta="metaFor(expense)"
-            :color="categoryColors[expense.category]"
+            :color="categoryColor(expense.category)"
             :pending="expense.pending"
             :locked="store.isClosed"
             @confirm="store.confirmExpense(expense.id)"
@@ -73,11 +73,11 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { categoryColor, categoryLabel } from '~/utils/categories'
 import { Plus } from '@lucide/vue'
 import { useBudgetStore } from '~/stores/budget'
 import type { Expense } from '~/types/budget'
-import { categoryLabels, toMonthly } from '~/utils/budget'
-import { categoryColors } from '~/utils/colors'
+import { toMonthly } from '~/utils/budget'
 import { formatEuro } from '~/utils/format'
 import { frequencyLabel } from '~/utils/options'
 
@@ -115,7 +115,7 @@ const needsVsWants = computed(() => [
 
 
 function metaFor(expense: Expense): string[] {
-  const meta = [categoryLabels[expense.category], frequencyLabel(expense.frequency)]
+  const meta = [categoryLabel(expense.category), frequencyLabel(expense.frequency)]
   if (expense.dueDay) meta.push(expense.frequency === 'wekelijks' ? `vanaf dag ${expense.dueDay}` : `dag ${expense.dueDay}`)
   meta.push(expense.essential ? 'noodzakelijk' : 'wens')
   if (expense.credit) meta.push('krediet')

@@ -35,7 +35,7 @@
       <label class="row">
         <span class="field-label">Categorie</span>
         <select v-model="category" class="select field">
-          <option v-for="option in categoryOptions" :key="option.value" :value="option.value">{{ option.label }}</option>
+          <option v-for="option in categoryList" :key="option.value" :value="option.value">{{ option.label }}</option>
         </select>
       </label>
       <label class="check">
@@ -54,9 +54,12 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import type { CreditInfo, Expense, ExpenseCategory, Frequency, MonthKey } from '~/types/budget'
-import { categoryOptions } from '~/utils/options'
+import { categoryChoices } from '~/utils/categories'
 
 const props = defineProps<{ initial?: Expense | null, month: MonthKey }>()
+
+/** Zichtbare categorieën, plus de huidige als die intussen verborgen is. */
+const categoryList = computed(() => categoryChoices(props.initial?.category))
 const emit = defineEmits<{
   save: [draft: Omit<Expense, 'id'>]
   cancel: []

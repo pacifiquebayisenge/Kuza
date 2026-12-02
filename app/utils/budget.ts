@@ -1,4 +1,6 @@
-import type { Expense, ExpenseCategory, Frequency, Income, SavingsGoal } from '../types/budget'
+import type { Expense, ExpenseCategory, Frequency, Income, RuleTargets, SavingsGoal } from '../types/budget'
+import { categoryLabel } from './categories'
+import { defaultRule } from './settings'
 
 /** Rondt af op centen zodat optellingen geen 0,30000000004 opleveren. */
 export function roundCents(value: number): number {
@@ -54,17 +56,7 @@ export function summarize(incomes: Income[], expenses: Expense[], goals: Savings
   }
 }
 
-export const categoryLabels: Record<ExpenseCategory, string> = {
-  'wonen': 'Wonen',
-  'boodschappen': 'Boodschappen',
-  'nutsvoorzieningen': 'Energie & nutsvoorzieningen',
-  'abonnementen': 'Abonnementen',
-  'gezondheid': 'Gezondheid & sport',
-  'vervoer': 'Vervoer',
-  'verzekeringen': 'Verzekeringen',
-  'vrije-tijd': 'Vrije tijd',
-  'overig': 'Overig',
-}
+export { categoryLabels } from './categories'
 
 export interface CategoryTotal {
   category: ExpenseCategory
@@ -84,7 +76,7 @@ export function totalsByCategory(expenses: Expense[]): CategoryTotal[] {
   return [...totals.entries()]
     .map(([category, amount]) => ({
       category,
-      label: categoryLabels[category],
+      label: categoryLabel(category),
       amount: roundCents(amount),
       share: all > 0 ? roundCents((amount / all) * 100) : 0,
     }))
@@ -92,6 +84,8 @@ export function totalsByCategory(expenses: Expense[]): CategoryTotal[] {
 }
 
 export interface RuleSplit {
+  /** Jouw gekozen verdeling, standaard 50/30/20. */
+  targets: RuleTargets
   needs: number
   wants: number
   savings: number
@@ -101,12 +95,12 @@ export interface RuleSplit {
   savingsPct: number
 }
 
-/** Vergelijkt je budget met de 50/30/20-vuistregel. */
-export function ruleSplit(incomes: Income[], expenses: Expense[], goals: SavingsGoal[]): RuleSplit {
+/** Vergelijkt je budget met je verdeling (standaard de 50/30/20-vuistregel). */
+export function ruleSplit(incomes: Income[], expenses: Expense[], goals: SavingsGoal[], targets: RuleTargets = defaultRule): RuleSplit {
   const income = monthlyTotal(incomes)
   const needs = monthlyTotal(expenses.filter(e => e.essential))
   const wants = monthlyTotal(expenses.filter(e => !e.essential))
   const savings = monthlySavings(goals)
   const pct = (value: number) => (income > 0 ? roundCents((value / income) * 100) : 0)
-  return { needs, wants, savings, needsPct: pct(needs), wantsPct: pct(wants), savingsPct: pct(savings) }
+  return { targets, needs, wants, savings, needsPct: pct(needs), wantsPct: pct(wants), savingsPct: pct(savings) }
 }

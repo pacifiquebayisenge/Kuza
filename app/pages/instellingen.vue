@@ -45,6 +45,12 @@
 
       <ThemeCard />
 
+      <SettingsHabitsCard />
+
+      <SettingsRuleCard />
+
+      <SettingsCategoriesCard />
+
       <PwaInstallCard />
 
       <section class="surface">

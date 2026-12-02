@@ -1,6 +1,7 @@
 import type { BudgetState, Deposit, Expense, Income, MonthBudget, SavingsGoal, Transaction } from '../types/budget'
 import { gameProgress, uncelebrated } from './game'
 import { monthKey, shiftMonth } from './months'
+import { defaultSettings } from './settings'
 
 const baseIncomes: Omit<Income, 'id'>[] = [
   { name: 'Nettoloon', amount: 2563.23, frequency: 'maandelijks' },
@@ -151,6 +152,7 @@ export function createDemoState(today = new Date()): BudgetState {
       { id: 'extra-autoverzekering', kind: 'uitgave', name: 'Autoverzekering', amount: 540, date: `${shiftMonth(current, 2)}-05`, repeat: 'jaarlijks', category: 'verzekeringen', essential: true },
     ],
     game: { celebrated: [] },
+    settings: defaultSettings(),
   }
 
   // De demo start zonder een stapel felicitaties voor wat al behaald is.

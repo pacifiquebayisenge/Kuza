@@ -7,7 +7,7 @@
     </div>
     <div v-for="row in rows" :key="row.category" class="trend-row">
       <span class="label" :title="row.label">
-        <span class="dot" :style="{ background: categoryColors[row.category] }" />
+        <span class="dot" :style="{ background: categoryColor(row.category) }" />
         <span class="label-text">{{ row.label }}</span>
       </span>
       <span
@@ -16,7 +16,7 @@
         class="cell"
         :title="`${row.label}, ${shortMonth(index)}: ${formatEuro(value)}`"
       >
-        <span class="bar" :style="{ height: `${value > 0 ? Math.max(8, (value / row.max) * 100) : 0}%`, background: categoryColors[row.category] }" />
+        <span class="bar" :style="{ height: `${value > 0 ? Math.max(8, (value / row.max) * 100) : 0}%`, background: categoryColor(row.category) }" />
       </span>
       <span class="money total">{{ formatEuro(row.total, 0) }}</span>
     </div>
@@ -26,7 +26,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import { categoryColors } from '~/utils/colors'
+import { categoryColor } from '~/utils/categories'
 import { formatEuro, shortMonth } from '~/utils/format'
 import type { CategoryTrend } from '~/utils/year'
 

@@ -74,12 +74,12 @@ export function buildInsights(state: BudgetView, today = new Date()): Insight[] 
     }
   }
 
-  if (split.needsPct > 50) {
+  if (split.needsPct > split.targets.needs) {
     list.push({
       id: 'behoeften',
       tone: 'tip',
       title: 'Vaste kosten wegen zwaar',
-      text: `${formatPercent(split.needsPct)} van je inkomen gaat naar noodzakelijke kosten (richtlijn: 50 %).`,
+      text: `${formatPercent(split.needsPct)} van je inkomen gaat naar noodzakelijke kosten (richtlijn: ${formatPercent(split.targets.needs)}).`,
     })
   }
 

@@ -30,7 +30,7 @@ import { monthPace } from '~/utils/pace'
 
 const store = useBudgetStore()
 
-const pace = computed(() => monthPace(store.summary.free, store.outsidePlan))
+const pace = computed(() => monthPace(store.summary.free, store.outsidePlan, new Date(), store.settings.weekStart))
 const monthName = computed(() => formatMonth(store.today).split(' ')[0])
 
 /** Rood als je in het rood dreigt te gaan, oranje als er minder dan 10 % overblijft. */

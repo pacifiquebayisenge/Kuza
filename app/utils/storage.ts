@@ -1,5 +1,6 @@
 import type { BudgetState, BudgetView } from '../types/budget'
 import { monthKey } from './months'
+import { normalizeSettings } from './settings'
 
 function isObject(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === 'object' && !Array.isArray(value)
@@ -64,6 +65,7 @@ export function parseBudget(json: string, today = new Date()): BudgetState | nul
         loans: Array.isArray(data.loans) ? data.loans : [],
         extras: Array.isArray(data.extras) ? data.extras : [],
         game: isObject(data.game) ? data.game : { celebrated: [] },
+        settings: normalizeSettings(isObject(data.settings) ? data.settings : undefined),
       }
     }
     if (isLegacyState(data)) return migrateLegacy(data, today)

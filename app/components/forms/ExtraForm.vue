@@ -32,7 +32,7 @@
       <label class="row">
         <span class="field-label">Categorie</span>
         <select v-model="category" class="select field">
-          <option v-for="option in categoryOptions" :key="option.value" :value="option.value">{{ option.label }}</option>
+          <option v-for="option in categoryList" :key="option.value" :value="option.value">{{ option.label }}</option>
         </select>
       </label>
       <label class="check">
@@ -55,7 +55,7 @@ import { computed, ref } from 'vue'
 import type { ExpenseCategory, ExtraItem, MonthKey, Repeat } from '~/types/budget'
 import { extraTotal, occurrencesIn, repeatLabels } from '~/utils/extras'
 import { formatEuro, formatMonth } from '~/utils/format'
-import { categoryOptions } from '~/utils/options'
+import { categoryChoices } from '~/utils/categories'
 import { isoDay } from '~/utils/transactions'
 
 const props = defineProps<{
@@ -64,6 +64,9 @@ const props = defineProps<{
   month: MonthKey
   initial?: ExtraItem | null
 }>()
+
+/** Zichtbare categorieën, plus de huidige als die intussen verborgen is. */
+const categoryList = computed(() => categoryChoices(props.initial?.category))
 
 const emit = defineEmits<{
   save: [draft: Omit<ExtraItem, 'id'>]

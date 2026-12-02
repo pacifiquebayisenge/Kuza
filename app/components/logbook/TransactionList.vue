@@ -7,11 +7,11 @@
       </header>
       <ul>
         <li v-for="item in group.items" :key="item.id" class="tx">
-          <span class="dot" :style="{ background: categoryColors[item.category] }" aria-hidden="true" />
+          <span class="dot" :style="{ background: categoryColor(item.category) }" aria-hidden="true" />
           <div class="info">
             <p class="desc">{{ item.description }}</p>
             <p class="cat">
-              {{ categoryLabels[item.category] }}<span v-if="item.expenseId"> · vaste kost</span>
+              {{ categoryLabel(item.category) }}<span v-if="item.expenseId"> · vaste kost</span>
             </p>
           </div>
           <span class="money amount">{{ formatEuro(item.amount) }}</span>
@@ -32,10 +32,9 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import { categoryColor, categoryLabel } from '~/utils/categories'
 import { Pencil, Trash2 } from '@lucide/vue'
 import type { Transaction } from '~/types/budget'
-import { categoryLabels } from '~/utils/budget'
-import { categoryColors } from '~/utils/colors'
 import { formatEuro } from '~/utils/format'
 import { formatDay, groupByDay } from '~/utils/transactions'
 

@@ -48,7 +48,7 @@
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-import { formatEuro, formatMonth, formatNumber, shortMonth } from '~/utils/format'
+import { formatAxis, formatEuro, formatMonth, shortMonth } from '~/utils/format'
 
 const props = withDefaults(defineProps<{
   values: number[]
@@ -114,7 +114,7 @@ const areaPath = computed(() => {
 const ticks = computed(() => [0, 0.25, 0.5, 0.75, 1].map(f => ({
   value: f * max.value,
   y: y(f * max.value),
-  label: formatNumber(f * max.value, 0),
+  label: formatAxis(f * max.value),
 })))
 
 const targetY = computed(() => (props.target > 0 ? y(props.target) : null))

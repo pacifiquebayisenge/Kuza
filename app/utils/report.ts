@@ -1,5 +1,6 @@
 import type { BudgetState, ExpenseCategory, MonthKey } from '../types/budget'
-import { categoryLabels, monthlySavings, monthlyTotal, roundCents } from './budget'
+import { monthlySavings, monthlyTotal, roundCents } from './budget'
+import { categoryLabel } from './categories'
 import { effectiveMonth } from './extras'
 import { formatEuro, formatPercent } from './format'
 import { depositedIn, monthQuests } from './game'
@@ -60,7 +61,7 @@ export function monthReport(state: BudgetState, key: MonthKey): MonthReport {
 
   // Grootste kostenpost: echt uitgegeven als er genoteerd werd, anders gepland.
   const byCategory = budgets
-    .map(b => ({ category: b.category, label: categoryLabels[b.category], amount: now.logged ? b.spent : b.budget }))
+    .map(b => ({ category: b.category, label: categoryLabel(b.category), amount: now.logged ? b.spent : b.budget }))
     .sort((a, b) => b.amount - a.amount)
   const top = byCategory[0] && byCategory[0].amount > 0 ? byCategory[0] : null
 

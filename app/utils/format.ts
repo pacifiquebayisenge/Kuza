@@ -1,3 +1,5 @@
+import { reactive } from 'vue'
+
 /** Vaste spatie: ziet eruit als een gewone spatie, maar breekt een bedrag nooit over twee regels. */
 export const NBSP = '\u00A0'
 
@@ -10,10 +12,21 @@ export function formatNumber(value: number, decimals = 2): string {
   return rounded < 0 ? `-${body}` : body
 }
 
-/** Bedrag in euro, bv. "€ 2 563,23". */
+/** Privacystand: verbergt alle bedragen (bv. op de trein). Reactief, zodat schermen meteen bijwerken. */
+export const privacy = reactive({ hidden: false })
+
+export const HIDDEN_AMOUNT = `€${NBSP}•••`
+
+/** Bedrag in euro, bv. "€ 2 563,23" (of "€ •••" als bedragen verborgen zijn). */
 export function formatEuro(value: number, decimals = 2): string {
+  if (privacy.hidden) return HIDDEN_AMOUNT
   const text = formatNumber(value, decimals)
   return text.startsWith('-') ? `-€${NBSP}${text.slice(1)}` : `€${NBSP}${text}`
+}
+
+/** As-label in grafieken: zonder euroteken, verborgen in de privacystand. */
+export function formatAxis(value: number): string {
+  return privacy.hidden ? '•••' : formatNumber(value, 0)
 }
 
 /** Percentage zonder decimalen, bv. "42 %". */

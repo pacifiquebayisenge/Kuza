@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import type {
-  BudgetState, BudgetView, Deposit, Expense, ExtraItem, GameState, Income, Loan, MonthBudget, MonthKey, Profile, SavingsGoal, Transaction,
+  BudgetState, BudgetView, CategoryDef, Deposit, Expense, ExpenseCategory, ExtraItem, GameState, Income, Loan, MonthBudget, MonthKey, Profile, SavingsGoal, Settings, Transaction,
 } from '../types/budget'
 import { roundCents, ruleSplit, summarize, totalsByCategory } from '../utils/budget'
 import { createDemoState } from '../utils/demo'
@@ -12,6 +12,9 @@ import { buildInsights, upcomingPayments } from '../utils/insights'
 import { categoryBudgets, fixedPayments, isoDay, quickPicks, spentTotal } from '../utils/transactions'
 import { effectiveMonth, extrasInMonth } from '../utils/extras'
 import { creditAsLoan } from '../utils/credit'
+import { applyCategories, categoryPalette, FALLBACK_CATEGORY, mergeCategories, newCategoryId } from '../utils/categories'
+import { privacy } from '../utils/format'
+import { normalizeSettings, validRule } from '../utils/settings'
 import { confirmationProgress, monthKey, previousFilledMonth, shiftMonth, startMonth as buildMonth } from '../utils/months'
 
 export const STORAGE_KEY = 'kuza:budget:v2'
@@ -41,6 +44,11 @@ export const useBudgetStore = defineStore('budget', () => {
   const loans = ref<Loan[]>(initial.loans)
   const extras = ref<ExtraItem[]>(initial.extras)
   const game = ref<GameState>(initial.game)
+  const settings = ref<Settings>(normalizeSettings(initial.settings))
+
+  // Categorieën en privacystand gelden app-breed; ze volgen meteen elke wijziging.
+  watch(() => settings.value.categories, list => applyCategories(list), { immediate: true, deep: true, flush: 'sync' })
+  watch(() => settings.value.hideAmounts, hidden => (privacy.hidden = hidden), { immediate: true, flush: 'sync' })
 
   const state = computed<BudgetState>(() => ({
     version: 2,
@@ -51,6 +59,7 @@ export const useBudgetStore = defineStore('budget', () => {
     loans: loans.value,
     extras: extras.value,
     game: game.value,
+    settings: settings.value,
   }))
 
   /* ---------- Geselecteerde maand ---------- */
@@ -99,7 +108,7 @@ export const useBudgetStore = defineStore('budget', () => {
   /** Vrij te besteden min wat je al uitgaf buiten je plan. */
   const freeLeft = computed(() => roundCents(summary.value.free - outsidePlan.value))
   const categories = computed(() => totalsByCategory(allExpenses.value))
-  const rule = computed(() => ruleSplit(allIncomes.value, allExpenses.value, goals.value))
+  const rule = computed(() => ruleSplit(allIncomes.value, allExpenses.value, goals.value, settings.value.rule))
   const insights = computed(() => buildInsights(view.value))
   const upcoming = computed(() => upcomingPayments(effectiveMonth(state.value, today.value)?.expenses ?? []))
   const history = computed(() => monthHistory(state.value, selectedMonth.value, 6))
@@ -271,7 +280,64 @@ export const useBudgetStore = defineStore('budget', () => {
 
   function updateProfile(changes: Partial<Profile>) { profile.value = { ...profile.value, ...changes } }
 
-  function load(data: BudgetState) {
+  /* ---------- Instellingen ---------- */
+
+  const categoryDefs = computed(() => mergeCategories(settings.value.categories))
+
+  function updateSettings(changes: Partial<Omit<Settings, 'categories'>>) {
+    if (changes.rule && !validRule(changes.rule)) return
+    settings.value = { ...settings.value, ...changes }
+  }
+
+  function toggleHideAmounts() {
+    settings.value = { ...settings.value, hideAmounts: !settings.value.hideAmounts }
+  }
+
+  /** Bewaart enkel wat afwijkt van de standaard (of zelf toegevoegd is). */
+  function saveCategory(def: CategoryDef) {
+    const others = settings.value.categories.filter(c => c.id !== def.id)
+    settings.value = { ...settings.value, categories: [...others, def] }
+  }
+
+  function addCategory(label: string, color?: string): ExpenseCategory | null {
+    const name = label.trim()
+    if (!name) return null
+    const all = categoryDefs.value
+    const id = newCategoryId(name, all.map(c => c.id))
+    const used = new Set(all.map(c => c.color))
+    saveCategory({ id, label: name, color: color ?? categoryPalette.find(c => !used.has(c)) ?? categoryPalette[all.length % categoryPalette.length]!, custom: true })
+    return id
+  }
+
+  function updateCategory(id: ExpenseCategory, changes: Partial<Pick<CategoryDef, 'label' | 'color' | 'hidden'>>) {
+    const current = categoryDefs.value.find(c => c.id === id)
+    if (!current) return
+    const label = changes.label?.trim()
+    saveCategory({ ...current, ...changes, label: label || current.label })
+  }
+
+  /** Eigen categorie weg; alles wat erin zat gaat naar "Overig". Standaardcategorieën kun je enkel verbergen. */
+  function removeCategory(id: ExpenseCategory) {
+    const def = categoryDefs.value.find(c => c.id === id)
+    if (!def?.custom) return
+    for (const m of Object.values(months.value)) {
+      m.expenses.forEach(e => e.category === id && (e.category = FALLBACK_CATEGORY))
+      m.transactions?.forEach(t => t.category === id && (t.category = FALLBACK_CATEGORY))
+    }
+    extras.value.forEach(x => x.category === id && (x.category = FALLBACK_CATEGORY))
+    settings.value = { ...settings.value, categories: settings.value.categories.filter(c => c.id !== id) }
+  }
+
+  /** Hoeveel kosten, extra's en uitgaven een categorie gebruiken (over alle maanden). */
+  function categoryUsage(id: ExpenseCategory): number {
+    let count = extras.value.filter(x => x.category === id).length
+    for (const m of Object.values(months.value)) {
+      count += m.expenses.filter(e => e.category === id).length + (m.transactions?.filter(t => t.category === id).length ?? 0)
+    }
+    return count
+  }
+
+  function load(data: BudgetState, keepSettings = false) {
     profile.value = { ...initial.profile, ...data.profile }
     months.value = data.months ?? {}
     goals.value = data.goals ?? []
@@ -279,20 +345,22 @@ export const useBudgetStore = defineStore('budget', () => {
     loans.value = data.loans ?? []
     extras.value = data.extras ?? []
     game.value = { celebrated: data.game?.celebrated ?? [] }
+    if (!keepSettings) settings.value = normalizeSettings(data.settings)
   }
 
   function resetToDemo() {
-    load(createDemoState())
+    load(createDemoState(), true)
     selectedMonth.value = today.value
   }
 
   function clearAll() {
-    load({ version: 2, profile: profile.value, months: {}, goals: [], deposits: [], loans: [], extras: [], game: { celebrated: [] } })
+    load({ version: 2, profile: profile.value, months: {}, goals: [], deposits: [], loans: [], extras: [], game: { celebrated: [] } }, true)
     selectedMonth.value = today.value
   }
 
   return {
-    today, selectedMonth, profile, months, goals, deposits, loans, extras, game,
+    today, selectedMonth, profile, months, goals, deposits, loans, extras, game, settings,
+    categoryDefs, updateSettings, toggleHideAmounts, addCategory, updateCategory, removeCategory, categoryUsage,
     allIncomes, allExpenses, monthExtras, credits, creditLoans,
     transactions, budgets, spent, payments, outsidePlan, freeLeft, picks,
     state, month, started, isClosed, isCurrent, incomes, expenses, template, confirmation, canGoForward,

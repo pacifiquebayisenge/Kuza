@@ -1,5 +1,6 @@
 import type { BudgetState, ExpenseCategory } from '../types/budget'
-import { categoryLabels, monthlyTotal, roundCents, toMonthly } from './budget'
+import { monthlyTotal, roundCents, toMonthly } from './budget'
+import { categoryLabel } from './categories'
 import { effectiveMonth } from './extras'
 import { depositedIn } from './game'
 import { spentTotal } from './transactions'
@@ -91,7 +92,7 @@ export function yearOverview(state: BudgetState, year: number, currentMonth = ''
     priciest: bySpent[0] ?? null,
     cheapest: bySpent.length > 1 ? bySpent.at(-1)! : null,
     categories: [...trends.entries()]
-      .map(([category, values]) => ({ category, label: categoryLabels[category], values, total: roundCents(values.reduce((a, b) => a + b, 0)) }))
+      .map(([category, values]) => ({ category, label: categoryLabel(category), values, total: roundCents(values.reduce((a, b) => a + b, 0)) }))
       .sort((a, b) => b.total - a.total),
   }
 }

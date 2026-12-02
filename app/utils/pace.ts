@@ -1,3 +1,4 @@
+import type { WeekStart } from '../types/budget'
 import { roundCents } from './budget'
 
 export interface Pace {
@@ -5,7 +6,7 @@ export interface Pace {
   daysLeft: number
   /** Wat je per dag nog vrij kunt besteden. */
   perDay: number
-  /** Wat je deze week (tot zondag, of tot het einde van de maand) nog kunt besteden. */
+  /** Wat je deze week (tot het einde van de week of van de maand) nog kunt besteden. */
   thisWeek: number
   daysLeftInWeek: number
   /** Verwacht saldo op de laatste dag als je in hetzelfde tempo extra blijft uitgeven. */
@@ -20,15 +21,15 @@ export interface Pace {
  * - `free`: vrij te besteden volgens je plan (inkomen − kosten − sparen)
  * - `outsidePlan`: wat je tot nu toe uitgaf buiten je plan
  */
-export function monthPace(free: number, outsidePlan: number, today = new Date()): Pace {
+export function monthPace(free: number, outsidePlan: number, today = new Date(), weekStart: WeekStart = 'maandag'): Pace {
   const lastDay = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate()
   const day = today.getDate()
   const daysLeft = lastDay - day + 1
   const left = free - outsidePlan
   const perDay = left > 0 ? left / daysLeft : 0
 
-  // Maandag = 1 … zondag = 7; de week stopt ook aan het einde van de maand.
-  const weekday = today.getDay() === 0 ? 7 : today.getDay()
+  // Dag 1–7 binnen jouw week (maandag- of zondagstart); de week stopt ook aan het einde van de maand.
+  const weekday = weekStart === 'zondag' ? today.getDay() + 1 : (today.getDay() === 0 ? 7 : today.getDay())
   const daysLeftInWeek = Math.min(8 - weekday, daysLeft)
 
   // Tempo van extra uitgaven tot nu toe, doorgetrokken tot het einde van de maand.

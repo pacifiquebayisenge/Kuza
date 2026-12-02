@@ -24,9 +24,9 @@ import { formatEuro, formatPercent } from '~/utils/format'
 const props = defineProps<{ split: RuleSplit }>()
 
 const rows = computed(() => [
-  { label: 'Behoeften', amount: props.split.needs, pct: props.split.needsPct, goal: 50, color: '#a9cdf2', higherIsBetter: false },
-  { label: 'Wensen', amount: props.split.wants, pct: props.split.wantsPct, goal: 30, color: '#ffc2ab', higherIsBetter: false },
-  { label: 'Sparen', amount: props.split.savings, pct: props.split.savingsPct, goal: 20, color: '#9fdcbf', higherIsBetter: true },
+  { label: 'Behoeften', amount: props.split.needs, pct: props.split.needsPct, goal: props.split.targets.needs, color: '#a9cdf2', higherIsBetter: false },
+  { label: 'Wensen', amount: props.split.wants, pct: props.split.wantsPct, goal: props.split.targets.wants, color: '#ffc2ab', higherIsBetter: false },
+  { label: 'Sparen', amount: props.split.savings, pct: props.split.savingsPct, goal: props.split.targets.savings, color: '#9fdcbf', higherIsBetter: true },
 ].map(row => ({
   ...row,
   state: (row.higherIsBetter ? row.pct >= row.goal : row.pct <= row.goal) ? 'ok' : 'off',

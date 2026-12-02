@@ -62,7 +62,7 @@
           <ChartsDonutChart :segments="categorySegments" caption="Kosten per maand" aria-label="Kosten per categorie" />
           <ul class="legend">
             <li v-for="item in store.categories" :key="item.category">
-              <span class="dot" :style="{ background: categoryColors[item.category] }" />
+              <span class="dot" :style="{ background: categoryColor(item.category) }" />
               {{ item.label }}
               <span class="pct">{{ formatPercent(item.share) }}</span>
             </li>
@@ -70,7 +70,7 @@
         </article>
 
         <article class="surface area-rule">
-          <h2>50/30/20-check</h2>
+          <h2>{{ ruleName(store.settings.rule) }}-check</h2>
           <ChartsRuleChart :split="store.rule" />
         </article>
 
@@ -98,9 +98,10 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import { categoryColor } from '~/utils/categories'
 import { PiggyBank, ReceiptText, Sparkles, Wallet } from '@lucide/vue'
 import { useBudgetStore } from '~/stores/budget'
-import { categoryColors } from '~/utils/colors'
+import { ruleName } from '~/utils/settings'
 import { formatEuro, formatPercent } from '~/utils/format'
 import { freePerDay } from '~/utils/insights'
 
@@ -122,7 +123,7 @@ const freeHint = computed(() => {
 const categorySegments = computed(() => store.categories.map(item => ({
   label: item.label,
   value: item.amount,
-  color: categoryColors[item.category],
+  color: categoryColor(item.category),
 })))
 </script>
 

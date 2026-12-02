@@ -17,6 +17,7 @@
         </nav>
 
         <div class="header-end">
+          <PrivacyToggle />
           <ThemeToggle />
           <NuxtLink to="/groei" class="level-chip" :aria-label="`Level ${store.progress.level.level}: ${store.progress.level.name}, ${store.progress.xp} XP`">
             <span class="level-plant"><GamePlantAvatar :level="store.progress.level.level" :animated="false" /></span>
@@ -253,5 +254,10 @@ const initials = computed(() =>
 @include mobile {
   .brand-icon { width: 2.2rem; height: 2.2rem; }
   .streak { display: none; }
+}
+
+// Heel smalle telefoons: plaats maken voor het oogje en de thema-knop.
+@media (max-width: 380px) {
+  .brand-name, .level-text small { display: none !important; }
 }
 </style>

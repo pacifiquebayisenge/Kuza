@@ -27,7 +27,7 @@
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-import { formatEuro, formatNumber } from '~/utils/format'
+import { formatAxis, formatEuro } from '~/utils/format'
 
 const props = defineProps<{
   /** Saldo per jaar, startend met vandaag. */
@@ -64,7 +64,7 @@ function path(values: number[]): string {
   return values.map((v, i) => `${i ? 'L' : 'M'} ${x(i)} ${y(v)}`).join(' ')
 }
 
-const ticks = computed(() => [0, 0.5, 1].map(f => ({ value: f * max.value, y: y(f * max.value), label: formatNumber(f * max.value, 0) })))
+const ticks = computed(() => [0, 0.5, 1].map(f => ({ value: f * max.value, y: y(f * max.value), label: formatAxis(f * max.value) })))
 
 const yearLabels = computed(() => {
   const every = Math.ceil(years.value / Math.max(2, Math.floor((width.value - 80) / 56)))

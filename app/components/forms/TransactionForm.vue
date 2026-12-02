@@ -11,7 +11,7 @@
           :class="{ on: description === pick.description }"
           @click="choose(pick)"
         >
-          <span class="dot" :style="{ background: categoryColors[pick.category] }" aria-hidden="true" />
+          <span class="dot" :style="{ background: categoryColor(pick.category) }" aria-hidden="true" />
           {{ pick.description }}
           <span class="money pick-amount">{{ formatEuro(pick.amount) }}</span>
         </button>
@@ -29,7 +29,7 @@
       <label class="row">
         <span class="field-label">Categorie</span>
         <select v-model="category" class="select field">
-          <option v-for="option in categoryOptions" :key="option.value" :value="option.value">{{ option.label }}</option>
+          <option v-for="option in categoryList" :key="option.value" :value="option.value">{{ option.label }}</option>
         </select>
       </label>
       <label class="row">
@@ -49,11 +49,11 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { categoryColor } from '~/utils/categories'
 import type { CategoryBudget, QuickPick } from '~/utils/transactions'
-import { categoryColors } from '~/utils/colors'
 import type { ExpenseCategory, MonthKey, Transaction } from '~/types/budget'
 import { formatEuro } from '~/utils/format'
-import { categoryOptions } from '~/utils/options'
+import { categoryChoices } from '~/utils/categories'
 import { isoDay } from '~/utils/transactions'
 
 const props = defineProps<{
@@ -63,6 +63,9 @@ const props = defineProps<{
   /** Vaak genoteerde uitgaven als snelkeuze. */
   picks?: QuickPick[]
 }>()
+
+/** Zichtbare categorieën, plus de huidige als die intussen verborgen is. */
+const categoryList = computed(() => categoryChoices(props.initial?.category))
 
 const emit = defineEmits<{
   save: [draft: Omit<Transaction, 'id'>]

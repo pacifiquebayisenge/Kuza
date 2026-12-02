@@ -1,0 +1,38 @@
+import type { RuleTargets, Settings } from '../types/budget'
+
+export const defaultRule: RuleTargets = { needs: 50, wants: 30, savings: 20 }
+
+export function defaultSettings(): Settings {
+  return { rule: { ...defaultRule }, weekStart: 'maandag', hideAmounts: false, categories: [] }
+}
+
+/** Vult ontbrekende of ongeldige waarden aan, bv. uit een oudere back-up. */
+export function normalizeSettings(input?: Partial<Settings> | null): Settings {
+  const base = defaultSettings()
+  if (!input || typeof input !== 'object') return base
+  const rule = input.rule && validRule(input.rule) ? { ...input.rule } : base.rule
+  return {
+    rule,
+    weekStart: input.weekStart === 'zondag' ? 'zondag' : 'maandag',
+    hideAmounts: input.hideAmounts === true,
+    categories: Array.isArray(input.categories) ? input.categories.filter(c => c && typeof c.id === 'string' && typeof c.label === 'string') : [],
+  }
+}
+
+/** Een verdeling is geldig als elk deel tussen 0 en 100 ligt en alles samen 100 % is. */
+export function validRule(rule: RuleTargets): boolean {
+  const parts = [rule.needs, rule.wants, rule.savings]
+  return parts.every(p => Number.isFinite(p) && p >= 0 && p <= 100) && Math.round(parts.reduce((a, b) => a + b, 0)) === 100
+}
+
+export function ruleName(rule: RuleTargets): string {
+  return `${rule.needs}/${rule.wants}/${rule.savings}`
+}
+
+/** Bekende verdelingen om snel uit te kiezen. */
+export const rulePresets: RuleTargets[] = [
+  { needs: 50, wants: 30, savings: 20 },
+  { needs: 60, wants: 20, savings: 20 },
+  { needs: 70, wants: 20, savings: 10 },
+  { needs: 50, wants: 20, savings: 30 },
+]
