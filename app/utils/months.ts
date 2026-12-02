@@ -50,6 +50,9 @@ const creditEnded = (item: Source, month: MonthKey) =>
   'credit' in item && item.credit !== undefined && monthDiff(item.credit.start, month) >= item.credit.termMonths
 const repeatsYearly = (item: Source) => item.frequency === 'jaarlijks'
 
+/** Met een einddatum: na die maand komt de bron niet meer terug. */
+const stillRunning = (item: Source, month: MonthKey) => !item.until || item.until >= month
+
 /**
  * Start een nieuwe maand. Met een sjabloon worden de bronnen van een vorige maand
  * overgenomen, maar elk bedrag moet je opnieuw bevestigen. Eenmalige bronnen komen niet
@@ -62,11 +65,11 @@ export function startMonth(month: MonthKey, template: MonthBudget | null, yearAg
     incomes: copySources([
       ...(template?.incomes.filter(repeatsMonthly) ?? []),
       ...(yearAgo?.incomes.filter(repeatsYearly) ?? []),
-    ], 'inc', month),
+    ].filter(item => stillRunning(item, month)), 'inc', month),
     expenses: copySources([
       ...(template?.expenses.filter(repeatsMonthly) ?? []),
       ...(yearAgo?.expenses.filter(repeatsYearly) ?? []),
-    ].filter(item => !creditEnded(item, month)), 'exp', month),
+    ].filter(item => !creditEnded(item, month) && stillRunning(item, month)), 'exp', month),
   }
 }
 

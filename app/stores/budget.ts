@@ -10,7 +10,7 @@ import { savingsProjection, totalSaved, totalTarget } from '../utils/goals'
 import { monthHistory } from '../utils/history'
 import { buildInsights } from '../utils/insights'
 import { categoryBudgets, fixedPayments, isoDay, quickPicks, spentTotal } from '../utils/transactions'
-import { effectiveMonth, extrasInMonth } from '../utils/extras'
+import { effectiveMonth, extraSources, extrasInMonth } from '../utils/extras'
 import { syncAutoPayments } from '../utils/autopay'
 import { creditAsLoan } from '../utils/credit'
 import { applyCategories, builtinCategories, categoryPalette, FALLBACK_CATEGORY, mergeCategories, newCategoryId } from '../utils/categories'
@@ -101,7 +101,7 @@ export const useBudgetStore = defineStore('budget', () => {
   const budgets = computed(() => categoryBudgets(withExtras.value))
   const spent = computed(() => spentTotal(transactions.value))
   // Enkel je eigen vaste kosten (geen extra's): die gaan vanzelf van je rekening.
-  const payments = computed(() => fixedPayments(month.value))
+  const payments = computed(() => fixedPayments(month.value, extraSources(extras.value, selectedMonth.value).expenses))
   /** Wat je uitgaf bovenop je plan: in categorieën zonder budget of boven het budget. */
   /** Vaak genoteerde uitgaven, voor de snelkeuze. */
   const picks = computed(() => quickPicks(Object.values(months.value)))
@@ -272,18 +272,19 @@ export const useBudgetStore = defineStore('budget', () => {
 
   /* ---------- Vaste kosten vanzelf als betaald ---------- */
 
-  /** Noteert bevestigde automatische kosten als uitgegeven, in elke open maand tot en met deze maand. */
+  /** Noteert bevestigde kosten (en ingeplande extra's) als uitgegeven, in elke open maand tot vandaag. */
   function syncAuto(now = new Date()) {
-    const thisMonth = isoDay(now).slice(0, 7)
+    const today = isoDay(now)
+    const thisMonth = today.slice(0, 7)
     for (const m of Object.values(months.value)) {
       if (m.month > thisMonth || m.closedAt) continue
-      const next = syncAutoPayments(m)
+      const next = syncAutoPayments(m, today, extraSources(extras.value, m.month).expenses)
       if (next) m.transactions = next
     }
   }
 
   // Elke wijziging aan je kosten (nieuw, bevestigd, ander bedrag of andere dag) meteen doortrekken.
-  watch(months, () => syncAuto(), { deep: true, immediate: true, flush: 'sync' })
+  watch([months, extras], () => syncAuto(), { deep: true, immediate: true, flush: 'sync' })
 
   /* ---------- Extra inkomsten en uitgaven ---------- */
 

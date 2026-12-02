@@ -1,5 +1,16 @@
 /** Engels. Sleutel = de Nederlandse zin, zoals ze in de code staat. */
 export const en: Record<string, string> = {
+  "Ingepland vanaf {datum}. Het volledige bedrag telt telkens mee.": "Planned from {datum}. The full amount counts each time.",
+  "Je vaste lasten, abonnementen en budgetten. Iets voor later, zoals de tandarts in maart? Kies bij Meer opties een andere startdatum.": "Your fixed costs, subscriptions and budgets. Something for later, like the dentist in March? Pick another start date under More options.",
+  "Later ingepland": "Planned for later",
+  "Loon, kindergeld, huurinkomsten… Geef ze elke maand opnieuw in. Een premie in juni? Kies bij Meer opties een andere startdatum.": "Salary, child benefit, rental income… Enter them again every month. A bonus in June? Pick another start date under More options.",
+  "Meer opties": "More options",
+  "Notitie (optioneel)": "Note (optional)",
+  "Startdatum": "Start date",
+  "Valt de startdatum in een andere maand, dan plant Kuza het daar in. Bij een wekelijks bedrag bepaalt de dag of het 4 of 5 keer per maand is.": "If the start date falls in another month, Kuza plans it there. For a weekly amount, the day decides whether it's 4 or 5 times a month.",
+  "Wat je al voor een volgende maand klaarzette. Het telt mee vanaf die maand.": "What you've already set up for a later month. It counts from that month.",
+  "bv. contract loopt af in juni": "e.g. contract ends in June",
+  "ingepland": "planned",
   "{bedrag} uitgegeven, zonder budget": "{bedrag} spent, no budget",
   "uit vrij te besteden": "from free to spend",
   "Vaste afschrijvingen": "Fixed debits",

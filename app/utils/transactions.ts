@@ -77,12 +77,12 @@ export interface FixedPayment {
   pending: boolean
 }
 
-/** Vaste kosten die vanzelf van je rekening gaan (niet wekelijks), grootste eerst. */
-export function fixedPayments(month: MonthBudget | undefined): FixedPayment[] {
+/** Kosten die vanzelf als uitgegeven tellen (geen budgetten, niet wekelijks), grootste eerst. */
+export function fixedPayments(month: MonthBudget | undefined, extras: Expense[] = []): FixedPayment[] {
   if (!month) return []
   const linked = new Map((month.transactions ?? []).filter(t => t.expenseId).map(t => [t.expenseId!, t]))
   const skipped = new Set(month.notPaid ?? [])
-  return month.expenses
+  return [...month.expenses, ...extras.filter(e => e.dueDay)]
     .filter(e => isAutoPay(e) && e.frequency !== 'wekelijks')
     .sort((a, b) => b.amount - a.amount)
     .map(expense => ({ expense, paid: linked.has(expense.id), auto: linked.get(expense.id)?.auto === true, skipped: skipped.has(expense.id), pending: expense.pending === true }))

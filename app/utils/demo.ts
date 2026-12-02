@@ -1,6 +1,8 @@
 import type { BudgetState, Deposit, Expense, Income, MonthBudget, SavingsGoal, Transaction } from '../types/budget'
 import { gameProgress, uncelebrated } from './game'
 import { syncAutoPayments } from './autopay'
+import { extraSources } from './extras'
+import { isoDay } from './transactions'
 import { newRecordIds, personalRecords } from './records'
 import { monthKey, shiftMonth } from './months'
 import { defaultSettings } from './settings'
@@ -163,7 +165,7 @@ export function createDemoState(today = new Date()): BudgetState {
   for (const m of Object.values(state.months)) {
     if (m.month > current) continue
     // Ook in de al afgesloten demomaanden: die werden "betaald" voor ze afgesloten werden.
-    const next = syncAutoPayments({ ...m, closedAt: undefined })
+    const next = syncAutoPayments({ ...m, closedAt: undefined }, `${m.month < current ? `${m.month}-31` : isoDay(today)}`, extraSources(state.extras, m.month).expenses)
     if (next) m.transactions = next
   }
   const progress = gameProgress(state, current)

@@ -1,6 +1,6 @@
 <template>
   <div>
-    <PageHeader :title="t('Kosten')" :intro="t('Je vaste lasten en abonnementen, elke maand opnieuw. Valt een kost volledig in één maand (eenmalig of telkens opnieuw)? Zet ze bij de extra uitgaven onderaan.')">
+    <PageHeader :title="t('Kosten')" :intro="t('Je vaste lasten, abonnementen en budgetten. Iets voor later, zoals de tandarts in maart? Kies bij Meer opties een andere startdatum.')">
       <template #actions>
         <MonthSwitcher />
         <button v-if="store.started && !store.isClosed" type="button" class="btn tactile peach" @click="openNew">
@@ -49,8 +49,20 @@
             @edit="openEdit(expense)"
             @remove="remove(expense)"
           />
+          <EntryRow
+            v-for="{ item, dates, total } in visiblePlanned"
+            :key="item.id"
+            :name="item.name"
+            :amount="item.amount"
+            :monthly="total"
+            :meta="[categoryLabel(item.category ?? 'overig'), ...plannedMeta(item, dates)]"
+            :color="categoryColor(item.category ?? 'overig')"
+            :locked="store.isClosed"
+            @edit="openPlanned(item)"
+            @remove="removePlanned(item)"
+          />
         </ul>
-        <p v-if="visible.length === 0" class="empty muted">{{ t('Geen kosten in deze lijst.') }}</p>
+        <p v-if="visible.length === 0 && visiblePlanned.length === 0" class="empty muted">{{ t('Geen kosten in deze lijst.') }}</p>
       </section>
 
       <aside class="surface">
@@ -71,24 +83,23 @@
 
     <CreditsCreditList v-if="store.started" :expenses="store.allExpenses" :month="store.selectedMonth" class="extras-block" />
 
-    <ExtrasSection kind="uitgave" class="extras-block" />
+    <PlannedLater kind="uitgave" class="extras-block" @edit="openPlanned" @remove="removePlanned" />
 
-    <AppModal v-model:open="modalOpen" :title="editing ? t('Kost bewerken') : t('Nieuwe kost')">
-      <FormsExpenseForm v-if="modalOpen" :month="store.selectedMonth" :initial="editing" @save="save" @cancel="modalOpen = false" />
+    <AppModal v-model:open="modalOpen" :title="editing || editingPlanned ? t('Kost bewerken') : t('Nieuwe kost')">
+      <FormsEntryForm v-if="modalOpen" kind="uitgave" :month="store.selectedMonth" :initial="editing" :initial-planned="editingPlanned" @save="save" @cancel="modalOpen = false" />
     </AppModal>
   </div>
 </template>
 
 <script setup lang="ts">
 import { t } from '~/utils/i18n'
-import { isAutoPay } from '~/utils/autopay'
 import { computed, ref } from 'vue'
 import { categoryColor, categoryLabel } from '~/utils/categories'
 import { Plus } from '@lucide/vue'
 import { useBudgetStore } from '~/stores/budget'
 import type { Expense } from '~/types/budget'
 import { toMonthly } from '~/utils/budget'
-import { formatEuro, formatPercent } from '~/utils/format'
+import { formatEuro, formatMonth, formatPercent } from '~/utils/format'
 import { frequencyLabel } from '~/utils/options'
 
 useHead({ title: t('Kosten') })
@@ -96,8 +107,7 @@ useHead({ title: t('Kosten') })
 type Filter = 'alle' | 'nodig' | 'wens' | 'open'
 
 const store = useBudgetStore()
-const modalOpen = ref(false)
-const editing = ref<Expense | null>(null)
+const { modalOpen, editing, editingPlanned, plannedThisMonth, openNew, openEdit, openPlanned, save, removePlanned, plannedMeta } = useEntryEditor<Expense>('uitgave')
 const filter = ref<Filter>('alle')
 
 const filters: Array<{ value: Filter, label: string }> = [
@@ -118,6 +128,13 @@ const visible = computed(() => {
   return [...list].sort((a, b) => total(b) - total(a))
 })
 
+/** Ingeplande kosten van deze maand, met dezelfde filters. */
+const visiblePlanned = computed(() => plannedThisMonth.value.filter(({ item }) => {
+  if (filter.value === 'nodig') return item.essential
+  if (filter.value === 'wens') return !item.essential
+  return filter.value !== 'open'
+}))
+
 /*
  * Eigen pastels (aqua en roze) die geen enkele standaardcategorie gebruikt,
  * zodat je behoeften en wensen niet met "Energie" of "Abonnementen" verwart.
@@ -135,24 +152,9 @@ function metaFor(expense: Expense): string[] {
   if (expense.dueDay && expense.frequency === 'wekelijks') meta.push(t('vanaf dag {a}', { a: expense.dueDay }))
   meta.push(expense.essential ? t('noodzakelijk') : t('wens'))
   if (expense.credit) meta.push(t('krediet'))
-  else if (expense.frequency !== 'wekelijks' && isAutoPay(expense)) meta.push(t('automatisch'))
+  if (expense.until) meta.push(t('tot {maand}', { maand: formatMonth(expense.until) }))
+  if (expense.note) meta.push(expense.note)
   return meta
-}
-
-function openNew() {
-  editing.value = null
-  modalOpen.value = true
-}
-
-function openEdit(expense: Expense) {
-  editing.value = expense
-  modalOpen.value = true
-}
-
-function save(draft: Omit<Expense, 'id'>) {
-  if (editing.value) store.updateExpense(editing.value.id, draft)
-  else store.addExpense(draft)
-  modalOpen.value = false
 }
 
 function remove(expense: Expense) {

@@ -82,3 +82,10 @@ export function newCategoryId(label: string, existing: ExpenseCategory[]): Expen
   while (existing.includes(id)) id = `eigen-${slug}-${n++}`
   return id
 }
+
+/** Categorieën die meestal een behoefte zijn; de rest is standaard een wens. Je kunt het per kost aanpassen. */
+const ESSENTIAL: ExpenseCategory[] = ['wonen', 'boodschappen', 'nutsvoorzieningen', 'gezondheid', 'verzekeringen', 'vervoer']
+
+export function defaultEssential(category: ExpenseCategory): boolean {
+  return ESSENTIAL.includes(category)
+}

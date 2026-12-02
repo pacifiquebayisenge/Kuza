@@ -1,48 +1,43 @@
 import type { Expense, ExpenseCategory, MonthBudget, Transaction } from '../types/budget'
 
 /**
- * Categorieën die meestal een budget zijn dat je zelf opmaakt (kastickets, tanken, uitjes),
- * en dus niet vanzelf van je rekening gaan.
+ * Categorieën die een budget zijn dat je zelf opmaakt met kastickets (boodschappen, uitjes, tanken).
+ * Die worden niet vanzelf als uitgegeven genoteerd, anders zouden ze dubbel tellen.
  */
-const BUDGET_CATEGORIES: ExpenseCategory[] = ['boodschappen', 'vrije-tijd', 'vervoer', 'overig']
+export const BUDGET_CATEGORIES: ExpenseCategory[] = ['boodschappen', 'vrije-tijd', 'vervoer']
 
-/** Standaard: vaste lasten (wonen, energie, abonnementen, …) en kredieten gaan vanzelf; budgetten niet. */
-export function defaultAutoPay(category: ExpenseCategory): boolean {
-  return !BUDGET_CATEGORIES.includes(category) && !category.startsWith('eigen-')
+/** Gaat deze kost hoe dan ook van je rekening? Alles behalve budgetten; een krediet altijd. */
+export function isAutoPay(expense: Pick<Expense, 'category' | 'credit'>): boolean {
+  return Boolean(expense.credit) || !BUDGET_CATEGORIES.includes(expense.category)
 }
 
-/** Gaat deze kost vanzelf van je rekening? Je eigen keuze, anders de standaard van de categorie. Kredieten altijd. */
-export function isAutoPay(expense: Expense): boolean {
-  if (expense.credit) return true
-  return expense.autoPay ?? defaultAutoPay(expense.category)
-}
-
-/** Een automatische betaling staat op de 1e van de maand. */
-export function autoPayDate(month: MonthBudget): string {
-  return `${month.month}-01`
+/** Datum waarop een geplande kost als betaald telt: een extra op zijn eigen dag, een gewone kost op de 1e. */
+export function payDate(month: MonthBudget, expense: Expense): string {
+  const day = expense.extraId && expense.dueDay ? expense.dueDay : 1
+  return `${month.month}-${String(day).padStart(2, '0')}`
 }
 
 /**
- * Vaste kosten die vanzelf van je rekening gaan: bevestigd, niet wekelijks
- * (wekelijkse kosten noteer je zelf), niet door jou uitgevinkt.
+ * Kosten die vanzelf als uitgegeven tellen: bevestigd, niet wekelijks (die noteer je zelf),
+ * geen budget, niet door jou uitgevinkt. Extra's enkel als ze één keer in de maand vallen.
  */
-export function autoPayable(month: MonthBudget): Expense[] {
+export function autoPayable(month: MonthBudget, extras: Expense[] = []): Expense[] {
   const skipped = new Set(month.notPaid ?? [])
-  return month.expenses.filter(e => isAutoPay(e) && !e.pending && e.frequency !== 'wekelijks' && e.amount > 0 && !skipped.has(e.id))
+  return [...month.expenses, ...extras.filter(e => e.dueDay)]
+    .filter(e => isAutoPay(e) && !e.pending && e.frequency !== 'wekelijks' && e.amount > 0 && !skipped.has(e.id))
 }
 
 /**
- * Zet de automatische betalingen van een maand gelijk met je vaste kosten:
- * - een bevestigde vaste kost die vanzelf afgaat, krijgt een automatische uitgave op de 1e;
+ * Zet de automatische betalingen van een maand gelijk met je kosten (tot en met `today`, JJJJ-MM-DD):
+ * - een bevestigde kost krijgt een automatische uitgave (op de 1e, een extra op zijn eigen dag);
  * - zo'n uitgave volgt de kost (bedrag, naam, categorie) zolang je ze zelf niet aanpaste;
  * - de uitgave van een verwijderde of uitgevinkte kost verdwijnt.
  * Geeft `null` als er niets verandert, zodat er geen onnodige opslag gebeurt.
  */
-export function syncAutoPayments(month: MonthBudget): Transaction[] | null {
+export function syncAutoPayments(month: MonthBudget, today: string, extras: Expense[] = []): Transaction[] | null {
   if (month.closedAt) return null
   const current = month.transactions ?? []
-  const payable = new Map(autoPayable(month).map(e => [e.id, e]))
-  const date = autoPayDate(month)
+  const payable = new Map(autoPayable(month, extras).filter(e => payDate(month, e) <= today).map(e => [e.id, e]))
   const next: Transaction[] = []
 
   for (const tx of current) {
@@ -51,13 +46,13 @@ export function syncAutoPayments(month: MonthBudget): Transaction[] | null {
       continue
     }
     const expense = tx.expenseId ? payable.get(tx.expenseId) : undefined
-    if (expense) next.push({ ...tx, date, amount: expense.amount, description: expense.name, category: expense.category })
+    if (expense) next.push({ ...tx, date: payDate(month, expense), amount: expense.amount, description: expense.name, category: expense.category })
   }
 
   const linked = new Set(next.map(tx => tx.expenseId).filter(Boolean))
   for (const expense of payable.values()) {
     if (linked.has(expense.id)) continue
-    next.push({ id: `auto-${month.month}-${expense.id}`, date, amount: expense.amount, description: expense.name, category: expense.category, expenseId: expense.id, auto: true })
+    next.push({ id: `auto-${expense.id}`, date: payDate(month, expense), amount: expense.amount, description: expense.name, category: expense.category, expenseId: expense.id, auto: true })
   }
 
   return JSON.stringify(next) === JSON.stringify(current) ? null : next

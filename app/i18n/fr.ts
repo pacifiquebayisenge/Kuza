@@ -1,5 +1,16 @@
 /** Frans (België). Sleutel = de Nederlandse zin, zoals ze in de code staat. */
 export const fr: Record<string, string> = {
+  "Ingepland vanaf {datum}. Het volledige bedrag telt telkens mee.": "Planifié à partir du {datum}. Le montant complet compte à chaque fois.",
+  "Je vaste lasten, abonnementen en budgetten. Iets voor later, zoals de tandarts in maart? Kies bij Meer opties een andere startdatum.": "Tes charges fixes, abonnements et budgets. Quelque chose pour plus tard, comme le dentiste en mars ? Choisis une autre date de début dans Plus d'options.",
+  "Later ingepland": "Planifié plus tard",
+  "Loon, kindergeld, huurinkomsten… Geef ze elke maand opnieuw in. Een premie in juni? Kies bij Meer opties een andere startdatum.": "Salaire, allocations familiales, revenus locatifs… Saisis-les chaque mois. Une prime en juin ? Choisis une autre date de début dans Plus d'options.",
+  "Meer opties": "Plus d'options",
+  "Notitie (optioneel)": "Note (facultatif)",
+  "Startdatum": "Date de début",
+  "Valt de startdatum in een andere maand, dan plant Kuza het daar in. Bij een wekelijks bedrag bepaalt de dag of het 4 of 5 keer per maand is.": "Si la date de début tombe dans un autre mois, Kuza le planifie là. Pour un montant hebdomadaire, le jour détermine si c'est 4 ou 5 fois par mois.",
+  "Wat je al voor een volgende maand klaarzette. Het telt mee vanaf die maand.": "Ce que tu as déjà préparé pour un mois suivant. Cela compte à partir de ce mois.",
+  "bv. contract loopt af in juni": "p. ex. le contrat se termine en juin",
+  "ingepland": "planifié",
   "{bedrag} uitgegeven, zonder budget": "{bedrag} dépensé, sans budget",
   "uit vrij te besteden": "pris sur ton disponible",
   "Vaste afschrijvingen": "Prélèvements fixes",

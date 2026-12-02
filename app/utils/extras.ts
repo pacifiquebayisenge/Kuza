@@ -77,7 +77,7 @@ export function extraSources(extras: ExtraItem[], month: MonthKey): { incomes: I
   for (const { item, dates, total } of extrasInMonth(extras, month)) {
     const id = `extra-${item.id}-${month}`
     if (item.kind === 'inkomen') {
-      incomes.push({ id, name: item.name, amount: total, frequency: 'maandelijks', extraId: item.id })
+      incomes.push({ id, name: item.name, amount: total, frequency: 'maandelijks', extraId: item.id, note: item.note })
     }
     else {
       expenses.push({
@@ -90,6 +90,7 @@ export function extraSources(extras: ExtraItem[], month: MonthKey): { incomes: I
         // Eén betaling deze maand: dan kan ze als vaste kost met datum verschijnen.
         dueDay: dates.length === 1 ? Number(dates[0]!.slice(8)) : undefined,
         extraId: item.id,
+        note: item.note,
       })
     }
   }

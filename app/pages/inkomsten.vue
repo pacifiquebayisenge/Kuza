@@ -1,6 +1,6 @@
 <template>
   <div>
-    <PageHeader :title="t('Inkomsten')" :intro="t('Loon, kindergeld, huurinkomsten… Geef ze elke maand opnieuw in. Een premie of bijverdienste zet je bij de extra inkomsten onderaan.')">
+    <PageHeader :title="t('Inkomsten')" :intro="t('Loon, kindergeld, huurinkomsten… Geef ze elke maand opnieuw in. Een premie in juni? Kies bij Meer opties een andere startdatum.')">
       <template #actions>
         <MonthSwitcher />
         <button v-if="store.started && !store.isClosed" type="button" class="btn tactile lavender" @click="openNew">
@@ -34,8 +34,20 @@
             @edit="openEdit(income)"
             @remove="remove(income)"
           />
+          <EntryRow
+            v-for="{ item, dates, total } in plannedThisMonth"
+            :key="item.id"
+            :name="item.name"
+            :amount="item.amount"
+            :monthly="total"
+            :meta="plannedMeta(item, dates)"
+            color="#a9cdf2"
+            :locked="store.isClosed"
+            @edit="openPlanned(item)"
+            @remove="removePlanned(item)"
+          />
         </ul>
-        <p v-if="store.incomes.length === 0" class="empty muted">{{ t('Nog geen inkomsten. Voeg je loon toe om te starten.') }}</p>
+        <p v-if="store.incomes.length === 0 && plannedThisMonth.length === 0" class="empty muted">{{ t('Nog geen inkomsten. Voeg je loon toe om te starten.') }}</p>
       </section>
 
       <aside class="surface">
@@ -44,10 +56,10 @@
       </aside>
     </div>
 
-    <ExtrasSection kind="inkomen" class="extras-block" />
+    <PlannedLater kind="inkomen" class="extras-block" @edit="openPlanned" @remove="removePlanned" />
 
-    <AppModal v-model:open="modalOpen" :title="editing ? t('Inkomen bewerken') : t('Nieuw inkomen')">
-      <FormsIncomeForm v-if="modalOpen" :month="store.selectedMonth" :initial="editing" @save="save" @cancel="modalOpen = false" />
+    <AppModal v-model:open="modalOpen" :title="editing || editingPlanned ? t('Inkomen bewerken') : t('Nieuw inkomen')">
+      <FormsEntryForm v-if="modalOpen" kind="inkomen" :month="store.selectedMonth" :initial="editing" :initial-planned="editingPlanned" @save="save" @cancel="modalOpen = false" />
     </AppModal>
   </div>
 </template>
@@ -60,14 +72,13 @@ import { useBudgetStore } from '~/stores/budget'
 import type { Income } from '~/types/budget'
 import { toMonthly } from '~/utils/budget'
 import { pastelHex } from '~/utils/colors'
-import { formatEuro } from '~/utils/format'
+import { formatEuro, formatMonth } from '~/utils/format'
 import { frequencyLabel } from '~/utils/options'
 
 useHead({ title: t('Inkomsten') })
 
 const store = useBudgetStore()
-const modalOpen = ref(false)
-const editing = ref<Income | null>(null)
+const { modalOpen, editing, editingPlanned, plannedThisMonth, openNew, openEdit, openPlanned, save, removePlanned, plannedMeta } = useEntryEditor<Income>('inkomen')
 
 const palette = Object.values(pastelHex)
 const segments = computed(() => store.allIncomes.map((income, index) => ({
@@ -79,23 +90,9 @@ const segments = computed(() => store.allIncomes.map((income, index) => ({
 function incomeMeta(income: Income): string[] {
   const meta = [frequencyLabel(income.frequency)]
   if (income.dueDay && income.frequency === 'wekelijks') meta.push(t('vanaf dag {a}', { a: income.dueDay }))
+  if (income.until) meta.push(t('tot {maand}', { maand: formatMonth(income.until) }))
+  if (income.note) meta.push(income.note)
   return meta
-}
-
-function openNew() {
-  editing.value = null
-  modalOpen.value = true
-}
-
-function openEdit(income: Income) {
-  editing.value = income
-  modalOpen.value = true
-}
-
-function save(draft: Omit<Income, 'id'>) {
-  if (editing.value) store.updateIncome(editing.value.id, draft)
-  else store.addIncome(draft)
-  modalOpen.value = false
 }
 
 function remove(income: Income) {

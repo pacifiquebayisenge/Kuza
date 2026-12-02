@@ -75,8 +75,12 @@ export interface Income {
   name: string
   amount: number
   frequency: Frequency
-  /** Dag waarop het binnenkomt; bij wekelijks de eerste keer in de maand. */
+  /** Bij wekelijks: de dag van de eerste keer in de maand (bepaalt 4 of 5 keer). */
   dueDay?: number
+  /** Laatste maand (JJJJ-MM) waarin dit nog meetelt; daarna komt het niet meer terug. */
+  until?: MonthKey
+  /** Eigen notitie, bv. "contract loopt af in juni". */
+  note?: string
   /** Overgenomen van vorige maand en nog niet bevestigd voor deze maand. */
   pending?: boolean
   /** Berekend uit een extra (niet zelf opgeslagen in de maand). */
@@ -93,11 +97,10 @@ export interface Expense {
   essential: boolean
   /** Enkel bij wekelijks: de dag van de eerste keer in de maand (bepaalt 4 of 5 keer). */
   dueDay?: number
-  /**
-   * Gaat vanzelf van je rekening (domiciliëring, doorlopende opdracht): staat dan bij Uitgegeven zodra je de kost bevestigt.
-   * Niet ingevuld: de standaard van de categorie (zie defaultAutoPay).
-   */
-  autoPay?: boolean
+  /** Laatste maand (JJJJ-MM) waarin dit nog meetelt; daarna komt het niet meer terug. */
+  until?: MonthKey
+  /** Eigen notitie. */
+  note?: string
   /** Ingevuld als deze kost de afbetaling van een krediet is. */
   credit?: CreditInfo
   /** Overgenomen van vorige maand en nog niet bevestigd voor deze maand. */
@@ -184,7 +187,14 @@ export interface ExtraItem {
   /** Alleen voor uitgaven. */
   category?: ExpenseCategory
   essential?: boolean
+  /** Eigen notitie. */
+  note?: string
 }
+
+/** Wat het kosten- of inkomensformulier oplevert: een bron in de gekozen maand, of iets dat ingepland wordt. */
+export type EntryResult<T> =
+  | { target: 'maand', draft: Omit<T, 'id'> }
+  | { target: 'ingepland', draft: Omit<ExtraItem, 'id'> }
 
 /** Een lening die je afbetaalt, zoals een woonkrediet. */
 export interface Loan {
