@@ -1,5 +1,8 @@
 /** Frans (België). Sleutel = de Nederlandse zin, zoals ze in de code staat. */
 export const fr: Record<string, string> = {
+  "waarvan {bedrag} buiten je plan": "dont {bedrag} hors plan",
+  "Laatst genoteerd": "Dernières dépenses",
+  "Buiten je plan": "Hors plan",
   "Ingepland vanaf {datum}. Het volledige bedrag telt telkens mee.": "Planifié à partir du {datum}. Le montant complet compte à chaque fois.",
   "Je vaste lasten, abonnementen en budgetten. Iets voor later, zoals de tandarts in maart? Kies bij Meer opties een andere startdatum.": "Tes charges fixes, abonnements et budgets. Quelque chose pour plus tard, comme le dentiste en mars ? Choisis une autre date de début dans Plus d'options.",
   "Later ingepland": "Planifié plus tard",
