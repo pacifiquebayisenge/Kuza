@@ -18,6 +18,11 @@ export default defineNuxtPlugin(() => {
     // Geen toegang tot localStorage (bv. privévenster): we werken met de demodata.
   }
 
+  // Terug in de app (bv. de volgende ochtend): vaste kosten van vandaag meteen noteren.
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') store.syncAuto()
+  })
+
   watch(
     () => store.state,
     (state) => {

@@ -126,6 +126,8 @@ export interface MonthBudget {
   transactions?: Transaction[]
   /** ISO-datum waarop de maand werd afgesloten. */
   closedAt?: string
+  /** Vaste kosten die je uitvinkte: die worden niet meer vanzelf als betaald genoteerd. */
+  notPaid?: string[]
 }
 
 /** Een echte uitgave, zoals een kasticket of een betaalde factuur. */
@@ -138,6 +140,8 @@ export interface Transaction {
   category: ExpenseCategory
   /** Ingevuld als dit de betaling van een vaste kost is. */
   expenseId?: string
+  /** Vanzelf toegevoegd op de betaaldag van een vaste kost (tot je ze zelf aanpast). */
+  auto?: boolean
 }
 
 export type Repeat = Frequency

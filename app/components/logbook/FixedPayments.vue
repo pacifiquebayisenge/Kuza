@@ -1,6 +1,6 @@
 <template>
   <ul class="payments">
-    <li v-for="{ expense, paid } in payments" :key="expense.id" :class="{ paid }">
+    <li v-for="{ expense, paid, auto, skipped } in payments" :key="expense.id" :class="{ paid }">
       <label class="pay-row">
         <input
           type="checkbox"
@@ -10,21 +10,26 @@
           @change="toggle(expense.id, paid)"
         >
         <span class="day">{{ expense.dueDay }}</span>
-        <span class="name">{{ expense.name }}</span>
+        <span class="name">
+          {{ expense.name }}
+          <small v-if="auto" class="tag auto">{{ t('automatisch') }}</small>
+          <small v-else-if="skipped" class="tag skipped">{{ t('niet afgeschreven') }}</small>
+        </span>
         <span class="money amount">{{ formatEuro(expense.amount) }}</span>
       </label>
     </li>
     <li v-if="payments.length === 0" class="muted empty">{{ t('Geen vaste kosten met een betaaldag.') }}</li>
   </ul>
+  <p v-if="payments.length" class="muted note">{{ t('Op hun betaaldag staan je vaste kosten vanzelf bij Uitgegeven. Ging iets niet af? Vink het uit.') }}</p>
 </template>
 
 <script setup lang="ts">
 import { t } from '~/utils/i18n'
-import type { Expense } from '~/types/budget'
+import type { FixedPayment } from '~/utils/transactions'
 import { formatEuro } from '~/utils/format'
 
 defineProps<{
-  payments: Array<{ expense: Expense, paid: boolean }>
+  payments: FixedPayment[]
   locked?: boolean
 }>()
 
@@ -73,6 +78,25 @@ function toggle(id: string, paid: boolean) {
 .name { font-weight: 650; overflow-wrap: anywhere; }
 
 .amount { font-weight: 750; }
+
+.tag {
+  display: inline-block;
+  margin-left: .3rem;
+  padding: .02rem .4rem;
+  border-radius: .4rem;
+  font-size: .66rem;
+  font-weight: 800;
+  text-decoration: none;
+  vertical-align: middle;
+
+  &.auto { background: var(--sky); color: var(--btn-ink, var(--ink)); }
+  &.skipped { background: var(--butter); color: var(--btn-ink, var(--ink)); }
+}
+
+// De doorstreping van een betaalde kost niet over het label trekken.
+.paid .name .tag { text-decoration: none; }
+
+.note { margin-top: .6rem; font-size: .78rem; line-height: 1.4; }
 
 .checkbox { border-color: var(--mint-edge); }
 

@@ -65,13 +65,24 @@ export function categoryBudgets(month: Pick<MonthBudget, 'expenses' | 'transacti
 }
 
 /** Vaste kosten (met een betaaldag) en of ze deze maand al betaald zijn. */
-export function fixedPayments(month: MonthBudget | undefined): Array<{ expense: Expense, paid: boolean }> {
+export interface FixedPayment {
+  expense: Expense
+  paid: boolean
+  /** Vanzelf als betaald genoteerd op de betaaldag. */
+  auto: boolean
+  /** Door jou uitgevinkt: wordt niet vanzelf betaald. */
+  skipped: boolean
+}
+
+/** Vaste kosten met een betaaldag (niet wekelijks), gesorteerd op die dag. */
+export function fixedPayments(month: MonthBudget | undefined): FixedPayment[] {
   if (!month) return []
-  const paidIds = new Set((month.transactions ?? []).map(t => t.expenseId).filter(Boolean))
+  const linked = new Map((month.transactions ?? []).filter(t => t.expenseId).map(t => [t.expenseId!, t]))
+  const skipped = new Set(month.notPaid ?? [])
   return month.expenses
     .filter(e => e.dueDay && e.frequency !== 'wekelijks')
     .sort((a, b) => (a.dueDay ?? 0) - (b.dueDay ?? 0))
-    .map(expense => ({ expense, paid: paidIds.has(expense.id) }))
+    .map(expense => ({ expense, paid: linked.has(expense.id), auto: linked.get(expense.id)?.auto === true, skipped: skipped.has(expense.id) }))
 }
 
 export interface DayGroup {

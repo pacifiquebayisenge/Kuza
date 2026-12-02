@@ -16,7 +16,7 @@
     </div>
     <p class="field-hint">
       <template v-if="frequency === 'wekelijks'">{{ t('Op welke dag valt de eerste keer deze maand? Zo weet Kuza of het 4 of 5 keer is.') }}</template>
-      <template v-else>{{ t('Op welke dag van de maand gaat dit van je rekening (bv. 1 = de 1e)? Dan zie je het bij "Komende betalingen" en kun je het afvinken als betaald.') }}</template>
+      <template v-else>{{ t('Op welke dag van de maand gaat dit van je rekening (bv. 1 = de 1e)? Op die dag staat het vanzelf bij Uitgegeven. Laat leeg voor een budget dat je zelf opmaakt, zoals boodschappen.') }}</template>
     </p>
 
     <FormsFrequencyHint v-if="!isCredit" :frequency="frequency" :amount="amount" :month="month" :due-day="dueDay" />

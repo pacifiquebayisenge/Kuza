@@ -1,5 +1,10 @@
 /** Engels. Sleutel = de Nederlandse zin, zoals ze in de code staat. */
 export const en: Record<string, string> = {
+  "Op welke dag van de maand gaat dit van je rekening (bv. 1 = de 1e)? Op die dag staat het vanzelf bij Uitgegeven. Laat leeg voor een budget dat je zelf opmaakt, zoals boodschappen.": "On which day of the month does this leave your account (e.g. 1 = the 1st)? On that day it shows up under Spent automatically. Leave empty for a budget you spend yourself, like groceries.",
+  "automatisch": "automatic",
+  "niet afgeschreven": "not debited",
+  "Op hun betaaldag staan je vaste kosten vanzelf bij Uitgegeven. Ging iets niet af? Vink het uit.": "On their payment day your fixed costs show up under Spent automatically. Didn't something go out? Untick it.",
+  "vaste kost, automatisch": "fixed cost, automatic",
   "Tik om te wisselen": "Tap to switch",
   "i.p.v. {duur}": "instead of {duur}",
   "Na de eenmalige aflossing": "After the one-off repayment",
@@ -69,7 +74,6 @@ export const en: Record<string, string> = {
   "Grote aankoop": "Big purchase",
   "Tekort deze maand": "Short this month",
   "Speel met een extra maandbedrag en zie meteen wanneer je je doelen haalt. Er verandert niets tot je op \"Toepassen\" klikt.": "Play with an extra monthly amount and instantly see when you reach your goals. Nothing changes until you click \"Apply\".",
-  "Op welke dag van de maand gaat dit van je rekening (bv. 1 = de 1e)? Dan zie je het bij \"Komende betalingen\" en kun je het afvinken als betaald.": "On which day of the month does this leave your account (e.g. 1 = the 1st)? You'll then see it under \"Upcoming payments\" and can tick it off as paid.",
   "Op welke dag van de maand staat dit op je rekening (bv. 25 = de 25e)? Puur ter info, je budget telt het hoe dan ook mee.": "On which day of the month does this reach your account (e.g. 25 = the 25th)? Just for info, your budget counts it either way.",
   "Bepaalt wat \"deze week nog vrij\" is.": "Determines what \"still free this week\" means.",
   "\"Systeem\" volgt de instelling van je toestel.": "\"System\" follows your device setting.",

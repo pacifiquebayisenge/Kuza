@@ -1,5 +1,10 @@
 /** Frans (België). Sleutel = de Nederlandse zin, zoals ze in de code staat. */
 export const fr: Record<string, string> = {
+  "Op welke dag van de maand gaat dit van je rekening (bv. 1 = de 1e)? Op die dag staat het vanzelf bij Uitgegeven. Laat leeg voor een budget dat je zelf opmaakt, zoals boodschappen.": "Quel jour du mois est-ce prélevé de ton compte (p. ex. 1 = le 1er) ? Ce jour-là, cela apparaît automatiquement dans Dépensé. Laisse vide pour un budget que tu dépenses toi-même, comme les courses.",
+  "automatisch": "automatique",
+  "niet afgeschreven": "pas prélevé",
+  "Op hun betaaldag staan je vaste kosten vanzelf bij Uitgegeven. Ging iets niet af? Vink het uit.": "Le jour du paiement, tes charges fixes apparaissent automatiquement dans Dépensé. Quelque chose n'a pas été prélevé ? Décoche-le.",
+  "vaste kost, automatisch": "charge fixe, automatique",
   "Tik om te wisselen": "Touche pour changer",
   "i.p.v. {duur}": "au lieu de {duur}",
   "Na de eenmalige aflossing": "Après le remboursement unique",
@@ -69,7 +74,6 @@ export const fr: Record<string, string> = {
   "Grote aankoop": "Gros achat",
   "Tekort deze maand": "Déficit ce mois-ci",
   "Speel met een extra maandbedrag en zie meteen wanneer je je doelen haalt. Er verandert niets tot je op \"Toepassen\" klikt.": "Joue avec un montant mensuel supplémentaire et vois tout de suite quand tu atteins tes objectifs. Rien ne change tant que tu ne cliques pas sur « Appliquer ».",
-  "Op welke dag van de maand gaat dit van je rekening (bv. 1 = de 1e)? Dan zie je het bij \"Komende betalingen\" en kun je het afvinken als betaald.": "Quel jour du mois est-ce prélevé de ton compte (p. ex. 1 = le 1er) ? Tu le vois alors dans « Paiements à venir » et tu peux le cocher comme payé.",
   "Op welke dag van de maand staat dit op je rekening (bv. 25 = de 25e)? Puur ter info, je budget telt het hoe dan ook mee.": "Quel jour du mois arrive-t-il sur ton compte (p. ex. 25 = le 25) ? Juste pour info, ton budget le compte de toute façon.",
   "Bepaalt wat \"deze week nog vrij\" is.": "Détermine ce qui est « encore disponible cette semaine ».",
   "\"Systeem\" volgt de instelling van je toestel.": "« Système » suit le réglage de ton appareil.",

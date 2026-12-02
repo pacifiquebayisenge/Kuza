@@ -1,8 +1,10 @@
 import type { BudgetState, Deposit, Expense, Income, MonthBudget, SavingsGoal, Transaction } from '../types/budget'
 import { gameProgress, uncelebrated } from './game'
+import { syncAutoPayments } from './autopay'
 import { newRecordIds, personalRecords } from './records'
 import { monthKey, shiftMonth } from './months'
 import { defaultSettings } from './settings'
+import { isoDay } from './transactions'
 
 const baseIncomes: Omit<Income, 'id'>[] = [
   { name: 'Nettoloon', amount: 2563.23, frequency: 'maandelijks' },
@@ -164,6 +166,11 @@ export function createDemoState(today = new Date()): BudgetState {
   }
 
   // De demo start zonder een stapel felicitaties voor wat al behaald is.
+  // Vaste kosten met een betaaldag staan vanzelf bij Uitgegeven, ook in de demo.
+  for (const m of Object.values(state.months)) {
+    const next = syncAutoPayments(m, isoDay(today))
+    if (next) m.transactions = next
+  }
   const progress = gameProgress(state, current)
   state.game.celebrated = uncelebrated(progress, [], state.goals, newRecordIds(personalRecords(state, current, progress.streak.best)))
   return state

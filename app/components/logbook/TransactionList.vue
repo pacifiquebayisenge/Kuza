@@ -11,7 +11,7 @@
           <div class="info">
             <p class="desc">{{ item.description }}</p>
             <p class="cat">
-              {{ categoryLabel(item.category) }}<span v-if="item.expenseId"> · {{ t('vaste kost') }}</span>
+              {{ categoryLabel(item.category) }}<span v-if="item.expenseId"> · {{ item.auto ? t('vaste kost, automatisch') : t('vaste kost') }}</span>
             </p>
           </div>
           <span class="money amount">{{ formatEuro(item.amount) }}</span>

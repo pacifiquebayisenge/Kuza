@@ -11,6 +11,7 @@ import { monthHistory } from '../utils/history'
 import { buildInsights, upcomingPayments } from '../utils/insights'
 import { categoryBudgets, fixedPayments, isoDay, quickPicks, spentTotal } from '../utils/transactions'
 import { effectiveMonth, extrasInMonth } from '../utils/extras'
+import { syncAutoPayments } from '../utils/autopay'
 import { creditAsLoan } from '../utils/credit'
 import { applyCategories, builtinCategories, categoryPalette, FALLBACK_CATEGORY, mergeCategories, newCategoryId } from '../utils/categories'
 import { feedback, feedbackPrefs } from '../utils/feedback'
@@ -237,25 +238,54 @@ export const useBudgetStore = defineStore('budget', () => {
   }
   function updateTransaction(id: string, changes: Partial<Omit<Transaction, 'id'>>) {
     const current = editable()
-    if (current?.transactions) replaceById(current.transactions, id, changes)
+    // Zelf aangepast: Kuza laat deze betaling voortaan met rust.
+    if (current?.transactions) replaceById(current.transactions, id, { ...changes, auto: undefined })
   }
   function removeTransaction(id: string) {
     const current = editable()
-    if (current?.transactions) current.transactions = current.transactions.filter(t => t.id !== id)
+    if (!current?.transactions) return
+    const tx = current.transactions.find(t => t.id === id)
+    // Een vaste kost die je wist, komt niet vanzelf terug.
+    if (tx?.expenseId) current.notPaid = [...new Set([...(current.notPaid ?? []), tx.expenseId])]
+    current.transactions = current.transactions.filter(t => t.id !== id)
   }
 
   /** Vaste kost als betaald aanduiden: maakt een uitgave van precies dat bedrag. */
   function markPaid(expenseId: string) {
+    const current = editable()
     const expense = allExpenses.value.find(e => e.id === expenseId)
-    if (!expense || transactions.value.some(t => t.expenseId === expenseId)) return
-    const dueDate = `${selectedMonth.value}-${String(Math.min(expense.dueDay ?? 1, 28)).padStart(2, '0')}`
-    const date = isCurrent.value ? isoDay() : dueDate
+    if (!current || !expense) return
+    current.notPaid = (current.notPaid ?? []).filter(id => id !== expenseId)
+    syncAuto()
+    if (transactions.value.some(t => t.expenseId === expenseId)) return
+    // Nog niet vervallen, maar al betaald: vandaag noteren.
+    const dueDay = `${selectedMonth.value}-${String(Math.min(expense.dueDay ?? 1, 28)).padStart(2, '0')}`
+    const date = isCurrent.value ? isoDay() : dueDay
     addTransaction({ date, amount: expense.amount, description: expense.name, category: expense.category, expenseId })
   }
+  /** Uitvinken: de betaling verdwijnt en wordt ook niet vanzelf opnieuw genoteerd. */
   function unmarkPaid(expenseId: string) {
     const current = editable()
-    if (current?.transactions) current.transactions = current.transactions.filter(t => t.expenseId !== expenseId)
+    if (!current) return
+    current.transactions = (current.transactions ?? []).filter(t => t.expenseId !== expenseId)
+    current.notPaid = [...new Set([...(current.notPaid ?? []), expenseId])]
   }
+
+  /* ---------- Vaste kosten vanzelf als betaald ---------- */
+
+  /** Noteert vervallen vaste kosten als uitgegeven, in elke open maand tot vandaag. */
+  function syncAuto(now = new Date()) {
+    const today = isoDay(now)
+    const thisMonth = today.slice(0, 7)
+    for (const m of Object.values(months.value)) {
+      if (m.month > thisMonth || m.closedAt) continue
+      const next = syncAutoPayments(m, today)
+      if (next) m.transactions = next
+    }
+  }
+
+  // Elke wijziging aan je kosten (nieuw, bevestigd, ander bedrag of andere dag) meteen doortrekken.
+  watch(months, () => syncAuto(), { deep: true, immediate: true })
 
   /* ---------- Extra inkomsten en uitgaven ---------- */
 
@@ -447,7 +477,7 @@ export const useBudgetStore = defineStore('budget', () => {
     selectMonth, startMonth, closeMonth, reopenMonth,
     addIncome, updateIncome, confirmIncome, removeIncome,
     addExpense, updateExpense, confirmExpense, removeExpense, confirmAll,
-    addTransaction, updateTransaction, removeTransaction, markPaid, unmarkPaid,
+    addTransaction, updateTransaction, removeTransaction, markPaid, unmarkPaid, syncAuto,
     addLoan, updateLoan, removeLoan,
     addExtra, updateExtra, removeExtra, stopExtra,
     addGoal, updateGoal, removeGoal, deposit,
