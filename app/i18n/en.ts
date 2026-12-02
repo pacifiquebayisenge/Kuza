@@ -1,5 +1,12 @@
 /** Engels. Sleutel = de Nederlandse zin, zoals ze in de code staat. */
 export const en: Record<string, string> = {
+  "Na de eenmalige aflossing": "After the one-off repayment",
+  "Nieuwe maandlast": "New monthly payment",
+  "{bedrag} minder per maand": "{bedrag} less per month",
+  "Sneller klaar": "Done sooner",
+  "zelfde maandlast": "same monthly payment",
+  "Lagere maandlast": "Lower monthly payment",
+  "zelfde looptijd": "same term",
   "+ {bedrag} na een jaar": "+ {bedrag} after a year",
   "Zuinigste maand": "Thriftiest month",
   "Goedkoopste boodschappen": "Cheapest groceries",

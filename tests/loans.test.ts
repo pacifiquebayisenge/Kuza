@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Loan } from '../app/types/budget'
-import { extraRepayment, formatDuration, payoff, reinvestmentFee } from '../app/utils/loans'
+import { annuity, extraRepayment, formatDuration, payoff, reinvestmentFee } from '../app/utils/loans'
 
 const loan: Loan = { id: 'l', name: 'Woonkrediet', balance: 182450, annualRate: 2.95, monthlyPayment: 1200.53, mortgage: true, color: 'lavender' }
 
@@ -59,5 +59,36 @@ describe('formatDuration', () => {
     expect(formatDuration(1)).toBe('1 maand')
     expect(formatDuration(0)).toBe('0 maanden')
     expect(formatDuration(null)).toBe('nooit afbetaald')
+  })
+})
+
+describe('eenmalige aflossing: sneller klaar of lagere maandlast', () => {
+  // Zoals in de app: € 220 213,56 open, 3,55 %, € 1 120,59 per maand, € 20 500 extra.
+  const loan: Loan = { id: 'w', name: 'Woonkrediet', balance: 220213.56, annualRate: 3.55, monthlyPayment: 1120.59, mortgage: true, color: 'peach' }
+
+  it('houdt bij "sneller klaar" de maandlast en korter de looptijd in', () => {
+    const effect = extraRepayment(loan, 0, 20500, 'korter')
+    expect(effect.newPayment).toBe(1120.59)
+    expect(effect.paymentSaved).toBe(0)
+    expect(effect.monthsSaved).toBeGreaterThan(30)
+  })
+
+  it('houdt bij "lagere maandlast" de looptijd en verlaagt de maandlast', () => {
+    const base = extraRepayment(loan, 0, 0)
+    const effect = extraRepayment(loan, 0, 20500, 'lager')
+    // Zelfde looptijd (± 1 maand door afronding) …
+    expect(Math.abs(effect.withExtra.months! - base.base.months!)).toBeLessThanOrEqual(1)
+    // … en een maandlast die in verhouding daalt: ongeveer 9,3 % minder.
+    expect(effect.newPayment).toBeGreaterThan(1010)
+    expect(effect.newPayment).toBeLessThan(1022)
+    expect(effect.paymentSaved).toBe(Math.round((1120.59 - effect.newPayment) * 100) / 100)
+    // Minder intrest, maar minder dan bij sneller afbetalen.
+    expect(effect.interestSaved).toBeGreaterThan(0)
+    expect(effect.interestSaved).toBeLessThan(extraRepayment(loan, 0, 20500, 'korter').interestSaved)
+  })
+
+  it('berekent een annuïteit die het saldo precies afbetaalt', () => {
+    const payment = annuity(10000, 3, 24)
+    expect(payoff(10000, 3, payment).months).toBe(24)
   })
 })

@@ -43,8 +43,24 @@
         </label>
       </div>
 
+      <div v-if="lumpSum > 0" class="choice">
+        <span class="field-label">{{ t('Na de eenmalige aflossing') }}</span>
+        <div class="segmented" role="radiogroup" :aria-label="t('Na de eenmalige aflossing')">
+          <label v-for="option in choiceOptions" :key="option.value" class="segment" :class="{ on: choice === option.value }">
+            <input v-model="choice" type="radio" class="sr-only" :name="`keuze-${loan.id}`" :value="option.value">
+            <strong>{{ option.label }}</strong>
+            <small>{{ option.hint }}</small>
+          </label>
+        </div>
+      </div>
+
       <div v-if="changed" class="outcome">
-        <div class="outcome-item mint">
+        <div v-if="choice === 'lager' && lumpSum > 0" class="outcome-item mint">
+          <span>{{ t('Nieuwe maandlast') }}</span>
+          <strong class="money">{{ formatEuro(effect.newPayment) }}</strong>
+          <small>{{ t('{bedrag} minder per maand', { bedrag: formatEuro(effect.paymentSaved) }) }}<template v-if="extraMonthly > 0"> · {{ t('klaar in {datum}', { datum: endDate(effect.withExtra.months) }) }}</template></small>
+        </div>
+        <div v-else class="outcome-item mint">
           <span>{{ t('Sneller afbetaald') }}</span>
           <strong>{{ effect.monthsSaved !== null ? formatDuration(effect.monthsSaved) : '–' }}</strong>
           <small>{{ t('klaar in {datum}', { datum: endDate(effect.withExtra.months) }) }}</small>
@@ -74,7 +90,7 @@ import { computed, ref } from 'vue'
 import { Landmark, Pencil, Trash2 } from '@lucide/vue'
 import type { Loan } from '~/types/budget'
 import { formatEuro, formatMonth, formatNumber } from '~/utils/format'
-import { extraRepayment, formatDuration } from '~/utils/loans'
+import { type RepaymentChoice, extraRepayment, formatDuration } from '~/utils/loans'
 import { monthKey } from '~/utils/months'
 
 const props = withDefaults(defineProps<{ loan: Loan, readonly?: boolean }>(), { readonly: false })
@@ -85,11 +101,17 @@ const emit = defineEmits<{
 
 const extraMonthly = ref(0)
 const lumpSum = ref(0)
+const choice = ref<RepaymentChoice>('korter')
+
+const choiceOptions: Array<{ value: RepaymentChoice, label: string, hint: string }> = [
+  { value: 'korter', label: t('Sneller klaar'), hint: t('zelfde maandlast') },
+  { value: 'lager', label: t('Lagere maandlast'), hint: t('zelfde looptijd') },
+]
 
 const lumpMax = computed(() => Math.max(1000, Math.min(50000, Math.floor(props.loan.balance / 1000) * 1000)))
 const lumpStep = computed(() => (lumpMax.value > 10000 ? 500 : 100))
 
-const effect = computed(() => extraRepayment(props.loan, extraMonthly.value, lumpSum.value))
+const effect = computed(() => extraRepayment(props.loan, extraMonthly.value, lumpSum.value, choice.value))
 const changed = computed(() => extraMonthly.value > 0 || lumpSum.value > 0)
 const startYear = new Date().getFullYear()
 
@@ -200,4 +222,33 @@ h3 { font-size: 1rem; font-weight: 800; }
 .small { font-size: .85rem; }
 
 .disclaimer { color: var(--ink-faint); font-size: .76rem; line-height: 1.45; }
+.choice { display: grid; gap: .4rem; }
+
+.segmented {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .5rem;
+}
+
+.segment {
+  display: grid;
+  gap: .05rem;
+  padding: .6rem .7rem;
+  border: 1px solid var(--line-strong);
+  border-radius: .8rem;
+  background: var(--surface-soft);
+  text-align: center;
+  cursor: pointer;
+
+  strong { font-size: .9rem; }
+  small { color: var(--ink-soft); font-size: .74rem; }
+
+  &.on {
+    border-color: var(--mint-edge);
+    background: var(--mint);
+    box-shadow: 0 3px 0 var(--mint-edge);
+  }
+
+  &:has(input:focus-visible) { outline: 3px solid #8e6cc0; outline-offset: 2px; }
+}
 </style>

@@ -1,5 +1,12 @@
 /** Frans (België). Sleutel = de Nederlandse zin, zoals ze in de code staat. */
 export const fr: Record<string, string> = {
+  "Na de eenmalige aflossing": "Après le remboursement unique",
+  "Nieuwe maandlast": "Nouvelle mensualité",
+  "{bedrag} minder per maand": "{bedrag} de moins par mois",
+  "Sneller klaar": "Fini plus tôt",
+  "zelfde maandlast": "même mensualité",
+  "Lagere maandlast": "Mensualité plus basse",
+  "zelfde looptijd": "même durée",
   "+ {bedrag} na een jaar": "+ {bedrag} après un an",
   "Zuinigste maand": "Mois le plus économe",
   "Goedkoopste boodschappen": "Courses les moins chères",

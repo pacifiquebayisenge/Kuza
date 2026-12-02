@@ -40,6 +40,22 @@ export function reinvestmentFee(amount: number, annualRate: number): number {
   return roundCents(amount * ((1 + annualRate / 100) ** (3 / 12) - 1))
 }
 
+/** Maandlast om een saldo in `months` maanden af te betalen (annuïteit, gelijkwaardige maandrente). */
+export function annuity(balance: number, annualRate: number, months: number): number {
+  if (balance <= 0 || months <= 0) return 0
+  const rate = (1 + annualRate / 100) ** (1 / 12) - 1
+  if (rate === 0) return roundCents(balance / months)
+  // Naar boven afgerond op de cent, zodat de laatste betaling geen extra maand vraagt.
+  return Math.ceil(((balance * rate) / (1 - (1 + rate) ** -months)) * 100 - 1e-6) / 100
+}
+
+/**
+ * Na een eenmalige aflossing laat de bank je meestal kiezen:
+ * - "korter": dezelfde maandlast, sneller afbetaald;
+ * - "lager": dezelfde looptijd, een lagere maandlast.
+ */
+export type RepaymentChoice = 'korter' | 'lager'
+
 export interface ExtraRepaymentEffect {
   base: PayoffResult
   withExtra: PayoffResult
@@ -47,19 +63,27 @@ export interface ExtraRepaymentEffect {
   interestSaved: number
   /** Wederbeleggingsvergoeding voor de eenmalige aflossing (0 als het geen woonkrediet is). */
   fee: number
+  /** Maandlast na de aflossing (zonder het maandelijkse extraatje). */
+  newPayment: number
+  /** Zoveel betaal je elke maand minder (enkel bij "lager"). */
+  paymentSaved: number
 }
 
 /** Wat levert extra aflossen op: elke maand een bedrag erbij en/of één keer een som? */
-export function extraRepayment(loan: Loan, extraMonthly: number, lumpSum: number): ExtraRepaymentEffect {
+export function extraRepayment(loan: Loan, extraMonthly: number, lumpSum: number, choice: RepaymentChoice = 'korter'): ExtraRepaymentEffect {
   const base = payoff(loan.balance, loan.annualRate, loan.monthlyPayment)
   const lump = Math.min(Math.max(0, lumpSum), loan.balance)
-  const withExtra = payoff(loan.balance - lump, loan.annualRate, loan.monthlyPayment, Math.max(0, extraMonthly))
+  // Lagere maandlast: de resterende looptijd blijft, de maandlast wordt herberekend op het kleinere saldo.
+  const newPayment = choice === 'lager' && lump > 0 && base.months
+    ? annuity(loan.balance - lump, loan.annualRate, base.months)
+    : loan.monthlyPayment
+  const withExtra = payoff(loan.balance - lump, loan.annualRate, newPayment, Math.max(0, extraMonthly))
   const fee = loan.mortgage ? reinvestmentFee(lump, loan.annualRate) : 0
   const monthsSaved = base.months !== null && withExtra.months !== null ? base.months - withExtra.months : null
   const interestSaved = Number.isFinite(base.totalInterest) && Number.isFinite(withExtra.totalInterest)
     ? roundCents(base.totalInterest - withExtra.totalInterest - fee)
     : 0
-  return { base, withExtra, monthsSaved, interestSaved, fee }
+  return { base, withExtra, monthsSaved, interestSaved, fee, newPayment, paymentSaved: roundCents(Math.max(0, loan.monthlyPayment - newPayment)) }
 }
 
 /** "14 jaar en 3 maanden" */
