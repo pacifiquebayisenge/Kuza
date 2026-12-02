@@ -32,6 +32,11 @@
           <option v-for="option in categoryList" :key="option.value" :value="option.value">{{ option.label }}</option>
         </select>
       </label>
+
+      <label class="check">
+        <input v-model="essential" type="checkbox" class="toggle toggle-success" @change="essentialTouched = true">
+        {{ t('Noodzakelijk (geen luxe)') }}
+      </label>
     </template>
 
     <label class="more-toggle">
@@ -54,11 +59,6 @@
       <p v-if="!isCredit" class="field-hint">
         {{ t('Valt de startdatum in een andere maand, dan plant Kuza het daar in. Bij een wekelijks bedrag bepaalt de dag of het 4 of 5 keer per maand is.') }}
       </p>
-
-      <label v-if="isCost" class="check">
-        <input v-model="essential" type="checkbox" class="toggle toggle-success" @change="essentialTouched = true">
-        {{ t('Noodzakelijk (geen luxe)') }}
-      </label>
 
       <label class="row">
         <span class="field-label">{{ t('Notitie (optioneel)') }}</span>
