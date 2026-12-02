@@ -10,10 +10,14 @@
     <div class="split">
       <FormsMoneyInput v-model="amount" :label="frequency === 'wekelijks' ? 'Bedrag per week' : 'Bedrag'" />
       <label class="row">
-        <span class="field-label">{{ frequency === 'wekelijks' ? 'Eerste keer deze maand (dag)' : 'Betaaldag (optioneel)' }}</span>
+        <span class="field-label">{{ frequency === 'wekelijks' ? 'Eerste keer deze maand (dag)' : 'Dag van afschrijving (optioneel)' }}</span>
         <input v-model.number="dueDay" class="input field" type="number" min="1" max="31" placeholder="bv. 1">
       </label>
     </div>
+    <p class="field-hint">
+      <template v-if="frequency === 'wekelijks'">Op welke dag valt de eerste keer deze maand? Zo weet Kuza of het 4 of 5 keer is.</template>
+      <template v-else>Op welke dag van de maand gaat dit van je rekening (bv. 1 = de 1e)? Dan zie je het bij "Komende betalingen" en kun je het afvinken als betaald.</template>
+    </p>
 
     <FormsFrequencyHint v-if="!isCredit" :frequency="frequency" :amount="amount" :month="month" :due-day="dueDay" />
 
