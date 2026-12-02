@@ -58,7 +58,8 @@ describe('monthHistory', () => {
   it('geeft zes maanden, oudste eerst, met wat er echt gestort werd', () => {
     const history = monthHistory(createDemoState(TODAY), THIS_MONTH, 6)
     expect(history.map(p => p.month)).toEqual(['2026-07', '2026-08', '2026-09', '2026-10', '2026-11', '2026-12'])
-    expect(history[0]!.saved).toBe(190)
+    // juli: 190 gestort, 280 opgenomen voor autopech
+    expect(history[0]!.saved).toBe(-90)
     expect(history[4]!.saved).toBe(380)
     expect(history[3]!.expenses).toBe(1849.23)
   })

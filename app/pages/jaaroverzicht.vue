@@ -63,6 +63,8 @@
         <h2>{{ t('Evolutie per categorie') }}</h2>
         <ChartsCategoryTrends :trends="overview.categories" />
       </section>
+
+      <WithdrawalsCard :year="year" class="full" />
     </div>
   </div>
 </template>

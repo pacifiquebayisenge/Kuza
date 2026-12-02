@@ -49,6 +49,8 @@ export interface Settings {
   hideAmounts: boolean
   /** Taal van de app. */
   language: 'nl' | 'fr' | 'en'
+  /** Voorstellen voor vaste kosten die je wegklikte. */
+  dismissedRecurring: string[]
   /** Alleen wat afwijkt van de standaard: hernoemd, andere kleur, verborgen of zelf toegevoegd. */
   categories: CategoryOverride[]
 }
@@ -190,6 +192,8 @@ export interface Deposit {
   amount: number
   month: MonthKey
   date: string
+  /** Waarom je geld uit de spaarpot haalde (optioneel). */
+  note?: string
 }
 
 export interface GameState {

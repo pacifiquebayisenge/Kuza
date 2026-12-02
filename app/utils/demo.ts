@@ -110,6 +110,10 @@ export function createDemoState(today = new Date()): BudgetState {
     const key = shiftMonth(current, index - history.length)
     months[key] = buildMonth(key, variation)
     months[key]!.transactions = buildTransactions(months[key]!, variation, 31)
+    // Een abonnement dat Elise elke maand zelf noteert: Kuza stelt voor er een vaste kost van te maken.
+    if (index >= history.length - 3) {
+      months[key]!.transactions!.push({ id: `tx-${key}-disney`, date: `${key}-06`, amount: 8.99, description: 'Disney+', category: 'abonnementen' })
+    }
     for (const goal of goals) {
       deposits.push({
         id: `dep-${key}-${goal.id}`,
@@ -136,6 +140,9 @@ export function createDemoState(today = new Date()): BudgetState {
   withCredit(thisMonth)
   months[current] = thisMonth
   deposits.push({ id: `dep-${current}-goal-buffer`, goalId: 'goal-buffer', amount: 150, month: current, date: today.toISOString() })
+  // Ooit een greep uit het noodfonds, met een reden.
+  const repair = shiftMonth(current, -5)
+  deposits.push({ id: `dep-${repair}-repair`, goalId: 'goal-buffer', amount: -280, month: repair, date: `${repair}-19T17:30:00.000Z`, note: 'Autopech' })
 
   const state: BudgetState = {
     version: 2,

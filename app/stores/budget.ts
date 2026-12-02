@@ -16,6 +16,7 @@ import { applyCategories, builtinCategories, categoryPalette, FALLBACK_CATEGORY,
 import { privacy } from '../utils/format'
 import { locale, t } from '../utils/i18n'
 import { normalizeSettings, validRule } from '../utils/settings'
+import { recurringSuggestions, type RecurringSuggestion } from '../utils/recurring'
 import { confirmationProgress, monthKey, previousFilledMonth, shiftMonth, startMonth as buildMonth } from '../utils/months'
 
 export const STORAGE_KEY = 'kuza:budget:v2'
@@ -184,9 +185,13 @@ export const useBudgetStore = defineStore('budget', () => {
     if (current) current.incomes = current.incomes.filter(i => i.id !== id)
   }
 
-  function addExpense(draft: Draft<Expense>) {
+  function addExpense(draft: Draft<Expense>): string | undefined {
     if (!month.value) startMonth(false)
-    editable()?.expenses.push({ ...draft, id: newId('exp') })
+    const target = editable()
+    if (!target) return undefined
+    const id = newId('exp')
+    target.expenses.push({ ...draft, id })
+    return id
   }
   function updateExpense(id: string, changes: Partial<Draft<Expense>>) {
     const current = editable()
@@ -272,13 +277,14 @@ export const useBudgetStore = defineStore('budget', () => {
   }
 
   /** Zet geld in (positief) of haal geld uit (negatief) een spaarpot. Wordt bewaard bij de huidige maand. */
-  function deposit(id: string, amount: number) {
+  function deposit(id: string, amount: number, note?: string) {
     const goal = goals.value.find(g => g.id === id)
     if (!goal || amount === 0) return
     const actual = roundCents(Math.max(amount, -goal.saved))
     if (actual === 0) return
     goal.saved = roundCents(goal.saved + actual)
-    deposits.value.push({ id: newId('dep'), goalId: id, amount: actual, month: today.value, date: new Date().toISOString() })
+    const reason = actual < 0 ? note?.trim() : undefined
+    deposits.value.push({ id: newId('dep'), goalId: id, amount: actual, month: today.value, date: new Date().toISOString(), ...(reason ? { note: reason } : {}) })
   }
 
   /* ---------- Profiel en opslag ---------- */
@@ -343,6 +349,33 @@ export const useBudgetStore = defineStore('budget', () => {
     settings.value = { ...settings.value, categories: settings.value.categories.filter(c => c.id !== id) }
   }
 
+  /* ---------- Terugkerende uitgaven ---------- */
+
+  const recurring = computed(() => (isCurrent.value && !isClosed.value)
+    ? recurringSuggestions(months.value, selectedMonth.value, settings.value.dismissedRecurring)
+    : [])
+
+  /** Maakt van een terugkerende uitgave een vaste maandelijkse kost; wat je deze maand al betaalde telt als betaald. */
+  function acceptRecurring(suggestion: RecurringSuggestion) {
+    const id = addExpense({ name: suggestion.description, amount: suggestion.amount, frequency: 'maandelijks', category: suggestion.category, essential: false })
+    if (!id) return
+    const key = suggestion.key
+    for (const t of month.value?.transactions ?? []) {
+      if (!t.expenseId && t.description.trim().toLowerCase().replace(/\s+/g, ' ') === key) t.expenseId = id
+    }
+  }
+
+  function dismissRecurring(key: string) {
+    settings.value = { ...settings.value, dismissedRecurring: [...new Set([...settings.value.dismissedRecurring, key])] }
+  }
+
+  /** Standaardcategorieën terug zoals nieuw (zichtbaar, oorspronkelijke naam en kleur). Eigen categorieën blijven. */
+  function restoreCategories() {
+    settings.value = { ...settings.value, categories: settings.value.categories.filter(c => c.custom) }
+  }
+
+  const builtinsChanged = computed(() => settings.value.categories.some(c => !c.custom))
+
   /** Hoeveel kosten, extra's en uitgaven een categorie gebruiken (over alle maanden). */
   function categoryUsage(id: ExpenseCategory): number {
     let count = extras.value.filter(x => x.category === id).length
@@ -375,7 +408,7 @@ export const useBudgetStore = defineStore('budget', () => {
 
   return {
     today, selectedMonth, profile, months, goals, deposits, loans, extras, game, settings,
-    categoryDefs, updateSettings, toggleHideAmounts, addCategory, updateCategory, removeCategory, categoryUsage,
+    categoryDefs, updateSettings, toggleHideAmounts, addCategory, updateCategory, removeCategory, categoryUsage, restoreCategories, builtinsChanged, recurring, acceptRecurring, dismissRecurring,
     allIncomes, allExpenses, monthExtras, credits, creditLoans,
     transactions, budgets, spent, payments, outsidePlan, freeLeft, picks,
     state, month, started, isClosed, isCurrent, incomes, expenses, template, confirmation, canGoForward,

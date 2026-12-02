@@ -27,10 +27,13 @@
       </section>
 
       <div class="layout">
-        <section class="surface">
-          <h2>{{ t('Uitgaven') }}</h2>
-          <LogbookTransactionList :transactions="store.transactions" :locked="store.isClosed" @edit="openEdit" @remove="remove" />
-        </section>
+        <div class="main-col">
+          <LogbookRecurringCard />
+          <section class="surface">
+            <h2>{{ t('Uitgaven') }}</h2>
+            <LogbookTransactionList :transactions="store.transactions" :locked="store.isClosed" @edit="openEdit" @remove="remove" />
+          </section>
+        </div>
 
         <aside class="side">
           <PaceCard v-if="store.isCurrent" />
@@ -164,4 +167,6 @@ h2 { margin-bottom: 1rem; font-size: 1.1rem; }
 }
 
 .year-link { justify-self: start; }
+
+.main-col { display: grid; gap: $gap; align-content: start; min-width: 0; }
 </style>

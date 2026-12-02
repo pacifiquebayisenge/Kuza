@@ -62,6 +62,8 @@
       </button>
     </section>
 
+    <WithdrawalsCard :year="Number(store.today.slice(0, 4))" class="withdrawals-block" />
+
     <AppModal v-model:open="goalOpen" :title="editing ? t('Spaarpot bewerken') : t('Nieuwe spaarpot')">
       <FormsGoalForm v-if="goalOpen" :initial="editing" @save="save" @cancel="goalOpen = false" />
     </AppModal>
@@ -118,8 +120,8 @@ function save(draft: Omit<SavingsGoal, 'id'>) {
   goalOpen.value = false
 }
 
-function deposit(amount: number) {
-  if (depositGoal.value) store.deposit(depositGoal.value.id, amount)
+function deposit(amount: number, note?: string) {
+  if (depositGoal.value) store.deposit(depositGoal.value.id, amount, note)
   depositOpen.value = false
 }
 
@@ -212,4 +214,6 @@ function remove(goal: SavingsGoal) {
 
   &:hover { background: var(--lavender); transform: translateY(-2px); }
 }
+
+.withdrawals-block { margin-top: $gap; }
 </style>

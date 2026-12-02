@@ -3,8 +3,12 @@
     <h2><span class="icon peach"><Tags :size="18" aria-hidden="true" /></span> {{ t('Categorieën') }}</h2>
     <p class="muted small">{{ t('Hernoem een categorie, geef ze een andere kleur, verberg wat je niet gebruikt of voeg je eigen toe.') }}</p>
 
-    <ul class="list">
-      <li v-for="cat in store.categoryDefs" :key="cat.id" class="cat" :class="{ hidden: cat.hidden }">
+    <template v-for="group in groups" :key="group.title">
+    <p v-if="group.items.length" class="group-title">
+      <Lock v-if="group.locked" :size="13" aria-hidden="true" /> {{ group.title }}
+    </p>
+    <ul v-if="group.items.length" class="list">
+      <li v-for="cat in group.items" :key="cat.id" class="cat" :class="{ 'is-hidden': cat.hidden }">
         <div class="cat-row">
           <button
             type="button"
@@ -23,14 +27,24 @@
             @keydown.enter="($event.target as HTMLInputElement).blur()"
           >
           <button
+            v-if="cat.hidden"
+            type="button"
+            class="btn tactile btn-sm mint show-btn"
+            :aria-label="t('{naam} weer tonen', { naam: cat.label })"
+            @click="store.updateCategory(cat.id, { hidden: false })"
+          >
+            <Eye :size="15" aria-hidden="true" /> {{ t('Tonen') }}
+          </button>
+          <button
+            v-else
             type="button"
             class="btn tactile btn-sm subtle btn-square"
-            :aria-label="cat.hidden ? t('{naam} weer tonen', { naam: cat.label }) : t('{naam} verbergen', { naam: cat.label })"
-            :title="cat.hidden ? t('Weer tonen') : t('Verbergen in keuzelijsten')"
-            @click="store.updateCategory(cat.id, { hidden: !cat.hidden })"
+            :aria-label="t('{naam} verbergen', { naam: cat.label })"
+            :title="cat.id === FALLBACK_CATEGORY ? t('Overig blijft altijd beschikbaar') : t('Verbergen in keuzelijsten')"
+            :disabled="cat.id === FALLBACK_CATEGORY || visibleCount <= 1"
+            @click="store.updateCategory(cat.id, { hidden: true })"
           >
-            <EyeOff v-if="cat.hidden" :size="15" aria-hidden="true" />
-            <Eye v-else :size="15" aria-hidden="true" />
+            <EyeOff :size="15" aria-hidden="true" />
           </button>
           <button
             v-if="cat.custom"
@@ -61,6 +75,11 @@
         <p v-if="cat.hidden" class="hidden-note">{{ t('Verborgen: bestaande bedragen blijven gewoon meetellen.') }}</p>
       </li>
     </ul>
+    </template>
+
+    <button v-if="store.builtinsChanged" type="button" class="btn tactile btn-sm subtle restore" @click="restore">
+      <RotateCcw :size="15" aria-hidden="true" /> {{ t('Standaardcategorieën herstellen') }}
+    </button>
 
     <form class="add" @submit.prevent="add">
       <input v-model="newName" class="input field" maxlength="32" :placeholder="t('Nieuwe categorie, bv. Huisdieren')" :aria-label="t('Naam van de nieuwe categorie')">
@@ -73,15 +92,27 @@
 
 <script setup lang="ts">
 import { t, tn } from '~/utils/i18n'
-import { ref } from 'vue'
-import { Check, Eye, EyeOff, Plus, Tags, Trash2 } from '@lucide/vue'
+import { computed, ref } from 'vue'
+import { Check, Eye, EyeOff, Lock, Plus, RotateCcw, Tags, Trash2 } from '@lucide/vue'
 import type { ExpenseCategory } from '~/types/budget'
 import { useBudgetStore } from '~/stores/budget'
-import { categoryLabel, categoryPalette } from '~/utils/categories'
+import { categoryLabel, categoryPalette, FALLBACK_CATEGORY } from '~/utils/categories'
 
 const store = useBudgetStore()
 const openColor = ref<ExpenseCategory | null>(null)
 const newName = ref('')
+
+/** Standaardcategorieën kun je niet verwijderen, enkel hernoemen, herkleuren of verbergen. */
+const groups = computed(() => [
+  { title: t('Standaard'), locked: true, items: store.categoryDefs.filter(c => !c.custom) },
+  { title: t('Jouw categorieën'), locked: false, items: store.categoryDefs.filter(c => c.custom) },
+])
+
+const visibleCount = computed(() => store.categoryDefs.filter(c => !c.hidden).length)
+
+function restore() {
+  if (window.confirm(t('Alle standaardcategorieën weer tonen met hun oorspronkelijke naam en kleur? Je eigen categorieën blijven.'))) store.restoreCategories()
+}
 
 function rename(id: ExpenseCategory, label: string) {
   store.updateCategory(id, { label })
@@ -118,6 +149,22 @@ h2 { display: flex; align-items: center; gap: .6rem; font-size: 1.1rem; }
 
 .list { display: grid; gap: .5rem; }
 
+.group-title {
+  display: flex;
+  align-items: center;
+  gap: .3rem;
+  margin-top: .2rem;
+  color: var(--ink-faint);
+  font-size: .74rem;
+  font-weight: 800;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.show-btn { flex: none; }
+
+.restore { justify-self: start; }
+
 .cat-row {
   display: flex;
   align-items: center;
@@ -142,7 +189,7 @@ h2 { display: flex; align-items: center; gap: .6rem; font-size: 1.1rem; }
   font-weight: 650;
 }
 
-.hidden .name { color: var(--ink-faint); text-decoration: line-through; text-decoration-thickness: .1em; }
+.is-hidden .name { color: var(--ink-faint); text-decoration: line-through; text-decoration-thickness: .1em; }
 
 .hidden-note { margin: .25rem 0 0 2.6rem; color: var(--ink-faint); font-size: .76rem; }
 

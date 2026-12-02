@@ -44,7 +44,8 @@ describe('jaaroverzicht', () => {
     expect(overview.activeMonths).toBe(6)
     // 6 × loon + bijles: okt 4×, nov 4×, dec 5× € 25
     expect(overview.income).toBe(15704.38)
-    expect(overview.saved).toBe(1860)
+    // 1 860 gestort, min 280 opgenomen voor autopech
+    expect(overview.saved).toBe(1580)
     expect(overview.rest).toBe(Math.round((overview.income - overview.spent - overview.saved) * 100) / 100)
   })
 

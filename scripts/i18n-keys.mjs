@@ -33,8 +33,12 @@ export function collectKeys() {
       /label: '([^']+)'/g, /title: '([^']+)'/g, /description: '([^']+)'/g, /name: '([^']+)', min:/g,
       /^\s+(?:eenmalig|wekelijks|maandelijks|jaarlijks): '([^']+)'/gm,
     ]
-    if (/(categories|colors|extras|options|game|install)\.ts$/.test(file)) {
+    if (/(categories|colors|extras|options|game|install|withdrawals)\.ts$/.test(file)) {
       for (const re of constants) for (const m of source.matchAll(re)) keys.add(unescape(m[1]))
+      if (file.endsWith('withdrawals.ts')) {
+        const list = /withdrawalReasons = \[([^\]]+)\]/.exec(source)?.[1] ?? ''
+        for (const m of list.matchAll(/'([^']+)'/g)) keys.add(m[1])
+      }
       if (file.endsWith('install.ts')) for (const m of source.matchAll(/^\s+'(.+)',$/gm)) keys.add(unescape(m[1]))
     }
   }

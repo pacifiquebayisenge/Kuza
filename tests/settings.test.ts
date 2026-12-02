@@ -10,7 +10,7 @@ import { TODAY } from './helpers'
 
 describe('instellingen', () => {
   it('vult ontbrekende instellingen aan met de standaard', () => {
-    expect(normalizeSettings(undefined)).toEqual({ rule: { needs: 50, wants: 30, savings: 20 }, weekStart: 'maandag', hideAmounts: false, language: 'nl', categories: [] })
+    expect(normalizeSettings(undefined)).toEqual({ rule: { needs: 50, wants: 30, savings: 20 }, weekStart: 'maandag', hideAmounts: false, language: 'nl', dismissedRecurring: [], categories: [] })
     expect(normalizeSettings({ rule: { needs: 80, wants: 30, savings: 20 } }).rule).toEqual({ needs: 50, wants: 30, savings: 20 })
     expect(normalizeSettings({ weekStart: 'zondag', hideAmounts: true }).weekStart).toBe('zondag')
   })
