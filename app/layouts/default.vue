@@ -144,9 +144,10 @@ const initials = computed(() =>
   display: flex;
   align-items: center;
   gap: .45rem;
+  height: 2.5rem;
   padding: .2rem .65rem .2rem .25rem;
   border: 1px solid var(--mint-edge);
-  border-radius: 999px;
+  border-radius: $radius-small;
   background: color-mix(in srgb, var(--mint) 45%, var(--surface));
   box-shadow: 0 3px 0 var(--mint-edge);
   transition: transform .18s ease;
@@ -158,7 +159,7 @@ const initials = computed(() =>
   width: 2.1rem;
   height: 2.1rem;
   padding: .1rem;
-  border-radius: 50%;
+  border-radius: .55rem;
   background: var(--surface);
 }
 
@@ -175,7 +176,7 @@ const initials = computed(() =>
   align-items: center;
   gap: .1rem;
   padding: .1rem .4rem;
-  border-radius: 999px;
+  border-radius: .45rem;
   background: var(--peach);
   font-size: .75rem;
   font-weight: 800;
@@ -189,8 +190,8 @@ const initials = computed(() =>
 }
 
 .user-avatar {
-  @include icon-tile(2.4rem);
-  border-radius: 50%;
+  @include icon-tile(2.5rem);
+  border-radius: $radius-small;
   font-size: .8rem;
   font-weight: 800;
 }

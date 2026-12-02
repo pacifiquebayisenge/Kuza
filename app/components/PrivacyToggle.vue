@@ -23,5 +23,5 @@ const hidden = computed(() => store.settings.hideAmounts)
 </script>
 
 <style scoped lang="scss">
-.privacy-toggle.btn { width: 2.4rem; height: 2.4rem; min-height: 2.4rem; border-radius: 50%; }
+.privacy-toggle.btn { width: 2.5rem; height: 2.5rem; min-height: 2.5rem; border-radius: $radius-small; }
 </style>

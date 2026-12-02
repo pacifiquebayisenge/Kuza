@@ -19,5 +19,5 @@ const { isDark, toggle } = useTheme()
 </script>
 
 <style scoped lang="scss">
-.theme-toggle.btn { width: 2.4rem; height: 2.4rem; min-height: 2.4rem; border-radius: 50%; }
+.theme-toggle.btn { width: 2.5rem; height: 2.5rem; min-height: 2.5rem; border-radius: $radius-small; }
 </style>
