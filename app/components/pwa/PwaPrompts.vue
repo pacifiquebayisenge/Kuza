@@ -4,12 +4,12 @@
     <div v-if="pwa?.needRefresh" class="prompt-card sky">
       <span class="prompt-icon"><RefreshCw :size="20" aria-hidden="true" /></span>
       <div class="prompt-text">
-        <p class="prompt-title">Nieuwe versie van Kuza</p>
-        <p class="prompt-body">Vernieuw om de laatste verbeteringen te krijgen. Je gegevens blijven bewaard.</p>
+        <p class="prompt-title">{{ t('Nieuwe versie van Kuza') }}</p>
+        <p class="prompt-body">{{ t('Vernieuw om de laatste verbeteringen te krijgen. Je gegevens blijven bewaard.') }}</p>
       </div>
       <div class="prompt-actions">
-        <button type="button" class="btn tactile btn-sm subtle" @click="pwa.cancelPrompt()">Later</button>
-        <button type="button" class="btn tactile btn-sm mint" @click="pwa.updateServiceWorker(true)">Vernieuwen</button>
+        <button type="button" class="btn tactile btn-sm subtle" @click="pwa.cancelPrompt()">{{ t('Later') }}</button>
+        <button type="button" class="btn tactile btn-sm mint" @click="pwa.updateServiceWorker(true)">{{ t('Vernieuwen') }}</button>
       </div>
     </div>
 
@@ -17,11 +17,11 @@
     <div v-else-if="pwa?.offlineReady" class="prompt-card mint">
       <span class="prompt-icon"><WifiOff :size="20" aria-hidden="true" /></span>
       <div class="prompt-text">
-        <p class="prompt-title">Kuza werkt nu ook offline</p>
-        <p class="prompt-body">Je kunt de app openen zonder internetverbinding.</p>
+        <p class="prompt-title">{{ t('Kuza werkt nu ook offline') }}</p>
+        <p class="prompt-body">{{ t('Je kunt de app openen zonder internetverbinding.') }}</p>
       </div>
       <div class="prompt-actions">
-        <button type="button" class="btn tactile btn-sm subtle" @click="pwa.cancelPrompt()">Oké</button>
+        <button type="button" class="btn tactile btn-sm subtle" @click="pwa.cancelPrompt()">{{ t('Oké') }}</button>
       </div>
     </div>
 
@@ -29,13 +29,13 @@
     <div v-else-if="showInstall" class="prompt-card lavender">
       <span class="prompt-icon"><img src="/pwa-64x64.png" alt="" width="32" height="32"></span>
       <div class="prompt-text">
-        <p class="prompt-title">Installeer Kuza</p>
-        <p class="prompt-body">Open je budget met één tik vanaf je beginscherm, ook zonder internet.</p>
+        <p class="prompt-title">{{ t('Installeer Kuza') }}</p>
+        <p class="prompt-body">{{ t('Open je budget met één tik vanaf je beginscherm, ook zonder internet.') }}</p>
       </div>
       <div class="prompt-actions">
-        <button type="button" class="btn tactile btn-sm subtle" @click="later = true">Later</button>
+        <button type="button" class="btn tactile btn-sm subtle" @click="later = true">{{ t('Later') }}</button>
         <button type="button" class="btn tactile btn-sm mint" @click="pwa?.install()">
-          <Download :size="15" aria-hidden="true" /> Installeren
+          <Download :size="15" aria-hidden="true" /> {{ t('Installeren') }}
         </button>
       </div>
     </div>
@@ -43,6 +43,7 @@
 </template>
 
 <script setup lang="ts">
+import { t } from '~/utils/i18n'
 import { computed, ref } from 'vue'
 import { Download, RefreshCw, WifiOff } from '@lucide/vue'
 import { useBudgetStore } from '~/stores/budget'

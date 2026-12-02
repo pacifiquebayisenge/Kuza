@@ -1,15 +1,15 @@
 <template>
   <div class="shell">
-    <a href="#inhoud" class="skip-link">Naar de inhoud</a>
+    <a href="#inhoud" class="skip-link">{{ t('Naar de inhoud') }}</a>
 
     <header class="site-header">
       <div class="site-header-inner">
-        <NuxtLink to="/" class="brand" aria-label="Kuza, naar het overzicht">
+        <NuxtLink to="/" class="brand" :aria-label="t('Kuza, naar het overzicht')">
           <span class="brand-icon lavender"><Sprout :size="20" aria-hidden="true" /></span>
-          <span class="brand-name">Kuza</span>
+          <span class="brand-name">{{ t('Kuza') }}</span>
         </NuxtLink>
 
-        <nav class="main-nav" aria-label="Hoofdmenu">
+        <nav class="main-nav" :aria-label="t('Hoofdmenu')">
           <NuxtLink v-for="link in links" :key="link.to" :to="link.to" class="nav-link">
             <component :is="link.icon" :size="18" aria-hidden="true" />
             <span>{{ link.label }}</span>
@@ -19,18 +19,18 @@
         <div class="header-end">
           <PrivacyToggle />
           <ThemeToggle />
-          <NuxtLink to="/groei" class="level-chip" :aria-label="`Level ${store.progress.level.level}: ${store.progress.level.name}, ${store.progress.xp} XP`">
+          <NuxtLink to="/groei" class="level-chip" :aria-label="t('Level {a}: {b}, {c} XP', { a: store.progress.level.level, b: store.progress.level.name, c: store.progress.xp })">
             <span class="level-plant"><GamePlantAvatar :level="store.progress.level.level" :animated="false" /></span>
             <span class="level-text">
               <strong>Lvl {{ store.progress.level.level }}</strong>
               <small>{{ formatNumber(store.progress.xp, 0) }} XP</small>
             </span>
-            <span v-if="store.progress.streak.current > 0" class="streak" :title="`${store.progress.streak.current} geslaagde maanden op rij`">
+            <span v-if="store.progress.streak.current > 0" class="streak" :title="t('{a} geslaagde maanden op rij', { a: store.progress.streak.current })">
               <Flame :size="14" aria-hidden="true" />{{ store.progress.streak.current }}
             </span>
           </NuxtLink>
 
-          <NuxtLink to="/instellingen" class="user-chip" :aria-label="`Instellingen en profiel van ${store.fullName}`">
+          <NuxtLink to="/instellingen" class="user-chip" :aria-label="t('Instellingen en profiel van {a}', { a: store.fullName })">
             <span class="user-avatar peach">{{ initials }}</span>
             <span class="user-name">{{ store.fullName }}</span>
           </NuxtLink>
@@ -49,6 +49,7 @@
 </template>
 
 <script setup lang="ts">
+import { t } from '~/utils/i18n'
 import { computed } from 'vue'
 import { Flame, LayoutDashboard, NotebookPen, PiggyBank, ReceiptText, Sprout, Trophy, Wallet } from '@lucide/vue'
 import { useBudgetStore } from '~/stores/budget'
@@ -57,12 +58,12 @@ import { formatNumber } from '~/utils/format'
 const store = useBudgetStore()
 
 const links = [
-  { to: '/', label: 'Overzicht', icon: LayoutDashboard },
-  { to: '/inkomsten', label: 'Inkomsten', icon: Wallet },
-  { to: '/uitgaven', label: 'Kosten', icon: ReceiptText },
-  { to: '/logboek', label: 'Uitgegeven', icon: NotebookPen },
-  { to: '/sparen', label: 'Sparen', icon: PiggyBank },
-  { to: '/groei', label: 'Groei', icon: Trophy },
+  { to: '/', label: t('Overzicht'), icon: LayoutDashboard },
+  { to: '/inkomsten', label: t('Inkomsten'), icon: Wallet },
+  { to: '/uitgaven', label: t('Kosten'), icon: ReceiptText },
+  { to: '/logboek', label: t('Uitgegeven'), icon: NotebookPen },
+  { to: '/sparen', label: t('Sparen'), icon: PiggyBank },
+  { to: '/groei', label: t('Groei'), icon: Trophy },
 ]
 
 const initials = computed(() =>

@@ -6,18 +6,18 @@
       <div class="title">
         <h3>
           {{ goal.name }}
-          <span v-if="goal.emergency" class="badge badge-sm tag">Noodfonds</span>
+          <span v-if="goal.emergency" class="badge badge-sm tag">{{ t('Noodfonds') }}</span>
         </h3>
         <p class="money amounts">
           <strong>{{ formatEuro(goal.saved) }}</strong>
-          <span v-if="withTarget"> van {{ formatEuro(goal.target) }}</span>
-          <span v-else> op deze pot</span>
+          <span v-if="withTarget"> {{ t('van {bedrag}', { bedrag: formatEuro(goal.target) }) }}</span>
+          <span v-else> {{ t('op deze pot') }}</span>
         </p>
         <span class="goal-status" :class="statusInfo.tone">{{ statusInfo.text }}</span>
       </div>
     </header>
 
-    <ol v-if="withTarget" class="milestones" aria-label="Mijlpalen">
+    <ol v-if="withTarget" class="milestones" :aria-label="t('Mijlpalen')">
       <li v-for="step in milestoneSteps" :key="step" :class="{ reached: progress + 1e-9 >= step }">
         <span class="milestone-dot">
           <Check v-if="progress + 1e-9 >= step" :size="12" :stroke-width="3" aria-hidden="true" />
@@ -28,35 +28,35 @@
 
     <dl class="facts">
       <div>
-        <dt>Per maand</dt>
+        <dt>{{ t('Per maand') }}</dt>
         <dd class="money">{{ formatEuro(goal.monthly) }}</dd>
       </div>
       <div v-if="withTarget">
-        <dt>Nog nodig</dt>
+        <dt>{{ t('Nog nodig') }}</dt>
         <dd class="money">{{ formatEuro(remaining) }}</dd>
       </div>
       <div v-else>
-        <dt>Over een jaar</dt>
+        <dt>{{ t('Over een jaar') }}</dt>
         <dd class="money">{{ formatEuro(goal.saved + goal.monthly * 12) }}</dd>
       </div>
       <div v-if="needed !== null">
-        <dt>Nodig per maand</dt>
+        <dt>{{ t('Nodig per maand') }}</dt>
         <dd class="money">{{ formatEuro(needed) }}</dd>
       </div>
       <div v-if="withTarget">
-        <dt>{{ goal.deadline ? 'Doel' : 'Verwacht' }}</dt>
+        <dt>{{ goal.deadline ? t('Doel') : t('Verwacht') }}</dt>
         <dd>{{ dateText }}</dd>
       </div>
     </dl>
 
     <footer class="goal-actions">
       <button type="button" class="btn tactile btn-sm mint" @click="emit('deposit', goal)">
-        <Plus :size="15" aria-hidden="true" /> Storten
+        <Plus :size="15" aria-hidden="true" /> {{ t('Storten') }}
       </button>
       <button type="button" class="btn tactile btn-sm subtle" @click="emit('edit', goal)">
-        <Pencil :size="15" aria-hidden="true" /> Bewerken
+        <Pencil :size="15" aria-hidden="true" /> {{ t('Bewerken') }}
       </button>
-      <button type="button" class="btn tactile btn-sm rose btn-square" :aria-label="`${goal.name} verwijderen`" @click="emit('remove', goal)">
+      <button type="button" class="btn tactile btn-sm rose btn-square" :aria-label="t('{a} verwijderen', { a: goal.name })" @click="emit('remove', goal)">
         <Trash2 :size="15" aria-hidden="true" />
       </button>
     </footer>
@@ -64,6 +64,7 @@
 </template>
 
 <script setup lang="ts">
+import { t } from '~/utils/i18n'
 import { computed } from 'vue'
 import { Check, Pencil, PiggyBank, Plus, Trash2 } from '@lucide/vue'
 import type { SavingsGoal } from '~/types/budget'
@@ -85,19 +86,19 @@ const needed = computed(() => requiredMonthly(props.goal))
 
 const statusInfo = computed(() => {
   switch (goalStatus(props.goal)) {
-    case 'bereikt': return { tone: 'ok', text: 'Doel bereikt 🎉' }
-    case 'op-schema': return { tone: 'ok', text: 'Op schema' }
-    case 'achter': return { tone: 'warn', text: 'Loopt achter' }
-    case 'geen-inleg': return { tone: 'warn', text: 'Geen maandbedrag' }
-    case 'zonder-doel': return { tone: 'neutral', text: 'Zonder doelbedrag' }
-    default: return { tone: 'neutral', text: 'Zonder einddatum' }
+    case 'bereikt': return { tone: 'ok', text: t('Doel bereikt 🎉') }
+    case 'op-schema': return { tone: 'ok', text: t('Op schema') }
+    case 'achter': return { tone: 'warn', text: t('Loopt achter') }
+    case 'geen-inleg': return { tone: 'warn', text: t('Geen maandbedrag') }
+    case 'zonder-doel': return { tone: 'neutral', text: t('Zonder doelbedrag') }
+    default: return { tone: 'neutral', text: t('Zonder einddatum') }
   }
 })
 
 const dateText = computed(() => {
   if (props.goal.deadline) return formatMonth(props.goal.deadline)
   const expected = expectedDate(props.goal)
-  return expected ? formatMonth(expected) : 'Onbekend'
+  return expected ? formatMonth(expected) : t('Onbekend')
 })
 </script>
 

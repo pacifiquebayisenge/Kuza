@@ -1,33 +1,34 @@
 <template>
   <section class="month-start surface">
     <div class="sprout mint"><Sprout :size="30" aria-hidden="true" /></div>
-    <h2>{{ formatMonthTitle(store.selectedMonth) }} is nog leeg</h2>
+    <h2>{{ t('{maand} is nog leeg', { maand: formatMonthTitle(store.selectedMonth) }) }}</h2>
     <p class="muted">
-      Geef elke maand opnieuw je inkomsten en kosten in. Zo klopt je budget altijd met wat er echt binnenkwam en buitenging.
+      {{ t('Geef elke maand opnieuw je inkomsten en kosten in. Zo klopt je budget altijd met wat er echt binnenkwam en buitenging.') }}
     </p>
 
     <div class="choices">
       <button v-if="store.template" type="button" class="choice lavender" @click="store.startMonth(true)">
         <Copy :size="20" aria-hidden="true" />
-        <strong>Vertrek van {{ formatMonth(store.template.month) }}</strong>
-        <span>{{ sourceCount }} bronnen als voorstel. Je bevestigt elk bedrag zelf.</span>
+        <strong>{{ t('Vertrek van {maand}', { maand: formatMonth(store.template.month) }) }}</strong>
+        <span>{{ tn(sourceCount, '{n} bron als voorstel. Je bevestigt elk bedrag zelf.', '{n} bronnen als voorstel. Je bevestigt elk bedrag zelf.') }}</span>
       </button>
       <button type="button" class="choice subtle" @click="store.startMonth(false)">
         <FilePlus2 :size="20" aria-hidden="true" />
-        <strong>Leeg beginnen</strong>
-        <span>Alles zelf opnieuw ingeven.</span>
+        <strong>{{ t('Leeg beginnen') }}</strong>
+        <span>{{ t('Alles zelf opnieuw ingeven.') }}</span>
       </button>
     </div>
 
     <p v-if="store.monthExtras.length > 0" class="planned">
-      Er {{ store.monthExtras.length === 1 ? 'staat' : 'staan' }} al {{ store.monthExtras.length }} extra {{ store.monthExtras.length === 1 ? 'post' : 'posten' }} gepland voor deze maand.
+      {{ tn(store.monthExtras.length, 'Er staat al {n} extra post gepland voor deze maand.', 'Er staan al {n} extra posten gepland voor deze maand.') }}
     </p>
 
-    <p class="reward"><Sparkles :size="15" aria-hidden="true" /> Elke volledige check-in levert tot 150 XP op.</p>
+    <p class="reward"><Sparkles :size="15" aria-hidden="true" /> {{ t('Elke volledige check-in levert tot 150 XP op.') }}</p>
   </section>
 </template>
 
 <script setup lang="ts">
+import { t, tn } from '~/utils/i18n'
 import { computed } from 'vue'
 import { Copy, FilePlus2, Sparkles, Sprout } from '@lucide/vue'
 import { useBudgetStore } from '~/stores/budget'

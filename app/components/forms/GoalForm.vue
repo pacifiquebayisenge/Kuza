@@ -1,25 +1,25 @@
 <template>
   <form class="form" @submit.prevent="submit">
     <label class="row">
-      <span class="field-label">Naam van de spaarpot</span>
-      <input v-model.trim="name" class="input field" required maxlength="60" placeholder="bv. Spaarrekening, nieuwe fiets">
+      <span class="field-label">{{ t('Naam van de spaarpot') }}</span>
+      <input v-model.trim="name" class="input field" required maxlength="60" :placeholder="t('bv. Spaarrekening, nieuwe fiets')">
     </label>
 
     <div class="split">
-      <FormsMoneyInput v-model="saved" label="Staat er nu al op" :required="false" />
-      <FormsMoneyInput v-model="monthly" label="Elke maand erbij" :required="false" />
+      <FormsMoneyInput v-model="saved" :label="t('Staat er nu al op')" :required="false" />
+      <FormsMoneyInput v-model="monthly" :label="t('Elke maand erbij')" :required="false" />
     </div>
-    <p class="small muted">Heb je al een spaarrekening of potje? Vul in hoeveel erop staat; Kuza telt vanaf daar verder.</p>
+    <p class="small muted">{{ t('Heb je al een spaarrekening of potje? Vul in hoeveel erop staat; Kuza telt vanaf daar verder.') }}</p>
 
     <label class="check">
       <input v-model="withTarget" type="checkbox" class="toggle toggle-success">
-      Ik spaar naar een bepaald bedrag
+      {{ t('Ik spaar naar een bepaald bedrag') }}
     </label>
 
     <div v-if="withTarget" class="split">
-      <FormsMoneyInput v-model="target" label="Doelbedrag" />
+      <FormsMoneyInput v-model="target" :label="t('Doelbedrag')" />
       <label class="row">
-        <span class="field-label">Tegen (optioneel)</span>
+        <span class="field-label">{{ t('Tegen (optioneel)') }}</span>
         <input v-model="deadline" class="input field" type="month" :min="thisMonth">
       </label>
     </div>
@@ -27,29 +27,30 @@
     <p v-if="hint" class="hint">{{ hint }}</p>
 
     <fieldset class="row">
-      <legend class="field-label">Kleur</legend>
+      <legend class="field-label">{{ t('Kleur') }}</legend>
       <div class="swatches">
-        <label v-for="option in pastelOptions" :key="option.value" class="swatch" :title="option.label">
+        <label v-for="option in pastelOptions" :key="option.value" class="swatch" :title="t(option.label)">
           <input v-model="color" type="radio" name="goal-color" :value="option.value" class="sr-only">
           <span :style="{ background: pastelHex[option.value] }" :class="{ picked: color === option.value }" />
-          <span class="sr-only">{{ option.label }}</span>
+          <span class="sr-only">{{ t(option.label) }}</span>
         </label>
       </div>
     </fieldset>
 
     <label class="check">
       <input v-model="emergency" type="checkbox" class="toggle toggle-success">
-      Dit is mijn noodfonds
+      {{ t('Dit is mijn noodfonds') }}
     </label>
 
     <footer class="form-actions">
-      <button type="button" class="btn tactile subtle" @click="emit('cancel')">Annuleren</button>
-      <button type="submit" class="btn tactile mint" :disabled="!valid">Bewaren</button>
+      <button type="button" class="btn tactile subtle" @click="emit('cancel')">{{ t('Annuleren') }}</button>
+      <button type="submit" class="btn tactile mint" :disabled="!valid">{{ t('Bewaren') }}</button>
     </footer>
   </form>
 </template>
 
 <script setup lang="ts">
+import { t } from '~/utils/i18n'
 import { computed, ref } from 'vue'
 import type { Pastel, SavingsGoal } from '~/types/budget'
 import { pastelHex, pastelOptions } from '~/utils/colors'
@@ -82,7 +83,7 @@ const hint = computed(() => {
   const needed = requiredMonthly({
     id: '', name: '', color: color.value, target: target.value, saved: saved.value ?? 0, monthly: 0, deadline: deadline.value,
   })
-  return needed === null ? '' : `Om dit te halen moet je ${formatEuro(needed)} per maand opzijzetten.`
+  return needed === null ? '' : t('Om dit te halen moet je {a} per maand opzijzetten.', { a: formatEuro(needed) })
 })
 
 function submit() {

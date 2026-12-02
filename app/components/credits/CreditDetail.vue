@@ -1,33 +1,33 @@
 <template>
   <div class="detail">
-    <p class="as-of muted">Stand na de betaling van {{ formatMonth(month) }}</p>
+    <p class="as-of muted">{{ t('Stand na de betaling van {maand}', { maand: formatMonth(month) }) }}</p>
 
     <dl class="key-facts">
-      <div><dt>Geleend bedrag</dt><dd class="money">{{ formatEuro(credit.principal) }}</dd></div>
-      <div><dt>Rentevoet</dt><dd>{{ formatNumber(credit.annualRate, 2) }} % per jaar</dd></div>
-      <div><dt>Looptijd</dt><dd>{{ formatTerm(credit.termMonths) }}</dd></div>
-      <div><dt>Maandlast</dt><dd class="money">{{ formatEuro(status.payment) }}</dd></div>
+      <div><dt>{{ t('Geleend bedrag') }}</dt><dd class="money">{{ formatEuro(credit.principal) }}</dd></div>
+      <div><dt>{{ t('Rentevoet') }}</dt><dd>{{ t('{pct} % per jaar', { pct: formatNumber(credit.annualRate, 2) }) }}</dd></div>
+      <div><dt>{{ t('Looptijd') }}</dt><dd>{{ formatTerm(credit.termMonths) }}</dd></div>
+      <div><dt>{{ t('Maandlast') }}</dt><dd class="money">{{ formatEuro(status.payment) }}</dd></div>
     </dl>
 
     <section class="progress-block">
       <div class="progress-head">
-        <strong>{{ status.capitalPercent }} % afgelost</strong>
-        <span class="muted">{{ status.paymentsMade }} van {{ status.totalPayments }} betalingen · {{ formatMonth(credit.start) }} – {{ formatMonth(status.endMonth) }}</span>
+        <strong>{{ t('{pct} % afgelost', { pct: status.capitalPercent }) }}</strong>
+        <span class="muted">{{ t('{n} van {totaal} betalingen', { n: status.paymentsMade, totaal: status.totalPayments }) }} · {{ formatMonth(credit.start) }} – {{ formatMonth(status.endMonth) }}</span>
       </div>
-      <div class="big-track" role="progressbar" :aria-valuenow="status.capitalPercent" aria-valuemin="0" aria-valuemax="100" aria-label="Deel van het geleende bedrag dat al afgelost is">
+      <div class="big-track" role="progressbar" :aria-valuenow="status.capitalPercent" aria-valuemin="0" aria-valuemax="100" :aria-label="t('Deel van het geleende bedrag dat al afgelost is')">
         <div :style="{ width: `${status.capitalPercent}%` }" />
       </div>
-      <p v-if="status.finished" class="done-note">Dit krediet is volledig afbetaald. 🎉</p>
-      <p v-else class="muted small">Nog {{ formatTerm(status.paymentsLeft) }} te gaan.</p>
+      <p v-if="status.finished" class="done-note">{{ t('Dit krediet is volledig afbetaald. 🎉') }}</p>
+      <p v-else class="muted small">{{ t('Nog {duur} te gaan.', { duur: formatTerm(status.paymentsLeft) }) }}</p>
     </section>
 
     <section class="split-cards">
       <article class="split-card paid">
-        <h3>Al betaald</h3>
+        <h3>{{ t('Al betaald') }}</h3>
         <p class="money total">{{ formatEuro(status.paidTotal) }}</p>
         <dl>
-          <div><dt><span class="dot capital" /> Van het geleende bedrag</dt><dd class="money">{{ formatEuro(status.paidCapital) }}</dd></div>
-          <div><dt><span class="dot interest" /> Intrest</dt><dd class="money">{{ formatEuro(status.paidInterest) }}</dd></div>
+          <div><dt><span class="dot capital" /> {{ t('Van het geleende bedrag') }}</dt><dd class="money">{{ formatEuro(status.paidCapital) }}</dd></div>
+          <div><dt><span class="dot interest" /> {{ t('Intrest') }}</dt><dd class="money">{{ formatEuro(status.paidInterest) }}</dd></div>
         </dl>
         <div class="mini-bar" aria-hidden="true">
           <span class="capital" :style="{ flexGrow: status.paidCapital }" />
@@ -35,11 +35,11 @@
         </div>
       </article>
       <article class="split-card open">
-        <h3>Nog open</h3>
+        <h3>{{ t('Nog open') }}</h3>
         <p class="money total">{{ formatEuro(status.remainingTotal) }}</p>
         <dl>
-          <div><dt><span class="dot capital" /> Van het geleende bedrag</dt><dd class="money">{{ formatEuro(status.remainingCapital) }}</dd></div>
-          <div><dt><span class="dot interest" /> Intrest</dt><dd class="money">{{ formatEuro(status.remainingInterest) }}</dd></div>
+          <div><dt><span class="dot capital" /> {{ t('Van het geleende bedrag') }}</dt><dd class="money">{{ formatEuro(status.remainingCapital) }}</dd></div>
+          <div><dt><span class="dot interest" /> {{ t('Intrest') }}</dt><dd class="money">{{ formatEuro(status.remainingInterest) }}</dd></div>
         </dl>
         <div class="mini-bar" aria-hidden="true">
           <span class="capital" :style="{ flexGrow: status.remainingCapital }" />
@@ -50,34 +50,34 @@
 
     <section class="composition">
       <div class="donut-wrap">
-        <ChartsDonutChart :segments="costSegments" caption="Totaal terug te betalen" aria-label="Opbouw van wat je in totaal terugbetaalt" />
+        <ChartsDonutChart :segments="costSegments" :caption="t('Totaal terug te betalen')" :aria-label="t('Opbouw van wat je in totaal terugbetaalt')" />
       </div>
       <div class="composition-text">
-        <h3>Hoe zit dit krediet in elkaar?</h3>
+        <h3>{{ t('Hoe zit dit krediet in elkaar?') }}</h3>
         <p>
-          Je leende <strong class="money">{{ formatEuro(credit.principal) }}</strong> en betaalt in totaal
-          <strong class="money">{{ formatEuro(status.totalCost) }}</strong> terug: daarvan is
-          <strong class="money">{{ formatEuro(status.totalInterest) }}</strong> intrest
-          ({{ formatPercent(interestShare) }} van wat je terugbetaalt).
+          <I18nStrong
+            text="Je leende {geleend} en betaalt in totaal {totaal} terug: daarvan is {intrest} intrest ({pct} van wat je terugbetaalt)."
+            :values="{ geleend: formatEuro(credit.principal), totaal: formatEuro(status.totalCost), intrest: formatEuro(status.totalInterest), pct: formatPercent(interestShare) }"
+          />
         </p>
         <p v-if="status.next">
-          Je volgende maandlast van <strong class="money">{{ formatEuro(status.next.payment) }}</strong> is
-          <strong class="money">{{ formatEuro(status.next.interest) }}</strong> intrest en
-          <strong class="money">{{ formatEuro(status.next.capital) }}</strong> aflossing.
-          Elke maand gaat er iets minder naar intrest en iets meer naar je lening.
+          <I18nStrong
+            text="Je volgende maandlast van {maandlast} is {intrest} intrest en {aflossing} aflossing. Elke maand gaat er iets minder naar intrest en iets meer naar je lening."
+            :values="{ maandlast: formatEuro(status.next.payment), intrest: formatEuro(status.next.interest), aflossing: formatEuro(status.next.capital) }"
+          />
         </p>
       </div>
     </section>
 
     <section>
-      <h3>Per jaar</h3>
+      <h3>{{ t('Per jaar') }}</h3>
       <CreditsCreditYearsChart :years="status.years" />
       <details class="table-toggle">
-        <summary>Aflossingstabel per jaar</summary>
+        <summary>{{ t('Aflossingstabel per jaar') }}</summary>
         <div class="table-scroll">
           <table>
             <thead>
-              <tr><th>Jaar</th><th>Kapitaal</th><th>Intrest</th><th>Saldo einde jaar</th></tr>
+              <tr><th>{{ t('Jaar') }}</th><th>{{ t('Kapitaal') }}</th><th>{{ t('Intrest') }}</th><th>{{ t('Saldo einde jaar') }}</th></tr>
             </thead>
             <tbody>
               <tr v-for="year in status.years" :key="year.year" :class="year.done">
@@ -93,17 +93,16 @@
     </section>
 
     <p v-if="mismatch" class="mismatch">
-      Je kost staat op {{ formatEuro(expense.amount) }}, de berekende maandlast is {{ formatEuro(status.payment) }}.
-      Kleine verschillen komen van afrondingen of kosten bij de bank.
+      {{ t('Je kost staat op {kost}, de berekende maandlast is {maandlast}. Kleine verschillen komen van afrondingen of kosten bij de bank.', { kost: formatEuro(expense.amount), maandlast: formatEuro(status.payment) }) }}
     </p>
     <p class="disclaimer">
-      Berekend zoals Belgische banken: vaste maandlast en de gelijkwaardige maandrente van {{ formatNumber(credit.annualRate, 2) }} % per jaar.
-      Door afrondingen kan je bank per maand een cent afwijken.
+      {{ t('Berekend zoals Belgische banken: vaste maandlast en de gelijkwaardige maandrente van {pct} % per jaar. Door afrondingen kan je bank per maand een cent afwijken.', { pct: formatNumber(credit.annualRate, 2) }) }}
     </p>
   </div>
 </template>
 
 <script setup lang="ts">
+import { t } from '~/utils/i18n'
 import { computed } from 'vue'
 import type { CreditInfo, Expense, MonthKey } from '~/types/budget'
 import { creditStatus, formatTerm } from '~/utils/credit'
@@ -120,8 +119,8 @@ const interestShare = computed(() => (status.value.totalCost > 0 ? (status.value
 const mismatch = computed(() => Math.abs(props.expense.amount - status.value.payment) >= 1)
 
 const costSegments = computed(() => [
-  { label: 'Geleend bedrag', value: credit.value.principal, color: '#9fdcbf' },
-  { label: 'Intrest', value: status.value.totalInterest, color: '#ffc2ab' },
+  { label: t('Geleend bedrag'), value: credit.value.principal, color: '#9fdcbf' },
+  { label: t('Intrest'), value: status.value.totalInterest, color: '#ffc2ab' },
 ])
 </script>
 

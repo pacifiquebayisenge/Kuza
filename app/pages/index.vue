@@ -1,6 +1,6 @@
 <template>
   <div class="dashboard">
-    <PageHeader :eyebrow="todayLabel" :title="`Hallo ${store.profile.firstName} 👋`" intro="Zo ziet je maand eruit. Tik of beweeg over de grafieken voor details.">
+    <PageHeader :eyebrow="todayLabel" :title="t('Hallo {a} 👋', { a: store.profile.firstName })" :intro="t('Zo ziet je maand eruit. Tik of beweeg over de grafieken voor details.')">
       <template #actions>
         <MonthSwitcher />
       </template>
@@ -14,17 +14,17 @@
     <template v-else>
       <MonthBanner />
 
-      <section class="stat-grid" aria-label="Kerncijfers van deze maand">
-        <StatCard label="Inkomen" :value="summary.income" tone="lavender" :hint="`${store.allIncomes.length} ${store.allIncomes.length === 1 ? 'bron' : 'bronnen'}`">
+      <section class="stat-grid" :aria-label="t('Kerncijfers van deze maand')">
+        <StatCard :label="t('Inkomen')" :value="summary.income" tone="lavender" :hint="tn(store.allIncomes.length, '{n} bron', '{n} bronnen')">
           <template #icon><Wallet :size="20" /></template>
         </StatCard>
-        <StatCard label="Kosten" :value="summary.expenses" tone="peach" :hint="`${formatPercent(costShare)} van je inkomen`">
+        <StatCard :label="t('Kosten')" :value="summary.expenses" tone="peach" :hint="t('{a} van je inkomen', { a: formatPercent(costShare) })">
           <template #icon><ReceiptText :size="20" /></template>
         </StatCard>
-        <StatCard label="Naar spaarpotten" :value="summary.savings" tone="mint" :hint="`al gestort: ${formatEuro(store.depositedThisMonth)}`">
+        <StatCard :label="t('Naar spaarpotten')" :value="summary.savings" tone="mint" :hint="t('al gestort: {a}', { a: formatEuro(store.depositedThisMonth) })">
           <template #icon><PiggyBank :size="20" /></template>
         </StatCard>
-        <StatCard label="Vrij te besteden" :value="store.freeLeft" :tone="store.freeLeft < 0 ? 'rose' : 'sky'" :hint="freeHint">
+        <StatCard :label="t('Vrij te besteden')" :value="store.freeLeft" :tone="store.freeLeft < 0 ? 'rose' : 'sky'" :hint="freeHint">
           <template #icon><Sparkles :size="20" /></template>
         </StatCard>
       </section>
@@ -34,14 +34,14 @@
         <GameCheckInCard class="area-checkin" />
 
         <article class="surface area-cash">
-          <h2>Waar gaat je inkomen naartoe?</h2>
+          <h2>{{ t('Waar gaat je inkomen naartoe?') }}</h2>
           <ChartsCashflowBar :income="summary.income" :expenses="summary.expenses" :savings="summary.savings" />
         </article>
 
         <article class="surface area-history">
           <div class="card-head">
-            <h2>De laatste 6 maanden</h2>
-            <NuxtLink to="/jaaroverzicht" class="link">Jaaroverzicht →</NuxtLink>
+            <h2>{{ t('De laatste 6 maanden') }}</h2>
+            <NuxtLink to="/jaaroverzicht" class="link">{{ t('Jaaroverzicht →') }}</NuxtLink>
           </div>
           <ChartsHistoryChart :points="store.history" :selected="store.selectedMonth" @select="store.selectMonth" />
         </article>
@@ -50,16 +50,16 @@
 
         <article class="surface area-budget">
           <div class="card-head">
-            <h2>Budget per categorie</h2>
-            <NuxtLink to="/logboek" class="link">Uitgegeven →</NuxtLink>
+            <h2>{{ t('Budget per categorie') }}</h2>
+            <NuxtLink to="/logboek" class="link">{{ t('Uitgegeven →') }}</NuxtLink>
           </div>
-          <p class="muted small money">{{ formatEuro(store.spent) }} van {{ formatEuro(summary.expenses) }} uitgegeven</p>
+          <p class="muted small money">{{ t('{uitgegeven} van {totaal} uitgegeven', { uitgegeven: formatEuro(store.spent), totaal: formatEuro(summary.expenses) }) }}</p>
           <LogbookCategoryBudgets :items="store.budgets" :limit="5" />
         </article>
 
         <article class="surface donut-card area-donut">
-          <h2>Kosten per categorie</h2>
-          <ChartsDonutChart :segments="categorySegments" caption="Kosten per maand" aria-label="Kosten per categorie" />
+          <h2>{{ t('Kosten per categorie') }}</h2>
+          <ChartsDonutChart :segments="categorySegments" :caption="t('Kosten per maand')" :aria-label="t('Kosten per categorie')" />
           <ul class="legend">
             <li v-for="item in store.categories" :key="item.category">
               <span class="dot" :style="{ background: categoryColor(item.category) }" />
@@ -70,25 +70,25 @@
         </article>
 
         <article class="surface area-rule">
-          <h2>{{ ruleName(store.settings.rule) }}-check</h2>
+          <h2>{{ t('{verdeling}-check', { verdeling: ruleName(store.settings.rule) }) }}</h2>
           <ChartsRuleChart :split="store.rule" />
         </article>
 
         <article class="surface area-projection">
           <div class="card-head">
-            <h2>Je spaarpot het komende jaar</h2>
-            <p class="muted money">Nu {{ formatEuro(store.saved) }} · doel {{ formatEuro(store.target) }}</p>
+            <h2>{{ t('Je spaarpot het komende jaar') }}</h2>
+            <p class="muted money">{{ t('Nu {nu} · doel {doel}', { nu: formatEuro(store.saved), doel: formatEuro(store.target) }) }}</p>
           </div>
           <ChartsProjectionChart :values="store.projection" :target="store.target" />
         </article>
 
         <article class="surface area-upcoming">
-          <h2>Komende betalingen</h2>
+          <h2>{{ t('Komende betalingen') }}</h2>
           <UpcomingPayments :payments="store.upcoming" />
         </article>
 
         <article class="surface area-insights">
-          <h2>Inzichten</h2>
+          <h2>{{ t('Inzichten') }}</h2>
           <InsightList :insights="store.insights" />
         </article>
       </section>
@@ -97,27 +97,29 @@
 </template>
 
 <script setup lang="ts">
+import { t, tn } from '~/utils/i18n'
 import { computed } from 'vue'
 import { categoryColor } from '~/utils/categories'
 import { PiggyBank, ReceiptText, Sparkles, Wallet } from '@lucide/vue'
 import { useBudgetStore } from '~/stores/budget'
 import { ruleName } from '~/utils/settings'
-import { formatEuro, formatPercent } from '~/utils/format'
+import { capitalize, formatDayMonth, formatEuro, formatPercent, weekdayName } from '~/utils/format'
 import { freePerDay } from '~/utils/insights'
 
-useHead({ title: 'Overzicht' })
+useHead({ title: t('Overzicht') })
 
 const store = useBudgetStore()
 const summary = computed(() => store.summary)
 
-const todayLabel = new Intl.DateTimeFormat('nl-BE', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date())
+const now = new Date()
+const todayLabel = capitalize(`${weekdayName(now.getDay())} ${formatDayMonth(now.getDate(), now.getMonth())}`)
 const costShare = computed(() => (summary.value.income > 0 ? (summary.value.expenses / summary.value.income) * 100 : 0))
 
 const freeHint = computed(() => {
-  if (store.freeLeft < 0) return 'tekort deze maand'
-  if (store.outsidePlan > 0) return `${formatEuro(store.outsidePlan)} al uitgegeven buiten je plan`
-  if (store.isCurrent) return `± ${formatEuro(freePerDay(store.freeLeft))} per dag`
-  return `${formatPercent(summary.value.income > 0 ? (summary.value.free / summary.value.income) * 100 : 0)} van je inkomen`
+  if (store.freeLeft < 0) return t('tekort deze maand')
+  if (store.outsidePlan > 0) return t('{a} al uitgegeven buiten je plan', { a: formatEuro(store.outsidePlan) })
+  if (store.isCurrent) return t('± {a} per dag', { a: formatEuro(freePerDay(store.freeLeft)) })
+  return t('{pct} van je inkomen', { pct: formatPercent(summary.value.income > 0 ? (summary.value.free / summary.value.income) * 100 : 0) })
 })
 
 const categorySegments = computed(() => store.categories.map(item => ({

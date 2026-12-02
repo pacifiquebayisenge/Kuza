@@ -1,34 +1,35 @@
 <template>
   <form class="form" @submit.prevent="submit">
     <label class="row">
-      <span class="field-label">Omschrijving</span>
-      <input v-model.trim="name" class="input field" required maxlength="60" placeholder="bv. Nettoloon">
+      <span class="field-label">{{ t('Omschrijving') }}</span>
+      <input v-model.trim="name" class="input field" required maxlength="60" :placeholder="t('bv. Nettoloon')">
     </label>
 
     <FormsFrequencyPicker v-model="frequency" />
 
     <div class="split">
-      <FormsMoneyInput v-model="amount" :label="frequency === 'wekelijks' ? 'Bedrag per week' : 'Bedrag'" />
+      <FormsMoneyInput v-model="amount" :label="frequency === 'wekelijks' ? t('Bedrag per week') : t('Bedrag')" />
       <label class="row">
-        <span class="field-label">{{ frequency === 'wekelijks' ? 'Eerste keer deze maand (dag)' : 'Dag dat het binnenkomt (optioneel)' }}</span>
+        <span class="field-label">{{ frequency === 'wekelijks' ? t('Eerste keer deze maand (dag)') : t('Dag dat het binnenkomt (optioneel)') }}</span>
         <input v-model.number="dueDay" class="input field" type="number" min="1" max="31" :placeholder="frequency === 'wekelijks' ? 'bv. 3' : 'bv. 25'">
       </label>
     </div>
     <p class="field-hint">
-      <template v-if="frequency === 'wekelijks'">Op welke dag valt de eerste keer deze maand? Zo weet Kuza of het 4 of 5 keer is.</template>
-      <template v-else>Op welke dag van de maand staat dit op je rekening (bv. 25 = de 25e)? Puur ter info, je budget telt het hoe dan ook mee.</template>
+      <template v-if="frequency === 'wekelijks'">{{ t('Op welke dag valt de eerste keer deze maand? Zo weet Kuza of het 4 of 5 keer is.') }}</template>
+      <template v-else>{{ t('Op welke dag van de maand staat dit op je rekening (bv. 25 = de 25e)? Puur ter info, je budget telt het hoe dan ook mee.') }}</template>
     </p>
 
     <FormsFrequencyHint :frequency="frequency" :amount="amount" :month="month" :due-day="dueDay" />
 
     <footer class="form-actions">
-      <button type="button" class="btn tactile subtle" @click="emit('cancel')">Annuleren</button>
-      <button type="submit" class="btn tactile mint" :disabled="!valid">Bewaren</button>
+      <button type="button" class="btn tactile subtle" @click="emit('cancel')">{{ t('Annuleren') }}</button>
+      <button type="submit" class="btn tactile mint" :disabled="!valid">{{ t('Bewaren') }}</button>
     </footer>
   </form>
 </template>
 
 <script setup lang="ts">
+import { t } from '~/utils/i18n'
 import { computed, ref } from 'vue'
 import type { Frequency, Income, MonthKey } from '~/types/budget'
 

@@ -1,10 +1,10 @@
 <template>
   <section class="surface habits-card">
-    <h2><span class="icon butter"><CalendarDays :size="18" aria-hidden="true" /></span> Week en privacy</h2>
+    <h2><span class="icon butter"><CalendarDays :size="18" aria-hidden="true" /></span> {{ t('Week en privacy') }}</h2>
 
     <div class="group">
-      <p class="field-label">Je week begint op</p>
-      <div class="segmented" role="radiogroup" aria-label="Eerste dag van de week">
+      <p class="field-label">{{ t('Je week begint op') }}</p>
+      <div class="segmented" role="radiogroup" :aria-label="t('Eerste dag van de week')">
         <label v-for="option in weekOptions" :key="option.value" class="segment" :class="{ on: store.settings.weekStart === option.value }">
           <input
             type="radio"
@@ -17,13 +17,13 @@
           {{ option.label }}
         </label>
       </div>
-      <p class="muted small">Bepaalt wat "deze week nog vrij" is.</p>
+      <p class="muted small">{{ t('Bepaalt wat "deze week nog vrij" is.') }}</p>
     </div>
 
     <label class="switch-row">
       <span>
-        <span class="field-label">Bedragen verbergen</span>
-        <span class="muted small block">Toont € ••• in plaats van bedragen, handig op de trein of bij vrienden. Ook via het oogje bovenaan.</span>
+        <span class="field-label">{{ t('Bedragen verbergen') }}</span>
+        <span class="muted small block">{{ t('Toont € ••• in plaats van bedragen, handig op de trein of bij vrienden. Ook via het oogje bovenaan.') }}</span>
       </span>
       <input type="checkbox" class="toggle toggle-success" :checked="store.settings.hideAmounts" @change="store.toggleHideAmounts()">
     </label>
@@ -31,6 +31,7 @@
 </template>
 
 <script setup lang="ts">
+import { t } from '~/utils/i18n'
 import { CalendarDays } from '@lucide/vue'
 import type { WeekStart } from '~/types/budget'
 import { useBudgetStore } from '~/stores/budget'
@@ -38,8 +39,8 @@ import { useBudgetStore } from '~/stores/budget'
 const store = useBudgetStore()
 
 const weekOptions: Array<{ value: WeekStart, label: string }> = [
-  { value: 'maandag', label: 'Maandag' },
-  { value: 'zondag', label: 'Zondag' },
+  { value: 'maandag', label: t('Maandag') },
+  { value: 'zondag', label: t('Zondag') },
 ]
 </script>
 

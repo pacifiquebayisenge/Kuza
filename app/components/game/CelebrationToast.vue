@@ -11,7 +11,7 @@
           <p class="toast-title">{{ current.title }}</p>
           <p class="toast-body">{{ current.body }}</p>
         </div>
-        <button type="button" class="btn tactile btn-sm subtle btn-square" aria-label="Sluiten" @click="dismiss">
+        <button type="button" class="btn tactile btn-sm subtle btn-square" :aria-label="t('Sluiten')" @click="dismiss">
           <X :size="15" aria-hidden="true" />
         </button>
       </div>
@@ -20,6 +20,7 @@
 </template>
 
 <script setup lang="ts">
+import { t } from '~/utils/i18n'
 import { computed, onBeforeUnmount, watch } from 'vue'
 import { PartyPopper, X } from '@lucide/vue'
 import { useBudgetStore } from '~/stores/budget'
@@ -35,23 +36,23 @@ const current = computed(() => {
   if (!id) return null
   const [kind, value, step] = id.split(':')
   const extra = store.toCelebrate.length - 1
-  const more = extra > 0 ? ` (+${extra} meer)` : ''
+  const more = extra > 0 ? ` ${t('(+{n} meer)', { n: extra })}` : ''
   if (kind === 'goal') {
     const goal = store.goals.find(g => g.id === value)
-    const name = goal?.name ?? 'Je spaarpot'
+    const name = goal?.name ?? t('Je spaarpot')
     if (step === '100') {
-      return { id, kicker: `Doel bereikt${more}`, title: `${name} is vol! 🎉`, body: `Je spaarde ${formatEuro(goal?.target ?? 0)} bij elkaar. Tijd om ervan te genieten.`, pastel: goal?.color ?? 'mint', big: true }
+      return { id, kicker: `${t('Doel bereikt')}${more}`, title: t('{naam} is vol! 🎉', { naam: name }), body: t('Je spaarde {bedrag} bij elkaar. Tijd om ervan te genieten.', { bedrag: formatEuro(goal?.target ?? 0) }), pastel: goal?.color ?? 'mint', big: true }
     }
     const left = goal ? formatEuro(Math.max(0, goal.target - goal.saved)) : ''
-    const cheer = step === '25' ? 'Mooie start!' : step === '50' ? 'Halfweg!' : 'Bijna daar!'
-    return { id, kicker: `Mijlpaal ${step} %${more}`, title: `${cheer} ${name} is voor ${step} % gevuld`, body: `Nog ${left} te gaan.`, pastel: goal?.color ?? 'mint', big: false }
+    const cheer = step === '25' ? t('Mooie start!') : step === '50' ? t('Halfweg!') : t('Bijna daar!')
+    return { id, kicker: `${t('Mijlpaal {pct} %', { pct: step! })}${more}`, title: `${cheer} ${t('{naam} is voor {pct} % gevuld', { naam: name, pct: step! })}`, body: t('Nog {bedrag} te gaan.', { bedrag: left }), pastel: goal?.color ?? 'mint', big: false }
   }
   if (kind === 'level') {
     const level = levels[Number(value) - 1]
-    return { id, kicker: `Level ${value}${more}`, title: `Je groeide naar ${level?.name ?? 'een nieuw level'}!`, body: 'Je plant is weer een stukje groter.', pastel: 'mint', big: false }
+    return { id, kicker: `Level ${value}${more}`, title: t('Je groeide naar {level}!', { level: level ? t(level.name) : t('een nieuw level') }), body: t('Je plant is weer een stukje groter.'), pastel: 'mint', big: false }
   }
   const badge = badgeDefinitions.find(b => b.id === value)
-  return { id, kicker: `Nieuwe badge${more}`, title: badge?.title ?? 'Badge behaald', body: badge?.description ?? '', pastel: badge?.pastel ?? 'lavender', big: false }
+  return { id, kicker: `${t('Nieuwe badge')}${more}`, title: badge ? t(badge.title) : t('Badge behaald'), body: badge ? t(badge.description) : '', pastel: badge?.pastel ?? 'lavender', big: false }
 })
 
 const colors = ['#cbb5f0', '#9fdcbf', '#ffc2ab', '#f2d88a', '#a9cdf2', '#f3b0b8']

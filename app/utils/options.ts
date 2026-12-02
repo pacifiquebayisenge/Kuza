@@ -1,4 +1,5 @@
 import type { Frequency } from '../types/budget'
+import { t } from './i18n'
 
 export const frequencyOptions: Array<{ value: Frequency, label: string }> = [
   { value: 'maandelijks', label: 'Elke maand' },
@@ -7,8 +8,7 @@ export const frequencyOptions: Array<{ value: Frequency, label: string }> = [
   { value: 'eenmalig', label: 'Eenmalig' },
 ]
 
-export { categoryChoices, categoryOptions } from './categories'
 
 export function frequencyLabel(frequency: Frequency): string {
-  return frequencyOptions.find(o => o.value === frequency)?.label ?? frequency
+  return t(frequencyOptions.find(o => o.value === frequency)?.label ?? frequency)
 }

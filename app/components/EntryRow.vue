@@ -4,7 +4,7 @@
     <div class="info">
       <p class="name">
         {{ name }}
-        <span v-if="pending" class="pending-tag">te bevestigen</span>
+        <span v-if="pending" class="pending-tag">{{ t('te bevestigen') }}</span>
       </p>
       <p class="meta">
         <span v-for="item in meta" :key="item">{{ item }}</span>
@@ -12,22 +12,22 @@
     </div>
     <div class="amount">
       <p class="money main">{{ formatEuro(amount) }}</p>
-      <p v-if="monthly !== amount" class="money sub">{{ formatEuro(monthly) }} deze maand</p>
+      <p v-if="monthly !== amount" class="money sub">{{ t('{bedrag} deze maand', { bedrag: formatEuro(monthly) }) }}</p>
     </div>
     <div v-if="!locked" class="actions">
       <button
         v-if="pending"
         type="button"
         class="btn tactile btn-sm mint confirm"
-        :aria-label="`${name}: bedrag klopt, bevestigen`"
+        :aria-label="t('{a}: bedrag klopt, bevestigen', { a: name })"
         @click="emit('confirm')"
       >
-        <Check :size="15" aria-hidden="true" /> <span class="confirm-label">Klopt</span>
+        <Check :size="15" aria-hidden="true" /> <span class="confirm-label">{{ t('Klopt') }}</span>
       </button>
-      <button type="button" class="btn tactile btn-sm subtle btn-square" :aria-label="`${name} bewerken`" @click="emit('edit')">
+      <button type="button" class="btn tactile btn-sm subtle btn-square" :aria-label="t('{a} bewerken', { a: name })" @click="emit('edit')">
         <Pencil :size="15" aria-hidden="true" />
       </button>
-      <button type="button" class="btn tactile btn-sm rose btn-square" :aria-label="`${name} verwijderen`" @click="emit('remove')">
+      <button type="button" class="btn tactile btn-sm rose btn-square" :aria-label="t('{a} verwijderen', { a: name })" @click="emit('remove')">
         <Trash2 :size="15" aria-hidden="true" />
       </button>
     </div>
@@ -35,6 +35,7 @@
 </template>
 
 <script setup lang="ts">
+import { t } from '~/utils/i18n'
 import { Check, Pencil, Trash2 } from '@lucide/vue'
 import { formatEuro } from '~/utils/format'
 

@@ -1,24 +1,24 @@
 <template>
   <section v-if="items.length > 0" class="credits surface">
     <header class="credits-head">
-      <h2><span class="icon peach"><Landmark :size="18" aria-hidden="true" /></span> Lopende kredieten</h2>
-      <span class="muted money">Nog open: {{ formatEuro(totalOpen) }}</span>
+      <h2><span class="icon peach"><Landmark :size="18" aria-hidden="true" /></span> {{ t('Lopende kredieten') }}</h2>
+      <span class="muted money">{{ t('Nog open: {bedrag}', { bedrag: formatEuro(totalOpen) }) }}</span>
     </header>
 
     <ul class="credit-list">
       <li v-for="item in items" :key="item.expense.id">
-        <button type="button" class="credit-row" :aria-label="`Details van ${item.expense.name} bekijken`" @click="selected = item.expense">
+        <button type="button" class="credit-row" :aria-label="t('Details van {a} bekijken', { a: item.expense.name })" @click="selected = item.expense">
           <div class="credit-main">
             <strong>{{ item.expense.name }}</strong>
-            <span class="muted">{{ formatNumber(item.expense.credit.annualRate, 2) }} % · tot {{ formatMonth(item.status.endMonth) }}</span>
+            <span class="muted">{{ formatNumber(item.expense.credit.annualRate, 2) }} % · {{ t('tot {maand}', { maand: formatMonth(item.status.endMonth) }) }}</span>
           </div>
           <div class="credit-progress">
             <div class="track" aria-hidden="true"><div :style="{ width: `${item.status.capitalPercent}%` }" /></div>
-            <span class="muted">{{ item.status.capitalPercent }} % afgelost</span>
+            <span class="muted">{{ t('{pct} % afgelost', { pct: item.status.capitalPercent }) }}</span>
           </div>
           <div class="credit-amount">
             <strong class="money">{{ formatEuro(item.status.remainingCapital) }}</strong>
-            <span class="muted">van {{ formatEuro(item.expense.credit.principal) }}</span>
+            <span class="muted">{{ t('van {bedrag}', { bedrag: formatEuro(item.expense.credit.principal) }) }}</span>
           </div>
           <ChevronRight :size="18" aria-hidden="true" class="chevron" />
         </button>
@@ -32,6 +32,7 @@
 </template>
 
 <script setup lang="ts">
+import { t } from '~/utils/i18n'
 import { computed, ref } from 'vue'
 import { ChevronRight, Landmark } from '@lucide/vue'
 import type { CreditInfo, Expense, MonthKey } from '~/types/budget'

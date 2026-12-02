@@ -2,9 +2,9 @@
   <button
     type="button"
     class="privacy-toggle btn tactile btn-sm subtle btn-square"
-    :aria-label="hidden ? 'Bedragen tonen' : 'Bedragen verbergen'"
+    :aria-label="hidden ? t('Bedragen tonen') : t('Bedragen verbergen')"
     :aria-pressed="hidden"
-    :title="hidden ? 'Bedragen tonen' : 'Bedragen verbergen'"
+    :title="hidden ? t('Bedragen tonen') : t('Bedragen verbergen')"
     @click="store.toggleHideAmounts()"
   >
     <EyeOff v-if="hidden" :size="17" aria-hidden="true" />
@@ -13,6 +13,7 @@
 </template>
 
 <script setup lang="ts">
+import { t } from '~/utils/i18n'
 import { computed } from 'vue'
 import { Eye, EyeOff } from '@lucide/vue'
 import { useBudgetStore } from '~/stores/budget'

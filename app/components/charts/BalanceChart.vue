@@ -26,6 +26,7 @@
 </template>
 
 <script setup lang="ts">
+import { t } from '~/utils/i18n'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { formatAxis, formatEuro } from '~/utils/format'
 
@@ -74,7 +75,7 @@ const yearLabels = computed(() => {
 })
 
 const ariaLabel = computed(() => props.lines
-  .map(l => `${l.label}: afbetaald na ${l.values.length - 1} jaar, nu ${formatEuro(l.values[0] ?? 0)}`)
+  .map(l => t('{naam}: afbetaald na {n} jaar, nu {bedrag}', { naam: l.label, n: l.values.length - 1, bedrag: formatEuro(l.values[0] ?? 0) }))
   .join('; '))
 </script>
 

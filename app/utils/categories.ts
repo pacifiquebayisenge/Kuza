@@ -1,5 +1,6 @@
 import { computed, reactive, ref } from 'vue'
-import type { CategoryDef, ExpenseCategory } from '../types/budget'
+import type { CategoryDef, CategoryOverride, ExpenseCategory } from '../types/budget'
+import { t } from './i18n'
 
 export const builtinCategories: CategoryDef[] = [
   { id: 'wonen', label: 'Wonen', color: '#cbb5f0' },
@@ -30,15 +31,20 @@ export const categoryLabels = reactive<Record<string, string>>({})
 export const categoryColors = reactive<Record<string, string>>({})
 export const categoryList = ref<CategoryDef[]>([])
 
-/** Standaardcategorieën met jouw aanpassingen erover, gevolgd door je eigen categorieën. */
-export function mergeCategories(overrides: CategoryDef[] = []): CategoryDef[] {
+/** Standaardcategorieën (in de gekozen taal) met jouw aanpassingen erover, gevolgd door je eigen categorieën. */
+export function mergeCategories(overrides: CategoryOverride[] = []): CategoryDef[] {
   const byId = new Map(overrides.map(c => [c.id, c]))
-  const builtins = builtinCategories.map(c => ({ ...c, ...byId.get(c.id), id: c.id, custom: false }))
-  const own = overrides.filter(c => c.custom && !builtinCategories.some(b => b.id === c.id))
+  const builtins = builtinCategories.map((c) => {
+    const own = byId.get(c.id)
+    return { ...c, ...own, id: c.id, label: own?.label || t(c.label), custom: false }
+  })
+  const own = overrides
+    .filter(c => c.custom && !builtinCategories.some(b => b.id === c.id))
+    .map(c => ({ ...c, label: c.label || t('Categorie'), color: c.color ?? '#e2d4c3' }))
   return [...builtins, ...own]
 }
 
-export function applyCategories(overrides: CategoryDef[] = []): void {
+export function applyCategories(overrides: CategoryOverride[] = []): void {
   const all = mergeCategories(overrides)
   for (const key of Object.keys(categoryLabels)) delete categoryLabels[key]
   for (const key of Object.keys(categoryColors)) delete categoryColors[key]
@@ -52,7 +58,7 @@ export function applyCategories(overrides: CategoryDef[] = []): void {
 applyCategories()
 
 export function categoryLabel(id: ExpenseCategory): string {
-  return categoryLabels[id] ?? categoryLabels[FALLBACK_CATEGORY] ?? 'Overig'
+  return categoryLabels[id] ?? categoryLabels[FALLBACK_CATEGORY] ?? t('Overig')
 }
 
 export function categoryColor(id: ExpenseCategory): string {

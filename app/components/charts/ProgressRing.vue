@@ -1,6 +1,6 @@
 <template>
   <div class="progress-ring" :style="{ width: `${size}px`, height: `${size}px` }">
-    <svg :viewBox="`0 0 ${size} ${size}`" role="img" :aria-label="`${formatPercent(clamped)} bereikt`">
+    <svg :viewBox="`0 0 ${size} ${size}`" role="img" :aria-label="t('{a} bereikt', { a: formatPercent(clamped) })">
       <circle class="track" :cx="half" :cy="half" :r="radius" :stroke-width="stroke" />
       <circle
         class="value"
@@ -19,6 +19,7 @@
 </template>
 
 <script setup lang="ts">
+import { t } from '~/utils/i18n'
 import { computed } from 'vue'
 import { formatPercent } from '~/utils/format'
 

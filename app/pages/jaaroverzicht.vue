@@ -1,66 +1,66 @@
 <template>
   <div>
-    <PageHeader :title="`Jaaroverzicht ${year}`" intro="Wat je dit jaar verdiende, uitgaf en spaarde. Maanden waarin je uitgaven noteerde, tellen met wat je echt uitgaf; andere met je planning.">
+    <PageHeader :title="t('Jaaroverzicht {a}', { a: year })" :intro="t('Wat je dit jaar verdiende, uitgaf en spaarde. Maanden waarin je uitgaven noteerde, tellen met wat je echt uitgaf; andere met je planning.')">
       <template #actions>
-        <div class="year-switch" role="group" aria-label="Kies een jaar">
-          <button type="button" class="btn tactile btn-sm subtle btn-square" aria-label="Vorig jaar" :disabled="!years.includes(year - 1)" @click="year--">
+        <div class="year-switch" role="group" :aria-label="t('Kies een jaar')">
+          <button type="button" class="btn tactile btn-sm subtle btn-square" :aria-label="t('Vorig jaar')" :disabled="!years.includes(year - 1)" @click="year--">
             <ChevronLeft :size="17" aria-hidden="true" />
           </button>
           <strong>{{ year }}</strong>
-          <button type="button" class="btn tactile btn-sm subtle btn-square" aria-label="Volgend jaar" :disabled="!years.includes(year + 1)" @click="year++">
+          <button type="button" class="btn tactile btn-sm subtle btn-square" :aria-label="t('Volgend jaar')" :disabled="!years.includes(year + 1)" @click="year++">
             <ChevronRight :size="17" aria-hidden="true" />
           </button>
         </div>
       </template>
     </PageHeader>
 
-    <section class="stat-grid" aria-label="Totalen van het jaar">
-      <StatCard label="Verdiend" :value="overview.income" tone="lavender" :hint="`${overview.activeMonths} maanden met gegevens`">
+    <section class="stat-grid" :aria-label="t('Totalen van het jaar')">
+      <StatCard :label="t('Verdiend')" :value="overview.income" tone="lavender" :hint="t('{a} maanden met gegevens', { a: overview.activeMonths })">
         <template #icon><Wallet :size="20" /></template>
       </StatCard>
-      <StatCard label="Uitgegeven" :value="overview.spent" tone="peach" :hint="averageHint">
+      <StatCard :label="t('Uitgegeven')" :value="overview.spent" tone="peach" :hint="averageHint">
         <template #icon><Receipt :size="20" /></template>
       </StatCard>
-      <StatCard label="Gespaard" :value="overview.saved" tone="mint" :hint="`spaarquote ${formatPercent(overview.savingsRate)}`">
+      <StatCard :label="t('Gespaard')" :value="overview.saved" tone="mint" :hint="t('spaarquote {a}', { a: formatPercent(overview.savingsRate) })">
         <template #icon><PiggyBank :size="20" /></template>
       </StatCard>
-      <StatCard label="Over" :value="overview.rest" :tone="overview.rest < 0 ? 'rose' : 'sky'" hint="na kosten en sparen">
+      <StatCard :label="t('Over')" :value="overview.rest" :tone="overview.rest < 0 ? 'rose' : 'sky'" :hint="t('na kosten en sparen')">
         <template #icon><Sparkles :size="20" /></template>
       </StatCard>
     </section>
 
     <div class="grid">
       <section class="surface wide">
-        <h2>Maand per maand</h2>
+        <h2>{{ t('Maand per maand') }}</h2>
         <ChartsHistoryChart :points="points" :selected="highlight" @select="openMonth" />
-        <p class="muted small">Tik op een maand om ze te openen.</p>
+        <p class="muted small">{{ t('Tik op een maand om ze te openen.') }}</p>
       </section>
 
       <section class="surface highlights">
-        <h2>Opvallend</h2>
+        <h2>{{ t('Opvallend') }}</h2>
         <dl>
           <div v-if="overview.priciest">
-            <dt>Duurste maand</dt>
+            <dt>{{ t('Duurste maand') }}</dt>
             <dd><strong>{{ formatMonthTitle(overview.priciest.month) }}</strong> <span class="money">{{ formatEuro(overview.priciest.spent) }}</span></dd>
           </div>
           <div v-if="overview.cheapest">
-            <dt>Zuinigste maand</dt>
+            <dt>{{ t('Zuinigste maand') }}</dt>
             <dd><strong>{{ formatMonthTitle(overview.cheapest.month) }}</strong> <span class="money">{{ formatEuro(overview.cheapest.spent) }}</span></dd>
           </div>
           <div v-if="overview.categories[0]">
-            <dt>Grootste kostenpost</dt>
+            <dt>{{ t('Grootste kostenpost') }}</dt>
             <dd><strong>{{ overview.categories[0].label }}</strong> <span class="money">{{ formatEuro(overview.categories[0].total) }}</span></dd>
           </div>
           <div v-if="loggedMonths > 0">
-            <dt>Maanden met genoteerde uitgaven</dt>
-            <dd><strong>{{ loggedMonths }}</strong> van {{ overview.activeMonths }}</dd>
+            <dt>{{ t('Maanden met genoteerde uitgaven') }}</dt>
+            <dd><strong>{{ loggedMonths }}</strong> {{ t('van {n}', { n: overview.activeMonths }) }}</dd>
           </div>
         </dl>
-        <p v-if="overview.activeMonths === 0" class="muted">Nog geen gegevens voor {{ year }}.</p>
+        <p v-if="overview.activeMonths === 0" class="muted">{{ t('Nog geen gegevens voor {jaar}.', { jaar: year }) }}</p>
       </section>
 
       <section class="surface full">
-        <h2>Evolutie per categorie</h2>
+        <h2>{{ t('Evolutie per categorie') }}</h2>
         <ChartsCategoryTrends :trends="overview.categories" />
       </section>
     </div>
@@ -68,6 +68,7 @@
 </template>
 
 <script setup lang="ts">
+import { t } from '~/utils/i18n'
 import { computed, ref } from 'vue'
 import { ChevronLeft, ChevronRight, PiggyBank, Receipt, Sparkles, Wallet } from '@lucide/vue'
 import { useBudgetStore } from '~/stores/budget'
@@ -75,7 +76,7 @@ import { formatEuro, formatMonthTitle, formatPercent } from '~/utils/format'
 import type { MonthPoint } from '~/utils/history'
 import { availableYears, yearOverview } from '~/utils/year'
 
-useHead({ title: 'Jaaroverzicht' })
+useHead({ title: t('Jaaroverzicht') })
 
 const store = useBudgetStore()
 const currentYear = Number(store.today.slice(0, 4))
@@ -88,7 +89,7 @@ const highlight = computed(() => (year.value === currentYear ? store.today : '')
 
 const averageHint = computed(() => {
   const active = overview.value.activeMonths
-  return active > 0 ? `gemiddeld ${formatEuro(overview.value.spent / active)} per maand` : 'nog niets'
+  return active > 0 ? t('gemiddeld {a} per maand', { a: formatEuro(overview.value.spent / active) }) : t('nog niets')
 })
 
 const points = computed<MonthPoint[]>(() => overview.value.months.map(m => ({

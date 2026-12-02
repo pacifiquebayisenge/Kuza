@@ -3,35 +3,36 @@
     <div class="week">
       <span class="icon sky"><CalendarDays :size="18" aria-hidden="true" /></span>
       <div>
-        <p class="label">Deze week nog vrij</p>
+        <p class="label">{{ t('Deze week nog vrij') }}</p>
         <p class="money value">{{ formatEuro(pace.thisWeek) }}</p>
-        <p class="sub">{{ formatEuro(pace.perDay) }} per dag · {{ pace.daysLeftInWeek }} {{ pace.daysLeftInWeek === 1 ? 'dag' : 'dagen' }} te gaan</p>
+        <p class="sub">{{ t('{bedrag} per dag', { bedrag: formatEuro(pace.perDay) }) }} · {{ tn(pace.daysLeftInWeek, 'nog {n} dag', 'nog {n} dagen') }}</p>
       </div>
     </div>
 
     <p class="forecast" :class="tone">
       <component :is="tone === 'ok' ? TrendingUp : TrendingDown" :size="16" aria-hidden="true" />
       <span v-if="pace.hasTrend">
-        Aan dit tempo hou je op {{ pace.lastDay }} {{ monthName }} <strong class="money">{{ formatEuro(pace.forecast) }}</strong> over.
+        <I18nStrong text="Aan dit tempo hou je op {datum} {bedrag} over." :values="{ datum: dayMonth, bedrag: formatEuro(pace.forecast) }" :plain="['datum']" />
       </span>
       <span v-else>
-        Geef je niets extra uit, dan hou je op {{ pace.lastDay }} {{ monthName }} <strong class="money">{{ formatEuro(pace.forecast) }}</strong> over.
+        <I18nStrong text="Geef je niets extra uit, dan hou je op {datum} {bedrag} over." :values="{ datum: dayMonth, bedrag: formatEuro(pace.forecast) }" :plain="['datum']" />
       </span>
     </p>
   </article>
 </template>
 
 <script setup lang="ts">
+import { t, tn } from '~/utils/i18n'
 import { computed } from 'vue'
 import { CalendarDays, TrendingDown, TrendingUp } from '@lucide/vue'
 import { useBudgetStore } from '~/stores/budget'
-import { formatEuro, formatMonth } from '~/utils/format'
+import { formatDayMonth, formatEuro } from '~/utils/format'
 import { monthPace } from '~/utils/pace'
 
 const store = useBudgetStore()
 
 const pace = computed(() => monthPace(store.summary.free, store.outsidePlan, new Date(), store.settings.weekStart))
-const monthName = computed(() => formatMonth(store.today).split(' ')[0])
+const dayMonth = computed(() => formatDayMonth(pace.value.lastDay, Number(store.today.split('-')[1]) - 1))
 
 /** Rood als je in het rood dreigt te gaan, oranje als er minder dan 10 % overblijft. */
 const tone = computed(() => {

@@ -3,27 +3,27 @@
     v-if="visible"
     type="button"
     class="quick-add btn tactile mint btn-square"
-    aria-label="Uitgave noteren"
-    title="Uitgave noteren"
+    :aria-label="t('Uitgave noteren')"
+    :title="t('Uitgave noteren')"
     @click="open = true"
   >
     <Plus :size="26" aria-hidden="true" />
   </button>
 
-  <AppModal v-model:open="open" title="Uitgave noteren">
+  <AppModal v-model:open="open" :title="t('Uitgave noteren')">
     <div class="explain">
-      <p class="lead">Iets betaald? Noteer het hier, dan weet je altijd hoeveel je nog kunt uitgeven.</p>
+      <p class="lead">{{ t('Iets betaald? Noteer het hier, dan weet je altijd hoeveel je nog kunt uitgeven.') }}</p>
       <ul class="cases">
         <li>
           <span class="case-icon lavender"><ClipboardCheck :size="16" aria-hidden="true" /></span>
-          <span><strong>Hoort het bij je plan?</strong> Bv. boodschappen. Dan zie je hoeveel er nog over is in die categorie.</span>
+          <span><strong>{{ t('Hoort het bij je plan?') }}</strong> {{ t('Bv. boodschappen. Dan zie je hoeveel er nog over is in die categorie.') }}</span>
         </li>
         <li>
           <span class="case-icon peach"><ShoppingBag :size="16" aria-hidden="true" /></span>
-          <span><strong>Iets extra's?</strong> Bv. restaurant of kleren. Dan gaat het van je vrij te besteden geld af.</span>
+          <span><strong>{{ t('Iets extra\'s?') }}</strong> {{ t('Bv. restaurant of kleren. Dan gaat het van je vrij te besteden geld af.') }}</span>
         </li>
       </ul>
-      <p class="free money">Nu nog vrij te besteden: <strong>{{ formatEuro(freeLeft) }}</strong></p>
+      <p class="free money">{{ t('Nu nog vrij te besteden:') }} <strong>{{ formatEuro(freeLeft) }}</strong></p>
     </div>
     <FormsTransactionForm
       v-if="open"
@@ -37,6 +37,7 @@
 </template>
 
 <script setup lang="ts">
+import { t } from '~/utils/i18n'
 import { computed, ref } from 'vue'
 import { ClipboardCheck, Plus, ShoppingBag } from '@lucide/vue'
 import { useBudgetStore } from '~/stores/budget'

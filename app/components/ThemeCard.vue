@@ -1,27 +1,28 @@
 <template>
   <section class="surface theme-card">
-    <h2><span class="icon sky"><Palette :size="18" aria-hidden="true" /></span> Weergave</h2>
-    <div class="options" role="radiogroup" aria-label="Thema">
+    <h2><span class="icon sky"><Palette :size="18" aria-hidden="true" /></span> {{ t('Weergave') }}</h2>
+    <div class="options" role="radiogroup" :aria-label="t('Thema')">
       <label v-for="option in options" :key="option.value" class="option" :class="{ on: preference === option.value }">
         <input type="radio" name="theme" class="sr-only" :value="option.value" :checked="preference === option.value" @change="setPreference(option.value)">
         <component :is="option.icon" :size="20" aria-hidden="true" />
         <span>{{ option.label }}</span>
       </label>
     </div>
-    <p class="muted small">"Systeem" volgt de instelling van je toestel.</p>
+    <p class="muted small">{{ t('"Systeem" volgt de instelling van je toestel.') }}</p>
   </section>
 </template>
 
 <script setup lang="ts">
+import { t } from '~/utils/i18n'
 import { Monitor, Moon, Palette, Sun } from '@lucide/vue'
 import type { ThemePreference } from '~/utils/theme'
 
 const { preference, setPreference } = useTheme()
 
 const options: Array<{ value: ThemePreference, label: string, icon: typeof Sun }> = [
-  { value: 'licht', label: 'Licht', icon: Sun },
-  { value: 'donker', label: 'Donker', icon: Moon },
-  { value: 'systeem', label: 'Systeem', icon: Monitor },
+  { value: 'licht', label: t('Licht'), icon: Sun },
+  { value: 'donker', label: t('Donker'), icon: Moon },
+  { value: 'systeem', label: t('Systeem'), icon: Monitor },
 ]
 </script>
 

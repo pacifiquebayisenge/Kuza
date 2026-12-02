@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { computed, ref, watch } from 'vue'
 import type {
-  BudgetState, BudgetView, CategoryDef, Deposit, Expense, ExpenseCategory, ExtraItem, GameState, Income, Loan, MonthBudget, MonthKey, Profile, SavingsGoal, Settings, Transaction,
+  BudgetState, BudgetView, CategoryDef, CategoryOverride, Deposit, Expense, ExpenseCategory, ExtraItem, GameState, Income, Loan, MonthBudget, MonthKey, Profile, SavingsGoal, Settings, Transaction,
 } from '../types/budget'
 import { roundCents, ruleSplit, summarize, totalsByCategory } from '../utils/budget'
 import { createDemoState } from '../utils/demo'
@@ -12,8 +12,9 @@ import { buildInsights, upcomingPayments } from '../utils/insights'
 import { categoryBudgets, fixedPayments, isoDay, quickPicks, spentTotal } from '../utils/transactions'
 import { effectiveMonth, extrasInMonth } from '../utils/extras'
 import { creditAsLoan } from '../utils/credit'
-import { applyCategories, categoryPalette, FALLBACK_CATEGORY, mergeCategories, newCategoryId } from '../utils/categories'
+import { applyCategories, builtinCategories, categoryPalette, FALLBACK_CATEGORY, mergeCategories, newCategoryId } from '../utils/categories'
 import { privacy } from '../utils/format'
+import { locale, t } from '../utils/i18n'
 import { normalizeSettings, validRule } from '../utils/settings'
 import { confirmationProgress, monthKey, previousFilledMonth, shiftMonth, startMonth as buildMonth } from '../utils/months'
 
@@ -47,7 +48,11 @@ export const useBudgetStore = defineStore('budget', () => {
   const settings = ref<Settings>(normalizeSettings(initial.settings))
 
   // Categorieën en privacystand gelden app-breed; ze volgen meteen elke wijziging.
-  watch(() => settings.value.categories, list => applyCategories(list), { immediate: true, deep: true, flush: 'sync' })
+  watch(() => settings.value.language, (language) => {
+    locale.value = language
+  }, { immediate: true, flush: 'sync' })
+  // Standaardcategorieën volgen de taal, dus ook bij een taalwissel opnieuw opbouwen.
+  watch([() => settings.value.categories, locale], ([list]) => applyCategories(list), { immediate: true, deep: true, flush: 'sync' })
   watch(() => settings.value.hideAmounts, hidden => (privacy.hidden = hidden), { immediate: true, flush: 'sync' })
 
   const state = computed<BudgetState>(() => ({
@@ -109,7 +114,7 @@ export const useBudgetStore = defineStore('budget', () => {
   const freeLeft = computed(() => roundCents(summary.value.free - outsidePlan.value))
   const categories = computed(() => totalsByCategory(allExpenses.value))
   const rule = computed(() => ruleSplit(allIncomes.value, allExpenses.value, goals.value, settings.value.rule))
-  const insights = computed(() => buildInsights(view.value))
+  const insights = computed(() => buildInsights(view.value, new Date(), settings.value.rule))
   const upcoming = computed(() => upcomingPayments(effectiveMonth(state.value, today.value)?.expenses ?? []))
   const history = computed(() => monthHistory(state.value, selectedMonth.value, 6))
   const depositedThisMonth = computed(() => depositedIn(state.value, selectedMonth.value))
@@ -294,7 +299,7 @@ export const useBudgetStore = defineStore('budget', () => {
   }
 
   /** Bewaart enkel wat afwijkt van de standaard (of zelf toegevoegd is). */
-  function saveCategory(def: CategoryDef) {
+  function saveCategory(def: CategoryOverride) {
     const others = settings.value.categories.filter(c => c.id !== def.id)
     settings.value = { ...settings.value, categories: [...others, def] }
   }
@@ -312,8 +317,18 @@ export const useBudgetStore = defineStore('budget', () => {
   function updateCategory(id: ExpenseCategory, changes: Partial<Pick<CategoryDef, 'label' | 'color' | 'hidden'>>) {
     const current = categoryDefs.value.find(c => c.id === id)
     if (!current) return
+    const override = settings.value.categories.find(c => c.id === id) ?? { id }
+    const builtin = builtinCategories.find(c => c.id === id)
+    const next: CategoryOverride = { ...override, ...changes }
     const label = changes.label?.trim()
-    saveCategory({ ...current, ...changes, label: label || current.label })
+    if (changes.label !== undefined) {
+      if (!label) next.label = override.label
+      // Een standaardcategorie die haar standaardnaam terugkrijgt, volgt opnieuw de taal.
+      else if (builtin && label === t(builtin.label)) delete next.label
+      else next.label = label
+    }
+    if (current.custom) next.custom = true
+    saveCategory(next)
   }
 
   /** Eigen categorie weg; alles wat erin zat gaat naar "Overig". Standaardcategorieën kun je enkel verbergen. */

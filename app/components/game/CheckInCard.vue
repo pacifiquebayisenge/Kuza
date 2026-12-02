@@ -2,7 +2,7 @@
   <article class="checkin surface">
     <header class="checkin-head">
       <div>
-        <h2>Maandelijkse check-in</h2>
+        <h2>{{ t('Maandelijkse check-in') }}</h2>
         <p class="muted">{{ subtitle }}</p>
       </div>
       <ChartsProgressRing :value="questPercent" color="#cbb5f0" :size="64" />
@@ -18,24 +18,24 @@
           <p class="quest-hint">{{ quest.hint }}</p>
         </div>
         <span class="xp-pill">+{{ quest.xp }} XP</span>
-        <span class="sr-only">{{ quest.done ? 'voltooid' : 'nog te doen' }}</span>
+        <span class="sr-only">{{ quest.done ? t('voltooid') : t('nog te doen') }}</span>
       </li>
     </ol>
 
     <footer class="checkin-actions">
       <template v-if="store.isClosed">
-        <p class="closed-note"><Lock :size="15" aria-hidden="true" /> Deze maand is afgesloten.</p>
-        <button type="button" class="btn tactile btn-sm subtle" @click="store.reopenMonth()">Heropenen</button>
+        <p class="closed-note"><Lock :size="15" aria-hidden="true" /> {{ t('Deze maand is afgesloten.') }}</p>
+        <button type="button" class="btn tactile btn-sm subtle" @click="store.reopenMonth()">{{ t('Heropenen') }}</button>
         <NuxtLink to="/maandrapport" class="btn tactile btn-sm lavender">
-          <FileText :size="15" aria-hidden="true" /> Maandrapport
+          <FileText :size="15" aria-hidden="true" /> {{ t('Maandrapport') }}
         </NuxtLink>
       </template>
       <template v-else>
         <NuxtLink v-if="store.confirmation.pending > 0" to="/uitgaven" class="btn tactile btn-sm butter">
-          {{ store.confirmation.pending }} te bevestigen
+          {{ t('{n} te bevestigen', { n: store.confirmation.pending }) }}
         </NuxtLink>
         <NuxtLink to="/maandrapport" class="btn tactile btn-sm subtle">
-          <FileText :size="15" aria-hidden="true" /> Rapport
+          <FileText :size="15" aria-hidden="true" /> {{ t('Rapport') }}
         </NuxtLink>
         <button
           type="button"
@@ -43,7 +43,7 @@
           :disabled="store.confirmation.pending > 0 || store.confirmation.total === 0"
           @click="closeAndReport"
         >
-          <Lock :size="15" aria-hidden="true" /> Maand afsluiten
+          <Lock :size="15" aria-hidden="true" /> {{ t('Maand afsluiten') }}
         </button>
       </template>
     </footer>
@@ -51,6 +51,7 @@
 </template>
 
 <script setup lang="ts">
+import { t, tn } from '~/utils/i18n'
 import { computed } from 'vue'
 import { Check, FileText, Lock } from '@lucide/vue'
 import { useBudgetStore } from '~/stores/budget'
@@ -70,9 +71,9 @@ function closeAndReport() {
 
 const subtitle = computed(() => {
   const open = store.quests.filter(q => !q.done)
-  if (open.length === 0) return 'Alle quests voltooid. Knap gedaan! 🌟'
+  if (open.length === 0) return t('Alle quests voltooid. Knap gedaan! 🌟')
   const xp = open.reduce((sum, q) => sum + q.xp, 0)
-  return `Nog ${open.length} ${open.length === 1 ? 'quest' : 'quests'} · ${xp} XP te verdienen`
+  return tn(open.length, 'Nog {n} quest · {xp} XP te verdienen', 'Nog {n} quests · {xp} XP te verdienen', { xp })
 })
 </script>
 

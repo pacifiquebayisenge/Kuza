@@ -1,4 +1,5 @@
 import { reactive } from 'vue'
+import { locale } from './i18n'
 
 /** Vaste spatie: ziet eruit als een gewone spatie, maar breekt een bedrag nooit over twee regels. */
 export const NBSP = '\u00A0'
@@ -8,20 +9,26 @@ export function formatNumber(value: number, decimals = 2): string {
   const rounded = Number((Number.isFinite(value) ? value : 0).toFixed(decimals))
   const [whole = '0', fraction] = Math.abs(rounded).toFixed(decimals).split('.')
   const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, NBSP)
-  const body = fraction ? `${grouped},${fraction}` : grouped
+  // Engels gebruikt een decimaal punt; Nederlands en Frans een komma. Duizendtallen altijd met een spatie.
+  const body = fraction ? `${grouped}${locale.value === 'en' ? '.' : ','}${fraction}` : grouped
   return rounded < 0 ? `-${body}` : body
 }
 
 /** Privacystand: verbergt alle bedragen (bv. op de trein). Reactief, zodat schermen meteen bijwerken. */
 export const privacy = reactive({ hidden: false })
 
-export const HIDDEN_AMOUNT = `€${NBSP}•••`
+/** Frans zet het euroteken achter het bedrag ("2 563,23 €"), Engels zonder spatie ("€2 563.23"). */
+function withEuro(body: string): string {
+  if (locale.value === 'fr') return `${body}${NBSP}€`
+  if (locale.value === 'en') return `€${body}`
+  return `€${NBSP}${body}`
+}
 
 /** Bedrag in euro, bv. "€ 2 563,23" (of "€ •••" als bedragen verborgen zijn). */
 export function formatEuro(value: number, decimals = 2): string {
-  if (privacy.hidden) return HIDDEN_AMOUNT
+  if (privacy.hidden) return withEuro('•••')
   const text = formatNumber(value, decimals)
-  return text.startsWith('-') ? `-€${NBSP}${text.slice(1)}` : `€${NBSP}${text}`
+  return text.startsWith('-') ? `-${withEuro(text.slice(1))}` : withEuro(text)
 }
 
 /** As-label in grafieken: zonder euroteken, verborgen in de privacystand. */
@@ -48,25 +55,53 @@ export function parseAmount(input: string | number): number {
   return Number(clean)
 }
 
-const monthNames = [
-  'januari', 'februari', 'maart', 'april', 'mei', 'juni',
-  'juli', 'augustus', 'september', 'oktober', 'november', 'december',
-]
+const monthNamesByLocale = {
+  nl: ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'],
+  fr: ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'],
+  en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+}
+
+const weekdayNamesByLocale = {
+  nl: ['zondag', 'maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag'],
+  fr: ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'],
+  en: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+}
+
+/** Maandnaam (0–11) in de actieve taal. */
+export function monthName(index: number): string {
+  return monthNamesByLocale[locale.value][((index % 12) + 12) % 12]!
+}
+
+/** Dagnaam (0 = zondag) in de actieve taal. */
+export function weekdayName(index: number): string {
+  return weekdayNamesByLocale[locale.value][((index % 7) + 7) % 7]!
+}
+
+/** "2 december" / "2 décembre" / "2 December" */
+export function formatDayMonth(day: number, monthIndex: number): string {
+  return `${day} ${monthName(monthIndex)}`
+}
+
+/** Hoofdletter vooraan, voor het begin van een zin of een titel. */
+export function capitalize(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1)
+}
 
 /** "2027-07" → "juli 2027" */
 export function formatMonth(yearMonth: string): string {
   const [year, month] = yearMonth.split('-').map(Number)
   if (!year || !month) return yearMonth
-  return `${monthNames[month - 1]} ${year}`
+  return `${monthName(month - 1)} ${year}`
 }
 
 /** "2027-01" → "Januari 2027", voor het begin van een zin of een titel. */
 export function formatMonthTitle(yearMonth: string): string {
-  const text = formatMonth(yearMonth)
-  return text.charAt(0).toUpperCase() + text.slice(1)
+  return capitalize(formatMonth(yearMonth))
 }
 
 /** Korte maandnaam voor grafieken: "jan", "feb", ... */
 export function shortMonth(index: number): string {
-  return monthNames[((index % 12) + 12) % 12]!.slice(0, 3)
+  // "juin" en "juillet" zouden allebei "jui" worden; Frans krijgt daarom 4 letters.
+  const name = monthName(index)
+  return locale.value === 'fr' ? (name.length <= 4 ? name : `${name.slice(0, 4)}.`) : name.slice(0, 3)
 }

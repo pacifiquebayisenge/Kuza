@@ -3,6 +3,7 @@
 </template>
 
 <script setup lang="ts">
+import { t } from '~/utils/i18n'
 import { computed } from 'vue'
 import type { Frequency, MonthKey } from '~/types/budget'
 import { toMonthly, weeklyCount } from '~/utils/budget'
@@ -23,13 +24,13 @@ const text = computed(() => {
     case 'wekelijks': {
       const times = weeklyCount(props.month, day)
       const total = props.amount ? ` = ${formatEuro(toMonthly(props.amount, 'wekelijks', props.month, day))}` : ''
-      const amount = props.amount ? formatEuro(props.amount) : 'het bedrag'
-      return `In ${name}: ${times} × ${amount}${total}. Elke week telt het volledige bedrag.`
+      const amount = props.amount ? formatEuro(props.amount) : t('het bedrag')
+      return t('In {a}: {b} × {c}{d}. Elke week telt het volledige bedrag.', { a: name, b: times, c: amount, d: total })
     }
     case 'jaarlijks':
-      return `Het volledige bedrag telt in ${name}. Volgend jaar komt het in dezelfde maand terug als voorstel.`
+      return t('Het volledige bedrag telt in {a}. Volgend jaar komt het in dezelfde maand terug als voorstel.', { a: name })
     case 'eenmalig':
-      return `Telt alleen in ${name} en komt niet terug in volgende maanden.`
+      return t('Telt alleen in {a} en komt niet terug in volgende maanden.', { a: name })
     default:
       return ''
   }

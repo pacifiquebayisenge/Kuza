@@ -20,12 +20,13 @@
     </ul>
 
     <p v-if="overspent > 0" class="overspent">
-      Je komt {{ formatEuro(overspent) }} per maand tekort.
+      {{ t('Je komt {bedrag} per maand tekort.', { bedrag: formatEuro(overspent) }) }}
     </p>
   </div>
 </template>
 
 <script setup lang="ts">
+import { t } from '~/utils/i18n'
 import { computed } from 'vue'
 import { formatEuro, formatPercent } from '~/utils/format'
 
@@ -41,9 +42,9 @@ const overspent = computed(() => Math.max(0, -free.value))
 const parts = computed(() => {
   const base = Math.max(props.income, props.expenses + props.savings, 1)
   const raw = [
-    { label: 'Kosten', value: props.expenses, color: '#ffc2ab' },
-    { label: 'Sparen', value: props.savings, color: '#9fdcbf' },
-    { label: 'Vrij te besteden', value: Math.max(0, free.value), color: '#cbb5f0' },
+    { label: t('Kosten'), value: props.expenses, color: '#ffc2ab' },
+    { label: t('Sparen'), value: props.savings, color: '#9fdcbf' },
+    { label: t('Vrij te besteden'), value: Math.max(0, free.value), color: '#cbb5f0' },
   ]
   return raw.map(part => ({
     ...part,
@@ -53,7 +54,7 @@ const parts = computed(() => {
 })
 
 const ariaLabel = computed(() =>
-  `Van ${formatEuro(props.income)} inkomen: ${parts.value.map(p => `${p.label} ${formatEuro(p.value)}`).join(', ')}`,
+  t('Van {bedrag} inkomen: {delen}', { bedrag: formatEuro(props.income), delen: parts.value.map(p => `${p.label} ${formatEuro(p.value)}`).join(', ') }),
 )
 </script>
 

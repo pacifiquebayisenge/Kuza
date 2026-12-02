@@ -1,15 +1,15 @@
 <template>
   <form class="form" @submit.prevent="submit">
     <p class="muted">
-      In <strong>{{ goal.name }}</strong> zit nu {{ formatEuro(goal.saved) }}.
+      {{ t('Op deze spaarpot staat nu {bedrag}.', { bedrag: formatEuro(goal.saved) }) }}
     </p>
 
     <div class="mode join">
-      <button type="button" class="btn join-item" :class="mode === 'in' ? 'btn-active mint-on' : ''" @click="mode = 'in'">Geld erbij</button>
-      <button type="button" class="btn join-item" :class="mode === 'out' ? 'btn-active peach-on' : ''" @click="mode = 'out'">Geld eruit</button>
+      <button type="button" class="btn join-item" :class="mode === 'in' ? 'btn-active mint-on' : ''" @click="mode = 'in'">{{ t('Geld erbij') }}</button>
+      <button type="button" class="btn join-item" :class="mode === 'out' ? 'btn-active peach-on' : ''" @click="mode = 'out'">{{ t('Geld eruit') }}</button>
     </div>
 
-    <FormsMoneyInput v-model="amount" label="Bedrag" />
+    <FormsMoneyInput v-model="amount" :label="t('Bedrag')" />
 
     <div class="quick">
       <button v-for="value in quickAmounts" :key="value" type="button" class="btn tactile btn-sm subtle" @click="amount = value">
@@ -18,13 +18,14 @@
     </div>
 
     <footer class="form-actions">
-      <button type="button" class="btn tactile subtle" @click="emit('cancel')">Annuleren</button>
-      <button type="submit" class="btn tactile mint" :disabled="!amount">Bevestigen</button>
+      <button type="button" class="btn tactile subtle" @click="emit('cancel')">{{ t('Annuleren') }}</button>
+      <button type="submit" class="btn tactile mint" :disabled="!amount">{{ t('Bevestigen') }}</button>
     </footer>
   </form>
 </template>
 
 <script setup lang="ts">
+import { t } from '~/utils/i18n'
 import { computed, ref } from 'vue'
 import type { SavingsGoal } from '~/types/budget'
 import { formatEuro } from '~/utils/format'

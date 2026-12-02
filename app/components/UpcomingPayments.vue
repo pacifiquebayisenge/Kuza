@@ -12,12 +12,13 @@
       <span class="money amount">{{ formatEuro(payment.amount) }}</span>
     </li>
     <li v-if="payments.length === 0" class="muted">
-      Geen vaste betaaldagen ingesteld. Voeg een dag toe bij je kosten.
+      {{ t('Geen vaste betaaldagen ingesteld. Voeg een dag toe bij je kosten.') }}
     </li>
   </ol>
 </template>
 
 <script setup lang="ts">
+import { t } from '~/utils/i18n'
 import { formatEuro, shortMonth } from '~/utils/format'
 import type { UpcomingPayment } from '~/utils/insights'
 
@@ -29,9 +30,9 @@ withDefaults(defineProps<{
 })
 
 function whenText(days: number): string {
-  if (days === 0) return 'Vandaag'
-  if (days === 1) return 'Morgen'
-  return `Over ${days} dagen`
+  if (days === 0) return t('Vandaag')
+  if (days === 1) return t('Morgen')
+  return t('Over {n} dagen', { n: days })
 }
 </script>
 

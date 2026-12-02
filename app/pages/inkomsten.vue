@@ -1,10 +1,10 @@
 <template>
   <div>
-    <PageHeader title="Inkomsten" intro="Loon, kindergeld, huurinkomsten… Geef ze elke maand opnieuw in. Een premie of bijverdienste zet je bij de extra inkomsten onderaan.">
+    <PageHeader :title="t('Inkomsten')" :intro="t('Loon, kindergeld, huurinkomsten… Geef ze elke maand opnieuw in. Een premie of bijverdienste zet je bij de extra inkomsten onderaan.')">
       <template #actions>
         <MonthSwitcher />
         <button v-if="store.started && !store.isClosed" type="button" class="btn tactile lavender" @click="openNew">
-          <Plus :size="17" aria-hidden="true" /> Inkomen toevoegen
+          <Plus :size="17" aria-hidden="true" /> {{ t('Inkomen toevoegen') }}
         </button>
       </template>
     </PageHeader>
@@ -16,7 +16,7 @@
     <div v-if="store.started" class="layout">
       <section class="surface">
         <div class="total">
-          <span class="muted">Totaal per maand<template v-if="store.monthExtras.some(e => e.item.kind === 'inkomen')"> (met extra's)</template></span>
+          <span class="muted">{{ t('Totaal per maand') }}<template v-if="store.monthExtras.some(e => e.item.kind === 'inkomen')"> {{ t('(met extra\'s)') }}</template></span>
           <strong class="money">{{ formatEuro(store.summary.income) }}</strong>
         </div>
         <ul>
@@ -35,24 +35,25 @@
             @remove="remove(income)"
           />
         </ul>
-        <p v-if="store.incomes.length === 0" class="empty muted">Nog geen inkomsten. Voeg je loon toe om te starten.</p>
+        <p v-if="store.incomes.length === 0" class="empty muted">{{ t('Nog geen inkomsten. Voeg je loon toe om te starten.') }}</p>
       </section>
 
       <aside class="surface">
-        <h2>Verdeling</h2>
-        <ChartsDonutChart :segments="segments" caption="Inkomen per maand" aria-label="Verdeling van je inkomsten" />
+        <h2>{{ t('Verdeling') }}</h2>
+        <ChartsDonutChart :segments="segments" :caption="t('Inkomen per maand')" :aria-label="t('Verdeling van je inkomsten')" />
       </aside>
     </div>
 
     <ExtrasSection kind="inkomen" class="extras-block" />
 
-    <AppModal v-model:open="modalOpen" :title="editing ? 'Inkomen bewerken' : 'Nieuw inkomen'">
+    <AppModal v-model:open="modalOpen" :title="editing ? t('Inkomen bewerken') : t('Nieuw inkomen')">
       <FormsIncomeForm v-if="modalOpen" :month="store.selectedMonth" :initial="editing" @save="save" @cancel="modalOpen = false" />
     </AppModal>
   </div>
 </template>
 
 <script setup lang="ts">
+import { t } from '~/utils/i18n'
 import { computed, ref } from 'vue'
 import { Plus } from '@lucide/vue'
 import { useBudgetStore } from '~/stores/budget'
@@ -62,7 +63,7 @@ import { pastelHex } from '~/utils/colors'
 import { formatEuro } from '~/utils/format'
 import { frequencyLabel } from '~/utils/options'
 
-useHead({ title: 'Inkomsten' })
+useHead({ title: t('Inkomsten') })
 
 const store = useBudgetStore()
 const modalOpen = ref(false)
@@ -77,7 +78,7 @@ const segments = computed(() => store.allIncomes.map((income, index) => ({
 
 function incomeMeta(income: Income): string[] {
   const meta = [frequencyLabel(income.frequency)]
-  if (income.dueDay) meta.push(income.frequency === 'wekelijks' ? `vanaf dag ${income.dueDay}` : `dag ${income.dueDay}`)
+  if (income.dueDay) meta.push(income.frequency === 'wekelijks' ? t('vanaf dag {a}', { a: income.dueDay }) : t('dag {a}', { a: income.dueDay }))
   return meta
 }
 
@@ -98,7 +99,7 @@ function save(draft: Omit<Income, 'id'>) {
 }
 
 function remove(income: Income) {
-  if (window.confirm(`"${income.name}" verwijderen?`)) store.removeIncome(income.id)
+  if (window.confirm(t('"{naam}" verwijderen?', { naam: income.name }))) store.removeIncome(income.id)
 }
 </script>
 

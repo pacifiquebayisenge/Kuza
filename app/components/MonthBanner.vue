@@ -1,25 +1,26 @@
 <template>
   <div v-if="store.isClosed" class="banner mint">
     <Lock :size="18" aria-hidden="true" />
-    <p>{{ monthName }} is afgesloten. Heropen de maand om nog iets te wijzigen.</p>
-    <button type="button" class="btn tactile btn-sm subtle" @click="store.reopenMonth()">Heropenen</button>
+    <p>{{ t('{maand} is afgesloten. Heropen de maand om nog iets te wijzigen.', { maand: monthName }) }}</p>
+    <button type="button" class="btn tactile btn-sm subtle" @click="store.reopenMonth()">{{ t('Heropenen') }}</button>
   </div>
 
   <div v-else-if="store.confirmation.pending > 0" class="banner butter">
     <ListChecks :size="18" aria-hidden="true" />
     <div class="banner-text">
-      <p><strong>{{ store.confirmation.confirmed }} / {{ store.confirmation.total }} bevestigd.</strong> Klopt elk bedrag ook deze maand? Pas aan wat anders is.</p>
+      <p><strong>{{ t('{n} / {totaal} bevestigd.', { n: store.confirmation.confirmed, totaal: store.confirmation.total }) }}</strong> {{ t('Klopt elk bedrag ook deze maand? Pas aan wat anders is.') }}</p>
       <div class="mini-track" aria-hidden="true">
         <div :style="{ width: `${store.confirmation.percent}%` }" />
       </div>
     </div>
     <button type="button" class="btn tactile btn-sm mint" @click="store.confirmAll()">
-      <CheckCheck :size="15" aria-hidden="true" /> Alles klopt
+      <CheckCheck :size="15" aria-hidden="true" /> {{ t('Alles klopt') }}
     </button>
   </div>
 </template>
 
 <script setup lang="ts">
+import { t } from '~/utils/i18n'
 import { computed } from 'vue'
 import { CheckCheck, ListChecks, Lock } from '@lucide/vue'
 import { useBudgetStore } from '~/stores/budget'

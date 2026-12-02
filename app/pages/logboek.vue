@@ -1,10 +1,10 @@
 <template>
   <div>
-    <PageHeader title="Uitgegeven" intro="Noteer hier wat je echt betaald hebt, en zie per categorie hoeveel er nog over is van je budget.">
+    <PageHeader :title="t('Uitgegeven')" :intro="t('Noteer hier wat je echt betaald hebt, en zie per categorie hoeveel er nog over is van je budget.')">
       <template #actions>
         <MonthSwitcher />
         <button v-if="store.started && !store.isClosed" type="button" class="btn tactile mint" @click="openNew">
-          <Plus :size="17" aria-hidden="true" /> Uitgave noteren
+          <Plus :size="17" aria-hidden="true" /> {{ t('Uitgave noteren') }}
         </button>
       </template>
     </PageHeader>
@@ -15,33 +15,33 @@
 
     <template v-else>
       <section class="summary">
-        <StatCard label="Gepland" :value="store.summary.expenses" tone="lavender" hint="kosten deze maand">
+        <StatCard :label="t('Gepland')" :value="store.summary.expenses" tone="lavender" :hint="t('kosten deze maand')">
           <template #icon><ClipboardList :size="20" /></template>
         </StatCard>
-        <StatCard label="Echt uitgegeven" :value="store.spent" tone="peach" :hint="`${store.transactions.length} ${store.transactions.length === 1 ? 'uitgave' : 'uitgaven'} genoteerd`">
+        <StatCard :label="t('Echt uitgegeven')" :value="store.spent" tone="peach" :hint="tn(store.transactions.length, '{n} uitgave genoteerd', '{n} uitgaven genoteerd')">
           <template #icon><Receipt :size="20" /></template>
         </StatCard>
-        <StatCard label="Vrij te besteden" :value="store.freeLeft" :tone="store.freeLeft < 0 ? 'rose' : 'mint'" :hint="leftHint">
+        <StatCard :label="t('Vrij te besteden')" :value="store.freeLeft" :tone="store.freeLeft < 0 ? 'rose' : 'mint'" :hint="leftHint">
           <template #icon><Wallet :size="20" /></template>
         </StatCard>
       </section>
 
       <div class="layout">
         <section class="surface">
-          <h2>Uitgaven</h2>
+          <h2>{{ t('Uitgaven') }}</h2>
           <LogbookTransactionList :transactions="store.transactions" :locked="store.isClosed" @edit="openEdit" @remove="remove" />
         </section>
 
         <aside class="side">
           <PaceCard v-if="store.isCurrent" />
           <section class="surface">
-            <h2>Budget per categorie</h2>
+            <h2>{{ t('Budget per categorie') }}</h2>
             <LogbookCategoryBudgets :items="store.budgets" />
           </section>
           <section class="surface">
             <div class="side-head">
-              <h2>Vaste kosten</h2>
-              <span class="muted">{{ paidCount }} / {{ store.payments.length }} betaald</span>
+              <h2>{{ t('Vaste kosten') }}</h2>
+              <span class="muted">{{ t('{n} / {totaal} betaald', { n: paidCount, totaal: store.payments.length }) }}</span>
             </div>
             <LogbookFixedPayments
               :payments="store.payments"
@@ -51,13 +51,13 @@
             />
           </section>
           <NuxtLink to="/jaaroverzicht" class="btn tactile subtle year-link">
-            <CalendarRange :size="16" aria-hidden="true" /> Bekijk je jaaroverzicht
+            <CalendarRange :size="16" aria-hidden="true" /> {{ t('Bekijk je jaaroverzicht') }}
           </NuxtLink>
         </aside>
       </div>
     </template>
 
-    <AppModal v-model:open="modalOpen" :title="editing ? 'Uitgave bewerken' : 'Uitgave noteren'">
+    <AppModal v-model:open="modalOpen" :title="editing ? t('Uitgave bewerken') : t('Uitgave noteren')">
       <FormsTransactionForm
         v-if="modalOpen"
         :month="store.selectedMonth"
@@ -72,6 +72,7 @@
 </template>
 
 <script setup lang="ts">
+import { t, tn } from '~/utils/i18n'
 import { computed, onMounted, ref } from 'vue'
 import { CalendarRange, ClipboardList, Plus, Receipt, Wallet } from '@lucide/vue'
 import { useBudgetStore } from '~/stores/budget'
@@ -79,7 +80,7 @@ import type { Transaction } from '~/types/budget'
 import { formatEuro } from '~/utils/format'
 import { freePerDay } from '~/utils/insights'
 
-useHead({ title: 'Uitgegeven' })
+useHead({ title: t('Uitgegeven') })
 
 const store = useBudgetStore()
 const modalOpen = ref(false)
@@ -88,10 +89,10 @@ const editing = ref<Transaction | null>(null)
 const paidCount = computed(() => store.payments.filter(p => p.paid).length)
 
 const leftHint = computed(() => {
-  if (store.freeLeft < 0) return 'meer uitgegeven dan je hebt'
-  if (store.outsidePlan > 0) return `${formatEuro(store.outsidePlan)} buiten je plan uitgegeven`
-  if (store.isCurrent) return `± ${formatEuro(freePerDay(store.freeLeft))} per dag`
-  return 'na je kosten en sparen'
+  if (store.freeLeft < 0) return t('meer uitgegeven dan je hebt')
+  if (store.outsidePlan > 0) return t('{a} buiten je plan uitgegeven', { a: formatEuro(store.outsidePlan) })
+  if (store.isCurrent) return t('± {a} per dag', { a: formatEuro(freePerDay(store.freeLeft)) })
+  return t('na je kosten en sparen')
 })
 
 function openNew() {
@@ -120,7 +121,7 @@ function save(draft: Omit<Transaction, 'id'>) {
 }
 
 function remove(item: Transaction) {
-  if (window.confirm(`"${item.description}" verwijderen?`)) store.removeTransaction(item.id)
+  if (window.confirm(t('"{naam}" verwijderen?', { naam: item.description }))) store.removeTransaction(item.id)
 }
 </script>
 

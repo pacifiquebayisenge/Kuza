@@ -47,6 +47,7 @@
 </template>
 
 <script setup lang="ts">
+import { t } from '~/utils/i18n'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { formatAxis, formatEuro, formatMonth, shortMonth } from '~/utils/format'
 
@@ -99,7 +100,7 @@ const points = computed(() => props.values.map((value, index) => {
     y: y(value),
     value,
     month: shortMonth(monthIndex),
-    label: index === 0 ? 'Nu' : formatMonth(`${year}-${month}`),
+    label: index === 0 ? t('Nu') : formatMonth(`${year}-${month}`),
   }
 }))
 
@@ -123,7 +124,7 @@ const activePoint = computed(() => (active.value === null ? null : points.value[
 const ariaLabel = computed(() => {
   const first = props.values[0] ?? 0
   const last = props.values.at(-1) ?? 0
-  return `Spaarpot groeit van ${formatEuro(first)} naar ${formatEuro(last)} in ${props.values.length - 1} maanden`
+  return t('Spaarpot groeit van {a} naar {b} in {c} maanden', { a: formatEuro(first), b: formatEuro(last), c: props.values.length - 1 })
 })
 </script>
 

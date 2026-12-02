@@ -1,0 +1,86 @@
+import { afterEach, describe, expect, it } from 'vitest'
+import { collectKeys } from '../scripts/i18n-keys.mjs'
+import { en } from '../app/i18n/en'
+import { fr } from '../app/i18n/fr'
+import { applyCategories, categoryLabel } from '../app/utils/categories'
+import { formatDay } from '../app/utils/transactions'
+import { formatEuro, formatMonth, NBSP, shortMonth } from '../app/utils/format'
+import { browserLocale, locale, t, tn } from '../app/utils/i18n'
+import { formatTerm } from '../app/utils/credit'
+
+const placeholders = (text: string) => [...text.matchAll(/\{\w+\}/g)].map(m => m[0]).sort()
+
+describe('vertalingen', () => {
+  const keys: string[] = collectKeys()
+
+  it('vindt de zinnen in de app', () => {
+    expect(keys.length).toBeGreaterThan(500)
+    expect(keys).toContain('Uitgave noteren')
+  })
+
+  it.each([['fr', fr], ['en', en]] as const)('heeft elke zin in het %s', (_, dictionary) => {
+    const missing = keys.filter(key => !(key in dictionary))
+    expect(missing).toEqual([])
+  })
+
+  it.each([['fr', fr], ['en', en]] as const)('houdt de invulplekken gelijk in het %s', (_, dictionary) => {
+    const wrong = Object.entries(dictionary).filter(([key, value]) => placeholders(key).join() !== placeholders(value).join())
+    expect(wrong).toEqual([])
+  })
+})
+
+describe('taal wisselen', () => {
+  afterEach(() => {
+    locale.value = 'nl'
+    applyCategories()
+  })
+
+  it('vertaalt en vult waarden in', () => {
+    expect(t('Uitgave noteren')).toBe('Uitgave noteren')
+    locale.value = 'fr'
+    expect(t('Uitgave noteren')).toBe('Noter une dépense')
+    locale.value = 'en'
+    expect(t('Nog {bedrag} te gaan.', { bedrag: '€5' })).toBe('€5 to go.')
+    expect(tn(1, '{n} dag', '{n} dagen')).toBe('1 day')
+    expect(tn(3, '{n} dag', '{n} dagen')).toBe('3 days')
+  })
+
+  it('valt terug op het Nederlands voor een onbekende zin', () => {
+    locale.value = 'en'
+    expect(t('Bestaat niet')).toBe('Bestaat niet')
+  })
+
+  it('schrijft bedragen zoals gebruikelijk in elke taal, altijd met spaties tussen duizendtallen', () => {
+    expect(formatEuro(2563.23)).toBe(`€${NBSP}2${NBSP}563,23`)
+    locale.value = 'fr'
+    expect(formatEuro(2563.23)).toBe(`2${NBSP}563,23${NBSP}€`)
+    expect(formatEuro(-15)).toBe(`-15,00${NBSP}€`)
+    locale.value = 'en'
+    expect(formatEuro(2563.23)).toBe(`€2${NBSP}563.23`)
+  })
+
+  it('vertaalt maanden, dagen en looptijden', () => {
+    locale.value = 'fr'
+    expect(formatMonth('2027-07')).toBe('juillet 2027')
+    expect(shortMonth(5)).toBe('juin')
+    expect(shortMonth(6)).toBe('juil.')
+    expect(formatDay('2026-12-04')).toBe('vendredi 4 décembre')
+    expect(formatTerm(300)).toBe('25 ans')
+    locale.value = 'en'
+    expect(formatMonth('2027-07')).toBe('July 2027')
+    expect(formatTerm(15)).toBe('1 year and 3 months')
+  })
+
+  it('vertaalt standaardcategorieën, maar niet wat je zelf hernoemde', () => {
+    locale.value = 'en'
+    applyCategories([{ id: 'vervoer', label: 'Auto' }])
+    expect(categoryLabel('boodschappen')).toBe('Groceries')
+    expect(categoryLabel('vervoer')).toBe('Auto')
+  })
+
+  it('kiest de taal van het toestel', () => {
+    expect(browserLocale(['fr-BE', 'nl'])).toBe('fr')
+    expect(browserLocale(['de-DE', 'en-US'])).toBe('en')
+    expect(browserLocale(['de-DE'])).toBe('nl')
+  })
+})

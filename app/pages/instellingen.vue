@@ -1,47 +1,49 @@
 <template>
   <div>
-    <PageHeader title="Instellingen" intro="Je gegevens blijven in deze browser. Maak af en toe een back-up." />
+    <PageHeader :title="t('Instellingen')" :intro="t('Je gegevens blijven in deze browser. Maak af en toe een back-up.')" />
 
     <div class="cards">
       <section class="surface">
-        <h2><span class="icon lavender"><UserRound :size="18" aria-hidden="true" /></span> Profiel</h2>
+        <h2><span class="icon lavender"><UserRound :size="18" aria-hidden="true" /></span> {{ t('Profiel') }}</h2>
         <form class="form" @submit.prevent="saveProfile">
           <div class="split">
             <label class="row">
-              <span class="field-label">Voornaam</span>
+              <span class="field-label">{{ t('Voornaam') }}</span>
               <input v-model.trim="firstName" class="input field" required maxlength="40">
             </label>
             <label class="row">
-              <span class="field-label">Naam</span>
+              <span class="field-label">{{ t('Naam') }}</span>
               <input v-model.trim="lastName" class="input field" maxlength="60">
             </label>
           </div>
           <label class="row">
-            <span class="field-label">Noodfonds: hoeveel maanden vaste kosten?</span>
+            <span class="field-label">{{ t('Noodfonds: hoeveel maanden vaste kosten?') }}</span>
             <input v-model.number="bufferMonths" class="range range-sm" type="range" min="1" max="12" step="1">
-            <span class="muted small">{{ bufferMonths }} maanden · aangeraden: {{ formatEuro(advised) }}</span>
+            <span class="muted small">{{ t('{n} maanden · aangeraden: {bedrag}', { n: bufferMonths, bedrag: formatEuro(advised) }) }}</span>
           </label>
           <footer class="form-actions">
-            <span v-if="savedNote" class="note" role="status">Bewaard ✓</span>
-            <button type="submit" class="btn tactile mint">Bewaren</button>
+            <span v-if="savedNote" class="note" role="status">{{ t('Bewaard ✓') }}</span>
+            <button type="submit" class="btn tactile mint">{{ t('Bewaren') }}</button>
           </footer>
         </form>
       </section>
 
       <section class="surface">
-        <h2><span class="icon sky"><HardDriveDownload :size="18" aria-hidden="true" /></span> Back-up</h2>
-        <p class="muted">Download je budget als bestand of zet een eerdere back-up terug.</p>
+        <h2><span class="icon sky"><HardDriveDownload :size="18" aria-hidden="true" /></span> {{ t('Back-up') }}</h2>
+        <p class="muted">{{ t('Download je budget als bestand of zet een eerdere back-up terug.') }}</p>
         <div class="buttons">
           <button type="button" class="btn tactile sky" @click="exportData">
-            <Download :size="16" aria-hidden="true" /> Exporteren
+            <Download :size="16" aria-hidden="true" /> {{ t('Exporteren') }}
           </button>
           <label class="btn tactile subtle">
-            <Upload :size="16" aria-hidden="true" /> Importeren
+            <Upload :size="16" aria-hidden="true" /> {{ t('Importeren') }}
             <input type="file" accept="application/json,.json" class="sr-only" @change="importData">
           </label>
         </div>
         <p v-if="importMessage" class="note" role="status">{{ importMessage }}</p>
       </section>
+
+      <SettingsLanguageCard />
 
       <ThemeCard />
 
@@ -54,11 +56,11 @@
       <PwaInstallCard />
 
       <section class="surface">
-        <h2><span class="icon peach"><RotateCcw :size="18" aria-hidden="true" /></span> Opnieuw beginnen</h2>
-        <p class="muted">Zet de demogegevens terug of maak alles leeg om je eigen budget in te geven.</p>
+        <h2><span class="icon peach"><RotateCcw :size="18" aria-hidden="true" /></span> {{ t('Opnieuw beginnen') }}</h2>
+        <p class="muted">{{ t('Zet de demogegevens terug of maak alles leeg om je eigen budget in te geven.') }}</p>
         <div class="buttons">
-          <button type="button" class="btn tactile butter" @click="resetDemo">Demo terugzetten</button>
-          <button type="button" class="btn tactile rose" @click="clearAll">Alles leegmaken</button>
+          <button type="button" class="btn tactile butter" @click="resetDemo">{{ t('Demo terugzetten') }}</button>
+          <button type="button" class="btn tactile rose" @click="clearAll">{{ t('Alles leegmaken') }}</button>
         </div>
       </section>
     </div>
@@ -66,6 +68,7 @@
 </template>
 
 <script setup lang="ts">
+import { t } from '~/utils/i18n'
 import { computed, ref } from 'vue'
 import { Download, HardDriveDownload, RotateCcw, Upload, UserRound } from '@lucide/vue'
 import { useBudgetStore } from '~/stores/budget'
@@ -73,7 +76,7 @@ import { formatEuro } from '~/utils/format'
 import { recommendedBuffer } from '~/utils/insights'
 import { parseBudget, serializeBudget } from '~/utils/storage'
 
-useHead({ title: 'Instellingen' })
+useHead({ title: t('Instellingen') })
 
 const store = useBudgetStore()
 const firstName = ref(store.profile.firstName)
@@ -122,19 +125,19 @@ async function importData(event: Event) {
     importMessage.value = 'Back-up teruggezet ✓'
   }
   else {
-    importMessage.value = 'Dit bestand is geen geldige Kuza-back-up.'
+    importMessage.value = t('Dit bestand is geen geldige Kuza-back-up.')
   }
   input.value = ''
 }
 
 function resetDemo() {
-  if (!window.confirm('Al je gegevens vervangen door de demo?')) return
+  if (!window.confirm(t('Al je gegevens vervangen door de demo?'))) return
   store.resetToDemo()
   syncForm()
 }
 
 function clearAll() {
-  if (!window.confirm('Alle maanden, spaardoelen en je XP wissen?')) return
+  if (!window.confirm(t('Alle maanden, spaardoelen en je XP wissen?'))) return
   store.clearAll()
 }
 </script>

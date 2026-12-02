@@ -1,9 +1,9 @@
 <template>
   <div class="history">
     <ul class="history-legend">
-      <li><span class="dot income" /> Inkomen</li>
-      <li><span class="dot costs" /> Kosten</li>
-      <li><span class="dot saved" /> Gespaard</li>
+      <li><span class="dot income" /> {{ t('Inkomen') }}</li>
+      <li><span class="dot costs" /> {{ t('Kosten') }}</li>
+      <li><span class="dot saved" /> {{ t('Gespaard') }}</li>
     </ul>
 
     <div class="columns" role="group" :aria-label="ariaLabel">
@@ -14,7 +14,7 @@
         :class="{ selected: point.month === selected, empty: !point.hasData }"
         tabindex="0"
         role="button"
-        :aria-label="`Toon ${formatMonth(point.month)}`"
+        :aria-label="t('Toon {a}', { a: formatMonth(point.month) })"
         @click="emit('select', point.month)"
         @keydown.enter="emit('select', point.month)"
         @pointerenter="active = point.month"
@@ -31,10 +31,10 @@
 
         <div v-if="active === point.month && point.hasData" class="chart-tip">
           <strong>{{ formatMonth(point.month) }}</strong>
-          <span>Inkomen <b class="money">{{ formatEuro(point.income) }}</b></span>
-          <span>Kosten <b class="money">{{ formatEuro(point.expenses) }}</b></span>
-          <span>Gespaard <b class="money">{{ formatEuro(point.saved) }}</b></span>
-          <span>Over <b class="money">{{ formatEuro(point.rest) }}</b></span>
+          <span>{{ t('Inkomen') }} <b class="money">{{ formatEuro(point.income) }}</b></span>
+          <span>{{ t('Kosten') }} <b class="money">{{ formatEuro(point.expenses) }}</b></span>
+          <span>{{ t('Gespaard') }} <b class="money">{{ formatEuro(point.saved) }}</b></span>
+          <span>{{ t('Over') }} <b class="money">{{ formatEuro(point.rest) }}</b></span>
         </div>
       </div>
     </div>
@@ -42,6 +42,7 @@
 </template>
 
 <script setup lang="ts">
+import { t } from '~/utils/i18n'
 import { computed, ref } from 'vue'
 import type { MonthKey } from '~/types/budget'
 import { formatEuro, formatMonth, shortMonth } from '~/utils/format'
@@ -65,7 +66,7 @@ function monthIndex(key: MonthKey): number {
 const ariaLabel = computed(() => props.points
   .filter(p => p.hasData)
   .map(p => `${formatMonth(p.month)}: inkomen ${formatEuro(p.income)}, kosten ${formatEuro(p.expenses)}, gespaard ${formatEuro(p.saved)}`)
-  .join('; ') || 'Nog geen geschiedenis')
+  .join('; ') || t('Nog geen geschiedenis'))
 </script>
 
 <style scoped lang="scss">

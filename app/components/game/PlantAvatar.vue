@@ -1,5 +1,5 @@
 <template>
-  <svg class="plant" :class="{ sway: animated }" viewBox="0 0 120 120" role="img" :aria-label="`Plant op level ${level}`">
+  <svg class="plant" :class="{ sway: animated }" viewBox="0 0 120 120" role="img" :aria-label="t('Plant op level {a}', { a: level })">
     <ellipse cx="60" cy="112" rx="40" ry="5" fill="#ece6f3" />
 
     <!-- Woud: drie bomen op een grasheuvel -->
@@ -60,6 +60,7 @@
 </template>
 
 <script setup lang="ts">
+import { t } from '~/utils/i18n'
 import { computed } from 'vue'
 
 const props = withDefaults(defineProps<{

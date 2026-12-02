@@ -4,40 +4,40 @@
       <span class="loan-icon" :class="loan.color"><Landmark :size="20" aria-hidden="true" /></span>
       <div class="loan-title">
         <h2>{{ loan.name }}</h2>
-        <p class="muted">{{ formatNumber(loan.annualRate, 2) }} % per jaar · <span class="money">{{ formatEuro(loan.monthlyPayment) }}</span> per maand</p>
+        <p class="muted">{{ t('{pct} % per jaar', { pct: formatNumber(loan.annualRate, 2) }) }} · <span class="money">{{ formatEuro(loan.monthlyPayment) }}</span> {{ t('per maand') }}</p>
       </div>
-      <NuxtLink v-if="readonly" to="/uitgaven" class="from-costs">Uit je kosten</NuxtLink>
+      <NuxtLink v-if="readonly" to="/uitgaven" class="from-costs">{{ t('Uit je kosten') }}</NuxtLink>
       <div v-else class="loan-actions">
-        <button type="button" class="btn tactile btn-sm subtle btn-square" :aria-label="`${loan.name} bewerken`" @click="emit('edit', loan)">
+        <button type="button" class="btn tactile btn-sm subtle btn-square" :aria-label="t('{a} bewerken', { a: loan.name })" @click="emit('edit', loan)">
           <Pencil :size="15" aria-hidden="true" />
         </button>
-        <button type="button" class="btn tactile btn-sm rose btn-square" :aria-label="`${loan.name} verwijderen`" @click="emit('remove', loan)">
+        <button type="button" class="btn tactile btn-sm rose btn-square" :aria-label="t('{a} verwijderen', { a: loan.name })" @click="emit('remove', loan)">
           <Trash2 :size="15" aria-hidden="true" />
         </button>
       </div>
     </header>
 
     <dl class="facts">
-      <div><dt>Nog af te betalen</dt><dd class="money">{{ formatEuro(loan.balance) }}</dd></div>
-      <div><dt>Nog te gaan</dt><dd>{{ formatDuration(effect.base.months) }}</dd></div>
-      <div><dt>Afbetaald in</dt><dd>{{ endDate(effect.base.months) }}</dd></div>
-      <div><dt>Intrest die je nog betaalt</dt><dd class="money">{{ formatInterest(effect.base.totalInterest) }}</dd></div>
+      <div><dt>{{ t('Nog af te betalen') }}</dt><dd class="money">{{ formatEuro(loan.balance) }}</dd></div>
+      <div><dt>{{ t('Nog te gaan') }}</dt><dd>{{ formatDuration(effect.base.months) }}</dd></div>
+      <div><dt>{{ t('Afbetaald in') }}</dt><dd>{{ endDate(effect.base.months) }}</dd></div>
+      <div><dt>{{ t('Intrest die je nog betaalt') }}</dt><dd class="money">{{ formatInterest(effect.base.totalInterest) }}</dd></div>
     </dl>
 
     <div class="what-if">
-      <h3>Wat als je extra aflost?</h3>
+      <h3>{{ t('Wat als je extra aflost?') }}</h3>
       <div class="sliders">
         <label class="control">
-          <span class="field-label">Elke maand extra</span>
+          <span class="field-label">{{ t('Elke maand extra') }}</span>
           <span class="slider-row">
-            <input v-model.number="extraMonthly" type="range" min="0" max="1000" step="25" class="range range-sm" :aria-label="`Extra aflossing per maand voor ${loan.name}`">
+            <input v-model.number="extraMonthly" type="range" min="0" max="1000" step="25" class="range range-sm" :aria-label="t('Extra aflossing per maand voor {a}', { a: loan.name })">
             <strong class="money">+ {{ formatEuro(extraMonthly, 0) }}</strong>
           </span>
         </label>
         <label class="control">
-          <span class="field-label">Eén keer extra</span>
+          <span class="field-label">{{ t('Eén keer extra') }}</span>
           <span class="slider-row">
-            <input v-model.number="lumpSum" type="range" min="0" :max="lumpMax" :step="lumpStep" class="range range-sm" :aria-label="`Eenmalige aflossing voor ${loan.name}`">
+            <input v-model.number="lumpSum" type="range" min="0" :max="lumpMax" :step="lumpStep" class="range range-sm" :aria-label="t('Eenmalige aflossing voor {a}', { a: loan.name })">
             <strong class="money">{{ formatEuro(lumpSum, 0) }}</strong>
           </span>
         </label>
@@ -45,30 +45,31 @@
 
       <div v-if="changed" class="outcome">
         <div class="outcome-item mint">
-          <span>Sneller afbetaald</span>
+          <span>{{ t('Sneller afbetaald') }}</span>
           <strong>{{ effect.monthsSaved !== null ? formatDuration(effect.monthsSaved) : '–' }}</strong>
-          <small>klaar in {{ endDate(effect.withExtra.months) }}</small>
+          <small>{{ t('klaar in {datum}', { datum: endDate(effect.withExtra.months) }) }}</small>
         </div>
         <div class="outcome-item butter">
-          <span>Minder intrest</span>
+          <span>{{ t('Minder intrest') }}</span>
           <strong class="money">{{ formatEuro(Math.max(0, effect.interestSaved)) }}</strong>
-          <small v-if="effect.fee > 0">na max. <span class="money">{{ formatEuro(effect.fee) }}</span> wederbeleggingsvergoeding</small>
-          <small v-else>over de hele looptijd</small>
+          <small v-if="effect.fee > 0">{{ t('na max.') }} <span class="money">{{ formatEuro(effect.fee) }}</span> {{ t('wederbeleggingsvergoeding') }}</small>
+          <small v-else>{{ t('over de hele looptijd') }}</small>
         </div>
       </div>
-      <p v-else class="muted small">Schuif hierboven om het effect te zien.</p>
+      <p v-else class="muted small">{{ t('Schuif hierboven om het effect te zien.') }}</p>
 
       <ChartsBalanceChart :lines="lines" :start-year="startYear" />
 
       <p class="disclaimer">
-        Indicatieve berekening met een vaste maandlast en rente.
-        <template v-if="loan.mortgage">Bij een woonkrediet mag de bank bij vervroegd terugbetalen een wederbeleggingsvergoeding vragen van maximaal 3 maanden intrest op het terugbetaalde bedrag. Vraag je bank naar de exacte voorwaarden.</template>
+        {{ t('Indicatieve berekening met een vaste maandlast en rente.') }}
+        <template v-if="loan.mortgage">{{ t('Bij een woonkrediet mag de bank bij vervroegd terugbetalen een wederbeleggingsvergoeding vragen van maximaal 3 maanden intrest op het terugbetaalde bedrag. Vraag je bank naar de exacte voorwaarden.') }}</template>
       </p>
     </div>
   </article>
 </template>
 
 <script setup lang="ts">
+import { t } from '~/utils/i18n'
 import { computed, ref } from 'vue'
 import { Landmark, Pencil, Trash2 } from '@lucide/vue'
 import type { Loan } from '~/types/budget'
@@ -93,13 +94,13 @@ const changed = computed(() => extraMonthly.value > 0 || lumpSum.value > 0)
 const startYear = new Date().getFullYear()
 
 const lines = computed(() => {
-  const list = [{ label: 'Zoals nu', values: effect.value.base.yearlyBalance, color: '#cbb5f0' }]
-  if (changed.value) list.push({ label: 'Met extra aflossen', values: effect.value.withExtra.yearlyBalance, color: '#6fbf98' })
+  const list = [{ label: t('Zoals nu'), values: effect.value.base.yearlyBalance, color: '#cbb5f0' }]
+  if (changed.value) list.push({ label: t('Met extra aflossen'), values: effect.value.withExtra.yearlyBalance, color: '#6fbf98' })
   return list
 })
 
 function endDate(months: number | null): string {
-  if (months === null) return 'nooit'
+  if (months === null) return t('nooit')
   const now = new Date()
   return formatMonth(monthKey(new Date(now.getFullYear(), now.getMonth() + months, 1)))
 }

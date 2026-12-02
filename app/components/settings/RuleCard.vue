@@ -1,12 +1,11 @@
 <template>
   <section class="surface rule-card">
-    <h2><span class="icon mint"><PieChart :size="18" aria-hidden="true" /></span> Verdeling van je inkomen</h2>
+    <h2><span class="icon mint"><PieChart :size="18" aria-hidden="true" /></span> {{ t('Verdeling van je inkomen') }}</h2>
     <p class="muted small">
-      Hoeveel van je inkomen mag naar behoeften, wensen en sparen? De standaard is 50/30/20.
-      Is je huur of lening hoog, dan past 60/20/20 vaak beter.
+      {{ t('Hoeveel van je inkomen mag naar behoeften, wensen en sparen? De standaard is 50/30/20. Is je huur of lening hoog, dan past 60/20/20 vaak beter.') }}
     </p>
 
-    <div class="presets" role="radiogroup" aria-label="Snelle keuze">
+    <div class="presets" role="radiogroup" :aria-label="t('Snelle keuze')">
       <button
         v-for="preset in rulePresets"
         :key="ruleName(preset)"
@@ -33,17 +32,18 @@
 
     <footer class="rule-foot">
       <span class="sum" :class="{ off: total !== 100 }" role="status">
-        <template v-if="total === 100">Samen 100 % ✓</template>
-        <template v-else>Samen {{ total }} %: dat moet 100 % zijn</template>
+        <template v-if="total === 100">{{ t('Samen 100 % ✓') }}</template>
+        <template v-else>{{ t('Samen {n} %: dat moet 100 % zijn', { n: total }) }}</template>
       </span>
       <button type="button" class="btn tactile btn-sm mint" :disabled="!dirty || total !== 100" @click="save">
-        {{ saved ? 'Bewaard ✓' : 'Bewaren' }}
+        {{ saved ? t('Bewaard ✓') : t('Bewaren') }}
       </button>
     </footer>
   </section>
 </template>
 
 <script setup lang="ts">
+import { t } from '~/utils/i18n'
 import { computed, reactive, ref, watch } from 'vue'
 import { PieChart } from '@lucide/vue'
 import type { RuleTargets } from '~/types/budget'
@@ -56,9 +56,9 @@ const draft = reactive<RuleTargets>({ ...current.value })
 const saved = ref(false)
 
 const parts: Array<{ key: keyof RuleTargets, label: string, color: string }> = [
-  { key: 'needs', label: 'Behoeften', color: '#a9cdf2' },
-  { key: 'wants', label: 'Wensen', color: '#ffc2ab' },
-  { key: 'savings', label: 'Sparen', color: '#9fdcbf' },
+  { key: 'needs', label: t('Behoeften'), color: '#a9cdf2' },
+  { key: 'wants', label: t('Wensen'), color: '#ffc2ab' },
+  { key: 'savings', label: t('Sparen'), color: '#9fdcbf' },
 ]
 
 const total = computed(() => Math.round((draft.needs || 0) + (draft.wants || 0) + (draft.savings || 0)))

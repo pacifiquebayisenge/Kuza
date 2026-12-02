@@ -1,16 +1,17 @@
 <template>
   <fieldset class="picker">
-    <legend class="field-label">Hoe vaak?</legend>
+    <legend class="field-label">{{ t('Hoe vaak?') }}</legend>
     <div class="options">
       <label v-for="option in frequencyOptions" :key="option.value" class="option" :class="{ on: model === option.value }">
         <input v-model="model" type="radio" :name="name" :value="option.value" class="sr-only">
-        {{ option.label }}
+        {{ t(option.label) }}
       </label>
     </div>
   </fieldset>
 </template>
 
 <script setup lang="ts">
+import { t } from '~/utils/i18n'
 import { useId } from 'vue'
 import type { Frequency } from '~/types/budget'
 import { frequencyOptions } from '~/utils/options'

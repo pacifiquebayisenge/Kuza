@@ -56,7 +56,6 @@ export function summarize(incomes: Income[], expenses: Expense[], goals: Savings
   }
 }
 
-export { categoryLabels } from './categories'
 
 export interface CategoryTotal {
   category: ExpenseCategory

@@ -1,6 +1,7 @@
 import type { CreditInfo, Expense, Loan, MonthKey } from '../types/budget'
 import { roundCents } from './budget'
 import { monthDiff, shiftMonth } from './months'
+import { t, tn } from './i18n'
 
 /**
  * Maandrente zoals Belgische banken ze rekenen: de gelijkwaardige maandrente van de
@@ -186,6 +187,8 @@ export function creditAsLoan(expense: Expense, month: MonthKey): Loan | null {
 export function formatTerm(months: number): string {
   const years = Math.floor(months / 12)
   const rest = months % 12
-  if (years === 0) return `${rest} ${rest === 1 ? 'maand' : 'maanden'}`
-  return rest === 0 ? `${years} jaar` : `${years} jaar en ${rest} ${rest === 1 ? 'maand' : 'maanden'}`
+  const monthsText = tn(rest, '{n} maand', '{n} maanden')
+  if (years === 0) return monthsText
+  const yearsText = tn(years, '1 jaar', '{n} jaar')
+  return rest === 0 ? yearsText : t('{jaren} en {maanden}', { jaren: yearsText, maanden: monthsText })
 }

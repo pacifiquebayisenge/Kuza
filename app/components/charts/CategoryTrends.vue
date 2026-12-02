@@ -3,7 +3,7 @@
     <div class="trend-head" aria-hidden="true">
       <span />
       <span v-for="m in 12" :key="m" class="m">{{ shortMonth(m - 1).charAt(0) }}</span>
-      <span class="total-head">Totaal</span>
+      <span class="total-head">{{ t('Totaal') }}</span>
     </div>
     <div v-for="row in rows" :key="row.category" class="trend-row">
       <span class="label" :title="row.label">
@@ -20,11 +20,12 @@
       </span>
       <span class="money total">{{ formatEuro(row.total, 0) }}</span>
     </div>
-    <p v-if="rows.length === 0" class="muted">Nog geen kosten dit jaar.</p>
+    <p v-if="rows.length === 0" class="muted">{{ t('Nog geen kosten dit jaar.') }}</p>
   </div>
 </template>
 
 <script setup lang="ts">
+import { t } from '~/utils/i18n'
 import { computed } from 'vue'
 import { categoryColor } from '~/utils/categories'
 import { formatEuro, shortMonth } from '~/utils/format'

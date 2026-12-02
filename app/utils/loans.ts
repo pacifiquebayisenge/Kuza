@@ -1,5 +1,6 @@
 import type { Loan } from '../types/budget'
 import { roundCents } from './budget'
+import { t, tn } from './i18n'
 
 export interface PayoffResult {
   /** Aantal maandbetalingen tot de lening afbetaald is. null = nooit (maandlast dekt de rente niet). */
@@ -63,11 +64,11 @@ export function extraRepayment(loan: Loan, extraMonthly: number, lumpSum: number
 
 /** "14 jaar en 3 maanden" */
 export function formatDuration(months: number | null): string {
-  if (months === null) return 'nooit afbetaald'
+  if (months === null) return t('nooit afbetaald')
   const years = Math.floor(months / 12)
   const rest = months % 12
   const parts: string[] = []
-  if (years > 0) parts.push(`${years} jaar`)
-  if (rest > 0 || years === 0) parts.push(`${rest} ${rest === 1 ? 'maand' : 'maanden'}`)
-  return parts.join(' en ')
+  if (years > 0) parts.push(tn(years, '1 jaar', '{n} jaar'))
+  if (rest > 0 || years === 0) parts.push(tn(rest, '{n} maand', '{n} maanden'))
+  return parts.join(` ${t('en')} `)
 }

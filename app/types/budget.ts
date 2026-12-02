@@ -30,6 +30,9 @@ export interface CategoryDef {
   custom?: boolean
 }
 
+/** Een aanpassing aan een categorie. Zonder `label` volgt een standaardcategorie de gekozen taal. */
+export type CategoryOverride = Partial<Omit<CategoryDef, 'id'>> & { id: ExpenseCategory }
+
 export interface RuleTargets {
   needs: number
   wants: number
@@ -44,8 +47,10 @@ export interface Settings {
   weekStart: WeekStart
   /** Toon "€ •••" in plaats van bedragen. */
   hideAmounts: boolean
+  /** Taal van de app. */
+  language: 'nl' | 'fr' | 'en'
   /** Alleen wat afwijkt van de standaard: hernoemd, andere kleur, verborgen of zelf toegevoegd. */
-  categories: CategoryDef[]
+  categories: CategoryOverride[]
 }
 
 export type Pastel = 'lavender' | 'mint' | 'peach' | 'butter' | 'sky' | 'rose'

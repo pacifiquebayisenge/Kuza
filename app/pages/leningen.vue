@@ -1,18 +1,18 @@
 <template>
   <div>
-    <PageHeader title="Leningen" intro="Zie hoe lang je nog afbetaalt, hoeveel intrest dat kost en wat extra aflossen oplevert.">
+    <PageHeader :title="t('Leningen')" :intro="t('Zie hoe lang je nog afbetaalt, hoeveel intrest dat kost en wat extra aflossen oplevert.')">
       <template #actions>
         <NuxtLink to="/sparen" class="btn tactile subtle">
-          <PiggyBank :size="17" aria-hidden="true" /> Sparen
+          <PiggyBank :size="17" aria-hidden="true" /> {{ t('Sparen') }}
         </NuxtLink>
         <button type="button" class="btn tactile mint" @click="openNew">
-          <Plus :size="17" aria-hidden="true" /> Lening toevoegen
+          <Plus :size="17" aria-hidden="true" /> {{ t('Lening toevoegen') }}
         </button>
       </template>
     </PageHeader>
 
     <section v-if="allCount > 1" class="total surface">
-      <span class="muted">Samen nog af te betalen</span>
+      <span class="muted">{{ t('Samen nog af te betalen') }}</span>
       <strong class="money">{{ formatEuro(totalBalance) }}</strong>
     </section>
 
@@ -22,23 +22,24 @@
     </div>
 
     <p v-if="store.creditLoans.length > 0" class="muted hint">
-      Kredieten die je bij je kosten aanduidde, verschijnen hier automatisch. Andere leningen voeg je hier toe.
+      {{ t('Kredieten die je bij je kosten aanduidde, verschijnen hier automatisch. Andere leningen voeg je hier toe.') }}
     </p>
 
     <section v-if="allCount === 0" class="empty surface">
       <span class="empty-icon lavender"><Landmark :size="26" aria-hidden="true" /></span>
-      <h2>Nog geen leningen</h2>
-      <p class="muted">Duid bij een kost aan dat het een krediet is, of voeg hier een lening toe om te zien wat extra aflossen oplevert.</p>
-      <button type="button" class="btn tactile mint" @click="openNew">Lening toevoegen</button>
+      <h2>{{ t('Nog geen leningen') }}</h2>
+      <p class="muted">{{ t('Duid bij een kost aan dat het een krediet is, of voeg hier een lening toe om te zien wat extra aflossen oplevert.') }}</p>
+      <button type="button" class="btn tactile mint" @click="openNew">{{ t('Lening toevoegen') }}</button>
     </section>
 
-    <AppModal v-model:open="modalOpen" :title="editing ? 'Lening bewerken' : 'Nieuwe lening'">
+    <AppModal v-model:open="modalOpen" :title="editing ? t('Lening bewerken') : t('Nieuwe lening')">
       <FormsLoanForm v-if="modalOpen" :initial="editing" @save="save" @cancel="modalOpen = false" />
     </AppModal>
   </div>
 </template>
 
 <script setup lang="ts">
+import { t } from '~/utils/i18n'
 import { computed, ref } from 'vue'
 import { Landmark, PiggyBank, Plus } from '@lucide/vue'
 import { useBudgetStore } from '~/stores/budget'
@@ -46,7 +47,7 @@ import type { Loan } from '~/types/budget'
 import { roundCents } from '~/utils/budget'
 import { formatEuro } from '~/utils/format'
 
-useHead({ title: 'Leningen' })
+useHead({ title: t('Leningen') })
 
 const store = useBudgetStore()
 const modalOpen = ref(false)
@@ -73,7 +74,7 @@ function save(draft: Omit<Loan, 'id'>) {
 }
 
 function remove(loan: Loan) {
-  if (window.confirm(`Lening "${loan.name}" verwijderen?`)) store.removeLoan(loan.id)
+  if (window.confirm(t('Lening "{naam}" verwijderen?', { naam: loan.name }))) store.removeLoan(loan.id)
 }
 </script>
 

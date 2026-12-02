@@ -11,26 +11,27 @@
           <div class="info">
             <p class="desc">{{ item.description }}</p>
             <p class="cat">
-              {{ categoryLabel(item.category) }}<span v-if="item.expenseId"> · vaste kost</span>
+              {{ categoryLabel(item.category) }}<span v-if="item.expenseId"> · {{ t('vaste kost') }}</span>
             </p>
           </div>
           <span class="money amount">{{ formatEuro(item.amount) }}</span>
           <div v-if="!locked" class="actions">
-            <button type="button" class="btn tactile btn-sm subtle btn-square" :aria-label="`${item.description} bewerken`" @click="emit('edit', item)">
+            <button type="button" class="btn tactile btn-sm subtle btn-square" :aria-label="t('{a} bewerken', { a: item.description })" @click="emit('edit', item)">
               <Pencil :size="14" aria-hidden="true" />
             </button>
-            <button type="button" class="btn tactile btn-sm rose btn-square" :aria-label="`${item.description} verwijderen`" @click="emit('remove', item)">
+            <button type="button" class="btn tactile btn-sm rose btn-square" :aria-label="t('{a} verwijderen', { a: item.description })" @click="emit('remove', item)">
               <Trash2 :size="14" aria-hidden="true" />
             </button>
           </div>
         </li>
       </ul>
     </section>
-    <p v-if="groups.length === 0" class="muted empty">Nog niets genoteerd deze maand. Kocht je iets? Noteer het met "Uitgave noteren".</p>
+    <p v-if="groups.length === 0" class="muted empty">{{ t('Nog niets genoteerd deze maand. Kocht je iets? Noteer het met "Uitgave noteren".') }}</p>
   </div>
 </template>
 
 <script setup lang="ts">
+import { t } from '~/utils/i18n'
 import { computed } from 'vue'
 import { categoryColor, categoryLabel } from '~/utils/categories'
 import { Pencil, Trash2 } from '@lucide/vue'

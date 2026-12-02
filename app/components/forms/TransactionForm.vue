@@ -1,7 +1,7 @@
 <template>
   <form class="form" @submit.prevent="submit">
     <div v-if="!initial && picks && picks.length > 0" class="picks">
-      <span class="field-label">Snel kiezen</span>
+      <span class="field-label">{{ t('Snel kiezen') }}</span>
       <div class="pick-list">
         <button
           v-for="pick in picks"
@@ -18,22 +18,22 @@
       </div>
     </div>
 
-    <FormsMoneyInput v-model="amount" label="Bedrag" />
+    <FormsMoneyInput v-model="amount" :label="t('Bedrag')" />
 
     <label class="row">
-      <span class="field-label">Waaraan?</span>
-      <input v-model.trim="description" class="input field" required maxlength="60" placeholder="bv. Colruyt, tankbeurt, cinema">
+      <span class="field-label">{{ t('Waaraan?') }}</span>
+      <input v-model.trim="description" class="input field" required maxlength="60" :placeholder="t('bv. Colruyt, tankbeurt, cinema')">
     </label>
 
     <div class="split">
       <label class="row">
-        <span class="field-label">Categorie</span>
+        <span class="field-label">{{ t('Categorie') }}</span>
         <select v-model="category" class="select field">
           <option v-for="option in categoryList" :key="option.value" :value="option.value">{{ option.label }}</option>
         </select>
       </label>
       <label class="row">
-        <span class="field-label">Datum</span>
+        <span class="field-label">{{ t('Datum') }}</span>
         <input v-model="date" class="input field" type="date" :min="`${month}-01`" :max="`${month}-${lastDay}`" required>
       </label>
     </div>
@@ -41,13 +41,14 @@
     <p v-if="remainingHint" class="hint" :class="{ over: remainingHint.over }">{{ remainingHint.text }}</p>
 
     <footer class="form-actions">
-      <button type="button" class="btn tactile subtle" @click="emit('cancel')">Annuleren</button>
-      <button type="submit" class="btn tactile mint" :disabled="!valid">Bewaren</button>
+      <button type="button" class="btn tactile subtle" @click="emit('cancel')">{{ t('Annuleren') }}</button>
+      <button type="submit" class="btn tactile mint" :disabled="!valid">{{ t('Bewaren') }}</button>
     </footer>
   </form>
 </template>
 
 <script setup lang="ts">
+import { t } from '~/utils/i18n'
 import { computed, ref } from 'vue'
 import { categoryColor } from '~/utils/categories'
 import type { CategoryBudget, QuickPick } from '~/utils/transactions'
@@ -91,8 +92,8 @@ const remainingHint = computed(() => {
   const before = props.initial?.category === category.value ? props.initial.amount : 0
   const left = budget.remaining + before - amount.value
   return left >= 0
-    ? { over: false, text: `Daarna nog ${formatEuro(left)} over in ${budget.label.toLowerCase()}.` }
-    : { over: true, text: `Hiermee ga je ${formatEuro(-left)} over je budget voor ${budget.label.toLowerCase()}.` }
+    ? { over: false, text: t('Daarna nog {a} over in {b}.', { a: formatEuro(left), b: budget.label.toLowerCase() }) }
+    : { over: true, text: t('Hiermee ga je {a} over je budget voor {b}.', { a: formatEuro(-left), b: budget.label.toLowerCase() }) }
 })
 
 /** Vult alles in met één tik; het bedrag kun je daarna nog aanpassen. */

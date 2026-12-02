@@ -14,11 +14,12 @@
         <span class="money amount">{{ formatEuro(expense.amount) }}</span>
       </label>
     </li>
-    <li v-if="payments.length === 0" class="muted empty">Geen vaste kosten met een betaaldag.</li>
+    <li v-if="payments.length === 0" class="muted empty">{{ t('Geen vaste kosten met een betaaldag.') }}</li>
   </ul>
 </template>
 
 <script setup lang="ts">
+import { t } from '~/utils/i18n'
 import type { Expense } from '~/types/budget'
 import { formatEuro } from '~/utils/format'
 

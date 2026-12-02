@@ -1,7 +1,7 @@
 <template>
   <section class="surface categories-card">
-    <h2><span class="icon peach"><Tags :size="18" aria-hidden="true" /></span> Categorieën</h2>
-    <p class="muted small">Hernoem een categorie, geef ze een andere kleur, verberg wat je niet gebruikt of voeg je eigen toe.</p>
+    <h2><span class="icon peach"><Tags :size="18" aria-hidden="true" /></span> {{ t('Categorieën') }}</h2>
+    <p class="muted small">{{ t('Hernoem een categorie, geef ze een andere kleur, verberg wat je niet gebruikt of voeg je eigen toe.') }}</p>
 
     <ul class="list">
       <li v-for="cat in store.categoryDefs" :key="cat.id" class="cat" :class="{ hidden: cat.hidden }">
@@ -10,7 +10,7 @@
             type="button"
             class="swatch"
             :style="{ background: cat.color }"
-            :aria-label="`Kleur van ${cat.label} kiezen`"
+            :aria-label="t('Kleur van {a} kiezen', { a: cat.label })"
             :aria-expanded="openColor === cat.id"
             @click="openColor = openColor === cat.id ? null : cat.id"
           />
@@ -18,15 +18,15 @@
             class="name input field"
             :value="cat.label"
             maxlength="32"
-            :aria-label="`Naam van ${cat.label}`"
+            :aria-label="t('Naam van {a}', { a: cat.label })"
             @change="rename(cat.id, ($event.target as HTMLInputElement).value)"
             @keydown.enter="($event.target as HTMLInputElement).blur()"
           >
           <button
             type="button"
             class="btn tactile btn-sm subtle btn-square"
-            :aria-label="cat.hidden ? `${cat.label} weer tonen` : `${cat.label} verbergen`"
-            :title="cat.hidden ? 'Weer tonen' : 'Verbergen in keuzelijsten'"
+            :aria-label="cat.hidden ? t('{naam} weer tonen', { naam: cat.label }) : t('{naam} verbergen', { naam: cat.label })"
+            :title="cat.hidden ? t('Weer tonen') : t('Verbergen in keuzelijsten')"
             @click="store.updateCategory(cat.id, { hidden: !cat.hidden })"
           >
             <EyeOff v-if="cat.hidden" :size="15" aria-hidden="true" />
@@ -36,13 +36,13 @@
             v-if="cat.custom"
             type="button"
             class="btn tactile btn-sm rose btn-square"
-            :aria-label="`${cat.label} verwijderen`"
+            :aria-label="t('{a} verwijderen', { a: cat.label })"
             @click="remove(cat.id, cat.label)"
           >
             <Trash2 :size="15" aria-hidden="true" />
           </button>
         </div>
-        <div v-if="openColor === cat.id" class="palette" role="radiogroup" :aria-label="`Kleur van ${cat.label}`">
+        <div v-if="openColor === cat.id" class="palette" role="radiogroup" :aria-label="t('Kleur van {a}', { a: cat.label })">
           <button
             v-for="color in categoryPalette"
             :key="color"
@@ -58,25 +58,26 @@
             <Check v-if="cat.color === color" :size="14" :stroke-width="3" aria-hidden="true" />
           </button>
         </div>
-        <p v-if="cat.hidden" class="hidden-note">Verborgen: bestaande bedragen blijven gewoon meetellen.</p>
+        <p v-if="cat.hidden" class="hidden-note">{{ t('Verborgen: bestaande bedragen blijven gewoon meetellen.') }}</p>
       </li>
     </ul>
 
     <form class="add" @submit.prevent="add">
-      <input v-model="newName" class="input field" maxlength="32" placeholder="Nieuwe categorie, bv. Huisdieren" aria-label="Naam van de nieuwe categorie">
+      <input v-model="newName" class="input field" maxlength="32" :placeholder="t('Nieuwe categorie, bv. Huisdieren')" :aria-label="t('Naam van de nieuwe categorie')">
       <button type="submit" class="btn tactile btn-sm peach" :disabled="!newName.trim()">
-        <Plus :size="15" aria-hidden="true" /> Toevoegen
+        <Plus :size="15" aria-hidden="true" /> {{ t('Toevoegen') }}
       </button>
     </form>
   </section>
 </template>
 
 <script setup lang="ts">
+import { t, tn } from '~/utils/i18n'
 import { ref } from 'vue'
 import { Check, Eye, EyeOff, Plus, Tags, Trash2 } from '@lucide/vue'
 import type { ExpenseCategory } from '~/types/budget'
 import { useBudgetStore } from '~/stores/budget'
-import { categoryPalette } from '~/utils/categories'
+import { categoryLabel, categoryPalette } from '~/utils/categories'
 
 const store = useBudgetStore()
 const openColor = ref<ExpenseCategory | null>(null)
@@ -98,8 +99,8 @@ function add() {
 function remove(id: ExpenseCategory, label: string) {
   const used = store.categoryUsage(id)
   const message = used > 0
-    ? `${label} verwijderen? ${used} ${used === 1 ? 'bedrag gaat' : 'bedragen gaan'} naar "Overig".`
-    : `${label} verwijderen?`
+    ? tn(used, '{naam} verwijderen? {n} bedrag gaat naar "{overig}".', '{naam} verwijderen? {n} bedragen gaan naar "{overig}".', { naam: label, overig: categoryLabel('overig') })
+    : t('{naam} verwijderen?', { naam: label })
   if (window.confirm(message)) store.removeCategory(id)
 }
 </script>

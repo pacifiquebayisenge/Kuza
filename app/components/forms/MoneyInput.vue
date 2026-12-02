@@ -13,11 +13,12 @@
         @blur="tidy"
       >
     </span>
-    <span v-if="error" class="error">Geef een geldig bedrag in, bv. 1 200,50</span>
+    <span v-if="error" class="error">{{ t('Geef een geldig bedrag in, bv. 1 200,50') }}</span>
   </label>
 </template>
 
 <script setup lang="ts">
+import { t } from '~/utils/i18n'
 import { computed, ref, watch } from 'vue'
 import { formatNumber, parseAmount } from '~/utils/format'
 

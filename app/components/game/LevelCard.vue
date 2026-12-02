@@ -9,35 +9,36 @@
       <h2>{{ progress.level.name }}</h2>
 
       <div class="xp">
-        <div class="xp-track" role="progressbar" :aria-valuenow="progress.level.progress" aria-valuemin="0" aria-valuemax="100" :aria-label="`Voortgang naar het volgende level`">
+        <div class="xp-track" role="progressbar" :aria-valuenow="progress.level.progress" aria-valuemin="0" aria-valuemax="100" :aria-label="t('Voortgang naar het volgende level')">
           <div class="xp-fill" :style="{ width: `${progress.level.progress}%` }" />
         </div>
         <p class="xp-text">
           <strong>{{ formatNumber(progress.xp, 0) }} XP</strong>
-          <span v-if="progress.level.next !== null"> · nog {{ formatNumber(progress.level.next - progress.xp, 0) }} tot {{ nextName }}</span>
-          <span v-else> · hoogste level bereikt</span>
+          <span v-if="progress.level.next !== null"> · {{ t('nog {xp} tot {level}', { xp: formatNumber(progress.level.next - progress.xp, 0), level: nextName }) }}</span>
+          <span v-else> {{ t('· hoogste level bereikt') }}</span>
         </p>
       </div>
 
       <div class="chips">
-        <span class="chip peach" :title="`Beste reeks: ${progress.streak.best} maanden`">
+        <span class="chip peach" :title="t('Beste reeks: {a} maanden', { a: progress.streak.best })">
           <Flame :size="15" aria-hidden="true" />
-          {{ progress.streak.current }} {{ progress.streak.current === 1 ? 'maand' : 'maanden' }} op rij
+          {{ tn(progress.streak.current, '{n} maand op rij', '{n} maanden op rij') }}
         </span>
         <span class="chip butter">
           <Award :size="15" aria-hidden="true" />
-          {{ progress.badges.length }} / {{ badgeDefinitions.length }} badges
+          {{ progress.badges.length }} / {{ badgeDefinitions.length }} {{ t('badges') }}
         </span>
       </div>
 
       <NuxtLink v-if="compact" to="/groei" class="btn tactile btn-sm lavender more">
-        Bekijk je groei <ArrowRight :size="15" aria-hidden="true" />
+        {{ t('Bekijk je groei') }} <ArrowRight :size="15" aria-hidden="true" />
       </NuxtLink>
     </div>
   </article>
 </template>
 
 <script setup lang="ts">
+import { t, tn } from '~/utils/i18n'
 import { computed } from 'vue'
 import { ArrowRight, Award, Flame } from '@lucide/vue'
 import { formatNumber } from '~/utils/format'
@@ -50,7 +51,7 @@ const props = withDefaults(defineProps<{
   compact: false,
 })
 
-const nextName = computed(() => levels[props.progress.level.level]?.name ?? '')
+const nextName = computed(() => t(levels[props.progress.level.level]?.name ?? ''))
 </script>
 
 <style scoped lang="scss">

@@ -8,16 +8,17 @@
         </span>
         <span class="money left">{{ leftText(item) }}</span>
       </div>
-      <div class="track" role="progressbar" :aria-valuenow="item.percent" aria-valuemin="0" :aria-valuemax="100" :aria-label="`${item.label}: ${item.percent} % van het budget gebruikt`">
+      <div class="track" role="progressbar" :aria-valuenow="item.percent" aria-valuemin="0" :aria-valuemax="100" :aria-label="t('{a}: {b} % van het budget gebruikt', { a: item.label, b: item.percent })">
         <div class="fill" :style="{ width: `${Math.min(item.percent, 100)}%`, background: barColor(item) }" />
       </div>
-      <p class="sub money">{{ formatEuro(item.spent) }} van {{ formatEuro(item.budget) }}</p>
+      <p class="sub money">{{ t('{uitgegeven} van {budget}', { uitgegeven: formatEuro(item.spent), budget: formatEuro(item.budget) }) }}</p>
     </li>
-    <li v-if="visible.length === 0" class="empty muted">Nog geen kosten gepland deze maand.</li>
+    <li v-if="visible.length === 0" class="empty muted">{{ t('Nog geen kosten gepland deze maand.') }}</li>
   </ul>
 </template>
 
 <script setup lang="ts">
+import { t } from '~/utils/i18n'
 import { computed } from 'vue'
 import { categoryColor } from '~/utils/categories'
 import { formatEuro } from '~/utils/format'
@@ -33,10 +34,10 @@ const props = withDefaults(defineProps<{
 const visible = computed(() => (props.limit > 0 ? props.items.slice(0, props.limit) : props.items))
 
 function leftText(item: CategoryBudget): string {
-  if (item.status === 'geen-budget') return 'niet gepland'
-  if (item.remaining < 0) return `${formatEuro(-item.remaining)} te veel`
-  if (item.remaining === 0 && item.spent > 0) return 'volledig besteed'
-  return `nog ${formatEuro(item.remaining)}`
+  if (item.status === 'geen-budget') return t('niet gepland')
+  if (item.remaining < 0) return t('{bedrag} te veel', { bedrag: formatEuro(-item.remaining) })
+  if (item.remaining === 0 && item.spent > 0) return t('volledig besteed')
+  return t('nog {bedrag}', { bedrag: formatEuro(item.remaining) })
 }
 
 function barColor(item: CategoryBudget): string {

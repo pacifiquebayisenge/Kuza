@@ -35,6 +35,7 @@
 </template>
 
 <script setup lang="ts">
+import { t } from '~/utils/i18n'
 import { computed, ref } from 'vue'
 import type { ChartSegment } from '~/types/chart'
 import { formatEuro, formatPercent } from '~/utils/format'

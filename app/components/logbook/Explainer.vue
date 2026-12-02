@@ -1,24 +1,25 @@
 <template>
-  <section class="explainer" aria-label="Zo werkt Uitgegeven">
+  <section class="explainer" :aria-label="t('Zo werkt Uitgegeven')">
     <div class="side lavender">
       <span class="icon"><ClipboardList :size="18" aria-hidden="true" /></span>
       <div>
-        <p class="title">Kosten = je plan</p>
-        <p class="text">Wat je deze maand verwacht uit te geven: huur € 800, boodschappen € 300…</p>
+        <p class="title">{{ t('Kosten = je plan') }}</p>
+        <p class="text">{{ t('Wat je deze maand verwacht uit te geven: huur € 800, boodschappen € 300…') }}</p>
       </div>
     </div>
     <ArrowRight :size="18" class="arrow" aria-hidden="true" />
     <div class="side mint">
       <span class="icon"><Receipt :size="18" aria-hidden="true" /></span>
       <div>
-        <p class="title">Uitgegeven = wat je echt betaalde</p>
-        <p class="text">Elk kasticket of elke betaling. Hoort het bij je plan, dan zie je wat er nog over is ("boodschappen: nog € 84"). Iets extra's, zoals een etentje, gaat van je vrij te besteden geld af.</p>
+        <p class="title">{{ t('Uitgegeven = wat je echt betaalde') }}</p>
+        <p class="text">{{ t('Elk kasticket of elke betaling. Hoort het bij je plan, dan zie je wat er nog over is ("boodschappen: nog € 84"). Iets extra\'s, zoals een etentje, gaat van je vrij te besteden geld af.') }}</p>
       </div>
     </div>
   </section>
 </template>
 
 <script setup lang="ts">
+import { t } from '~/utils/i18n'
 import { ArrowRight, ClipboardList, Receipt } from '@lucide/vue'
 </script>
 

@@ -3,19 +3,20 @@
     <div class="modal-box sheet" :class="{ wide }">
       <header class="sheet-head">
         <h2 :id="titleId">{{ title }}</h2>
-        <button type="button" class="btn tactile subtle btn-sm btn-square" aria-label="Sluiten" @click="open = false">
+        <button type="button" class="btn tactile subtle btn-sm btn-square" :aria-label="t('Sluiten')" @click="open = false">
           <X :size="16" aria-hidden="true" />
         </button>
       </header>
       <slot />
     </div>
     <form method="dialog" class="modal-backdrop">
-      <button type="submit" aria-label="Sluiten">sluiten</button>
+      <button type="submit" :aria-label="t('Sluiten')">{{ t('sluiten') }}</button>
     </form>
   </dialog>
 </template>
 
 <script setup lang="ts">
+import { t } from '~/utils/i18n'
 import { onMounted, ref, useId, watch } from 'vue'
 import { X } from '@lucide/vue'
 

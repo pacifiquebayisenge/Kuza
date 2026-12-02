@@ -1,12 +1,12 @@
 <template>
   <div>
-    <PageHeader title="Sparen" intro="Je spaarpotten: een bestaande spaarrekening of een doel waarvoor je spaart. Kuza berekent hoeveel er elke maand naartoe moet.">
+    <PageHeader :title="t('Sparen')" :intro="t('Je spaarpotten: een bestaande spaarrekening of een doel waarvoor je spaart. Kuza berekent hoeveel er elke maand naartoe moet.')">
       <template #actions>
         <NuxtLink to="/leningen" class="btn tactile subtle">
-          <Landmark :size="17" aria-hidden="true" /> Leningen
+          <Landmark :size="17" aria-hidden="true" /> {{ t('Leningen') }}
         </NuxtLink>
         <button type="button" class="btn tactile mint" @click="openNew">
-          <Plus :size="17" aria-hidden="true" /> Spaarpot
+          <Plus :size="17" aria-hidden="true" /> {{ t('Spaarpot') }}
         </button>
       </template>
     </PageHeader>
@@ -16,18 +16,18 @@
         <div class="pot-main">
           <span class="pot-icon mint"><PiggyBank :size="26" aria-hidden="true" /></span>
           <div>
-            <p class="muted pot-label">In je spaarpot</p>
+            <p class="muted pot-label">{{ t('In je spaarpot') }}</p>
             <p class="money big">{{ formatEuro(store.saved) }}</p>
           </div>
         </div>
         <dl class="pot-facts">
-          <div><dt>Samen nodig</dt><dd class="money">{{ formatEuro(store.target) }}</dd></div>
-          <div><dt>Gaat er elke maand naartoe</dt><dd class="money">{{ formatEuro(store.summary.savings) }}</dd></div>
-          <div><dt>Nodig voor je deadlines</dt><dd class="money">{{ formatEuro(neededMonthly) }}</dd></div>
-          <div><dt>Over een jaar</dt><dd class="money">{{ formatEuro(store.projection.at(-1) ?? 0) }}</dd></div>
+          <div><dt>{{ t('Samen nodig') }}</dt><dd class="money">{{ formatEuro(store.target) }}</dd></div>
+          <div><dt>{{ t('Gaat er elke maand naartoe') }}</dt><dd class="money">{{ formatEuro(store.summary.savings) }}</dd></div>
+          <div><dt>{{ t('Nodig voor je deadlines') }}</dt><dd class="money">{{ formatEuro(neededMonthly) }}</dd></div>
+          <div><dt>{{ t('Over een jaar') }}</dt><dd class="money">{{ formatEuro(store.projection.at(-1) ?? 0) }}</dd></div>
         </dl>
       </div>
-      <div class="share-bar" role="img" :aria-label="`Verdeling spaarpot over ${store.goals.length} doelen`">
+      <div class="share-bar" role="img" :aria-label="t('Verdeling spaarpot over {a} doelen', { a: store.goals.length })">
         <span
           v-for="goal in store.goals"
           :key="goal.id"
@@ -36,12 +36,12 @@
         />
       </div>
       <p v-if="neededMonthly > store.summary.savings" class="warn">
-        Om al je deadlines te halen, mag je {{ formatEuro(neededMonthly - store.summary.savings) }} per maand extra sparen.
+        {{ t('Om al je deadlines te halen, mag je {bedrag} per maand extra sparen.', { bedrag: formatEuro(neededMonthly - store.summary.savings) }) }}
       </p>
     </section>
 
     <section class="surface chart">
-      <h2>Groei van je spaarpot</h2>
+      <h2>{{ t('Groei van je spaarpot') }}</h2>
       <ChartsProjectionChart :values="store.projection" :target="store.target" />
     </section>
 
@@ -58,21 +58,22 @@
       />
       <button type="button" class="add-card" @click="openNew">
         <Plus :size="22" aria-hidden="true" />
-        Nieuwe spaarpot
+        {{ t('Nieuwe spaarpot') }}
       </button>
     </section>
 
-    <AppModal v-model:open="goalOpen" :title="editing ? 'Spaarpot bewerken' : 'Nieuwe spaarpot'">
+    <AppModal v-model:open="goalOpen" :title="editing ? t('Spaarpot bewerken') : t('Nieuwe spaarpot')">
       <FormsGoalForm v-if="goalOpen" :initial="editing" @save="save" @cancel="goalOpen = false" />
     </AppModal>
 
-    <AppModal v-model:open="depositOpen" title="Spaarpot aanpassen">
+    <AppModal v-model:open="depositOpen" :title="t('Spaarpot aanpassen')">
       <FormsDepositForm v-if="depositOpen && depositGoal" :goal="depositGoal" @save="deposit" @cancel="depositOpen = false" />
     </AppModal>
   </div>
 </template>
 
 <script setup lang="ts">
+import { t } from '~/utils/i18n'
 import { computed, ref } from 'vue'
 import { Landmark, PiggyBank, Plus } from '@lucide/vue'
 import { useBudgetStore } from '~/stores/budget'
@@ -82,7 +83,7 @@ import { pastelHex } from '~/utils/colors'
 import { formatEuro } from '~/utils/format'
 import { requiredMonthly } from '~/utils/goals'
 
-useHead({ title: 'Sparen' })
+useHead({ title: t('Sparen') })
 
 const store = useBudgetStore()
 const goalOpen = ref(false)
@@ -123,7 +124,7 @@ function deposit(amount: number) {
 }
 
 function remove(goal: SavingsGoal) {
-  if (window.confirm(`Spaardoel "${goal.name}" verwijderen?`)) store.removeGoal(goal.id)
+  if (window.confirm(t('Spaardoel "{naam}" verwijderen?', { naam: goal.name }))) store.removeGoal(goal.id)
 }
 </script>
 

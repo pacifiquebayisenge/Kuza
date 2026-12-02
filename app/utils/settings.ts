@@ -1,9 +1,10 @@
 import type { RuleTargets, Settings } from '../types/budget'
+import { isLocale } from './i18n'
 
 export const defaultRule: RuleTargets = { needs: 50, wants: 30, savings: 20 }
 
 export function defaultSettings(): Settings {
-  return { rule: { ...defaultRule }, weekStart: 'maandag', hideAmounts: false, categories: [] }
+  return { rule: { ...defaultRule }, weekStart: 'maandag', hideAmounts: false, language: 'nl', categories: [] }
 }
 
 /** Vult ontbrekende of ongeldige waarden aan, bv. uit een oudere back-up. */
@@ -15,7 +16,8 @@ export function normalizeSettings(input?: Partial<Settings> | null): Settings {
     rule,
     weekStart: input.weekStart === 'zondag' ? 'zondag' : 'maandag',
     hideAmounts: input.hideAmounts === true,
-    categories: Array.isArray(input.categories) ? input.categories.filter(c => c && typeof c.id === 'string' && typeof c.label === 'string') : [],
+    language: isLocale(input.language) ? input.language : 'nl',
+    categories: Array.isArray(input.categories) ? input.categories.filter(c => c && typeof c.id === 'string') : [],
   }
 }
 

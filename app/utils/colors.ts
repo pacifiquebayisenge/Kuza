@@ -10,7 +10,6 @@ export const pastelHex: Record<Pastel, string> = {
   rose: '#f3b0b8',
 }
 
-export { categoryColors } from './categories'
 
 export const pastelOptions: Array<{ value: Pastel, label: string }> = [
   { value: 'lavender', label: 'Lavendel' },

@@ -1,10 +1,10 @@
 <template>
   <div>
-    <PageHeader title="Kosten" intro="Je vaste lasten en abonnementen, elke maand opnieuw. Valt een kost volledig in één maand (eenmalig of telkens opnieuw)? Zet ze bij de extra uitgaven onderaan.">
+    <PageHeader :title="t('Kosten')" :intro="t('Je vaste lasten en abonnementen, elke maand opnieuw. Valt een kost volledig in één maand (eenmalig of telkens opnieuw)? Zet ze bij de extra uitgaven onderaan.')">
       <template #actions>
         <MonthSwitcher />
         <button v-if="store.started && !store.isClosed" type="button" class="btn tactile peach" @click="openNew">
-          <Plus :size="17" aria-hidden="true" /> Kost toevoegen
+          <Plus :size="17" aria-hidden="true" /> {{ t('Kost toevoegen') }}
         </button>
       </template>
     </PageHeader>
@@ -16,11 +16,11 @@
     <div v-if="store.started" class="layout">
       <section class="surface">
         <div class="total">
-          <span class="muted">Totaal per maand<template v-if="store.monthExtras.some(e => e.item.kind === 'uitgave')"> (met extra's)</template></span>
+          <span class="muted">{{ t('Totaal per maand') }}<template v-if="store.monthExtras.some(e => e.item.kind === 'uitgave')"> {{ t('(met extra\'s)') }}</template></span>
           <strong class="money">{{ formatEuro(store.summary.expenses) }}</strong>
         </div>
 
-        <div class="filters" role="group" aria-label="Filter op soort">
+        <div class="filters" role="group" :aria-label="t('Filter op soort')">
           <button
             v-for="option in filters"
             :key="option.value"
@@ -50,14 +50,14 @@
             @remove="remove(expense)"
           />
         </ul>
-        <p v-if="visible.length === 0" class="empty muted">Geen kosten in deze lijst.</p>
+        <p v-if="visible.length === 0" class="empty muted">{{ t('Geen kosten in deze lijst.') }}</p>
       </section>
 
       <aside class="surface">
-        <h2>Per categorie</h2>
+        <h2>{{ t('Per categorie') }}</h2>
         <ChartsCategoryBars :items="store.categories" />
-        <h2>Behoeften of wensen?</h2>
-        <ChartsDonutChart :segments="needsVsWants" caption="Kosten per maand" aria-label="Noodzakelijke kosten tegenover wensen" />
+        <h2>{{ t('Behoeften of wensen?') }}</h2>
+        <ChartsDonutChart :segments="needsVsWants" :caption="t('Kosten per maand')" :aria-label="t('Noodzakelijke kosten tegenover wensen')" />
       </aside>
     </div>
 
@@ -65,13 +65,14 @@
 
     <ExtrasSection kind="uitgave" class="extras-block" />
 
-    <AppModal v-model:open="modalOpen" :title="editing ? 'Kost bewerken' : 'Nieuwe kost'">
+    <AppModal v-model:open="modalOpen" :title="editing ? t('Kost bewerken') : t('Nieuwe kost')">
       <FormsExpenseForm v-if="modalOpen" :month="store.selectedMonth" :initial="editing" @save="save" @cancel="modalOpen = false" />
     </AppModal>
   </div>
 </template>
 
 <script setup lang="ts">
+import { t } from '~/utils/i18n'
 import { computed, ref } from 'vue'
 import { categoryColor, categoryLabel } from '~/utils/categories'
 import { Plus } from '@lucide/vue'
@@ -81,7 +82,7 @@ import { toMonthly } from '~/utils/budget'
 import { formatEuro } from '~/utils/format'
 import { frequencyLabel } from '~/utils/options'
 
-useHead({ title: 'Kosten' })
+useHead({ title: t('Kosten') })
 
 type Filter = 'alle' | 'nodig' | 'wens' | 'open'
 
@@ -91,10 +92,10 @@ const editing = ref<Expense | null>(null)
 const filter = ref<Filter>('alle')
 
 const filters: Array<{ value: Filter, label: string }> = [
-  { value: 'alle', label: 'Alles' },
-  { value: 'nodig', label: 'Noodzakelijk' },
-  { value: 'wens', label: 'Wensen' },
-  { value: 'open', label: 'Te bevestigen' },
+  { value: 'alle', label: t('Alles') },
+  { value: 'nodig', label: t('Noodzakelijk') },
+  { value: 'wens', label: t('Wensen') },
+  { value: 'open', label: t('Te bevestigen') },
 ]
 
 const visible = computed(() => {
@@ -109,16 +110,16 @@ const visible = computed(() => {
 })
 
 const needsVsWants = computed(() => [
-  { label: 'Noodzakelijk', value: store.rule.needs, color: '#a9cdf2' },
-  { label: 'Wensen', value: store.rule.wants, color: '#ffc2ab' },
+  { label: t('Noodzakelijk'), value: store.rule.needs, color: '#a9cdf2' },
+  { label: t('Wensen'), value: store.rule.wants, color: '#ffc2ab' },
 ])
 
 
 function metaFor(expense: Expense): string[] {
   const meta = [categoryLabel(expense.category), frequencyLabel(expense.frequency)]
-  if (expense.dueDay) meta.push(expense.frequency === 'wekelijks' ? `vanaf dag ${expense.dueDay}` : `dag ${expense.dueDay}`)
-  meta.push(expense.essential ? 'noodzakelijk' : 'wens')
-  if (expense.credit) meta.push('krediet')
+  if (expense.dueDay) meta.push(expense.frequency === 'wekelijks' ? t('vanaf dag {a}', { a: expense.dueDay }) : t('dag {a}', { a: expense.dueDay }))
+  meta.push(expense.essential ? t('noodzakelijk') : t('wens'))
+  if (expense.credit) meta.push(t('krediet'))
   return meta
 }
 
@@ -139,7 +140,7 @@ function save(draft: Omit<Expense, 'id'>) {
 }
 
 function remove(expense: Expense) {
-  if (window.confirm(`"${expense.name}" verwijderen?`)) store.removeExpense(expense.id)
+  if (window.confirm(t('"{naam}" verwijderen?', { naam: expense.name }))) store.removeExpense(expense.id)
 }
 </script>
 

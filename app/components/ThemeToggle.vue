@@ -2,8 +2,8 @@
   <button
     type="button"
     class="theme-toggle btn tactile btn-sm subtle btn-square"
-    :aria-label="isDark ? 'Lichte modus' : 'Donkere modus'"
-    :title="isDark ? 'Lichte modus' : 'Donkere modus'"
+    :aria-label="isDark ? t('Lichte modus') : t('Donkere modus')"
+    :title="isDark ? t('Lichte modus') : t('Donkere modus')"
     @click="toggle"
   >
     <Sun v-if="isDark" :size="17" aria-hidden="true" />
@@ -12,6 +12,7 @@
 </template>
 
 <script setup lang="ts">
+import { t } from '~/utils/i18n'
 import { Moon, Sun } from '@lucide/vue'
 
 const { isDark, toggle } = useTheme()

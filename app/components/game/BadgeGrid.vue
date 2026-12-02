@@ -4,14 +4,15 @@
       <span class="medal">
         <component :is="icons[badge.id]" :size="24" aria-hidden="true" />
       </span>
-      <p class="badge-title">{{ badge.title }}</p>
-      <p class="badge-text">{{ badge.description }}</p>
-      <span class="badge-xp">{{ earned.includes(badge.id) ? 'Behaald' : `+${badge.xp} XP` }}</span>
+      <p class="badge-title">{{ t(badge.title) }}</p>
+      <p class="badge-text">{{ t(badge.description) }}</p>
+      <span class="badge-xp">{{ earned.includes(badge.id) ? t('Behaald') : `+${badge.xp} XP` }}</span>
     </li>
   </ul>
 </template>
 
 <script setup lang="ts">
+import { t } from '~/utils/i18n'
 import type { Component } from 'vue'
 import {
   Milestone,

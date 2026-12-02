@@ -10,11 +10,12 @@
       </div>
       <span class="money amount">{{ formatEuro(item.amount) }}</span>
     </li>
-    <li v-if="items.length === 0" class="empty muted">Nog geen kosten ingevoerd.</li>
+    <li v-if="items.length === 0" class="empty muted">{{ t('Nog geen kosten ingevoerd.') }}</li>
   </ul>
 </template>
 
 <script setup lang="ts">
+import { t } from '~/utils/i18n'
 import { computed } from 'vue'
 import { categoryColor } from '~/utils/categories'
 import type { CategoryTotal } from '~/utils/budget'

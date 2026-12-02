@@ -1,6 +1,6 @@
 <template>
-  <div class="switcher" role="group" aria-label="Kies een maand">
-    <button type="button" class="btn tactile btn-sm subtle btn-square" aria-label="Vorige maand" @click="store.selectMonth(shiftMonth(store.selectedMonth, -1))">
+  <div class="switcher" role="group" :aria-label="t('Kies een maand')">
+    <button type="button" class="btn tactile btn-sm subtle btn-square" :aria-label="t('Vorige maand')" @click="store.selectMonth(shiftMonth(store.selectedMonth, -1))">
       <ChevronLeft :size="17" aria-hidden="true" />
     </button>
 
@@ -12,7 +12,7 @@
     <button
       type="button"
       class="btn tactile btn-sm subtle btn-square"
-      aria-label="Volgende maand"
+      :aria-label="t('Volgende maand')"
       :disabled="!store.canGoForward"
       @click="store.selectMonth(shiftMonth(store.selectedMonth, 1))"
     >
@@ -20,12 +20,13 @@
     </button>
 
     <button v-if="!store.isCurrent" type="button" class="btn tactile btn-sm lavender today" @click="store.selectMonth(store.today)">
-      Vandaag
+      {{ t('Vandaag') }}
     </button>
   </div>
 </template>
 
 <script setup lang="ts">
+import { t } from '~/utils/i18n'
 import { computed } from 'vue'
 import { ChevronLeft, ChevronRight } from '@lucide/vue'
 import { useBudgetStore } from '~/stores/budget'
@@ -35,11 +36,11 @@ import { shiftMonth } from '~/utils/months'
 const store = useBudgetStore()
 
 const state = computed(() => {
-  if (store.isClosed) return { label: 'Afgesloten', tone: 'closed' }
-  if (!store.started) return { label: 'Nog niet gestart', tone: 'empty' }
-  if (store.selectedMonth > store.today) return { label: 'Planning', tone: 'plan' }
-  if (store.confirmation.pending > 0) return { label: `${store.confirmation.pending} te bevestigen`, tone: 'pending' }
-  return { label: store.isCurrent ? 'Lopend' : 'Open', tone: 'open' }
+  if (store.isClosed) return { label: t('Afgesloten'), tone: 'closed' }
+  if (!store.started) return { label: t('Nog niet gestart'), tone: 'empty' }
+  if (store.selectedMonth > store.today) return { label: t('Planning'), tone: 'plan' }
+  if (store.confirmation.pending > 0) return { label: t('{n} te bevestigen', { n: store.confirmation.pending }), tone: 'pending' }
+  return { label: store.isCurrent ? t('Lopend') : t('Open'), tone: 'open' }
 })
 </script>
 

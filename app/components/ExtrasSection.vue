@@ -2,14 +2,15 @@
   <section class="extras surface">
     <header class="extras-head">
       <div>
-        <h2>{{ kind === 'inkomen' ? 'Extra inkomsten' : 'Extra uitgaven' }}</h2>
+        <h2>{{ kind === 'inkomen' ? t('Extra inkomsten') : t('Extra uitgaven') }}</h2>
         <p class="muted">
-          {{ kind === 'inkomen' ? 'Een premie, bijverdienste of terugbetaling' : 'Een herstelling, cadeau of tandarts' }}
-          op een datum naar keuze, eenmalig of herhalend. Het volledige bedrag telt telkens mee.
+          {{ kind === 'inkomen'
+            ? t('Een premie, bijverdienste of terugbetaling op een datum naar keuze, eenmalig of herhalend. Het volledige bedrag telt telkens mee.')
+            : t('Een herstelling, cadeau of tandarts op een datum naar keuze, eenmalig of herhalend. Het volledige bedrag telt telkens mee.') }}
         </p>
       </div>
       <button type="button" class="btn tactile btn-sm" :class="kind === 'inkomen' ? 'lavender' : 'peach'" @click="openNew">
-        <Plus :size="15" aria-hidden="true" /> {{ kind === 'inkomen' ? 'Extra inkomen' : 'Extra uitgave' }}
+        <Plus :size="15" aria-hidden="true" /> {{ kind === 'inkomen' ? t('Extra inkomen') : t('Extra uitgave') }}
       </button>
     </header>
 
@@ -17,12 +18,12 @@
       <li v-for="{ item, dates, total } in entries" :key="item.id" class="extra-row">
         <span class="badge-repeat" :class="item.repeat === 'eenmalig' ? 'butter' : 'sky'">
           <Repeat2 v-if="item.repeat !== 'eenmalig'" :size="13" aria-hidden="true" />
-          {{ repeatLabels[item.repeat] }}
+          {{ t(repeatLabels[item.repeat]) }}
         </span>
         <div class="info">
           <p class="name">{{ item.name }}</p>
           <p class="meta">
-            {{ datesText(dates) }}<span v-if="item.until"> · tot {{ formatMonth(item.until) }}</span>
+            {{ datesText(dates) }}<span v-if="item.until"> · {{ t('tot {maand}', { maand: formatMonth(item.until) }) }}</span>
           </p>
         </div>
         <div class="amount">
@@ -30,19 +31,19 @@
           <p v-if="dates.length > 1" class="money per">{{ dates.length }} × {{ formatEuro(item.amount) }}</p>
         </div>
         <div class="actions">
-          <button type="button" class="btn tactile btn-sm subtle btn-square" :aria-label="`${item.name} bewerken`" @click="openEdit(item)">
+          <button type="button" class="btn tactile btn-sm subtle btn-square" :aria-label="t('{naam} bewerken', { naam: item.name })" @click="openEdit(item)">
             <Pencil :size="14" aria-hidden="true" />
           </button>
-          <button type="button" class="btn tactile btn-sm rose btn-square" :aria-label="`${item.name} verwijderen`" @click="remove(item)">
+          <button type="button" class="btn tactile btn-sm rose btn-square" :aria-label="t('{naam} verwijderen', { naam: item.name })" @click="remove(item)">
             <Trash2 :size="14" aria-hidden="true" />
           </button>
         </div>
       </li>
     </ul>
-    <p v-else class="muted empty">Geen extra's in {{ formatMonth(store.selectedMonth) }}.</p>
+    <p v-else class="muted empty">{{ t('Geen extra\'s in {maand}.', { maand: formatMonth(store.selectedMonth) }) }}</p>
 
     <p v-if="entries.length > 0" class="sum">
-      Samen deze maand <strong class="money">{{ kind === 'inkomen' ? '+' : '−' }} {{ formatEuro(sum) }}</strong>
+      {{ t('Samen deze maand') }} <strong class="money">{{ kind === 'inkomen' ? '+' : '−' }} {{ formatEuro(sum) }}</strong>
     </p>
 
     <AppModal v-model:open="modalOpen" :title="title">
@@ -52,13 +53,14 @@
 </template>
 
 <script setup lang="ts">
+import { t } from '~/utils/i18n'
 import { computed, ref } from 'vue'
 import { Pencil, Plus, Repeat2, Trash2 } from '@lucide/vue'
 import { useBudgetStore } from '~/stores/budget'
 import type { ExtraItem } from '~/types/budget'
 import { roundCents } from '~/utils/budget'
 import { repeatLabels } from '~/utils/extras'
-import { formatEuro, formatMonth } from '~/utils/format'
+import { formatDayMonth, formatEuro, formatMonth } from '~/utils/format'
 
 const props = defineProps<{ kind: ExtraItem['kind'] }>()
 
@@ -69,13 +71,14 @@ const editing = ref<ExtraItem | null>(null)
 const entries = computed(() => store.monthExtras.filter(e => e.item.kind === props.kind))
 const sum = computed(() => roundCents(entries.value.reduce((total, e) => total + e.total, 0)))
 const title = computed(() => {
-  const what = props.kind === 'inkomen' ? 'inkomen' : 'uitgave'
-  return editing.value ? `Extra ${what} bewerken` : `Extra ${what}`
+  if (props.kind === 'inkomen') return editing.value ? t('Extra inkomen bewerken') : t('Extra inkomen')
+  return editing.value ? t('Extra uitgave bewerken') : t('Extra uitgave')
 })
 
 function datesText(dates: string[]): string {
   const days = dates.map(d => Number(d.slice(8)))
-  return dates.length === 1 ? `op ${days[0]} ${formatMonth(store.selectedMonth).split(' ')[0]}` : `op ${days.join(', ')}`
+  const month = Number(store.selectedMonth.slice(5)) - 1
+  return dates.length === 1 ? t('op {datum}', { datum: formatDayMonth(days[0]!, month) }) : t('op {dagen}', { dagen: days.join(', ') })
 }
 
 function openNew() {
@@ -98,9 +101,9 @@ function remove(item: ExtraItem) {
   const repeating = item.repeat !== 'eenmalig' && item.date.slice(0, 7) < store.selectedMonth
   if (repeating) {
     // Vroegere maanden blijven kloppen: we stoppen de herhaling vanaf deze maand.
-    if (window.confirm(`"${item.name}" stoppen vanaf ${formatMonth(store.selectedMonth)}? Vroegere maanden blijven ongewijzigd.`)) store.stopExtra(item.id)
+    if (window.confirm(t('"{naam}" stoppen vanaf {maand}? Vroegere maanden blijven ongewijzigd.', { naam: item.name, maand: formatMonth(store.selectedMonth) }))) store.stopExtra(item.id)
   }
-  else if (window.confirm(`"${item.name}" verwijderen?`)) {
+  else if (window.confirm(t('"{naam}" verwijderen?', { naam: item.name }))) {
     store.removeExtra(item.id)
   }
 }

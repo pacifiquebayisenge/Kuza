@@ -1,5 +1,6 @@
 import type { BudgetState, MonthBudget, MonthKey, SavingsGoal } from '../types/budget'
 import { goalMilestoneIds } from './goals'
+import { t } from './i18n'
 import { monthlySavings, monthlyTotal, roundCents } from './budget'
 import { shiftMonth } from './months'
 import { categoryBudgets } from './transactions'
@@ -36,11 +37,11 @@ export function monthQuests(state: BudgetState, key: MonthKey): Quest[] {
   const positive = Boolean(withExtras && withExtras.incomes.length > 0 && monthFree(state, withExtras) >= 0)
 
   return [
-    { id: 'inkomsten', title: 'Inkomsten ingeven', hint: 'Bevestig al je inkomsten van deze maand', xp: 20, done: incomesDone },
-    { id: 'kosten', title: 'Kosten ingeven', hint: 'Bevestig al je kosten van deze maand', xp: 20, done: expensesDone },
-    { id: 'sparen', title: 'Spaarpotten voeden', hint: 'Stort minstens je geplande spaarbedrag', xp: 40, done: savedDone },
-    { id: 'positief', title: 'Binnen budget blijven', hint: 'Geef niet meer uit dan je verdient', xp: 30, done: positive },
-    { id: 'afgesloten', title: 'Maand afsluiten', hint: 'Sluit de maand af als alles klopt', xp: 40, done: Boolean(month?.closedAt) },
+    { id: 'inkomsten', title: t('Inkomsten ingeven'), hint: t('Bevestig al je inkomsten van deze maand'), xp: 20, done: incomesDone },
+    { id: 'kosten', title: t('Kosten ingeven'), hint: t('Bevestig al je kosten van deze maand'), xp: 20, done: expensesDone },
+    { id: 'sparen', title: t('Spaarpotten voeden'), hint: t('Stort minstens je geplande spaarbedrag'), xp: 40, done: savedDone },
+    { id: 'positief', title: t('Binnen budget blijven'), hint: t('Geef niet meer uit dan je verdient'), xp: 30, done: positive },
+    { id: 'afgesloten', title: t('Maand afsluiten'), hint: t('Sluit de maand af als alles klopt'), xp: 40, done: Boolean(month?.closedAt) },
   ]
 }
 
@@ -178,7 +179,7 @@ export function levelFor(xp: number): LevelInfo {
   const current = levels[index]!
   const next = levels[index + 1]
   const progress = next ? Math.round(((xp - current.min) / (next.min - current.min)) * 100) : 100
-  return { level: index + 1, name: current.name, min: current.min, next: next?.min ?? null, progress }
+  return { level: index + 1, name: t(current.name), min: current.min, next: next?.min ?? null, progress }
 }
 
 export interface GameProgress {

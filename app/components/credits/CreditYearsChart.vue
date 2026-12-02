@@ -1,9 +1,9 @@
 <template>
   <div class="years">
     <ul class="years-legend">
-      <li><span class="dot capital" /> Kapitaal (afgelost)</li>
-      <li><span class="dot interest" /> Intrest</li>
-      <li><span class="dot paid" /> Al betaald</li>
+      <li><span class="dot capital" /> {{ t('Kapitaal (afgelost)') }}</li>
+      <li><span class="dot interest" /> {{ t('Intrest') }}</li>
+      <li><span class="dot paid" /> {{ t('Al betaald') }}</li>
     </ul>
     <div class="bars" role="img" :aria-label="ariaLabel">
       <div
@@ -11,7 +11,7 @@
         :key="year.year"
         class="bar"
         :class="year.done"
-        :title="`${year.year}: ${formatEuro(year.capital)} kapitaal + ${formatEuro(year.interest)} intrest`"
+        :title="t('{a}: {b} kapitaal + {c} intrest', { a: year.year, b: formatEuro(year.capital), c: formatEuro(year.interest) })"
       >
         <span class="interest" :style="{ height: `${(year.interest / max) * 100}%` }" />
         <span class="capital" :style="{ height: `${(year.capital / max) * 100}%` }" />
@@ -25,6 +25,7 @@
 </template>
 
 <script setup lang="ts">
+import { t } from '~/utils/i18n'
 import { computed } from 'vue'
 import type { YearSplit } from '~/utils/credit'
 import { formatEuro } from '~/utils/format'
@@ -36,8 +37,8 @@ const max = computed(() => Math.max(1, ...props.years.map(y => y.capital + y.int
 const ariaLabel = computed(() => {
   const first = props.years[0]
   const last = props.years.at(-1)
-  if (!first || !last) return 'Geen gegevens'
-  return `In ${first.year} betaal je ${formatEuro(first.interest)} intrest en ${formatEuro(first.capital)} kapitaal; in ${last.year} ${formatEuro(last.interest)} intrest en ${formatEuro(last.capital)} kapitaal.`
+  if (!first || !last) return t('Geen gegevens')
+  return t('In {a} betaal je {b} intrest en {c} kapitaal; in {d} {e} intrest en {f} kapitaal.', { a: first.year, b: formatEuro(first.interest), c: formatEuro(first.capital), d: last.year, e: formatEuro(last.interest), f: formatEuro(last.capital) })
 })
 </script>
 

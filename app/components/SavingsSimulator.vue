@@ -3,23 +3,23 @@
     <header class="sim-head">
       <span class="sim-icon sky"><FlaskConical :size="20" aria-hidden="true" /></span>
       <div>
-        <h2>Wat als ik meer spaar?</h2>
-        <p class="muted">Speel met een extra maandbedrag en zie meteen wanneer je je doelen haalt. Er verandert niets tot je op "Toepassen" klikt.</p>
+        <h2>{{ t('Wat als ik meer spaar?') }}</h2>
+        <p class="muted">{{ t('Speel met een extra maandbedrag en zie meteen wanneer je je doelen haalt. Er verandert niets tot je op "Toepassen" klikt.') }}</p>
       </div>
     </header>
 
     <div class="controls">
       <label class="control">
-        <span class="field-label">Extra per maand</span>
+        <span class="field-label">{{ t('Extra per maand') }}</span>
         <span class="slider-row">
-          <input v-model.number="extra" type="range" min="0" max="500" step="10" class="range range-sm" aria-label="Extra spaarbedrag per maand">
+          <input v-model.number="extra" type="range" min="0" max="500" step="10" class="range range-sm" :aria-label="t('Extra spaarbedrag per maand')">
           <strong class="money value">+ {{ formatEuro(extra, 0) }}</strong>
         </span>
       </label>
       <label class="control">
-        <span class="field-label">Naar welk doel?</span>
+        <span class="field-label">{{ t('Naar welk doel?') }}</span>
         <select v-model="split" class="select field">
-          <option value="evenredig">Verdeeld over alle doelen</option>
+          <option value="evenredig">{{ t('Verdeeld over alle doelen') }}</option>
           <option v-for="goal in openGoals" :key="goal.id" :value="goal.id">{{ goal.name }}</option>
         </select>
       </label>
@@ -27,10 +27,10 @@
 
     <p class="budget-note" :class="{ warn: freeAfter < 0 }">
       <template v-if="freeAfter >= 0">
-        Daarna hou je nog <strong class="money">{{ formatEuro(freeAfter) }}</strong> per maand vrij te besteden.
+        <I18nStrong text="Daarna hou je nog {bedrag} per maand vrij te besteden." :values="{ bedrag: formatEuro(freeAfter) }" />
       </template>
       <template v-else>
-        Let op: dan kom je <strong class="money">{{ formatEuro(-freeAfter) }}</strong> per maand tekort.
+        <I18nStrong text="Let op: dan kom je {bedrag} per maand tekort." :values="{ bedrag: formatEuro(-freeAfter) }" />
       </template>
     </p>
 
@@ -38,7 +38,7 @@
       <li v-for="row in results" :key="row.goal.id" :class="row.goal.color">
         <div class="result-name">
           <strong>{{ row.goal.name }}</strong>
-          <span v-if="row.extra > 0" class="money extra">+ {{ formatEuro(row.extra) }} / maand</span>
+          <span v-if="row.extra > 0" class="money extra">+ {{ t('{bedrag} / maand', { bedrag: formatEuro(row.extra) }) }}</span>
         </div>
         <div class="dates">
           <span class="date-old">{{ dateText(row.currentDate) }}</span>
@@ -47,19 +47,20 @@
         </div>
         <span class="gain" :class="{ none: !row.monthsFaster && !row.becomesReachable }">{{ gainText(row) }}</span>
       </li>
-      <li v-if="results.length === 0" class="muted">Voeg eerst een spaardoel toe.</li>
+      <li v-if="results.length === 0" class="muted">{{ t('Voeg eerst een spaardoel toe.') }}</li>
     </ul>
 
     <footer class="sim-actions">
-      <button type="button" class="btn tactile btn-sm subtle" :disabled="extra === 0" @click="extra = 0">Terugzetten</button>
+      <button type="button" class="btn tactile btn-sm subtle" :disabled="extra === 0" @click="extra = 0">{{ t('Terugzetten') }}</button>
       <button type="button" class="btn tactile btn-sm mint" :disabled="extra === 0" @click="apply">
-        <Check :size="15" aria-hidden="true" /> Toepassen op mijn doelen
+        <Check :size="15" aria-hidden="true" /> {{ t('Toepassen op mijn doelen') }}
       </button>
     </footer>
   </section>
 </template>
 
 <script setup lang="ts">
+import { t, tn } from '~/utils/i18n'
 import { computed, ref } from 'vue'
 import { ArrowRight, Check, FlaskConical } from '@lucide/vue'
 import { useBudgetStore } from '~/stores/budget'
@@ -81,10 +82,10 @@ function dateText(date: string | null): string {
 }
 
 function gainText(row: GoalSimulation): string {
-  if (row.becomesReachable) return 'wordt haalbaar'
-  if (row.goal.target <= 0) return 'geen doelbedrag'
-  if (!row.monthsFaster) return row.goal.saved >= row.goal.target ? 'al bereikt' : 'geen verschil'
-  return `${row.monthsFaster} ${row.monthsFaster === 1 ? 'maand' : 'maanden'} sneller`
+  if (row.becomesReachable) return t('wordt haalbaar')
+  if (row.goal.target <= 0) return t('geen doelbedrag')
+  if (!row.monthsFaster) return row.goal.saved >= row.goal.target ? t('al bereikt') : t('geen verschil')
+  return tn(row.monthsFaster, '{n} maand sneller', '{n} maanden sneller')
 }
 
 function apply() {

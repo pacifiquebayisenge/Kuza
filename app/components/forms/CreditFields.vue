@@ -1,62 +1,64 @@
 <template>
   <div class="credit-fields">
-    <FormsMoneyInput v-model="principal" label="Volledig geleend bedrag" />
+    <FormsMoneyInput v-model="principal" :label="t('Volledig geleend bedrag')" />
 
     <div class="split">
       <div class="row">
-        <span class="field-label">Looptijd</span>
+        <span class="field-label">{{ t('Looptijd') }}</span>
         <div class="term">
           <label class="term-part">
-            <input v-model.number="years" class="input field" type="number" min="0" max="40" inputmode="numeric" aria-label="Looptijd in jaren">
-            <span>jaar</span>
+            <input v-model.number="years" class="input field" type="number" min="0" max="40" inputmode="numeric" :aria-label="t('Looptijd in jaren')">
+            <span>{{ t('jaar') }}</span>
           </label>
           <label class="term-part">
-            <input v-model.number="months" class="input field" type="number" min="0" max="11" inputmode="numeric" aria-label="en maanden">
-            <span>mnd</span>
+            <input v-model.number="months" class="input field" type="number" min="0" max="11" inputmode="numeric" :aria-label="t('en maanden')">
+            <span>{{ t('mnd') }}</span>
           </label>
         </div>
       </div>
       <label class="row">
-        <span class="field-label">Rentevoet per jaar (%)</span>
-        <input v-model="rateText" class="input field" inputmode="decimal" placeholder="bv. 2,95">
+        <span class="field-label">{{ t('Rentevoet per jaar (%)') }}</span>
+        <input v-model="rateText" class="input field" inputmode="decimal" :placeholder="t('bv. 2,95')">
       </label>
     </div>
 
     <div class="split">
       <label class="row">
-        <span class="field-label">Eerste afbetaling</span>
+        <span class="field-label">{{ t('Eerste afbetaling') }}</span>
         <input v-model="start" class="input field" type="month">
       </label>
       <label class="check">
         <input v-model="mortgage" type="checkbox" class="toggle toggle-success">
-        Woonkrediet (hypothecair)
+        {{ t('Woonkrediet (hypothecair)') }}
       </label>
     </div>
 
     <div v-if="preview" class="preview">
       <p>
-        Maandlast <strong class="money">{{ formatEuro(preview.payment) }}</strong>
-        · in totaal <strong class="money">{{ formatEuro(preview.totalCost) }}</strong>,
-        waarvan <strong class="money">{{ formatEuro(preview.totalInterest) }}</strong> intrest.
+        <I18nStrong
+          text="Maandlast {maandlast} · in totaal {totaal}, waarvan {intrest} intrest."
+          :values="{ maandlast: formatEuro(preview.payment), totaal: formatEuro(preview.totalCost), intrest: formatEuro(preview.totalInterest) }"
+        />
       </p>
-      <p>Laatste afbetaling in {{ formatMonth(preview.endMonth) }}.</p>
+      <p>{{ t('Laatste afbetaling in {maand}.', { maand: formatMonth(preview.endMonth) }) }}</p>
       <p v-if="terms?.followsBank && Math.abs(computedPayment - preview.payment) >= 0.01" class="note">
-        Berekend kom je op {{ formatEuro(computedPayment) }}; Kuza volgt de maandlast van je bank ({{ formatEuro(preview.payment) }}).
+        {{ t('Berekend kom je op {berekend}; Kuza volgt de maandlast van je bank ({bank}).', { berekend: formatEuro(computedPayment), bank: formatEuro(preview.payment) }) }}
       </p>
       <template v-else-if="!terms?.followsBank">
         <p v-if="amount" class="note warn">
-          Je bedrag ({{ formatEuro(amount) }}) wijkt sterk af van de berekende maandlast. Kloppen de rente en de looptijd?
+          {{ t('Je bedrag ({bedrag}) wijkt sterk af van de berekende maandlast. Kloppen de rente en de looptijd?', { bedrag: formatEuro(amount) }) }}
         </p>
         <button type="button" class="btn tactile btn-sm lavender" @click="emit('use-payment', preview.payment)">
-          Gebruik {{ formatEuro(preview.payment) }} als bedrag
+          {{ t('Gebruik {bedrag} als bedrag', { bedrag: formatEuro(preview.payment) }) }}
         </button>
       </template>
     </div>
-    <p v-else class="muted small">Vul het geleende bedrag, de looptijd en de rente in om de maandlast te berekenen.</p>
+    <p v-else class="muted small">{{ t('Vul het geleende bedrag, de looptijd en de rente in om de maandlast te berekenen.') }}</p>
   </div>
 </template>
 
 <script setup lang="ts">
+import { t } from '~/utils/i18n'
 import { computed, ref, watch } from 'vue'
 import type { CreditInfo, MonthKey } from '~/types/budget'
 import { annuityPayment, creditStatus, creditTerms } from '~/utils/credit'

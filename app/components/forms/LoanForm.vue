@@ -1,35 +1,36 @@
 <template>
   <form class="form" @submit.prevent="submit">
     <label class="row">
-      <span class="field-label">Naam</span>
-      <input v-model.trim="name" class="input field" required maxlength="60" placeholder="bv. Woonkrediet, autolening">
+      <span class="field-label">{{ t('Naam') }}</span>
+      <input v-model.trim="name" class="input field" required maxlength="60" :placeholder="t('bv. Woonkrediet, autolening')">
     </label>
 
     <div class="split">
-      <FormsMoneyInput v-model="balance" label="Openstaand saldo" />
-      <FormsMoneyInput v-model="monthlyPayment" label="Maandlast" />
+      <FormsMoneyInput v-model="balance" :label="t('Openstaand saldo')" />
+      <FormsMoneyInput v-model="monthlyPayment" :label="t('Maandlast')" />
     </div>
 
     <label class="row">
-      <span class="field-label">Rentevoet per jaar (%)</span>
-      <input v-model="rateText" class="input field" inputmode="decimal" required placeholder="bv. 2,95">
+      <span class="field-label">{{ t('Rentevoet per jaar (%)') }}</span>
+      <input v-model="rateText" class="input field" inputmode="decimal" required :placeholder="t('bv. 2,95')">
     </label>
 
-    <p v-if="tooLow" class="warning">Met deze maandlast betaal je nooit af: ze dekt de rente niet.</p>
+    <p v-if="tooLow" class="warning">{{ t('Met deze maandlast betaal je nooit af: ze dekt de rente niet.') }}</p>
 
     <label class="check">
       <input v-model="mortgage" type="checkbox" class="toggle toggle-success">
-      Hypothecair krediet (voor een woning)
+      {{ t('Hypothecair krediet (voor een woning)') }}
     </label>
 
     <footer class="form-actions">
-      <button type="button" class="btn tactile subtle" @click="emit('cancel')">Annuleren</button>
-      <button type="submit" class="btn tactile mint" :disabled="!valid">Bewaren</button>
+      <button type="button" class="btn tactile subtle" @click="emit('cancel')">{{ t('Annuleren') }}</button>
+      <button type="submit" class="btn tactile mint" :disabled="!valid">{{ t('Bewaren') }}</button>
     </footer>
   </form>
 </template>
 
 <script setup lang="ts">
+import { t } from '~/utils/i18n'
 import { computed, ref } from 'vue'
 import type { Loan, Pastel } from '~/types/budget'
 import { formatNumber, parseAmount } from '~/utils/format'

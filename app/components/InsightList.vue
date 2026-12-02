@@ -7,11 +7,12 @@
         <p class="text">{{ insight.text }}</p>
       </div>
     </li>
-    <li v-if="insights.length === 0" class="muted">Alles ziet er rustig uit. 🌱</li>
+    <li v-if="insights.length === 0" class="muted">{{ t('Alles ziet er rustig uit. 🌱') }}</li>
   </ul>
 </template>
 
 <script setup lang="ts">
+import { t } from '~/utils/i18n'
 import { AlertTriangle, CircleAlert, Lightbulb, PartyPopper } from '@lucide/vue'
 import type { Insight, InsightTone } from '~/utils/insights'
 

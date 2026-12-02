@@ -1,6 +1,7 @@
 import type { Expense, ExpenseCategory, MonthBudget, Transaction } from '../types/budget'
 import { roundCents, toMonthly } from './budget'
 import { categoryLabel } from './categories'
+import { formatDayMonth, weekdayName } from './format'
 
 export function spentTotal(transactions: Transaction[]): number {
   return roundCents(transactions.reduce((sum, t) => sum + t.amount, 0))
@@ -88,14 +89,11 @@ export function groupByDay(transactions: Transaction[]): DayGroup[] {
     .map(([date, items]) => ({ date, total: spentTotal(items), items }))
 }
 
-const weekdays = ['zondag', 'maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag']
-const months = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december']
-
 /** "2026-12-04" → "vrijdag 4 december" */
 export function formatDay(date: string): string {
   const [y, m, d] = date.split('-').map(Number)
   const day = new Date(y!, m! - 1, d!)
-  return `${weekdays[day.getDay()]} ${d} ${months[m! - 1]}`
+  return `${weekdayName(day.getDay())} ${formatDayMonth(d!, m! - 1)}`
 }
 
 /** Vandaag als JJJJ-MM-DD (lokale tijd). */
