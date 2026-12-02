@@ -33,6 +33,7 @@
         </section>
 
         <aside class="side">
+          <PaceCard v-if="store.isCurrent" />
           <section class="surface">
             <h2>Budget per categorie</h2>
             <LogbookCategoryBudgets :items="store.budgets" />
@@ -62,6 +63,7 @@
         :month="store.selectedMonth"
         :initial="editing"
         :budgets="store.budgets"
+        :picks="store.picks"
         @save="save"
         @cancel="modalOpen = false"
       />

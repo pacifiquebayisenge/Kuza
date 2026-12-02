@@ -216,3 +216,12 @@ button { touch-action: manipulation; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Afdrukken / bewaren als PDF: alleen de inhoud, in lichte kleuren. */
+@media print {
+  .site-header, .main-nav, .quick-add, .pwa-prompts, .celebration, .no-print, .skip-link { display: none !important; }
+  :root, [data-theme="kuza-dark"] { --page: #ffffff; --surface: #ffffff; --ink: #3f3e4f; color-scheme: light; }
+  body { background: #fff; }
+  .page { padding: 0 !important; }
+  .surface { box-shadow: none; break-inside: avoid; }
+}

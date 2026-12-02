@@ -1,5 +1,23 @@
 <template>
   <form class="form" @submit.prevent="submit">
+    <div v-if="!initial && picks && picks.length > 0" class="picks">
+      <span class="field-label">Snel kiezen</span>
+      <div class="pick-list">
+        <button
+          v-for="pick in picks"
+          :key="pick.description"
+          type="button"
+          class="pick"
+          :class="{ on: description === pick.description }"
+          @click="choose(pick)"
+        >
+          <span class="dot" :style="{ background: categoryColors[pick.category] }" aria-hidden="true" />
+          {{ pick.description }}
+          <span class="money pick-amount">{{ formatEuro(pick.amount) }}</span>
+        </button>
+      </div>
+    </div>
+
     <FormsMoneyInput v-model="amount" label="Bedrag" />
 
     <label class="row">
@@ -31,7 +49,8 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import type { CategoryBudget } from '~/utils/transactions'
+import type { CategoryBudget, QuickPick } from '~/utils/transactions'
+import { categoryColors } from '~/utils/colors'
 import type { ExpenseCategory, MonthKey, Transaction } from '~/types/budget'
 import { formatEuro } from '~/utils/format'
 import { categoryOptions } from '~/utils/options'
@@ -41,6 +60,8 @@ const props = defineProps<{
   month: MonthKey
   initial?: Transaction | null
   budgets?: CategoryBudget[]
+  /** Vaak genoteerde uitgaven als snelkeuze. */
+  picks?: QuickPick[]
 }>()
 
 const emit = defineEmits<{
@@ -71,6 +92,13 @@ const remainingHint = computed(() => {
     : { over: true, text: `Hiermee ga je ${formatEuro(-left)} over je budget voor ${budget.label.toLowerCase()}.` }
 })
 
+/** Vult alles in met één tik; het bedrag kun je daarna nog aanpassen. */
+function choose(pick: QuickPick) {
+  description.value = pick.description
+  category.value = pick.category
+  amount.value = pick.amount
+}
+
 function submit() {
   if (!valid.value || amount.value === null) return
   emit('save', {
@@ -85,6 +113,40 @@ function submit() {
 
 <style scoped lang="scss">
 @use "~/assets/scss/form";
+
+.picks { display: grid; gap: .35rem; }
+
+.pick-list {
+  display: flex;
+  gap: .4rem;
+  margin: 0 -.2rem;
+  padding: .2rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.pick {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: .35rem;
+  padding: .4rem .7rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface-soft);
+  color: var(--ink);
+  font-size: .82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform .15s ease;
+
+  &:hover { transform: translateY(-1px); }
+  &.on { border-color: var(--mint-edge); background: var(--mint); }
+}
+
+.dot { width: .55rem; height: .55rem; border-radius: .2rem; }
+
+.pick-amount { color: var(--ink-faint); font-size: .76rem; font-weight: 650; }
 
 .hint {
   padding: .55rem .75rem;

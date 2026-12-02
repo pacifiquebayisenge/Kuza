@@ -1,0 +1,224 @@
+<template>
+  <div class="report-page">
+    <PageHeader eyebrow="Maandrapport" :title="formatMonthTitle(store.selectedMonth)" intro="Hoe ging je maand? Een kort overzicht om te bewaren of te delen.">
+      <template #actions>
+        <MonthSwitcher class="no-print" />
+        <button type="button" class="btn tactile subtle no-print" @click="share">
+          <Share2 :size="16" aria-hidden="true" /> {{ copied ? 'Gekopieerd ✓' : 'Delen' }}
+        </button>
+        <button type="button" class="btn tactile lavender no-print" @click="printReport">
+          <FileDown :size="16" aria-hidden="true" /> PDF
+        </button>
+      </template>
+    </PageHeader>
+
+    <section v-if="!report.hasData" class="surface empty">
+      <p class="muted">Voor {{ formatMonth(store.selectedMonth) }} zijn er nog geen gegevens.</p>
+    </section>
+
+    <template v-else>
+      <section class="hero surface">
+        <div class="hero-plant"><GamePlantAvatar :level="store.progress.level.level" /></div>
+        <div class="hero-text">
+          <span class="state-pill" :class="report.closed ? 'mint' : 'butter'">{{ report.closed ? 'Afgesloten' : 'Nog lopend' }}</span>
+          <p class="hero-line">
+            {{ report.questsDone }} van {{ report.questsTotal }} maandquests voltooid
+            · <strong>+{{ report.questXp }} XP</strong>
+          </p>
+          <p class="muted small">Spaarquote {{ formatPercent(report.savingsRate) }}<template v-if="report.topCategory"> · grootste kostenpost: {{ report.topCategory.label.toLowerCase() }}</template></p>
+        </div>
+      </section>
+
+      <section class="tiles">
+        <article v-for="tile in tiles" :key="tile.label" class="tile surface" :class="tile.tone">
+          <p class="tile-label">{{ tile.label }}</p>
+          <p class="money tile-value">{{ formatEuro(tile.value) }}</p>
+          <p v-if="tile.delta !== null" class="delta" :class="tile.deltaTone">
+            {{ tile.delta > 0 ? '▲' : tile.delta < 0 ? '▼' : '=' }}
+            {{ formatEuro(Math.abs(tile.delta)) }} t.o.v. vorige maand
+          </p>
+          <p v-else-if="tile.note" class="delta neutral">{{ tile.note }}</p>
+        </article>
+      </section>
+
+      <div class="columns">
+        <section class="surface">
+          <h2>In het kort</h2>
+          <ul class="lines">
+            <li v-for="line in report.lines" :key="line.text" :class="line.tone">
+              <span class="line-icon">
+                <Check v-if="line.tone === 'goed'" :size="14" aria-hidden="true" />
+                <AlertTriangle v-else :size="14" aria-hidden="true" />
+              </span>
+              {{ line.text }}
+            </li>
+          </ul>
+        </section>
+
+        <section class="surface">
+          <h2>{{ report.logged ? 'Uitgegeven per categorie' : 'Gepland per categorie' }}</h2>
+          <LogbookCategoryBudgets v-if="report.logged" :items="store.budgets" />
+          <ChartsCategoryBars v-else :items="store.categories" />
+        </section>
+      </div>
+
+      <p class="print-footer">Kuza · maandrapport {{ formatMonth(store.selectedMonth) }} · {{ store.fullName }}</p>
+    </template>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+import { AlertTriangle, Check, FileDown, Share2 } from '@lucide/vue'
+import { useBudgetStore } from '~/stores/budget'
+import { formatEuro, formatMonth, formatMonthTitle, formatPercent } from '~/utils/format'
+import { monthReport } from '~/utils/report'
+
+useHead({ title: 'Maandrapport' })
+
+const store = useBudgetStore()
+const copied = ref(false)
+
+const report = computed(() => monthReport(store.state, store.selectedMonth))
+
+const tiles = computed(() => {
+  const r = report.value
+  return [
+    { label: 'Inkomen', value: r.income, tone: 'lavender', delta: r.previous?.income ?? null, deltaTone: (r.previous?.income ?? 0) >= 0 ? 'up' : 'down', note: '' },
+    { label: r.logged ? 'Uitgegeven' : 'Kosten (gepland)', value: r.spent, tone: 'peach', delta: r.previous?.spent ?? null, deltaTone: (r.previous?.spent ?? 0) <= 0 ? 'up' : 'down', note: '' },
+    { label: 'Gespaard', value: r.saved, tone: 'mint', delta: r.previous?.saved ?? null, deltaTone: (r.previous?.saved ?? 0) >= 0 ? 'up' : 'down', note: '' },
+    { label: 'Over', value: r.rest, tone: r.rest < 0 ? 'rose' : 'sky', delta: null, deltaTone: '', note: 'na uitgaven en sparen' },
+  ]
+})
+
+/** Korte tekst om te delen, zonder rekeningnummers of andere persoonlijke details. */
+function summaryText(): string {
+  const r = report.value
+  return [
+    `Kuza · ${formatMonthTitle(r.month)}`,
+    `Inkomen: ${formatEuro(r.income)}`,
+    `${r.logged ? 'Uitgegeven' : 'Kosten'}: ${formatEuro(r.spent)}`,
+    `Gespaard: ${formatEuro(r.saved)} (${formatPercent(r.savingsRate)})`,
+    `Over: ${formatEuro(r.rest)}`,
+    '',
+    ...r.lines.map(l => `${l.tone === 'goed' ? '✓' : '!'} ${l.text}`),
+  ].join('\n').replace(/ /g, ' ')
+}
+
+async function share() {
+  const text = summaryText()
+  try {
+    if (navigator.share) {
+      await navigator.share({ title: `Maandrapport ${formatMonth(report.value.month)}`, text })
+      return
+    }
+    await navigator.clipboard.writeText(text)
+    copied.value = true
+    setTimeout(() => (copied.value = false), 2000)
+  }
+  catch {
+    // Delen geannuleerd of niet toegestaan: niets aan de hand.
+  }
+}
+
+/** De browser bewaart de pagina als PDF via "Afdrukken"; de printopmaak verbergt menu's en knoppen. */
+function printReport() {
+  window.print()
+}
+</script>
+
+<style scoped lang="scss">
+.empty { text-align: center; }
+
+.hero {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  margin-bottom: $gap;
+  background: radial-gradient(ellipse at 0% 100%, var(--glow-mint), transparent 60%), var(--surface);
+}
+
+.hero-plant { flex: none; width: 6rem; }
+
+.hero-text { display: grid; gap: .35rem; justify-items: start; }
+
+.state-pill {
+  padding: .15rem .6rem;
+  border: 1px solid var(--edge);
+  border-radius: 999px;
+  background: var(--fill);
+  font-size: .76rem;
+  font-weight: 800;
+}
+
+.hero-line { font-size: 1.05rem; font-weight: 650; }
+
+.small { font-size: .85rem; }
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: $gap;
+  margin-bottom: $gap;
+
+  @include compact { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @include mobile { gap: .6rem; }
+}
+
+.tile {
+  display: grid;
+  gap: .15rem;
+  border-top: 5px solid var(--btn-fill, var(--fill));
+
+  @include mobile { padding: .9rem; }
+}
+
+.tile-label { color: var(--ink-soft); font-size: .84rem; font-weight: 700; }
+
+.tile-value { font-size: clamp(1.15rem, 2.2vw, 1.5rem); font-weight: 850; letter-spacing: -.03em; }
+
+.delta {
+  font-size: .74rem;
+  font-weight: 700;
+
+  &.up { color: var(--success-ink); }
+  &.down { color: var(--danger-ink); }
+  &.neutral { color: var(--ink-faint); }
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: $gap;
+  align-items: start;
+
+  @include tablet { grid-template-columns: minmax(0, 1fr); }
+
+  h2 { margin-bottom: .9rem; font-size: 1.1rem; }
+}
+
+.lines {
+  display: grid;
+  gap: .55rem;
+
+  li { display: flex; align-items: flex-start; gap: .55rem; font-size: .92rem; line-height: 1.4; }
+}
+
+.line-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: .45rem;
+
+  .goed & { background: var(--mint); }
+  .let-op & { background: var(--butter); }
+}
+
+.print-footer { display: none; }
+
+@media print {
+  .print-footer { display: block; margin-top: 1.5rem; color: #6f6d80; font-size: .8rem; text-align: center; }
+}
+</style>

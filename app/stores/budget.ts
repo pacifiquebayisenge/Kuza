@@ -9,7 +9,7 @@ import { depositedIn, gameProgress, monthQuests, uncelebrated } from '../utils/g
 import { savingsProjection, totalSaved, totalTarget } from '../utils/goals'
 import { monthHistory } from '../utils/history'
 import { buildInsights, upcomingPayments } from '../utils/insights'
-import { categoryBudgets, fixedPayments, isoDay, spentTotal } from '../utils/transactions'
+import { categoryBudgets, fixedPayments, isoDay, quickPicks, spentTotal } from '../utils/transactions'
 import { effectiveMonth, extrasInMonth } from '../utils/extras'
 import { creditAsLoan } from '../utils/credit'
 import { confirmationProgress, monthKey, previousFilledMonth, shiftMonth, startMonth as buildMonth } from '../utils/months'
@@ -82,6 +82,8 @@ export const useBudgetStore = defineStore('budget', () => {
   const spent = computed(() => spentTotal(transactions.value))
   const payments = computed(() => fixedPayments(withExtras.value))
   /** Wat je uitgaf bovenop je plan: in categorieën zonder budget of boven het budget. */
+  /** Vaak genoteerde uitgaven, voor de snelkeuze. */
+  const picks = computed(() => quickPicks(Object.values(months.value)))
   const outsidePlan = computed(() => roundCents(budgets.value.reduce((sum, b) => sum + Math.max(0, b.spent - b.budget), 0)))
 
   const view = computed<BudgetView>(() => ({
@@ -292,7 +294,7 @@ export const useBudgetStore = defineStore('budget', () => {
   return {
     today, selectedMonth, profile, months, goals, deposits, loans, extras, game,
     allIncomes, allExpenses, monthExtras, credits, creditLoans,
-    transactions, budgets, spent, payments, outsidePlan, freeLeft,
+    transactions, budgets, spent, payments, outsidePlan, freeLeft, picks,
     state, month, started, isClosed, isCurrent, incomes, expenses, template, confirmation, canGoForward,
     fullName, summary, categories, rule, insights, upcoming, history, depositedThisMonth,
     saved, target, projection,

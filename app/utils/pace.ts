@@ -1,0 +1,47 @@
+import { roundCents } from './budget'
+
+export interface Pace {
+  /** Dagen in de maand, vandaag inbegrepen, die nog over zijn. */
+  daysLeft: number
+  /** Wat je per dag nog vrij kunt besteden. */
+  perDay: number
+  /** Wat je deze week (tot zondag, of tot het einde van de maand) nog kunt besteden. */
+  thisWeek: number
+  daysLeftInWeek: number
+  /** Verwacht saldo op de laatste dag als je in hetzelfde tempo extra blijft uitgeven. */
+  forecast: number
+  lastDay: number
+  /** Of er al genoeg gegevens zijn om een tempo te berekenen. */
+  hasTrend: boolean
+}
+
+/**
+ * Weekbudget en verwachting voor de lopende maand.
+ * - `free`: vrij te besteden volgens je plan (inkomen − kosten − sparen)
+ * - `outsidePlan`: wat je tot nu toe uitgaf buiten je plan
+ */
+export function monthPace(free: number, outsidePlan: number, today = new Date()): Pace {
+  const lastDay = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate()
+  const day = today.getDate()
+  const daysLeft = lastDay - day + 1
+  const left = free - outsidePlan
+  const perDay = left > 0 ? left / daysLeft : 0
+
+  // Maandag = 1 … zondag = 7; de week stopt ook aan het einde van de maand.
+  const weekday = today.getDay() === 0 ? 7 : today.getDay()
+  const daysLeftInWeek = Math.min(8 - weekday, daysLeft)
+
+  // Tempo van extra uitgaven tot nu toe, doorgetrokken tot het einde van de maand.
+  const ratePerDay = outsidePlan / day
+  const forecast = free - ratePerDay * lastDay
+
+  return {
+    daysLeft,
+    perDay: roundCents(perDay),
+    thisWeek: roundCents(perDay * daysLeftInWeek),
+    daysLeftInWeek,
+    forecast: roundCents(forecast),
+    lastDay,
+    hasTrend: outsidePlan > 0,
+  }
+}

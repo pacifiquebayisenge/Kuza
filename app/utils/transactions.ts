@@ -101,3 +101,41 @@ export function formatDay(date: string): string {
 export function isoDay(date = new Date()): string {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
 }
+
+export interface QuickPick {
+  description: string
+  category: ExpenseCategory
+  /** Laatst betaalde bedrag, als voorstel. */
+  amount: number
+  count: number
+}
+
+/**
+ * Je meest genoteerde uitgaven (zonder vaste kosten), als snelkeuze:
+ * één tik vult omschrijving, categorie en het laatste bedrag in.
+ */
+export function quickPicks(months: MonthBudget[], limit = 6): QuickPick[] {
+  const picks = new Map<string, QuickPick & { last: string }>()
+  for (const month of months) {
+    for (const t of month.transactions ?? []) {
+      if (t.expenseId) continue
+      const key = t.description.trim().toLowerCase()
+      if (!key) continue
+      const existing = picks.get(key)
+      if (!existing) {
+        picks.set(key, { description: t.description.trim(), category: t.category, amount: t.amount, count: 1, last: t.date })
+        continue
+      }
+      existing.count++
+      if (t.date >= existing.last) {
+        existing.last = t.date
+        existing.amount = t.amount
+        existing.category = t.category
+      }
+    }
+  }
+  return [...picks.values()]
+    .sort((a, b) => b.count - a.count || b.last.localeCompare(a.last))
+    .slice(0, limit)
+    .map(({ last: _last, ...pick }) => pick)
+}

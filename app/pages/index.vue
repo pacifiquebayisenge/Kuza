@@ -29,7 +29,8 @@
         </StatCard>
       </section>
 
-      <section class="dash-grid">
+      <section class="dash-grid" :class="{ 'with-pace': store.isCurrent }">
+        <PaceCard v-if="store.isCurrent" class="area-pace" />
         <GameCheckInCard class="area-checkin" />
 
         <article class="surface area-cash">
@@ -173,9 +174,36 @@ const categorySegments = computed(() => store.categories.map(item => ({
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: "checkin" "budget" "cash" "level" "history" "donut" "rule" "projection" "upcoming" "insights";
   }
+
+  // In de lopende maand staat het weekbudget bovenaan.
+  &.with-pace {
+    grid-template-areas:
+      "checkin pace pace"
+      "checkin cash cash"
+      "checkin history history"
+      "level budget donut"
+      "rule projection projection"
+      "upcoming insights insights";
+
+    @include compact {
+      grid-template-areas:
+        "pace level"
+        "checkin cash"
+        "checkin history"
+        "budget donut"
+        "rule upcoming"
+        "projection projection"
+        "insights insights";
+    }
+
+    @include narrow {
+      grid-template-areas: "pace" "checkin" "budget" "cash" "level" "history" "donut" "rule" "projection" "upcoming" "insights";
+    }
+  }
 }
 
 .area-checkin { grid-area: checkin; }
+.area-pace { grid-area: pace; }
 .area-cash { grid-area: cash; }
 .area-history { grid-area: history; }
 .area-level { grid-area: level; }

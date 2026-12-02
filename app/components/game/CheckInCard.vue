@@ -26,16 +26,22 @@
       <template v-if="store.isClosed">
         <p class="closed-note"><Lock :size="15" aria-hidden="true" /> Deze maand is afgesloten.</p>
         <button type="button" class="btn tactile btn-sm subtle" @click="store.reopenMonth()">Heropenen</button>
+        <NuxtLink to="/maandrapport" class="btn tactile btn-sm lavender">
+          <FileText :size="15" aria-hidden="true" /> Maandrapport
+        </NuxtLink>
       </template>
       <template v-else>
         <NuxtLink v-if="store.confirmation.pending > 0" to="/uitgaven" class="btn tactile btn-sm butter">
           {{ store.confirmation.pending }} te bevestigen
         </NuxtLink>
+        <NuxtLink to="/maandrapport" class="btn tactile btn-sm subtle">
+          <FileText :size="15" aria-hidden="true" /> Rapport
+        </NuxtLink>
         <button
           type="button"
           class="btn tactile btn-sm mint"
           :disabled="store.confirmation.pending > 0 || store.confirmation.total === 0"
-          @click="store.closeMonth()"
+          @click="closeAndReport"
         >
           <Lock :size="15" aria-hidden="true" /> Maand afsluiten
         </button>
@@ -46,7 +52,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import { Check, Lock } from '@lucide/vue'
+import { Check, FileText, Lock } from '@lucide/vue'
 import { useBudgetStore } from '~/stores/budget'
 
 const store = useBudgetStore()
@@ -55,6 +61,12 @@ const questPercent = computed(() => {
   const done = store.quests.filter(q => q.done).length
   return (done / store.quests.length) * 100
 })
+
+/** Na het afsluiten meteen het maandrapport tonen. */
+function closeAndReport() {
+  store.closeMonth()
+  if (store.isClosed) navigateTo('/maandrapport')
+}
 
 const subtitle = computed(() => {
   const open = store.quests.filter(q => !q.done)

@@ -29,6 +29,7 @@
       v-if="open"
       :month="store.today"
       :budgets="budgets"
+      :picks="store.picks"
       @save="save"
       @cancel="open = false"
     />

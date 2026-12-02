@@ -1,0 +1,127 @@
+import type { BudgetState, ExpenseCategory, MonthKey } from '../types/budget'
+import { categoryLabels, monthlySavings, monthlyTotal, roundCents } from './budget'
+import { effectiveMonth } from './extras'
+import { formatEuro, formatPercent } from './format'
+import { depositedIn, monthQuests } from './game'
+import { shiftMonth } from './months'
+import { categoryBudgets, spentTotal } from './transactions'
+
+export interface ReportLine {
+  tone: 'goed' | 'let-op'
+  text: string
+}
+
+export interface MonthReport {
+  month: MonthKey
+  hasData: boolean
+  closed: boolean
+  income: number
+  planned: number
+  /** Echt uitgegeven als je uitgaven noteerde, anders je planning. */
+  spent: number
+  logged: boolean
+  saved: number
+  plannedSavings: number
+  /** Inkomen − uitgegeven − gespaard */
+  rest: number
+  savingsRate: number
+  topCategory: { category: ExpenseCategory, label: string, amount: number } | null
+  /** Verschil met vorige maand (null als die er niet is). */
+  previous: { income: number, spent: number, saved: number } | null
+  questsDone: number
+  questsTotal: number
+  questXp: number
+  lines: ReportLine[]
+}
+
+function figures(state: BudgetState, key: MonthKey) {
+  const month = effectiveMonth(state, key)
+  const transactions = month?.transactions ?? []
+  const logged = transactions.length > 0
+  const planned = month ? monthlyTotal(month.expenses) : 0
+  const spent = logged ? spentTotal(transactions) : planned
+  return {
+    month,
+    income: month ? monthlyTotal(month.incomes) : 0,
+    planned,
+    spent,
+    logged,
+    saved: depositedIn(state, key),
+  }
+}
+
+/** Alles wat je over één maand wilt weten, in gewone taal. */
+export function monthReport(state: BudgetState, key: MonthKey): MonthReport {
+  const now = figures(state, key)
+  const before = figures(state, shiftMonth(key, -1))
+  const quests = monthQuests(state, key)
+  const budgets = now.month ? categoryBudgets(now.month) : []
+  const plannedSavings = monthlySavings(state.goals)
+
+  // Grootste kostenpost: echt uitgegeven als er genoteerd werd, anders gepland.
+  const byCategory = budgets
+    .map(b => ({ category: b.category, label: categoryLabels[b.category], amount: now.logged ? b.spent : b.budget }))
+    .sort((a, b) => b.amount - a.amount)
+  const top = byCategory[0] && byCategory[0].amount > 0 ? byCategory[0] : null
+
+  const lines: ReportLine[] = []
+  const rest = roundCents(now.income - now.spent - now.saved)
+  const rate = now.income > 0 ? roundCents((now.saved / now.income) * 100) : 0
+
+  if (now.income > 0) {
+    lines.push(rest >= 0
+      ? { tone: 'goed', text: `Je bleef binnen je inkomen en hield ${formatEuro(rest)} over.` }
+      : { tone: 'let-op', text: `Je gaf ${formatEuro(-rest)} meer uit dan er binnenkwam.` })
+  }
+  if (plannedSavings > 0) {
+    lines.push(now.saved + 0.005 >= plannedSavings
+      ? { tone: 'goed', text: `Je stortte je volledige spaarbedrag (${formatPercent(rate)} van je inkomen).` }
+      : { tone: 'let-op', text: `Je stortte ${formatEuro(now.saved)} van de geplande ${formatEuro(plannedSavings)} in je spaarpotten.` })
+  }
+  if (now.logged) {
+    const over = budgets.filter(b => b.status === 'over' || b.status === 'geen-budget')
+    const within = budgets.filter(b => b.budget > 0 && b.spent <= b.budget + 0.005)
+    if (over.length === 0) lines.push({ tone: 'goed', text: 'Geen enkele categorie ging over budget.' })
+    for (const b of over) {
+      lines.push({
+        tone: 'let-op',
+        text: b.budget > 0
+          ? `${b.label}: ${formatEuro(b.spent - b.budget)} meer uitgegeven dan gepland.`
+          : `${b.label}: ${formatEuro(b.spent)} uitgegeven zonder budget.`,
+      })
+    }
+    if (over.length > 0 && within.length > 0) lines.push({ tone: 'goed', text: `${within.length} van de ${budgets.length} categorieën bleven binnen budget.` })
+  }
+  if (before.month && now.month && before.spent > 0) {
+    const diff = roundCents(now.spent - before.spent)
+    if (Math.abs(diff) >= 1) {
+      lines.push(diff < 0
+        ? { tone: 'goed', text: `Je gaf ${formatEuro(-diff)} minder uit dan vorige maand.` }
+        : { tone: 'let-op', text: `Je gaf ${formatEuro(diff)} meer uit dan vorige maand.` })
+    }
+  }
+
+  return {
+    month: key,
+    hasData: Boolean(now.month),
+    closed: Boolean(state.months[key]?.closedAt),
+    income: now.income,
+    planned: now.planned,
+    spent: now.spent,
+    logged: now.logged,
+    saved: now.saved,
+    plannedSavings,
+    rest,
+    savingsRate: rate,
+    topCategory: top,
+    previous: before.month ? {
+      income: roundCents(now.income - before.income),
+      spent: roundCents(now.spent - before.spent),
+      saved: roundCents(now.saved - before.saved),
+    } : null,
+    questsDone: quests.filter(q => q.done).length,
+    questsTotal: quests.length,
+    questXp: quests.filter(q => q.done).reduce((sum, q) => sum + q.xp, 0),
+    lines: now.month ? lines : [],
+  }
+}
