@@ -18,7 +18,7 @@
         <StatCard :label="t('Inkomen')" :value="summary.income" tone="lavender" :hint="tn(store.allIncomes.length, '{n} bron', '{n} bronnen')">
           <template #icon><Wallet :size="20" /></template>
         </StatCard>
-        <StatCard :label="t('Kosten')" :value="totalCosts" tone="peach" :hint="costHint">
+        <StatCard :label="t('Kosten')" :value="summary.expenses" tone="peach" :hint="t('{a} van je inkomen', { a: formatPercent(costShare) })">
           <template #icon><ReceiptText :size="20" /></template>
         </StatCard>
         <StatCard :label="t('Naar spaarpotten')" :value="summary.savings" tone="mint" :hint="t('al gestort: {a}', { a: formatEuro(store.depositedThisMonth) })">
@@ -35,7 +35,7 @@
 
         <article class="surface area-cash">
           <h2>{{ t('Waar gaat je inkomen naartoe?') }}</h2>
-          <ChartsCashflowBar :income="summary.income" :expenses="summary.expenses" :savings="summary.savings" :outside-plan="store.outsidePlan" />
+          <ChartsCashflowBar :income="summary.income" :expenses="summary.expenses" :savings="summary.savings" />
         </article>
 
         <article class="surface area-history">
@@ -55,17 +55,6 @@
           </div>
           <p class="muted small money">{{ t('{uitgegeven} van {totaal} uitgegeven', { uitgegeven: formatEuro(store.spent), totaal: formatEuro(summary.expenses) }) }}</p>
           <LogbookCategoryBudgets :items="store.budgets" :changes="store.changes" :limit="5" />
-
-          <div v-if="recent.length" class="recent">
-            <p class="recent-title">{{ t('Laatst genoteerd') }}</p>
-            <ul>
-              <li v-for="item in recent" :key="item.id">
-                <span class="dot" :style="{ background: categoryColor(item.category) }" aria-hidden="true" />
-                <span class="recent-name">{{ item.description }}<small class="muted"> · {{ formatDay(item.date) }}</small></span>
-                <span class="money">{{ formatEuro(item.amount) }}</span>
-              </li>
-            </ul>
-          </div>
         </article>
 
         <article class="surface donut-card area-donut">
@@ -113,7 +102,6 @@
 
 <script setup lang="ts">
 import { t, tn } from '~/utils/i18n'
-import { formatDay } from '~/utils/transactions'
 import { computed } from 'vue'
 import { categoryColor } from '~/utils/categories'
 import { PiggyBank, ReceiptText, Sparkles, Wallet } from '@lucide/vue'
@@ -129,19 +117,7 @@ const summary = computed(() => store.summary)
 
 const now = new Date()
 const todayLabel = capitalize(`${weekdayName(now.getDay())} ${formatDayMonth(now.getDate(), now.getMonth())}`)
-/** Geplande kosten plus wat je buiten je plan uitgaf: alles wat deze maand van je rekening gaat. */
-const totalCosts = computed(() => summary.value.expenses + store.outsidePlan)
-const costShare = computed(() => (summary.value.income > 0 ? (totalCosts.value / summary.value.income) * 100 : 0))
-const costHint = computed(() => (store.outsidePlan > 0
-  ? t('waarvan {bedrag} buiten je plan', { bedrag: formatEuro(store.outsidePlan) })
-  : t('{a} van je inkomen', { a: formatPercent(costShare.value) })))
-
-/** Wat je zelf noteerde (geen vaste kosten), nieuwste eerst. */
-const recent = computed(() => store.transactions
-  .filter(tx => !tx.expenseId)
-  .slice()
-  .sort((a, b) => b.date.localeCompare(a.date))
-  .slice(0, 4))
+const costShare = computed(() => (summary.value.income > 0 ? (summary.value.expenses / summary.value.income) * 100 : 0))
 
 const freeHint = computed(() => {
   if (store.freeLeft < 0) return t('tekort deze maand')
@@ -283,33 +259,4 @@ h2 { margin-bottom: 1rem; font-size: 1.1rem; }
 .dot { width: .7rem; height: .7rem; flex: none; border-radius: .25rem; }
 
 .pct { margin-left: auto; color: var(--ink-faint); font-weight: 700; }
-.recent {
-  margin-top: 1rem;
-  padding-top: .8rem;
-  border-top: 1px dashed var(--line-strong);
-
-  ul { display: grid; gap: .45rem; }
-
-  li {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    align-items: center;
-    gap: .55rem;
-    font-size: .88rem;
-  }
-
-  .dot { width: .6rem; height: .6rem; border-radius: 50%; }
-  .money { font-weight: 750; }
-}
-
-.recent-title {
-  margin-bottom: .5rem;
-  color: var(--ink-faint);
-  font-size: .74rem;
-  font-weight: 800;
-  letter-spacing: .06em;
-  text-transform: uppercase;
-}
-
-.recent-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 </style>

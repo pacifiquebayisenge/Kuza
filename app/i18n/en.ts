@@ -1,8 +1,5 @@
 /** Engels. Sleutel = de Nederlandse zin, zoals ze in de code staat. */
 export const en: Record<string, string> = {
-  "waarvan {bedrag} buiten je plan": "incl. {bedrag} outside your plan",
-  "Laatst genoteerd": "Latest logged",
-  "Buiten je plan": "Outside your plan",
   "Ingepland vanaf {datum}. Het volledige bedrag telt telkens mee.": "Planned from {datum}. The full amount counts each time.",
   "Je vaste lasten, abonnementen en budgetten. Iets voor later, zoals de tandarts in maart? Kies bij Meer opties een andere startdatum.": "Your fixed costs, subscriptions and budgets. Something for later, like the dentist in March? Pick another start date under More options.",
   "Later ingepland": "Planned for later",

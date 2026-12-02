@@ -30,24 +30,19 @@ import { t } from '~/utils/i18n'
 import { computed } from 'vue'
 import { formatEuro, formatPercent } from '~/utils/format'
 
-const props = withDefaults(defineProps<{
+const props = defineProps<{
   income: number
   expenses: number
   savings: number
-  /** Uitgegeven buiten je plan (bv. een etentje): ook een kost, van je vrij te besteden geld af. */
-  outsidePlan?: number
-}>(), {
-  outsidePlan: 0,
-})
+}>()
 
-const free = computed(() => props.income - props.expenses - props.savings - props.outsidePlan)
+const free = computed(() => props.income - props.expenses - props.savings)
 const overspent = computed(() => Math.max(0, -free.value))
 
 const parts = computed(() => {
-  const base = Math.max(props.income, props.expenses + props.savings + props.outsidePlan, 1)
+  const base = Math.max(props.income, props.expenses + props.savings, 1)
   const raw = [
     { label: t('Kosten'), value: props.expenses, color: '#ffc2ab' },
-    ...(props.outsidePlan > 0 ? [{ label: t('Buiten je plan'), value: props.outsidePlan, color: '#f5b8c4' }] : []),
     { label: t('Sparen'), value: props.savings, color: '#9fdcbf' },
     { label: t('Vrij te besteden'), value: Math.max(0, free.value), color: '#cbb5f0' },
   ]
