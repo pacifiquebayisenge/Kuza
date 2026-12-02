@@ -832,4 +832,5 @@ export const en: Record<string, string> = {
   "Ze bevat {maanden} en {doelen}. Al je huidige gegevens worden vervangen.": "It contains {maanden} and {doelen}. All your current data will be replaced.",
   "{n} bedrag gaat naar \"{overig}\".": "{n} amount moves to \"{overig}\".",
   "{n} bedragen gaan naar \"{overig}\".": "{n} amounts move to \"{overig}\".",
+  "Lijst met uitgaves, scrol voor meer": "List of spending, scroll for more",
 }

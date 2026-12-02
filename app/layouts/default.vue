@@ -53,7 +53,7 @@
 <script setup lang="ts">
 import { t } from '~/utils/i18n'
 import { computed } from 'vue'
-import { Flame, LayoutDashboard, NotebookPen, PiggyBank, ReceiptText, Sprout, Trophy, Wallet } from '@lucide/vue'
+import { Flame, LayoutDashboard, NotebookPen, PiggyBank, ReceiptText, Sprout, Wallet } from '@lucide/vue'
 import { useBudgetStore } from '~/stores/budget'
 import { formatNumber } from '~/utils/format'
 
@@ -65,7 +65,6 @@ const links = [
   { to: '/uitgaven', label: t('Kosten'), icon: ReceiptText },
   { to: '/logboek', label: t('Uitgaves'), icon: NotebookPen },
   { to: '/sparen', label: t('Sparen'), icon: PiggyBank },
-  { to: '/groei', label: t('Groei'), icon: Trophy },
 ]
 
 const initials = computed(() =>
@@ -155,6 +154,8 @@ const initials = computed(() =>
   transition: transform .18s ease;
 
   &:hover { transform: translateY(-1px); }
+  // Op de groeipagina toont de chip dat je daar bent, want Groei staat niet meer in het menu.
+  &.router-link-active { outline: 2px solid var(--mint-edge); outline-offset: 2px; }
 }
 
 .level-plant {

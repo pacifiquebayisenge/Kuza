@@ -1,5 +1,5 @@
 <template>
-  <div class="days">
+  <div class="days" :class="{ long: isLong }" :tabindex="isLong ? 0 : undefined" :aria-label="isLong ? t('Lijst met uitgaves, scrol voor meer') : undefined">
     <section v-for="group in groups" :key="group.date" class="day">
       <header class="day-head">
         <span>{{ formatDay(group.date) }}</span>
@@ -50,10 +50,36 @@ const emit = defineEmits<{
 }>()
 
 const groups = computed(() => groupByDay(props.transactions))
+
+/** Vanaf zoveel uitgaves wordt de lijst een eigen scrollvak, zodat de pagina niet eindeloos lang wordt. */
+const SCROLL_FROM = 8
+const isLong = computed(() => props.transactions.length > SCROLL_FROM)
 </script>
 
 <style scoped lang="scss">
 .days { display: grid; gap: 1.1rem; }
+
+.days.long {
+  max-height: min(34rem, 62vh);
+  margin-right: -.5rem;
+  padding-right: .5rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  // Zacht vervagen onderaan: er zit nog meer in de lijst.
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 2.5rem), transparent);
+  padding-bottom: 2rem;
+
+  &:focus-visible { outline: 3px solid #8e6cc0; outline-offset: 4px; border-radius: .5rem; }
+
+  .day-head {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding-top: .2rem;
+    background: var(--surface);
+  }
+}
 
 .day-head {
   display: flex;
