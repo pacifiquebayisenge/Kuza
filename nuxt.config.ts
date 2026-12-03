@@ -10,7 +10,8 @@ export default defineNuxtConfig({
   devtools: { enabled: false },
   runtimeConfig: {
     public: {
-      // Zet NUXT_PUBLIC_APPWRITE_ENDPOINT en NUXT_PUBLIC_APPWRITE_PROJECT in Vercel (zie docs/appwrite.md).
+      // Komt uit .env (lokaal) of de Environment Variables in Vercel, zie docs/appwrite.md:
+      // NUXT_PUBLIC_APPWRITE_ENDPOINT en NUXT_PUBLIC_APPWRITE_PROJECT.
       // Zonder die twee werkt Kuza gewoon lokaal, zonder account.
       appwriteEndpoint: '',
       appwriteProject: '',
