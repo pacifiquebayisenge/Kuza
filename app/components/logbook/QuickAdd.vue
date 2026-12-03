@@ -3,6 +3,7 @@
     v-if="visible"
     type="button"
     class="quick-add btn tactile mint btn-square"
+    :class="{ tucked }"
     :aria-label="t('Uitgave noteren')"
     :title="t('Uitgave noteren')"
     @click="open = true"
@@ -38,7 +39,7 @@
 
 <script setup lang="ts">
 import { t } from '~/utils/i18n'
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { ClipboardCheck, Plus, ShoppingBag } from '@lucide/vue'
 import { useBudgetStore } from '~/stores/budget'
 import type { Transaction } from '~/types/budget'
@@ -70,6 +71,25 @@ const freeLeft = computed(() => {
 const hiddenOn = ['/logboek', '/inkomsten', '/uitgaven', '/instellingen', '/login', '/wachtwoord']
 const visible = computed(() => !store.months[store.today]?.closedAt && !hiddenOn.includes(route.path))
 
+/**
+ * Naar beneden scrollen schuift de knop weg, zodat hij geen knoppen of bedragen bedekt;
+ * een beetje terug naar boven en hij is er weer.
+ */
+const tucked = ref(false)
+let lastY = 0
+
+function onScroll() {
+  const y = window.scrollY
+  const bottom = y > 80 && window.innerHeight + y >= document.documentElement.scrollHeight - 8
+
+  if (Math.abs(y - lastY) < 6 && !bottom) return
+  tucked.value = bottom || (y > lastY && y > 80)
+  lastY = y
+}
+
+onMounted(() => window.addEventListener('scroll', onScroll, { passive: true }))
+onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
+
 function save(draft: Omit<Transaction, 'id'>) {
   store.selectMonth(store.today)
   store.addTransaction(draft)
@@ -88,7 +108,17 @@ function save(draft: Omit<Transaction, 'id'>) {
   height: 3.6rem;
   border-radius: 1.2rem;
 
+  transition: transform .25s ease, opacity .25s ease;
+
   @include narrow { right: 1rem; bottom: calc(5.6rem + env(safe-area-inset-bottom)); }
+
+  &.tucked {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(1.5rem) scale(.8);
+  }
+
+  @media (prefers-reduced-motion: reduce) { transition: none; }
 }
 
 .explain {

@@ -216,7 +216,7 @@ strong { font-size: 1.25rem; font-weight: 800; letter-spacing: -.03em; }
 
 .center-share { color: var(--ink-faint); font-size: .78rem; font-weight: 700; }
 
-.legend { display: grid; gap: .15rem; }
+.legend { display: grid; gap: .15rem; container-type: inline-size; }
 
 .legend-row {
   display: grid;
@@ -241,7 +241,14 @@ strong { font-size: 1.25rem; font-weight: 800; letter-spacing: -.03em; }
 
 .swatch { width: .8rem; height: .8rem; border-radius: .25rem; }
 
-.legend-label { font-weight: 650; line-height: 1.25; overflow-wrap: anywhere; }
+.legend-label { font-weight: 650; line-height: 1.25; overflow-wrap: break-word; hyphens: auto; }
+
+// Smalle kaart: het bedrag onder de naam, zodat namen nooit midden in een woord breken.
+@container (max-width: 19rem) {
+  .legend-row { grid-template-columns: auto minmax(0, 1fr) 3rem; row-gap: .05rem; }
+  .amount { grid-row: 2; grid-column: 2; font-size: .82rem; }
+  .pct { grid-row: 1; grid-column: 3; }
+}
 
 .amount { font-weight: 800; }
 

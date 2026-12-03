@@ -81,7 +81,8 @@ onBeforeUnmount(() => observer?.disconnect())
 const pad = { top: 16, right: 16, bottom: 30, left: 62 }
 const active = ref<number | null>(null)
 
-const max = computed(() => niceMax(Math.max(...props.values, props.target, 1)))
+// Minstens 100, anders geeft een lege grafiek assen als "1, 1, 1, 0".
+const max = computed(() => niceMax(Math.max(...props.values, props.target, 100)))
 const step = computed(() => (width.value - pad.left - pad.right) / Math.max(props.values.length - 1, 1))
 
 function y(value: number): number {

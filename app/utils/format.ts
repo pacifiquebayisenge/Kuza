@@ -107,10 +107,12 @@ export function formatMonthTitle(yearMonth: string): string {
   return capitalize(formatMonth(yearMonth))
 }
 
+const FRENCH_SHORT_MONTHS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.']
+
 /** Korte maandnaam voor grafieken: "jan", "feb", ... */
 export function shortMonth(index: number): string {
-  // "juin" en "juillet" zouden allebei "jui" worden; Frans krijgt daarom 4 letters.
-  const name = monthName(index)
+  // Frans heeft vaste afkortingen ("juin" en "juillet" zouden anders allebei "jui" worden).
+  if (locale.value === 'fr') return FRENCH_SHORT_MONTHS[((index % 12) + 12) % 12]!
 
-  return locale.value === 'fr' ? (name.length <= 4 ? name : `${name.slice(0, 4)}.`) : name.slice(0, 3)
+  return monthName(index).slice(0, 3)
 }

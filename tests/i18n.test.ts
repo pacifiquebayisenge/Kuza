@@ -66,6 +66,9 @@ describe('taal wisselen', () => {
     expect(formatMonth('2027-07')).toBe('juillet 2027')
     expect(shortMonth(5)).toBe('juin')
     expect(shortMonth(6)).toBe('juil.')
+    expect(shortMonth(10)).toBe('nov.')
+    expect(shortMonth(11)).toBe('déc.')
+    expect(shortMonth(3)).toBe('avr.')
     expect(formatDay('2026-12-04')).toBe('vendredi 4 décembre')
     expect(formatTerm(300)).toBe('25 ans')
     locale.value = 'en'

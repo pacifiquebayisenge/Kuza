@@ -107,7 +107,7 @@ h2 {
   font-size: 1.1rem;
 }
 
-.streak-card { display: grid; gap: .6rem; align-content: start; }
+.streak-card { display: grid; gap: .6rem; align-content: start; container-type: inline-size; }
 
 .streak-number {
   display: flex;
@@ -128,7 +128,10 @@ h2 {
 
   @include mobile { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 
-  li { display: grid; justify-items: center; gap: .2rem; }
+  // In een smalle kaart passen 12 maandnamen niet naast elkaar: dan twee rijen van zes.
+  @container (max-width: 30rem) { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+
+  li { display: grid; min-width: 0; justify-items: center; gap: .2rem; }
 }
 
 .cell-dot {
@@ -145,7 +148,14 @@ h2 {
   .open & { background: var(--surface); border: 2px dashed var(--lavender-edge); }
 }
 
-.cell-month { color: var(--ink-faint); font-size: .68rem; font-weight: 700; }
+.cell-month {
+  overflow: hidden;
+  max-width: 100%;
+  color: var(--ink-faint);
+  font-size: .68rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
 
 section.surface { margin-bottom: $gap; }
 
