@@ -1,5 +1,5 @@
 import { computed, reactive, ref } from 'vue'
-import type { CategoryDef, CategoryOverride, ExpenseCategory } from '../types/budget'
+import type { BuiltinCategory, CategoryDef, CategoryOverride, ExpenseCategory } from '../types/budget'
 import { t } from './i18n'
 
 export const builtinCategories: CategoryDef[] = [
@@ -99,4 +99,38 @@ const ESSENTIAL: ExpenseCategory[] = ['wonen', 'boodschappen', 'nutsvoorzieninge
 
 export function defaultEssential(category: ExpenseCategory): boolean {
   return ESSENTIAL.includes(category)
+}
+
+/** Woorden (NL, FR, EN) die een categorie verraden. Kleine letters, zonder accenten. */
+const CATEGORY_HINTS: Array<[BuiltinCategory, string[]]> = [
+  ['wonen', ['huur', 'loyer', 'rent', 'woonkrediet', 'hypothe', 'mortgage', 'syndic', 'onroerende voorheffing', 'precompte']],
+  ['nutsvoorzieningen', ['gas', 'elektric', 'stroom', 'electricit', 'energie', 'energy', 'water', 'eau', 'internet', 'telefoon', 'gsm', 'phone', 'telenet', 'proximus', 'orange', 'base', 'engie', 'luminus', 'fluvius']],
+  ['abonnementen', ['netflix', 'spotify', 'disney', 'youtube', 'prime', 'apple', 'icloud', 'deezer', 'streamz', 'abonnement', 'subscription', 'krant', 'journal']],
+  ['gezondheid', ['gym', 'fitness', 'sport', 'mutualiteit', 'mutuelle', 'ziekenfonds', 'apotheek', 'pharmacie', 'pharmacy', 'dokter', 'medecin', 'doctor', 'tandarts', 'dentist', 'kine']],
+  ['vervoer', ['auto', 'car', 'voiture', 'brandstof', 'benzine', 'diesel', 'tank', 'tankbeurt', 'carburant', 'fuel', 'trein', 'train', 'nmbs', 'sncb', 'de lijn', 'stib', 'bus', 'parking', 'leasing']],
+  ['verzekeringen', ['verzekering', 'assurance', 'insurance', 'familiale', 'brandverzekering']],
+  ['vrije-tijd', ['restaurant', 'resto', 'cinema', 'bioscoop', 'concert', 'uitstap', 'vacances', 'vakantie', 'holiday', 'hobby']],
+  ['boodschappen', ['colruyt', 'delhaize', 'aldi', 'lidl', 'carrefour', 'albert heijn', 'boodschappen', 'courses', 'groceries']],
+]
+
+/**
+ * Raadt een categorie uit de naam ("Huur" → wonen, "Netflix" → abonnementen).
+ * Geeft null als niets past; dan blijft de keuze bij jou.
+ * "Autoverzekering" wordt een verzekering, geen vervoer: de langste treffer wint.
+ */
+export function guessCategory(name: string): BuiltinCategory | null {
+  const text = name.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+
+  if (!text.trim()) return null
+  let best: { category: BuiltinCategory, length: number } | null = null
+
+  for (const [category, words] of CATEGORY_HINTS) {
+    for (const word of words) {
+      const found = word.length <= 4 ? new RegExp(`\\b${word}\\b`).test(text) : text.includes(word)
+
+      if (found && (!best || word.length > best.length)) best = { category, length: word.length }
+    }
+  }
+
+  return best?.category ?? null
 }

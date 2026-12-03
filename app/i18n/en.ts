@@ -910,4 +910,9 @@ export const en: Record<string, string> = {
   "na wat je echt uitgaf en stortte": "after what you actually spent and deposited",
   "Spaarquote {pct} van {gepland} gepland": "Savings rate {pct} of {gepland} planned",
   "Hallo 👋": "Hi 👋",
+  "Die maand is al voorbij. Kies {maand} of later.": "That month has already passed. Pick {maand} or later.",
+  "{n} maand met gegevens": "{n} month with data",
+  "{n} maanden met gegevens": "{n} months with data",
+  "Een vaste kost telt vanaf de 1e van de maand als betaald en verschijnt dan bij Uitgaves. Ging hij er die maand niet af? Vink hem daar uit.": "A fixed cost counts as paid from the 1st of the month and then shows up under Spending. Didn't it go out that month? Untick it there.",
+  "Dit is een budget: het telt pas als uitgegeven wanneer je bij Uitgaves noteert wat je betaalde.": "This is a budget: it only counts as spent when you log what you paid under Spending.",
 }

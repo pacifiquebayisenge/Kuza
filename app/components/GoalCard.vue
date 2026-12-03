@@ -10,8 +10,8 @@
         </h3>
         <p class="money amounts">
           <strong>{{ formatEuro(goal.saved) }}</strong>
-          <span v-if="withTarget"> {{ t('van {bedrag}', { bedrag: formatEuro(goal.target) }) }}</span>
-          <span v-else> {{ t('op deze pot') }}</span>
+          <span v-if="withTarget" class="of">{{ t('van {bedrag}', { bedrag: formatEuro(goal.target) }) }}</span>
+          <span v-else class="of">{{ t('op deze pot') }}</span>
         </p>
         <span class="goal-status" :class="statusInfo.tone">{{ statusInfo.text }}</span>
       </div>
@@ -105,6 +105,8 @@ const dateText = computed(() => {
 </script>
 
 <style scoped lang="scss">
+.amounts .of { margin-left: .3em; }
+
 .goal {
   display: grid;
   gap: 1rem;

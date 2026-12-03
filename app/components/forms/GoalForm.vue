@@ -20,11 +20,12 @@
       <FormsMoneyInput v-model="target" :label="t('Doelbedrag')" />
       <label class="row">
         <span class="field-label">{{ t('Tegen (optioneel)') }}</span>
-        <input v-model="deadline" class="input field" type="month" :min="thisMonth">
+        <input v-model="deadline" class="input field" type="month" :aria-invalid="pastDeadline">
       </label>
     </div>
 
-    <p v-if="hint" class="hint">{{ hint }}</p>
+    <p v-if="pastDeadline" class="past" role="alert">{{ t('Die maand is al voorbij. Kies {maand} of later.', { maand: formatMonth(thisMonth) }) }}</p>
+    <p v-else-if="hint" class="hint">{{ hint }}</p>
 
     <fieldset class="row">
       <legend class="field-label">{{ t('Kleur') }}</legend>
@@ -54,7 +55,7 @@ import { t } from '~/utils/i18n'
 import { computed, ref } from 'vue'
 import type { Pastel, SavingsGoal } from '~/types/budget'
 import { pastelHex, pastelOptions } from '~/utils/colors'
-import { formatEuro } from '~/utils/format'
+import { formatEuro, formatMonth } from '~/utils/format'
 import { requiredMonthly } from '~/utils/goals'
 
 const props = defineProps<{ initial?: SavingsGoal | null }>()
@@ -72,13 +73,18 @@ const target = ref<number | null>(props.initial?.target ? props.initial.target :
 
 // Nieuwe potten starten met een doelbedrag; een bestaande pot zonder doel blijft zo.
 const withTarget = ref(props.initial ? props.initial.target > 0 : true)
-const saved = ref<number | null>(props.initial?.saved ?? 0)
-const monthly = ref<number | null>(props.initial?.monthly ?? 0)
+
+// Een nieuwe pot start leeg, zodat je meteen kunt typen in plaats van achter "0,00".
+const saved = ref<number | null>(props.initial ? props.initial.saved : null)
+const monthly = ref<number | null>(props.initial ? props.initial.monthly : null)
 const deadline = ref(props.initial?.deadline ?? '')
 const color = ref<Pastel>(props.initial?.color ?? 'lavender')
 const emergency = ref(props.initial?.emergency ?? false)
 
-const valid = computed(() => name.value.length > 0 && (!withTarget.value || (target.value !== null && target.value > 0)))
+/** Een einddatum in het verleden kan niet, behalve een bestaande die je niet aanraakte. */
+const pastDeadline = computed(() => withTarget.value && Boolean(deadline.value) && deadline.value < thisMonth && deadline.value !== props.initial?.deadline)
+
+const valid = computed(() => name.value.length > 0 && !pastDeadline.value && (!withTarget.value || (target.value !== null && target.value > 0)))
 
 const hint = computed(() => {
   if (!withTarget.value || !deadline.value || !target.value) return ''
@@ -130,6 +136,8 @@ fieldset { border: 0; padding: 0; margin: 0; }
 }
 
 .swatch:has(input:focus-visible) span:first-of-type { outline: 3px solid #8e6cc0; outline-offset: 2px; }
+
+.past { color: var(--danger-ink); font-size: .82rem; font-weight: 600; }
 
 .hint {
   padding: .55rem .75rem;

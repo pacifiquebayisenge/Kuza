@@ -9,7 +9,7 @@
         inputmode="decimal"
         autocomplete="off"
         :required="required"
-        :placeholder="placeholder"
+        :placeholder="placeholder ?? formatNumber(0)"
         @blur="tidy"
       >
     </span>
@@ -28,7 +28,9 @@ withDefaults(defineProps<{
   placeholder?: string
 }>(), {
   required: true,
-  placeholder: '0,00',
+
+  // Geen vaste tekst: "0,00" of "0.00" volgens de taal.
+  placeholder: undefined,
 })
 
 const model = defineModel<number | null>({ default: null })

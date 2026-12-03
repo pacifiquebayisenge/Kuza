@@ -35,6 +35,12 @@
         <input v-model="essential" type="checkbox" class="toggle toggle-success" @change="essentialTouched = true">
         {{ t('Noodzakelijk (geen luxe)') }}
       </label>
+
+      <p class="pay-note">
+        {{ autoPays
+          ? t('Een vaste kost telt vanaf de 1e van de maand als betaald en verschijnt dan bij Uitgaves. Ging hij er die maand niet af? Vink hem daar uit.')
+          : t('Dit is een budget: het telt pas als uitgegeven wanneer je bij Uitgaves noteert wat je betaalde.') }}
+      </p>
     </template>
 
     <label class="more-toggle">
@@ -75,7 +81,8 @@
 import { computed, ref, watch } from 'vue'
 import { CalendarClock } from '@lucide/vue'
 import type { CreditInfo, EntryResult, Expense, ExpenseCategory, ExtraItem, Frequency, Income, MonthKey } from '~/types/budget'
-import { categoryChoices, categoryColor, defaultEssential } from '~/utils/categories'
+import { categoryChoices, categoryColor, defaultEssential, guessCategory } from '~/utils/categories'
+import { isAutoPay } from '~/utils/autopay'
 import { GROCERIES } from '~/utils/groceries'
 import { formatMonth } from '~/utils/format'
 import { t } from '~/utils/i18n'
@@ -130,6 +137,19 @@ const categoryList = computed(() => categoryChoices(startCategory, [GROCERIES]).
 watch(category, (value) => {
   if (!essentialTouched.value) essential.value = defaultEssential(value)
 })
+
+// Een nieuwe kost: de categorie volgt de naam ("Huur" → Wonen), tot je zelf een categorie kiest.
+let guessed: ExpenseCategory = category.value
+const categoryTouched = computed(() => Boolean(planned0 || asExpense) || category.value !== guessed)
+
+watch(name, (value) => {
+  if (!isCost.value || categoryTouched.value) return
+  guessed = guessCategory(value) ?? 'overig'
+  category.value = guessed
+})
+
+/** Gaat deze kost vanzelf van je rekening (alles behalve een budget zoals boodschappen)? */
+const autoPays = computed(() => isAutoPay({ category: category.value, credit: isCredit.value ? credit.value ?? undefined : undefined }) || isCredit.value)
 
 // Een krediet betaal je elke maand af.
 watch(isCredit, (on) => {
@@ -194,6 +214,8 @@ function submit() {
 @use "~/assets/scss/form";
 
 .check { min-height: 2.5rem; }
+
+.pay-note { margin-top: -.4rem; color: var(--ink-faint); font-size: .78rem; line-height: 1.35; }
 
 .credit-check {
   align-items: flex-start;

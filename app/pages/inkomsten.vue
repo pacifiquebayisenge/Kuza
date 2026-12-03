@@ -16,7 +16,7 @@
     <div v-if="store.started" class="layout">
       <section class="surface">
         <div class="total">
-          <span class="muted">{{ t('Totaal per maand') }}<template v-if="store.monthExtras.some(e => e.item.kind === 'inkomen')"> {{ t('(met extra\'s)') }}</template></span>
+          <span class="muted">{{ t('Totaal per maand') }}{{ store.monthExtras.some(e => e.item.kind === 'inkomen') ? ` ${t('(met extra\'s)')}` : '' }}</span>
           <strong class="money">{{ formatEuro(store.summary.income) }}</strong>
         </div>
         <ul>

@@ -15,7 +15,7 @@
     </PageHeader>
 
     <section class="stat-grid" :aria-label="t('Totalen van het jaar')">
-      <StatCard :label="t('Verdiend')" :value="overview.income" tone="lavender" :hint="t('{a} maanden met gegevens', { a: overview.activeMonths })">
+      <StatCard :label="t('Verdiend')" :value="overview.income" tone="lavender" :hint="tn(overview.activeMonths, '{n} maand met gegevens', '{n} maanden met gegevens')">
         <template #icon><Wallet :size="20" /></template>
       </StatCard>
       <StatCard :label="t('Uitgegeven')" :value="overview.spent" tone="peach" :hint="averageHint">
@@ -70,7 +70,7 @@
 </template>
 
 <script setup lang="ts">
-import { t } from '~/utils/i18n'
+import { t, tn } from '~/utils/i18n'
 import { computed, ref } from 'vue'
 import { ChevronLeft, ChevronRight, PiggyBank, Receipt, Sparkles, Wallet } from '@lucide/vue'
 import { useBudgetStore } from '~/stores/budget'
