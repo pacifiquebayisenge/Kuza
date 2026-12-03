@@ -14,7 +14,7 @@
 
     <template v-else>
       <p class="who"><span class="muted">{{ t('Ingelogd als') }}</span> <strong>{{ auth.user.email }}</strong></p>
-      <p class="status" :class="auth.status">
+      <p class="sync-status" :class="auth.status">
         <component :is="statusIcon" :size="16" :class="{ spin: auth.status === 'syncing' }" aria-hidden="true" />
         {{ statusText }}
       </p>
@@ -76,7 +76,8 @@ h2 { display: flex; align-items: center; gap: .6rem; font-size: 1.1rem; }
 
 .who { overflow-wrap: anywhere; }
 
-.status {
+// Niet "status": dat is een daisyUI-component (een klein bolletje) en zou deze regel inkrimpen.
+.sync-status {
   display: flex;
   align-items: center;
   gap: .45rem;
