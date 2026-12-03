@@ -65,13 +65,6 @@
             <article v-if="show.donut" class="o-donut surface donut-card">
               <h2>{{ t('Kosten per categorie') }}</h2>
               <ChartsDonutChart :segments="categorySegments" :caption="t('Kosten per maand')" :aria-label="t('Kosten per categorie')" />
-              <ul class="legend">
-                <li v-for="item in store.categories" :key="item.category">
-                  <span class="dot" :style="{ background: categoryColor(item.category) }" />
-                  {{ item.label }}
-                  <span class="pct">{{ formatPercent(item.share) }}</span>
-                </li>
-              </ul>
             </article>
           </div>
 
@@ -253,15 +246,4 @@ h2 { margin-bottom: 1rem; font-size: 1.1rem; }
 
 .donut-card { display: grid; align-content: start; gap: 1rem; }
 
-.legend {
-  display: grid;
-  gap: .35rem;
-  font-size: .85rem;
-
-  li { display: flex; align-items: center; gap: .5rem; }
-}
-
-.dot { width: .7rem; height: .7rem; flex: none; border-radius: .25rem; }
-
-.pct { margin-left: auto; color: var(--ink-faint); font-weight: 700; }
 </style>

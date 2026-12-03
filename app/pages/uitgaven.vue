@@ -78,14 +78,6 @@
         <ChartsCategoryBars :items="store.categories" />
         <h2>{{ t('Behoeften of wensen?') }}</h2>
         <ChartsDonutChart :segments="needsVsWants" :caption="t('Kosten per maand')" :aria-label="t('Noodzakelijke kosten tegenover wensen')" />
-        <ul class="donut-legend">
-          <li v-for="segment in needsVsWants" :key="segment.label">
-            <span class="swatch" :style="{ background: segment.color }" aria-hidden="true" />
-            <span class="legend-label">{{ segment.label }}</span>
-            <span class="money">{{ formatEuro(segment.value) }}</span>
-            <span class="muted pct">{{ formatPercent(needsTotal > 0 ? (segment.value / needsTotal) * 100 : 0) }}</span>
-          </li>
-        </ul>
       </aside>
     </div>
 
@@ -108,7 +100,7 @@ import { Plus } from '@lucide/vue'
 import { useBudgetStore } from '~/stores/budget'
 import type { Expense } from '~/types/budget'
 import { toMonthly } from '~/utils/budget'
-import { formatEuro, formatMonth, formatPercent } from '~/utils/format'
+import { formatEuro, formatMonth } from '~/utils/format'
 import { frequencyLabel } from '~/utils/options'
 
 useHead({ title: t('Kosten') })
@@ -156,8 +148,6 @@ const needsVsWants = computed(() => [
   { label: t('Noodzakelijk'), value: store.rule.needs, color: '#94dbe0' },
   { label: t('Wensen'), value: store.rule.wants, color: '#f6b3dc' },
 ])
-
-const needsTotal = computed(() => needsVsWants.value.reduce((sum, s) => sum + s.value, 0))
 
 function metaFor(expense: Expense): string[] {
   const meta = [categoryLabel(expense.category), frequencyLabel(expense.frequency)]
@@ -219,22 +209,4 @@ async function remove(expense: Expense) {
 }
 
 .small { font-size: .85rem; text-align: center; }
-.donut-legend {
-  display: grid;
-  gap: .4rem;
-  margin-top: .6rem;
-
-  li {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto 3rem;
-    align-items: center;
-    gap: .55rem;
-    font-size: .88rem;
-  }
-
-  .swatch { width: .8rem; height: .8rem; border-radius: .25rem; }
-  .legend-label { font-weight: 700; }
-  .money { font-weight: 750; }
-  .pct { font-size: .8rem; text-align: right; }
-}
 </style>
