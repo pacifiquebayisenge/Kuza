@@ -1,8 +1,10 @@
 <template>
   <div>
-    <PageHeader :title="t('Instellingen')" :intro="t('Je gegevens blijven in deze browser. Maak af en toe een back-up.')" />
+    <PageHeader :title="t('Instellingen')" :intro="auth.user ? t('Je budget staat in je account en op dit toestel.') : t('Je gegevens blijven in deze browser. Maak af en toe een back-up.')" />
 
     <div class="cards">
+      <SettingsAccountCard />
+
       <section class="surface">
         <h2><span class="icon lavender"><UserRound :size="18" aria-hidden="true" /></span> {{ t('Profiel') }}</h2>
         <form class="form" @submit.prevent="saveProfile">
@@ -73,6 +75,7 @@
 
 <script setup lang="ts">
 import { t, tn } from '~/utils/i18n'
+import { auth } from '~/composables/useAuth'
 import { askConfirm } from '~/utils/confirm'
 import { computed, ref } from 'vue'
 import { Download, HardDriveDownload, RotateCcw, Upload, UserRound } from '@lucide/vue'

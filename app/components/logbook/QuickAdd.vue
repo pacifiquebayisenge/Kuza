@@ -64,7 +64,7 @@ const freeLeft = computed(() => {
 })
 
 // Niet op de pagina's waar je je budget plant: daar zou de knop verwarren met "toevoegen".
-const hiddenOn = ['/logboek', '/inkomsten', '/uitgaven', '/instellingen']
+const hiddenOn = ['/logboek', '/inkomsten', '/uitgaven', '/instellingen', '/login', '/wachtwoord']
 const visible = computed(() => !store.months[store.today]?.closedAt && !hiddenOn.includes(route.path))
 
 function save(draft: Omit<Transaction, 'id'>) {

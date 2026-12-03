@@ -1,0 +1,292 @@
+<template>
+  <div class="auth-page">
+    <section class="surface auth-card">
+      <span class="brand-icon lavender" aria-hidden="true"><Sprout :size="26" /></span>
+      <h1>{{ heading }}</h1>
+      <p class="muted lead">{{ intro }}</p>
+
+      <!-- Kuza is nog niet gekoppeld aan Supabase -->
+      <p v-if="!enabled" class="note-box">{{ t('Inloggen is nog niet ingesteld voor deze versie van Kuza. Je gegevens blijven in deze browser.') }}</p>
+
+      <!-- Bevestigingsmail verstuurd -->
+      <div v-else-if="sentTo" class="done">
+        <span class="done-icon mint" aria-hidden="true"><MailCheck :size="24" /></span>
+        <p><I18nStrong :text="mode === 'reset' ? 'We stuurden een link naar {mail} om een nieuw wachtwoord te kiezen.' : 'We stuurden een bevestigingslink naar {mail}. Klik erop en je bent meteen ingelogd.'" :values="{ mail: sentTo }" strong-class="" /></p>
+        <p class="muted small">{{ t('Niets ontvangen? Kijk ook bij je spam.') }}</p>
+        <button type="button" class="btn tactile subtle" @click="back">{{ t('Terug naar inloggen') }}</button>
+      </div>
+
+      <template v-else>
+        <div v-if="mode !== 'reset'" class="switch" role="tablist" :aria-label="t('Inloggen of account maken')">
+          <button type="button" role="tab" :aria-selected="mode === 'login'" :class="{ on: mode === 'login' }" @click="setMode('login')">{{ t('Inloggen') }}</button>
+          <button type="button" role="tab" :aria-selected="mode === 'register'" :class="{ on: mode === 'register' }" @click="setMode('register')">{{ t('Account maken') }}</button>
+        </div>
+
+        <form class="form" novalidate @submit.prevent="submit">
+          <label v-if="mode === 'register'" class="row">
+            <span class="field-label">{{ t('Voornaam') }}</span>
+            <input v-model.trim="firstName" class="input field" autocomplete="given-name" maxlength="40" required>
+          </label>
+
+          <label class="row">
+            <span class="field-label">{{ t('E-mailadres') }}</span>
+            <input v-model.trim="email" class="input field" type="email" autocomplete="email" inputmode="email" required :placeholder="t('naam@voorbeeld.be')">
+          </label>
+
+          <label v-if="mode !== 'reset'" class="row">
+            <span class="field-label">{{ t('Wachtwoord') }}</span>
+            <span class="password">
+              <input
+                v-model="password"
+                class="input field"
+                :type="showPassword ? 'text' : 'password'"
+                :autocomplete="mode === 'register' ? 'new-password' : 'current-password'"
+                minlength="8"
+                required
+              >
+              <button type="button" class="eye" :aria-label="showPassword ? t('Wachtwoord verbergen') : t('Wachtwoord tonen')" @click="showPassword = !showPassword">
+                <EyeOff v-if="showPassword" :size="18" aria-hidden="true" />
+                <Eye v-else :size="18" aria-hidden="true" />
+              </button>
+            </span>
+            <span v-if="mode === 'register'" class="muted small">{{ t('Minstens 8 tekens.') }}</span>
+          </label>
+
+          <p v-if="error" class="error" role="alert">{{ error }}</p>
+
+          <button type="submit" class="btn tactile lavender submit" :disabled="busy">
+            <span v-if="busy" class="loading loading-spinner loading-sm" aria-hidden="true" />
+            {{ submitLabel }}
+          </button>
+        </form>
+
+        <button v-if="mode === 'login'" type="button" class="link" @click="setMode('reset')">{{ t('Wachtwoord vergeten?') }}</button>
+        <button v-else-if="mode === 'reset'" type="button" class="link" @click="setMode('login')">{{ t('Terug naar inloggen') }}</button>
+      </template>
+
+      <NuxtLink to="/" class="link skip">{{ t('Zonder account verder') }}</NuxtLink>
+    </section>
+
+    <ul class="perks" :aria-label="t('Waarom een account?')">
+      <li><Cloud :size="16" aria-hidden="true" /> {{ t('Je budget staat veilig in je account') }}</li>
+      <li><Smartphone :size="16" aria-hidden="true" /> {{ t('Op je gsm en je computer hetzelfde') }}</li>
+      <li><WifiOff :size="16" aria-hidden="true" /> {{ t('Werkt ook offline, en synchroniseert later') }}</li>
+    </ul>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { computed, ref, watch } from 'vue'
+import { Cloud, Eye, EyeOff, MailCheck, Smartphone, Sprout, WifiOff } from '@lucide/vue'
+import { useAuth } from '~/composables/useAuth'
+import { useBudgetStore } from '~/stores/budget'
+import { t } from '~/utils/i18n'
+
+type Mode = 'login' | 'register' | 'reset'
+
+const route = useRoute()
+const router = useRouter()
+const store = useBudgetStore()
+const { auth, enabled, signIn, signUp, sendReset } = useAuth()
+
+const mode = ref<Mode>(route.query.mode === 'register' ? 'register' : 'login')
+const firstName = ref('')
+const email = ref('')
+const password = ref('')
+const showPassword = ref(false)
+const busy = ref(false)
+const error = ref('')
+const sentTo = ref('')
+
+useHead({ title: computed(() => (mode.value === 'register' ? t('Account maken') : t('Inloggen'))) })
+
+const heading = computed(() => ({
+  login: t('Welkom terug'),
+  register: t('Maak je account'),
+  reset: t('Wachtwoord vergeten'),
+})[mode.value])
+
+const intro = computed(() => ({
+  login: t('Log in om je budget op al je toestellen te hebben.'),
+  register: t('Gratis, en je budget gaat nooit meer verloren.'),
+  reset: t('Vul je e-mailadres in. Je krijgt een link om een nieuw wachtwoord te kiezen.'),
+})[mode.value])
+
+const submitLabel = computed(() => ({
+  login: t('Inloggen'),
+  register: t('Account maken'),
+  reset: t('Link versturen'),
+})[mode.value])
+
+// Ingelogd (ook via de link in je mail)? Terug naar je overzicht.
+watch(() => auth.user, (user) => {
+  if (user && !auth.recovering) void router.replace('/')
+}, { immediate: true })
+
+function setMode(next: Mode) {
+  mode.value = next
+  error.value = ''
+}
+
+function back() {
+  sentTo.value = ''
+  setMode('login')
+}
+
+function validate(): string {
+  if (mode.value === 'register' && !firstName.value) return t('Vul je voornaam in.')
+  if (!/^\S+@\S+\.\S+$/.test(email.value)) return t('Vul een geldig e-mailadres in.')
+  if (mode.value !== 'reset' && password.value.length < 8) return t('Kies een sterker wachtwoord: minstens 8 tekens.')
+  return ''
+}
+
+async function submit() {
+  error.value = validate()
+  if (error.value) return
+  busy.value = true
+  try {
+    if (mode.value === 'login') {
+      const result = await signIn(email.value, password.value)
+      if (result.error) error.value = t(result.error)
+    }
+    else if (mode.value === 'register') {
+      const result = await signUp(email.value, password.value, firstName.value)
+      if (result.error) error.value = t(result.error)
+      else {
+        // Je voornaam meteen in je profiel, zodat Kuza je juist begroet.
+        store.profile.firstName = firstName.value
+        if (result.confirm) sentTo.value = email.value
+      }
+    }
+    else {
+      const result = await sendReset(email.value)
+      if (result.error) error.value = t(result.error)
+      else sentTo.value = email.value
+    }
+  }
+  finally {
+    busy.value = false
+  }
+}
+</script>
+
+<style scoped lang="scss">
+@use "~/assets/scss/form";
+
+.auth-page {
+  display: grid;
+  justify-items: center;
+  gap: 1.25rem;
+  padding-top: clamp(0rem, 4vh, 2.5rem);
+}
+
+.auth-card {
+  display: grid;
+  gap: 1rem;
+  width: min(26rem, 100%);
+  padding: clamp(1.4rem, 4vw, 2rem);
+  text-align: center;
+}
+
+.brand-icon { @include icon-tile(3.25rem); justify-self: center; }
+
+h1 { font-size: 1.6rem; line-height: 1.15; }
+
+.lead { margin-top: -.4rem; font-size: .92rem; line-height: 1.45; }
+
+.switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .3rem;
+  padding: .3rem;
+  border-radius: .9rem;
+  background: var(--surface-soft);
+
+  button {
+    padding: .55rem;
+    border-radius: .65rem;
+    color: var(--ink-soft);
+    font-weight: 750;
+    cursor: pointer;
+    transition: background .15s ease, color .15s ease;
+  }
+
+  .on { background: var(--surface); box-shadow: 0 2px 0 var(--line-strong); color: var(--ink); }
+}
+
+.form { text-align: left; }
+
+.password {
+  position: relative;
+  display: block;
+
+  .input { width: 100%; padding-right: 2.8rem; }
+}
+
+.eye {
+  position: absolute;
+  top: 50%;
+  right: .5rem;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: .5rem;
+  color: var(--ink-soft);
+  cursor: pointer;
+  translate: 0 -50%;
+
+  &:hover { background: var(--surface-soft); }
+}
+
+.small { font-size: .8rem; }
+
+.error {
+  padding: .6rem .8rem;
+  border-radius: .8rem;
+  background: color-mix(in srgb, var(--rose) 55%, var(--surface));
+  font-size: .86rem;
+  font-weight: 650;
+}
+
+.submit { width: 100%; margin-top: .25rem; }
+
+.link {
+  justify-self: center;
+  color: var(--ink-soft);
+  font-size: .86rem;
+  font-weight: 700;
+  cursor: pointer;
+
+  &:hover { color: var(--ink); text-decoration: underline; }
+}
+
+.skip { margin-top: -.25rem; }
+
+.note-box {
+  padding: .8rem 1rem;
+  border: 1px dashed var(--line-strong);
+  border-radius: 1rem;
+  color: var(--ink-soft);
+  font-size: .88rem;
+}
+
+.done {
+  display: grid;
+  justify-items: center;
+  gap: .7rem;
+  line-height: 1.45;
+}
+
+.done-icon { @include icon-tile(3rem); }
+
+.perks {
+  display: grid;
+  gap: .45rem;
+  color: var(--ink-soft);
+  font-size: .86rem;
+  font-weight: 650;
+
+  li { display: flex; align-items: center; gap: .5rem; }
+}
+</style>

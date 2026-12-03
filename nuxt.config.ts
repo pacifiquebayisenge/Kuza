@@ -8,6 +8,14 @@ export default defineNuxtConfig({
   modules: ['@pinia/nuxt', '@vite-pwa/nuxt'],
   css: ['~/assets/css/main.css'],
   devtools: { enabled: false },
+  runtimeConfig: {
+    public: {
+      // Zet NUXT_PUBLIC_SUPABASE_URL en NUXT_PUBLIC_SUPABASE_KEY (de publishable/anon key) in Vercel.
+      // Zonder die twee werkt Kuza gewoon lokaal, zonder account.
+      supabaseUrl: '',
+      supabaseKey: '',
+    },
+  },
   // De budgetdata leeft in localStorage, dus de app draait volledig in de browser.
   ssr: false,
   app: {
