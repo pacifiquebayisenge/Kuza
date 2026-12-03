@@ -24,7 +24,7 @@
         <StatCard :label="t('Sparen')" :value="summary.savings" tone="mint" to="/sparen" :hint="t('al gestort: {a}', { a: formatEuro(store.depositedThisMonth) })">
           <template #icon><PiggyBank :size="20" /></template>
         </StatCard>
-        <StatCard :label="t('Vrij te besteden')" :value="store.freeLeft" :tone="store.freeLeft < 0 ? 'rose' : 'sky'" :hint="freeHint">
+        <StatCard :label="t('Vrij te besteden')" :value="store.freeLeft" :tone="store.freeLeft < 0 ? 'rose' : 'sky'" :hint="freeHint" clickable @click="openFlow(t('Vrij te besteden'))">
           <template #icon><Sparkles :size="20" /></template>
         </StatCard>
       </section>
@@ -42,12 +42,12 @@
           <article v-if="show.cash" class="o-cash surface">
             <div class="card-head">
               <h2>{{ t('Waar gaat je inkomen naartoe?') }}</h2>
-              <button type="button" class="link" @click="flowOpen = true">{{ t('Details →') }}</button>
+              <button type="button" class="link" @click="openFlow(t('Waar gaat je inkomen naartoe?'))">{{ t('Details →') }}</button>
             </div>
             <ChartsCashflowBar :income="summary.income" :expenses="summary.expenses" :savings="summary.savings" />
           </article>
 
-          <AppModal v-model:open="flowOpen" :title="t('Waar gaat je inkomen naartoe?')">
+          <AppModal v-model:open="flowOpen" :title="flowTitle">
             <MoneyFlowDetail v-if="flowOpen" />
           </AppModal>
 
@@ -129,6 +129,14 @@ const store = useBudgetStore()
 
 /** Detail van "Waar gaat je inkomen naartoe?" */
 const flowOpen = ref(false)
+const flowTitle = ref('')
+
+/** Dezelfde stap-voor-stap berekening, vanuit "Details" of vanuit de tegel Vrij te besteden. */
+function openFlow(title: string) {
+  flowTitle.value = title
+  flowOpen.value = true
+}
+
 const summary = computed(() => store.summary)
 
 /** Welke kaarten je in de instellingen aanzette. */
