@@ -27,20 +27,14 @@
       </section>
 
       <div class="layout">
+        <!-- Vaste kosten staan links onder je uitgaves: zo zijn beide kolommen ongeveer even lang. -->
         <div class="main-col">
           <LogbookRecurringCard />
           <section class="surface">
             <h2>{{ t('Uitgaves') }}</h2>
             <LogbookTransactionList :transactions="store.transactions" :locked="store.isClosed" @edit="openEdit" @remove="remove" />
           </section>
-        </div>
 
-        <aside class="side">
-          <PaceCard v-if="store.isCurrent" />
-          <section class="surface">
-            <h2>{{ t('Budget per categorie') }}</h2>
-            <LogbookCategoryBudgets :items="store.budgets" :changes="store.changes" />
-          </section>
           <section class="surface">
             <div class="side-head">
               <h2>{{ t('Vaste kosten') }}</h2>
@@ -52,6 +46,14 @@
               @pay="store.markPaid"
               @unpay="store.unmarkPaid"
             />
+          </section>
+        </div>
+
+        <aside class="side">
+          <PaceCard v-if="store.isCurrent" />
+          <section class="surface">
+            <h2>{{ t('Budget per categorie') }}</h2>
+            <LogbookCategoryBudgets :items="store.budgets" :changes="store.changes" />
           </section>
           <NuxtLink to="/jaaroverzicht" class="btn tactile subtle year-link">
             <CalendarRange :size="16" aria-hidden="true" /> {{ t('Bekijk je jaaroverzicht') }}

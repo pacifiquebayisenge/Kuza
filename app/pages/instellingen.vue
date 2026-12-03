@@ -195,10 +195,14 @@ async function clearAll() {
 @use "~/assets/scss/form";
 
 .cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr));
-  gap: $gap;
-  align-items: start;
+  // Kolommen die elk los stapelen (zoals een metselwerk): geen gaten onder korte kaarten.
+  columns: 20rem 3;
+  column-gap: $gap;
+
+  > :deep(*) {
+    break-inside: avoid;
+    margin-bottom: $gap;
+  }
 }
 
 h2 {

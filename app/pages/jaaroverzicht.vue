@@ -133,7 +133,9 @@ function openMonth(month: string) {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(16rem, 1fr);
   gap: $gap;
-  align-items: start;
+
+  // Beide kaarten even hoog: geen gat onder "Opvallend".
+  align-items: stretch;
 
   @include tablet { grid-template-columns: minmax(0, 1fr); }
 }
