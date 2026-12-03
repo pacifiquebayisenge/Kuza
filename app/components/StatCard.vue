@@ -1,11 +1,14 @@
 <template>
   <component :is="to ? NuxtLink : 'article'" :to="to" class="stat-card surface" :class="[tone, { linked: to }]">
-    <span class="icon"><slot name="icon" /></span>
-    <div class="body">
-      <p class="stat-label">{{ label }}</p>
-      <p class="money value">{{ formatEuro(value) }}</p>
-      <p v-if="hint" class="hint">{{ hint }}</p>
-    </div>
+    <!-- Binnenlaag: zo kan de tegel zijn schikking aanpassen aan zijn eigen breedte (container query). -->
+    <span class="inner">
+      <span class="icon"><slot name="icon" /></span>
+      <span class="body">
+        <span class="stat-label">{{ label }}</span>
+        <span class="money value">{{ formatEuro(value) }}</span>
+        <span v-if="hint" class="hint">{{ hint }}</span>
+      </span>
+    </span>
     <ChevronRight v-if="to" class="go" :size="16" aria-hidden="true" />
   </component>
 </template>
@@ -35,13 +38,20 @@ const NuxtLink = resolveComponent('NuxtLink')
 <style scoped lang="scss">
 .stat-card {
   position: relative;
+  display: block;
+  min-width: 0;
+
+  // De tegel kijkt naar zijn eigen breedte, niet naar het scherm.
+  container-type: inline-size;
+}
+
+.inner {
   display: flex;
   align-items: flex-start;
   gap: .9rem;
-  min-width: 0;
 }
 
-.icon { @include icon-tile(2.6rem); }
+.icon { @include icon-tile(2.6rem); flex: none; }
 
 .linked {
   color: inherit;
@@ -55,7 +65,7 @@ const NuxtLink = resolveComponent('NuxtLink')
 
 .go { position: absolute; top: .9rem; right: .8rem; color: var(--ink-faint); transition: color .15s ease; }
 
-.body { min-width: 0; }
+.body { display: grid; min-width: 0; }
 
 .stat-label { color: var(--ink-soft); font-size: .85rem; font-weight: 700; }
 
@@ -69,9 +79,15 @@ const NuxtLink = resolveComponent('NuxtLink')
 .hint { margin-top: .15rem; color: var(--ink-faint); font-size: .8rem; font-weight: 600; }
 
 @include mobile {
-  .stat-card { flex-direction: column; gap: .6rem; padding: .9rem; }
+  .stat-card { padding: .9rem; }
   .icon { width: 2.1rem; height: 2.1rem; }
   .value { font-size: 1.15rem; }
   .hint { font-size: .74rem; }
+}
+
+// Smalle tegel (bv. twee naast elkaar op een gsm): icoon boven de tekst.
+// Een brede tegel houdt het icoon naast de tekst, zodat hij niet leeg oogt.
+@container (max-width: 15rem) {
+  .inner { flex-direction: column; gap: .6rem; }
 }
 </style>

@@ -186,6 +186,9 @@ const categorySegments = computed(() => store.categories.map(item => ({
     display: flex;
     flex-direction: column;
 
+    // Elke kaart de volle breedte (de desktopinstelling "start" zou ze smal maken).
+    align-items: stretch;
+
     .dash-main, .dash-side, .dash-pair { display: contents; }
   }
 }
