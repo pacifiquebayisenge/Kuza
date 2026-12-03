@@ -82,6 +82,9 @@ import { useAuth } from '~/composables/useAuth'
 import { useBudgetStore } from '~/stores/budget'
 import { t } from '~/utils/i18n'
 
+// Geen menu of knoppen bovenaan op deze pagina.
+definePageMeta({ layout: 'auth' })
+
 type Mode = 'login' | 'register' | 'reset'
 
 const route = useRoute()
@@ -177,7 +180,7 @@ async function submit() {
   display: grid;
   justify-items: center;
   gap: 1.25rem;
-  padding-top: clamp(0rem, 4vh, 2.5rem);
+  
 }
 
 .auth-card {

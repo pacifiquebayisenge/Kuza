@@ -33,6 +33,9 @@ import { KeyRound } from '@lucide/vue'
 import { useAuth } from '~/composables/useAuth'
 import { t } from '~/utils/i18n'
 
+// Geen menu of knoppen bovenaan op deze pagina.
+definePageMeta({ layout: 'auth' })
+
 const { auth, updatePassword } = useAuth()
 const password = ref('')
 const busy = ref(false)
@@ -57,7 +60,7 @@ async function submit() {
 <style scoped lang="scss">
 @use "~/assets/scss/form";
 
-.auth-page { display: grid; justify-items: center; padding-top: clamp(0rem, 4vh, 2.5rem); }
+.auth-page { display: grid; justify-items: center;  }
 
 .auth-card {
   display: grid;
