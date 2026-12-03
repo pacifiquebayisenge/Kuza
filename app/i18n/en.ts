@@ -907,4 +907,6 @@ export const en: Record<string, string> = {
   "Vaste kosten die al van je rekening gingen, zie je ook bij \"Echt uitgegeven\".": "Fixed costs that already left your account also show under \"Actually spent\".",
   "Wat je zelf noteerde": "What you logged yourself",
   "al afgeschreven": "already paid",
+  "na wat je echt uitgaf en stortte": "after what you actually spent and deposited",
+  "Spaarquote {pct} van {gepland} gepland": "Savings rate {pct} of {gepland} planned",
 }

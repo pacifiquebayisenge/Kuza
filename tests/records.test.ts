@@ -68,4 +68,11 @@ describe('personalRecords', () => {
 
     expect(report.lines[0]!.text).toContain('🏆')
   })
+
+  it('geeft nog geen records voor een maand die nog loopt', () => {
+    const state = stateWith({ '2026-08': 320, '2026-09': 300, '2026-10': 310, '2026-11': 250 })
+
+    expect(monthReport(state, '2026-11', new Date(2026, 10, 20)).lines.some(l => l.text.includes('🏆'))).toBe(false)
+    expect(monthReport(state, '2026-11', new Date(2026, 11, 2)).lines[0]!.text).toContain('🏆')
+  })
 })

@@ -8,7 +8,7 @@ import { formatEuro, formatPercent } from './format'
 import { GROCERIES } from './groceries'
 import { t } from './i18n'
 import { depositedIn, monthQuests } from './game'
-import { shiftMonth } from './months'
+import { monthKey, shiftMonth } from './months'
 import { categoryBudgets, spentTotal } from './transactions'
 
 export interface ReportLine {
@@ -119,8 +119,10 @@ export function monthReport(state: BudgetState, key: MonthKey, today?: Date): Mo
     }
   }
 
-  // Records die je deze maand brak.
-  for (const record of personalRecords(state, shiftMonth(key, 1)).filter(r => r.month === key && r.isNew)) {
+  // Records die je deze maand brak; een lopende maand is nog niet af, dus daar nog geen records.
+  const finished = Boolean(state.months[key]?.closedAt) || today === undefined || key < monthKey(today)
+
+  for (const record of finished ? personalRecords(state, shiftMonth(key, 1)).filter(r => r.month === key && r.isNew) : []) {
     lines.unshift({ tone: 'goed', text: t('🏆 Nieuw record: {record} ({waarde}).', { record: record.title.toLowerCase(), waarde: record.value }) })
   }
 

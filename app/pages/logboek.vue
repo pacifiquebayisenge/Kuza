@@ -21,7 +21,7 @@
         <StatCard :label="t('Echt uitgegeven')" :value="store.spent" tone="peach" :hint="tn(store.transactions.length, '{n} uitgave genoteerd', '{n} uitgaven genoteerd')" clickable @click="detail = 'spent'">
           <template #icon><Receipt :size="20" /></template>
         </StatCard>
-        <StatCard :label="t('Vrij te besteden')" :value="store.freeLeft" :tone="store.freeLeft < 0 ? 'rose' : 'mint'" :hint="leftHint" clickable @click="detail = 'free'">
+        <StatCard :label="t('Nog vrij te besteden')" :value="store.freeLeft" :tone="store.freeLeft < 0 ? 'rose' : 'mint'" :hint="leftHint" clickable @click="detail = 'free'">
           <template #icon><Wallet :size="20" /></template>
         </StatCard>
       </section>
@@ -113,7 +113,7 @@ const detailOpen = computed({
 const detailTitle = computed(() => ({
   planned: t('Gepland'),
   spent: t('Echt uitgegeven'),
-  free: t('Vrij te besteden'),
+  free: t('Nog vrij te besteden'),
 })[detail.value ?? 'planned'])
 
 const paidCount = computed(() => store.payments.filter(p => p.paid).length)

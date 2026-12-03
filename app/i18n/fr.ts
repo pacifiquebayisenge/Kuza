@@ -907,4 +907,6 @@ export const fr: Record<string, string> = {
   "Vaste kosten die al van je rekening gingen, zie je ook bij \"Echt uitgegeven\".": "Les charges fixes déjà prélevées apparaissent aussi dans « Vraiment dépensé ».",
   "Wat je zelf noteerde": "Ce que tu as noté toi-même",
   "al afgeschreven": "déjà prélevé",
+  "na wat je echt uitgaf en stortte": "après ce que tu as vraiment dépensé et versé",
+  "Spaarquote {pct} van {gepland} gepland": "Taux d'épargne {pct} sur {gepland} prévus",
 }

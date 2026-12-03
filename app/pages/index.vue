@@ -24,7 +24,7 @@
         <StatCard :label="t('Sparen')" :value="summary.savings" tone="mint" to="/sparen" :hint="t('al gestort: {a}', { a: formatEuro(store.depositedThisMonth) })">
           <template #icon><PiggyBank :size="20" /></template>
         </StatCard>
-        <StatCard :label="t('Vrij te besteden')" :value="store.freeLeft" :tone="store.freeLeft < 0 ? 'rose' : 'sky'" :hint="freeHint" clickable @click="openFlow(t('Vrij te besteden'))">
+        <StatCard :label="t('Nog vrij te besteden')" :value="store.freeLeft" :tone="store.freeLeft < 0 ? 'rose' : 'sky'" :hint="freeHint" clickable @click="openFlow(t('Nog vrij te besteden'))">
           <template #icon><Sparkles :size="20" /></template>
         </StatCard>
       </section>

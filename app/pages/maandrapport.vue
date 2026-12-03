@@ -25,7 +25,7 @@
             {{ t('{n} van {totaal} maandquests voltooid', { n: report.questsDone, totaal: report.questsTotal }) }}
             · <strong>+{{ report.questXp }} XP</strong>
           </p>
-          <p class="muted small">{{ t('Spaarquote {pct}', { pct: formatPercent(report.savingsRate) }) }}<template v-if="report.topCategory"> · {{ t('grootste kostenpost: {categorie}', { categorie: report.topCategory.label.toLowerCase() }) }}</template></p>
+          <p class="muted small">{{ plannedRate > 0 ? t('Spaarquote {pct} van {gepland} gepland', { pct: formatPercent(report.savingsRate), gepland: formatPercent(plannedRate) }) : t('Spaarquote {pct}', { pct: formatPercent(report.savingsRate) }) }}<template v-if="report.topCategory"> · {{ t('grootste kostenpost: {categorie}', { categorie: report.topCategory.label.toLowerCase() }) }}</template></p>
         </div>
       </section>
 
@@ -82,6 +82,9 @@ const copied = ref(false)
 
 const report = computed(() => monthReport(store.state, store.selectedMonth, new Date()))
 
+/** Wat je volgens je spaarpotten zou sparen, als deel van je inkomen. */
+const plannedRate = computed(() => report.value.income > 0 ? Math.round((report.value.plannedSavings / report.value.income) * 1000) / 10 : 0)
+
 const tiles = computed(() => {
   const r = report.value
 
@@ -89,7 +92,7 @@ const tiles = computed(() => {
     { label: t('Inkomen'), value: r.income, tone: 'lavender', delta: r.previous?.income ?? null, deltaTone: (r.previous?.income ?? 0) >= 0 ? 'up' : 'down', note: '' },
     { label: r.logged ? t('Uitgegeven') : t('Kosten (gepland)'), value: r.spent, tone: 'peach', delta: r.previous?.spent ?? null, deltaTone: (r.previous?.spent ?? 0) <= 0 ? 'up' : 'down', note: '' },
     { label: t('Gespaard'), value: r.saved, tone: 'mint', delta: r.previous?.saved ?? null, deltaTone: (r.previous?.saved ?? 0) >= 0 ? 'up' : 'down', note: '' },
-    { label: t('Over'), value: r.rest, tone: r.rest < 0 ? 'rose' : 'sky', delta: null, deltaTone: '', note: t('na uitgaven en sparen') },
+    { label: t('Over'), value: r.rest, tone: r.rest < 0 ? 'rose' : 'sky', delta: null, deltaTone: '', note: t('na wat je echt uitgaf en stortte') },
   ]
 })
 
