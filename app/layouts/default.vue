@@ -27,9 +27,15 @@
       </div>
     </header>
 
-    <main id="inhoud" class="page">
-      <slot />
-    </main>
+    <!--
+      De inhoud scrollt in dit vak, niet de hele pagina. Safari op iOS 26 verschuift anders
+      vaste balken (header en menu) naar het midden van het scherm, zeker nadat het toetsenbord open was.
+    -->
+    <div ref="scroller" class="scroller">
+      <main id="inhoud" class="page">
+        <slot />
+      </main>
+    </div>
 
     <!-- Het menu zweeft onderaan, op elk scherm. Buiten de header, zodat het echt vast blijft staan. -->
     <nav class="main-nav" :aria-label="t('Hoofdmenu')">
@@ -49,7 +55,7 @@
 
 <script setup lang="ts">
 import { t } from '~/utils/i18n'
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { LayoutDashboard, NotebookPen, PiggyBank, ReceiptText, Sprout, Wallet } from '@lucide/vue'
 import { useBudgetStore } from '~/stores/budget'
 import { formatNumber } from '~/utils/format'
@@ -67,6 +73,17 @@ const links = [
 const initials = computed(() =>
   `${store.profile.firstName.charAt(0)}${store.profile.lastName.charAt(0)}`.toUpperCase() || '?',
 )
+
+/** Het vak waarin de inhoud scrollt; bij een andere pagina weer naar boven. */
+const scroller = ref<HTMLElement | null>(null)
+const currentRoute = useRoute()
+
+watch(() => currentRoute.path, () => {
+  scroller.value?.scrollTo({ top: 0 })
+})
+
+// Enkel met deze layout: de pagina zelf scrollt niet meer, het vak wel.
+useHead({ htmlAttrs: { class: 'inner-scroll' } })
 </script>
 
 <style scoped lang="scss">
@@ -83,10 +100,16 @@ const initials = computed(() =>
   &:focus { top: .75rem; }
 }
 
+.shell {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+
 .site-header {
-  position: sticky;
-  top: 0;
+  position: relative;
   z-index: 20;
+  flex: none;
   border-bottom: 1px solid var(--line);
   background: color-mix(in srgb, var(--surface) 92%, transparent);
   backdrop-filter: blur(8px);
@@ -201,6 +224,17 @@ const initials = computed(() =>
   border-radius: $radius-small;
   font-size: .8rem;
   font-weight: 800;
+}
+
+.scroller {
+  // Relative: absoluut geplaatste elementen (bv. verborgen checkboxen) blijven in het vak
+  // en maken de pagina zelf niet hoger dan het scherm.
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
 }
 
 .page {

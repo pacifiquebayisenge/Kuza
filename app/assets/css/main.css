@@ -163,6 +163,9 @@
 [data-theme="kuza-dark"] .subtle { --btn-fill: #3f3666; --btn-edge: #554b84; --btn-ink: #f5f2ff; }
 
 body { min-height: 100vh; color: var(--ink); background: var(--page); }
+
+/* In de app scrollt een vak binnen de pagina, niet de pagina zelf (omweg voor iOS 26 Safari). */
+html.inner-scroll, html.inner-scroll body { height: 100%; overflow: hidden; }
 h1, h2, h3, h4 { color: var(--ink); }
 h1 { font-weight: 800; letter-spacing: -.045em; line-height: 1.1; }
 h2 { font-weight: 750; letter-spacing: -.02em; }
