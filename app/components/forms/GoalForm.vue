@@ -58,6 +58,7 @@ import { formatEuro } from '~/utils/format'
 import { requiredMonthly } from '~/utils/goals'
 
 const props = defineProps<{ initial?: SavingsGoal | null }>()
+
 const emit = defineEmits<{
   save: [draft: Omit<SavingsGoal, 'id'>]
   cancel: []
@@ -68,6 +69,7 @@ const thisMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2,
 
 const name = ref(props.initial?.name ?? '')
 const target = ref<number | null>(props.initial?.target ? props.initial.target : null)
+
 // Nieuwe potten starten met een doelbedrag; een bestaande pot zonder doel blijft zo.
 const withTarget = ref(props.initial ? props.initial.target > 0 : true)
 const saved = ref<number | null>(props.initial?.saved ?? 0)
@@ -80,16 +82,20 @@ const valid = computed(() => name.value.length > 0 && (!withTarget.value || (tar
 
 const hint = computed(() => {
   if (!withTarget.value || !deadline.value || !target.value) return ''
+
   const needed = requiredMonthly({
     id: '', name: '', color: color.value, target: target.value, saved: saved.value ?? 0, monthly: 0, deadline: deadline.value,
   })
+
   return needed === null ? '' : t('Om dit te halen moet je {a} per maand opzijzetten.', { a: formatEuro(needed) })
 })
 
 function submit() {
   if (!valid.value) return
+
   emit('save', {
     name: name.value,
+
     // 0 = geen doelbedrag: gewoon een pot die groeit.
     target: withTarget.value ? target.value ?? 0 : 0,
     saved: saved.value ?? 0,

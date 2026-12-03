@@ -19,6 +19,7 @@ export default defineNuxtConfig({
       appwriteDatabase: "kuza",
     },
   },
+
   // De budgetdata leeft in localStorage, dus de app draait volledig in de browser.
   ssr: false,
   app: {
@@ -32,6 +33,7 @@ export default defineNuxtConfig({
         },
         { name: "description", content: description },
         { name: "theme-color", content: "#f7f5fa" },
+
         // iOS: als app openen vanaf het beginscherm
         { name: "mobile-web-app-capable", content: "yes" },
         { name: "apple-mobile-web-app-capable", content: "yes" },
@@ -108,6 +110,7 @@ export default defineNuxtConfig({
     generateSW: {
       // Alles wat de app nodig heeft wordt vooraf bewaard, zodat Kuza ook offline opent.
       globPatterns: ["**/*.{js,css,html,svg,png,ico,json}"],
+
       // Foutpagina's geven geen 200 terug en zouden de installatie van de service worker breken.
       globIgnores: ["**/200.html", "**/404.html"],
       navigateFallback: "/",

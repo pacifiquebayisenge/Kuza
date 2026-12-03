@@ -26,6 +26,7 @@ describe('instellingen', () => {
   it('leest een oude back-up zonder instellingen', () => {
     const store = (setActivePinia(createPinia()), useBudgetStore())
     const json = serializeBudget({ ...store.state, settings: undefined })
+
     expect(parseBudget(json)?.settings?.rule.needs).toBe(50)
   })
 })
@@ -39,6 +40,7 @@ describe('weekstart', () => {
 
   it('begint op zondag een nieuwe week bij een zondagstart', () => {
     const sunday = new Date(2026, 11, 13)
+
     expect(monthPace(100, 0, sunday, 'zondag').daysLeftInWeek).toBe(7)
     expect(monthPace(100, 0, sunday, 'maandag').daysLeftInWeek).toBe(1)
   })
@@ -64,6 +66,7 @@ describe('categorieën', () => {
       { id: 'vervoer', label: 'Auto', color: '#000000' },
       { id: 'eigen-huisdieren', label: 'Huisdieren', color: '#b5e3e0', custom: true },
     ])
+
     expect(all.find(c => c.id === 'vervoer')).toMatchObject({ label: 'Auto', color: '#000000', custom: false })
     expect(all.at(-1)).toMatchObject({ id: 'eigen-huisdieren', custom: true })
   })
@@ -99,6 +102,7 @@ describe('instellingen in de store', () => {
 
   it('gebruikt je eigen verdeling in de check', () => {
     const store = useBudgetStore()
+
     store.updateSettings({ rule: { needs: 60, wants: 20, savings: 20 } })
     expect(store.rule.targets).toEqual({ needs: 60, wants: 20, savings: 20 })
     store.updateSettings({ rule: { needs: 90, wants: 20, savings: 20 } })
@@ -107,6 +111,7 @@ describe('instellingen in de store', () => {
 
   it('hernoemt een categorie overal meteen', () => {
     const store = useBudgetStore()
+
     store.addTransaction({ date: '2026-12-05', amount: 12, description: 'Bakker', category: 'boodschappen' })
     store.updateCategory('boodschappen', { label: 'Eten' })
     expect(categoryLabels.boodschappen).toBe('Eten')
@@ -116,6 +121,7 @@ describe('instellingen in de store', () => {
   it('verplaatst bedragen naar Overig als je een eigen categorie verwijdert', () => {
     const store = useBudgetStore()
     const id = store.addCategory('Huisdieren')!
+
     expect(id).toBe('eigen-huisdieren')
     store.addTransaction({ date: '2026-12-05', amount: 24, description: 'Kattenvoer', category: id })
     expect(store.categoryUsage(id)).toBe(1)
@@ -126,12 +132,14 @@ describe('instellingen in de store', () => {
 
   it('laat standaardcategorieën niet verwijderen', () => {
     const store = useBudgetStore()
+
     store.removeCategory('wonen')
     expect(store.categoryDefs.some(c => c.id === 'wonen')).toBe(true)
   })
 
   it('zet de privacystand via de store', () => {
     const store = useBudgetStore()
+
     store.toggleHideAmounts()
     expect(privacy.hidden).toBe(true)
     expect(store.state.settings?.hideAmounts).toBe(true)
@@ -139,6 +147,7 @@ describe('instellingen in de store', () => {
 
   it('houdt je instellingen bij "Demo terugzetten"', () => {
     const store = useBudgetStore()
+
     store.updateSettings({ weekStart: 'zondag' })
     store.resetToDemo()
     expect(store.settings.weekStart).toBe('zondag')
@@ -154,10 +163,12 @@ describe('overzicht en boodschappen', () => {
 
   it('haalt boodschappen uit de kosten van open maanden, niet uit afgesloten', () => {
     const groceries = { id: 'g', name: 'Boodschappen', amount: 300, frequency: 'maandelijks' as const, category: 'boodschappen', essential: true }
+
     const months = dropGroceryCosts({
       '2026-11': { month: '2026-11', incomes: [], expenses: [groceries], closedAt: '2026-11-30' },
       '2026-12': { month: '2026-12', incomes: [], expenses: [groceries] },
     })
+
     expect(months['2026-11']!.expenses).toHaveLength(1)
     expect(months['2026-12']!.expenses).toHaveLength(0)
     expect(hasGroceries({ transactions: [{ id: 't', date: '2026-12-01', amount: 5, description: 'Bakker', category: 'boodschappen' }] })).toBe(true)

@@ -74,6 +74,7 @@ import { canReceiveExtra, simulateSavings, type GoalSimulation } from '~/utils/s
 const store = useBudgetStore()
 const extra = ref(50)
 const split = ref('evenredig')
+
 const splitOptions = computed(() => [
   { value: 'evenredig', label: t('Verdeeld over alle doelen') },
   ...openGoals.value.map(goal => ({ value: goal.id, label: goal.name, color: `var(--${goal.color})` })),
@@ -91,6 +92,7 @@ function gainText(row: GoalSimulation): string {
   if (row.becomesReachable) return t('wordt haalbaar')
   if (row.withoutTarget) return row.extra > 0 ? t('+ {bedrag} na een jaar', { bedrag: formatEuro(row.inYearNew - row.inYearNow) }) : t('geen verschil')
   if (!row.monthsFaster) return row.goal.saved >= row.goal.target ? t('al bereikt') : t('geen verschil')
+
   return tn(row.monthsFaster, '{n} maand sneller', '{n} maanden sneller')
 }
 
@@ -98,6 +100,7 @@ function apply() {
   for (const row of results.value) {
     if (row.extra > 0) store.updateGoal(row.goal.id, { monthly: row.newMonthly })
   }
+
   extra.value = 0
 }
 </script>

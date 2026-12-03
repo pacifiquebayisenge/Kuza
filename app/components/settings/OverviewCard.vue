@@ -50,6 +50,7 @@ const cards = overviewCardIds.map(id => ({ id, label: labels[id][0], hint: label
 
 const changed = computed(() => {
   const base = defaultOverview()
+
   return overviewCardIds.some(id => base[id] !== store.settings.overview[id])
 })
 

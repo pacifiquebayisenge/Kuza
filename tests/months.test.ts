@@ -35,12 +35,14 @@ const november: MonthBudget = {
 describe('previousFilledMonth', () => {
   it('vindt de laatste maand met gegevens vóór de gevraagde maand', () => {
     const months = { '2026-09': november, '2026-11': november, '2026-10': emptyMonth('2026-10') }
+
     expect(previousFilledMonth(months, '2026-12')).toBe(november)
     expect(previousFilledMonth(months, '2026-09')).toBeNull()
   })
 
   it('slaat lege maanden over', () => {
     const months = { '2026-10': november, '2026-11': emptyMonth('2026-11') }
+
     expect(previousFilledMonth(months, '2026-12')?.month).toBe('2026-11')
   })
 })
@@ -52,6 +54,7 @@ describe('startMonth', () => {
 
   it('neemt bronnen over als voorstel dat je opnieuw moet bevestigen', () => {
     const month = startMonth('2026-12', november)
+
     expect(month.closedAt).toBeUndefined()
     expect(month.incomes[0]).toMatchObject({ name: 'Loon', amount: 2500, pending: true })
     expect(month.expenses[0]).toMatchObject({ name: 'Huur', pending: true })
@@ -76,6 +79,7 @@ describe('startMonth met herhalingen', () => {
       { id: 'verz', name: 'Brandverzekering', amount: 320, frequency: 'jaarlijks', category: 'verzekeringen', essential: true },
     ],
   }
+
   const lastYear: MonthBudget = {
     month: '2025-12',
     incomes: [{ id: 'eind', name: 'Eindejaarspremie', amount: 1100, frequency: 'jaarlijks' }],
@@ -84,12 +88,14 @@ describe('startMonth met herhalingen', () => {
 
   it('neemt maandelijkse en wekelijkse bronnen over, eenmalige en jaarlijkse niet', () => {
     const december = startMonth('2026-12', source)
+
     expect(december.incomes.map(i => i.name)).toEqual(['Loon', 'Bijles'])
     expect(december.expenses).toEqual([])
   })
 
   it('haalt jaarlijkse bronnen uit dezelfde maand vorig jaar', () => {
     const december = startMonth('2026-12', source, lastYear)
+
     expect(december.incomes.map(i => i.name)).toEqual(['Loon', 'Bijles', 'Eindejaarspremie'])
     expect(december.expenses.map(e => e.name)).toEqual([])
     expect(december.incomes.every(i => i.pending)).toBe(true)
@@ -99,6 +105,7 @@ describe('startMonth met herhalingen', () => {
 describe('confirmationProgress', () => {
   it('telt bevestigde en open bronnen', () => {
     const month = startMonth('2026-12', november)
+
     month.incomes[0]!.pending = false
     expect(confirmationProgress(month)).toEqual({ total: 2, confirmed: 1, pending: 1, percent: 50 })
   })

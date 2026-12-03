@@ -40,6 +40,7 @@ const state = computed(() => {
   if (!store.started) return { label: t('Nog niet gestart'), tone: 'empty' }
   if (store.selectedMonth > store.today) return { label: t('Planning'), tone: 'plan' }
   if (store.confirmation.pending > 0) return { label: t('{n} te bevestigen', { n: store.confirmation.pending }), tone: 'pending' }
+
   return { label: store.isCurrent ? t('Lopend') : t('Open'), tone: 'open' }
 })
 </script>

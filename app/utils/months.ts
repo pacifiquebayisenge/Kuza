@@ -7,12 +7,14 @@ export function monthKey(date: Date): MonthKey {
 /** Verschuift een maand: shiftMonth("2026-12", 1) → "2027-01". */
 export function shiftMonth(key: MonthKey, delta: number): MonthKey {
   const [year, month] = key.split('-').map(Number)
+
   return monthKey(new Date(year!, month! - 1 + delta, 1))
 }
 
 /** Eerste dag van een maand als Date. */
 export function monthStart(key: MonthKey): Date {
   const [year, month] = key.split('-').map(Number)
+
   return new Date(year!, month! - 1, 1)
 }
 
@@ -20,6 +22,7 @@ export function monthStart(key: MonthKey): Date {
 export function monthDiff(a: MonthKey, b: MonthKey): number {
   const [ya, ma] = a.split('-').map(Number)
   const [yb, mb] = b.split('-').map(Number)
+
   return (yb! - ya!) * 12 + (mb! - ma!)
 }
 
@@ -33,7 +36,9 @@ export function previousFilledMonth(months: Record<MonthKey, MonthBudget>, month
     .filter(key => key < month)
     .filter(key => months[key]!.incomes.length + months[key]!.expenses.length > 0)
     .sort()
+
   const last = keys.at(-1)
+
   return last ? months[last]! : null
 }
 
@@ -48,6 +53,7 @@ const repeatsMonthly = (item: Source) => item.frequency === 'maandelijks' || ite
 /** Een krediet dat in deze maand al volledig afbetaald is, komt niet meer terug. */
 const creditEnded = (item: Source, month: MonthKey) =>
   'credit' in item && item.credit !== undefined && monthDiff(item.credit.start, month) >= item.credit.termMonths
+
 const repeatsYearly = (item: Source) => item.frequency === 'jaarlijks'
 
 /** Met een einddatum: na die maand komt de bron niet meer terug. */
@@ -60,6 +66,7 @@ const stillRunning = (item: Source, month: MonthKey) => !item.until || item.unti
  */
 export function startMonth(month: MonthKey, template: MonthBudget | null, yearAgo: MonthBudget | null = null): MonthBudget {
   if (!template && !yearAgo) return emptyMonth(month)
+
   return {
     month,
     incomes: copySources([
@@ -77,6 +84,7 @@ export interface MonthProgress {
   total: number
   confirmed: number
   pending: number
+
   /** 0–100 */
   percent: number
 }
@@ -86,6 +94,7 @@ export function confirmationProgress(month: MonthBudget | undefined): MonthProgr
   const all: Source[] = month ? [...month.incomes, ...month.expenses] : []
   const pending = all.filter(item => item.pending).length
   const confirmed = all.length - pending
+
   return {
     total: all.length,
     confirmed,

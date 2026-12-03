@@ -10,10 +10,13 @@ export interface GoalSimulation {
   newMonthly: number
   currentDate: string | null
   newDate: string | null
+
   /** Hoeveel maanden sneller (null als je nu nooit aankomt). */
   monthsFaster: number | null
+
   /** Zonder inleg nu, met extra wel haalbaar. */
   becomesReachable: boolean
+
   /** Spaarpot zonder doelbedrag: daar vergelijken we het saldo over een jaar. */
   withoutTarget: boolean
   inYearNow: number
@@ -31,38 +34,47 @@ export function canReceiveExtra(goal: SavingsGoal): boolean {
  */
 export function splitExtra(goals: SavingsGoal[], extra: number, split: ExtraSplit): Map<string, number> {
   const result = new Map<string, number>()
+
   if (extra <= 0) return result
 
   if (split !== 'evenredig') {
     const chosen = goals.find(g => g.id === split)
+
     if (chosen && canReceiveExtra(chosen)) result.set(split, roundCents(extra))
+
     return result
   }
 
   // Evenredig met wat nog nodig is; heb je enkel potten zonder doelbedrag, dan gelijk verdeeld.
   const withTarget = goals.filter(g => hasTarget(g) && goalRemaining(g) > 0)
   const open = withTarget.length > 0 ? withTarget : goals.filter(g => !hasTarget(g))
+
   if (open.length === 0) return result
   const weight = (g: SavingsGoal) => (withTarget.length > 0 ? goalRemaining(g) : 1)
   const totalWeight = open.reduce((sum, g) => sum + weight(g), 0)
   let assigned = 0
+
   open.forEach((goal, index) => {
     const share = index === open.length - 1
       ? roundCents(extra - assigned)
       : roundCents((weight(goal) / totalWeight) * extra)
+
     assigned += share
     result.set(goal.id, share)
   })
+
   return result
 }
 
 export function simulateSavings(goals: SavingsGoal[], extra: number, split: ExtraSplit, today = new Date()): GoalSimulation[] {
   const extras = splitExtra(goals, extra, split)
+
   return goals.map((goal) => {
     const add = extras.get(goal.id) ?? 0
     const boosted = { ...goal, monthly: roundCents(goal.monthly + add) }
     const now = monthsToGoal(goal)
     const later = monthsToGoal(boosted)
+
     return {
       goal,
       extra: add,

@@ -11,6 +11,7 @@ export function useTheme() {
 
   function setPreference(value: ThemePreference) {
     preference.value = value
+
     try {
       localStorage.setItem(THEME_STORAGE_KEY, value)
     }

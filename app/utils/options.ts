@@ -8,7 +8,6 @@ export const frequencyOptions: Array<{ value: Frequency, label: string }> = [
   { value: 'eenmalig', label: 'Eenmalig' },
 ]
 
-
 export function frequencyLabel(frequency: Frequency): string {
   return t(frequencyOptions.find(o => o.value === frequency)?.label ?? frequency)
 }

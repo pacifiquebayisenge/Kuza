@@ -31,6 +31,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { formatAxis, formatEuro } from '~/utils/format'
 
 const props = defineProps<{
+
   /** Saldo per jaar, startend met vandaag. */
   lines: Array<{ label: string, values: number[], color: string }>
   startYear: number
@@ -44,17 +45,22 @@ let observer: ResizeObserver | undefined
 
 onMounted(() => {
   if (!wrapper.value || typeof ResizeObserver === 'undefined') return
+
   observer = new ResizeObserver(([entry]) => {
     if (entry) width.value = Math.max(280, Math.round(entry.contentRect.width))
   })
+
   observer.observe(wrapper.value)
 })
+
 onBeforeUnmount(() => observer?.disconnect())
 
 const years = computed(() => Math.max(1, ...props.lines.map(l => l.values.length - 1)))
+
 const max = computed(() => {
   const top = Math.max(1, ...props.lines.flatMap(l => l.values))
   const magnitude = 10 ** Math.floor(Math.log10(top))
+
   return Math.ceil(top / magnitude) * magnitude
 })
 
@@ -69,6 +75,7 @@ const ticks = computed(() => [0, 0.5, 1].map(f => ({ value: f * max.value, y: y(
 
 const yearLabels = computed(() => {
   const every = Math.ceil(years.value / Math.max(2, Math.floor((width.value - 80) / 56)))
+
   return Array.from({ length: years.value + 1 }, (_, i) => i)
     .filter(i => i % every === 0)
     .map(i => ({ year: props.startYear + i, x: x(i) }))

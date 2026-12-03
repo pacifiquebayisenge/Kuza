@@ -84,6 +84,7 @@ const report = computed(() => monthReport(store.state, store.selectedMonth, new 
 
 const tiles = computed(() => {
   const r = report.value
+
   return [
     { label: t('Inkomen'), value: r.income, tone: 'lavender', delta: r.previous?.income ?? null, deltaTone: (r.previous?.income ?? 0) >= 0 ? 'up' : 'down', note: '' },
     { label: r.logged ? t('Uitgegeven') : t('Kosten (gepland)'), value: r.spent, tone: 'peach', delta: r.previous?.spent ?? null, deltaTone: (r.previous?.spent ?? 0) <= 0 ? 'up' : 'down', note: '' },
@@ -95,6 +96,7 @@ const tiles = computed(() => {
 /** Korte tekst om te delen, zonder rekeningnummers of andere persoonlijke details. */
 function summaryText(): string {
   const r = report.value
+
   return [
     `Kuza · ${formatMonthTitle(r.month)}`,
     `${t('Inkomen')}: ${formatEuro(r.income)}`,
@@ -108,11 +110,14 @@ function summaryText(): string {
 
 async function share() {
   const text = summaryText()
+
   try {
     if (navigator.share) {
       await navigator.share({ title: t('Maandrapport {maand}', { maand: formatMonth(report.value.month) }), text })
+
       return
     }
+
     await navigator.clipboard.writeText(text)
     copied.value = true
     setTimeout(() => (copied.value = false), 2000)

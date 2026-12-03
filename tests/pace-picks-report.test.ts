@@ -10,6 +10,7 @@ describe('monthPace', () => {
   // Donderdag 10 december 2026: nog 22 dagen in de maand, 4 dagen tot en met zondag.
   it('verdeelt wat vrij is over de resterende dagen en de rest van de week', () => {
     const pace = monthPace(660, 0, TODAY)
+
     expect(pace).toMatchObject({ daysLeft: 22, perDay: 30, daysLeftInWeek: 4, thisWeek: 120, lastDay: 31, hasTrend: false })
     expect(pace.forecast).toBe(660)
   })
@@ -17,6 +18,7 @@ describe('monthPace', () => {
   it('trekt het tempo van extra uitgaven door tot het einde van de maand', () => {
     // € 100 extra in 10 dagen = € 10 per dag → € 310 over 31 dagen
     const pace = monthPace(500, 100, TODAY)
+
     expect(pace.hasTrend).toBe(true)
     expect(pace.forecast).toBe(190)
     expect(pace.perDay).toBe(Math.round((400 / 22) * 100) / 100)
@@ -25,6 +27,7 @@ describe('monthPace', () => {
   it('trekt een grote aankoop in de eerste week niet door', () => {
     // Dag 2: € 256 uitgegeven. Doorgetrokken zou dat € 3 968 zijn; nu blijft het bij wat er over is.
     const pace = monthPace(1574, 256, new Date(2026, 11, 2))
+
     expect(pace.hasTrend).toBe(false)
     expect(pace.forecast).toBe(1318)
   })
@@ -59,6 +62,7 @@ describe('quickPicks', () => {
 
   it('zet de vaakst genoteerde uitgaven eerst, met het laatste bedrag', () => {
     const picks = quickPicks(months)
+
     expect(picks[0]).toMatchObject({ description: 'Colruyt', count: 2, amount: 71.1, category: 'boodschappen' })
     expect(picks.map(p => p.description)).toEqual(['Colruyt', 'Bakker', 'Tanken'])
   })
@@ -77,6 +81,7 @@ describe('monthReport', () => {
 
   it('vat een afgesloten maand samen', () => {
     const report = monthReport(state, '2026-11')
+
     expect(report).toMatchObject({ hasData: true, closed: true, logged: true, saved: 380, questsDone: 5, questsTotal: 5, questXp: 150 })
     expect(report.income).toBe(2663.23)
     expect(report.rest).toBe(Math.round((report.income - report.spent - report.saved) * 100) / 100)
@@ -85,6 +90,7 @@ describe('monthReport', () => {
 
   it('vergelijkt met vorige maand', () => {
     const report = monthReport(state, '2026-11')
+
     expect(report.previous).not.toBeNull()
     expect(report.previous!.saved).toBe(0)
   })
@@ -92,6 +98,7 @@ describe('monthReport', () => {
   it('schrijft wat goed ging en waar je op moet letten, met spaties als duizendtalscheiding', () => {
     const october = monthReport(state, '2026-10')
     const texts = october.lines.map(l => plain(l.text))
+
     expect(texts.some(t => t.startsWith('Abonnementen:') && t.includes('meer uitgegeven dan gepland'))).toBe(true)
     expect(texts.some(t => t.startsWith('Boodschappen:'))).toBe(false)
     expect(texts.some(t => t.includes('volledige spaarbedrag'))).toBe(true)

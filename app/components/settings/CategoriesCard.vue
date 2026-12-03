@@ -130,9 +130,11 @@ function add() {
 
 async function remove(id: ExpenseCategory, label: string) {
   const used = store.categoryUsage(id)
+
   const message = used > 0
     ? tn(used, '{n} bedrag gaat naar "{overig}".', '{n} bedragen gaan naar "{overig}".', { overig: categoryLabel('overig') })
     : undefined
+
   if (await askConfirm({ title: t('{naam} verwijderen?', { naam: label }), message, confirm: t('Verwijderen'), tone: 'danger' })) store.removeCategory(id)
 }
 </script>

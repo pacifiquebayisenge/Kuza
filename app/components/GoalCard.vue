@@ -73,6 +73,7 @@ import { formatEuro, formatMonth } from '~/utils/format'
 import { expectedDate, goalProgress, goalRemaining, goalStatus, hasTarget, milestoneSteps, requiredMonthly } from '~/utils/goals'
 
 const props = defineProps<{ goal: SavingsGoal }>()
+
 const emit = defineEmits<{
   deposit: [goal: SavingsGoal]
   edit: [goal: SavingsGoal]
@@ -98,6 +99,7 @@ const statusInfo = computed(() => {
 const dateText = computed(() => {
   if (props.goal.deadline) return formatMonth(props.goal.deadline)
   const expected = expectedDate(props.goal)
+
   return expected ? formatMonth(expected) : t('Onbekend')
 })
 </script>

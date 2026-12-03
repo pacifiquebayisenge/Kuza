@@ -21,6 +21,7 @@ withDefaults(defineProps<{
   value: number
   hint?: string
   tone?: Pastel
+
   /** Maakt van de tegel een link naar die pagina. */
   to?: string
 }>(), {

@@ -51,6 +51,7 @@ describe('demo-budget', () => {
 
   it('maakt een sluitende maandsamenvatting', () => {
     const summary = summarize(demo.incomes, demo.expenses, demo.goals)
+
     expect(summary.income).toBe(2563.23)
     expect(summary.expenses).toBe(1410.53)
     expect(summary.savings).toBe(380)
@@ -70,6 +71,7 @@ describe('summarize', () => {
       [{ id: 'e', name: 'Huur', amount: 1200, frequency: 'maandelijks', category: 'wonen', essential: true }],
       [],
     )
+
     expect(summary.free).toBe(-200)
   })
 })
@@ -77,6 +79,7 @@ describe('summarize', () => {
 describe('totalsByCategory', () => {
   it('groepeert per categorie, grootste eerst', () => {
     const totals = totalsByCategory(demoView().expenses)
+
     expect(totals[0]?.category).toBe('wonen')
     expect(totals.find(t => t.category === 'nutsvoorzieningen')?.amount).toBe(165)
     expect(totals.find(t => t.category === 'abonnementen')?.amount).toBe(30)
@@ -85,6 +88,7 @@ describe('totalsByCategory', () => {
   it('heeft aandelen die samen 100 % maken', () => {
     const totals = totalsByCategory(demoView().expenses)
     const sum = totals.reduce((s, t) => s + t.share, 0)
+
     expect(sum).toBeCloseTo(100, 0)
   })
 })
@@ -93,6 +97,7 @@ describe('ruleSplit', () => {
   it('splitst in behoeften, wensen en sparen', () => {
     const demo = demoView()
     const split = ruleSplit(demo.incomes, demo.expenses, demo.goals)
+
     expect(split.needs).toBe(1365.53)
     expect(split.wants).toBe(45)
     expect(split.savings).toBe(380)

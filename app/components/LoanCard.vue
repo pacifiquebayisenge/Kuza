@@ -106,6 +106,7 @@ import { type RepaymentChoice, extraRepayment, formatDuration } from '~/utils/lo
 import { monthKey } from '~/utils/months'
 
 const props = withDefaults(defineProps<{ loan: Loan, readonly?: boolean }>(), { readonly: false })
+
 const emit = defineEmits<{
   edit: [loan: Loan]
   remove: [loan: Loan]
@@ -114,6 +115,7 @@ const emit = defineEmits<{
 const extraMonthly = ref(0)
 const lumpSum = ref(0)
 const choice = ref<RepaymentChoice>('korter')
+
 /** Tik op het kader: wisselen tussen gewonnen tijd en resterende looptijd. */
 const showRemaining = ref(false)
 
@@ -131,13 +133,16 @@ const startYear = new Date().getFullYear()
 
 const lines = computed(() => {
   const list = [{ label: t('Zoals nu'), values: effect.value.base.yearlyBalance, color: '#cbb5f0' }]
+
   if (changed.value) list.push({ label: t('Met extra aflossen'), values: effect.value.withExtra.yearlyBalance, color: '#6fbf98' })
+
   return list
 })
 
 function endDate(months: number | null): string {
   if (months === null) return t('nooit')
   const now = new Date()
+
   return formatMonth(monthKey(new Date(now.getFullYear(), now.getMonth() + months, 1)))
 }
 

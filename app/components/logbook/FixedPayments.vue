@@ -64,7 +64,6 @@ function toggle(id: string, paid: boolean) {
 
 .paid .name { color: var(--ink-soft); text-decoration: line-through; text-decoration-color: var(--success-ink); text-decoration-thickness: .14em; }
 
-
 .name { font-weight: 650; overflow-wrap: anywhere; }
 
 .amount { font-weight: 750; }

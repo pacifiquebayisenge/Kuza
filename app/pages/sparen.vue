@@ -97,6 +97,7 @@ const depositGoal = ref<SavingsGoal | null>(null)
 /** Voor doelen met een deadline het vereiste bedrag, anders het gekozen maandbedrag. */
 const neededMonthly = computed(() => roundCents(store.goals.reduce((sum, goal) => {
   const needed = requiredMonthly(goal)
+
   return sum + (needed ?? goal.monthly)
 }, 0)))
 

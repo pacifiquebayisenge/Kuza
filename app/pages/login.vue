@@ -140,6 +140,7 @@ function validate(): string {
   if (mode.value === 'register' && !firstName.value) return t('Vul je voornaam in.')
   if (!/^\S+@\S+\.\S+$/.test(email.value)) return t('Vul een geldig e-mailadres in.')
   if (mode.value !== 'reset' && password.value.length < 8) return t('Kies een sterker wachtwoord: minstens 8 tekens.')
+
   return ''
 }
 
@@ -147,19 +148,24 @@ async function submit() {
   error.value = validate()
   if (error.value) return
   busy.value = true
+
   try {
     if (mode.value === 'login') {
       const result = await signIn(email.value, password.value)
+
       if (result.error) error.value = t(result.error)
     }
     else if (mode.value === 'register') {
       const result = await signUp(email.value, password.value, firstName.value)
+
       if (result.error) error.value = t(result.error)
+
       // Je voornaam meteen in je profiel, zodat Kuza je juist begroet.
       else store.profile.firstName = firstName.value
     }
     else {
       const result = await sendReset(email.value)
+
       if (result.error) error.value = t(result.error)
       else sentTo.value = email.value
     }

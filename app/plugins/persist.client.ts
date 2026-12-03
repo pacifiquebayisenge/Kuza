@@ -12,7 +12,9 @@ export default defineNuxtPlugin({
       // Een budget uit de eerste versie wordt automatisch omgezet naar maanden.
       const saved = localStorage.getItem(STORAGE_KEY) ?? localStorage.getItem(LEGACY_STORAGE_KEY)
       const data = saved ? parseBudget(saved) : null
+
       if (data) store.load(data)
+
       // Eerste keer: de taal van het toestel kiezen (Nederlands, Frans of Engels).
       else store.updateSettings({ language: browserLocale() })
     }

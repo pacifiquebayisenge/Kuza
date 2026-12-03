@@ -82,6 +82,7 @@ const store = useBudgetStore()
 const { modalOpen, editing, editingPlanned, plannedThisMonth, openNew, openEdit, openPlanned, save, removePlanned, plannedMeta } = useEntryEditor<Income>('inkomen')
 
 const palette = Object.values(pastelHex)
+
 const segments = computed(() => store.allIncomes.map((income, index) => ({
   label: income.name,
   value: toMonthly(income.amount, income.frequency),
@@ -90,9 +91,11 @@ const segments = computed(() => store.allIncomes.map((income, index) => ({
 
 function incomeMeta(income: Income): string[] {
   const meta = [frequencyLabel(income.frequency)]
+
   if (income.dueDay && income.frequency === 'wekelijks') meta.push(t('vanaf dag {a}', { a: income.dueDay }))
   if (income.until) meta.push(t('tot {maand}', { maand: formatMonth(income.until) }))
   if (income.note) meta.push(income.note)
+
   return meta
 }
 

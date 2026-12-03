@@ -53,10 +53,13 @@ useHead({ title: t('Nieuw wachtwoord') })
 async function submit() {
   if (password.value.length < 8) {
     error.value = t('Kies een sterker wachtwoord: minstens 8 tekens.')
+
     return
   }
+
   busy.value = true
   const result = await resetPassword(userId, secret, password.value)
+
   busy.value = false
   if (result.error) error.value = t(result.error)
   else done.value = true

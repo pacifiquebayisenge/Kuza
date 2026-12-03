@@ -40,6 +40,7 @@ describe('isAutoPay', () => {
 describe('syncAutoPayments', () => {
   it('noteert bevestigde kosten op de 1e, en geen budgetten of wekelijkse kosten', () => {
     const next = syncAutoPayments(month(), '2026-12-10')!
+
     expect(next.map(t => [t.description, t.date, t.amount, t.auto])).toEqual([
       ['Huur', '2026-12-01', 800, true],
       ['Netflix', '2026-12-01', 15.99, true],
@@ -49,18 +50,21 @@ describe('syncAutoPayments', () => {
 
   it('noteert een ingeplande extra pas op zijn eigen dag', () => {
     const tandarts = { id: 'extra-t-2026-12', name: 'Tandarts', amount: 90, frequency: 'maandelijks' as const, category: 'gezondheid', essential: true, dueDay: 20, extraId: 't' }
+
     expect(syncAutoPayments(month(), '2026-12-19', [tandarts])!.some(t => t.description === 'Tandarts')).toBe(false)
     expect(syncAutoPayments(month(), '2026-12-20', [tandarts])!.find(t => t.description === 'Tandarts')).toMatchObject({ date: '2026-12-20', amount: 90 })
   })
 
   it('geeft null als er niets verandert', () => {
     const data = month()
+
     data.transactions = syncAutoPayments(data, '2026-12-10')!
     expect(syncAutoPayments(data, '2026-12-10')).toBeNull()
   })
 
   it('volgt een gewijzigd bedrag, maar niet als je de uitgave zelf aanpaste', () => {
     const data = month()
+
     data.transactions = syncAutoPayments(data, '2026-12-10')!
     data.expenses[0]!.amount = 825
     expect(syncAutoPayments(data, '2026-12-10')![0]!.amount).toBe(825)
@@ -75,6 +79,7 @@ describe('syncAutoPayments', () => {
 
   it('haalt de automatische betaling weg als de kost verdwijnt of een budget wordt', () => {
     const data = month()
+
     data.transactions = syncAutoPayments(data, '2026-12-10')!
     data.expenses = data.expenses.filter(e => e.id !== 'huur')
     data.expenses.find(e => e.id === 'netflix')!.category = 'vrije-tijd'
@@ -93,6 +98,7 @@ describe('in de store', () => {
 
   it('zet een nieuwe vaste kost meteen bij Uitgegeven', () => {
     const store = useBudgetStore()
+
     store.addExpense({ name: 'Parking', amount: 45, frequency: 'maandelijks', category: 'wonen', essential: true })
     expect(store.transactions.find(t => t.description === 'Parking')).toMatchObject({ amount: 45, auto: true, date: '2026-12-01' })
   })
@@ -100,6 +106,7 @@ describe('in de store', () => {
   it('laat een uitgevinkte kost niet terugkomen, tot je hem weer aanvinkt', () => {
     const store = useBudgetStore()
     const paid = store.payments.find(p => p.paid)!
+
     store.unmarkPaid(paid.expense.id)
     store.syncAuto(TODAY)
     expect(store.payments.find(p => p.expense.id === paid.expense.id)).toMatchObject({ paid: false, skipped: true })

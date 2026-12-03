@@ -12,6 +12,7 @@ export function weeklyCount(month: string, firstDay = 1): number {
   const [year, monthNumber] = month.split('-').map(Number)
   const last = new Date(year!, monthNumber!, 0).getDate()
   const start = Math.min(Math.max(1, firstDay), last)
+
   return Math.floor((last - start) / 7) + 1
 }
 
@@ -22,6 +23,7 @@ export function weeklyCount(month: string, firstDay = 1): number {
  */
 export function toMonthly(amount: number, frequency: Frequency, month?: string, dueDay?: number): number {
   if (frequency !== 'wekelijks') return roundCents(amount)
+
   return roundCents(month ? amount * weeklyCount(month, dueDay) : (amount * 52) / 12)
 }
 
@@ -37,8 +39,10 @@ export interface MonthSummary {
   income: number
   expenses: number
   savings: number
+
   /** Wat overblijft na kosten en sparen. */
   free: number
+
   /** Deel van het inkomen dat naar sparen gaat (0–100). */
   savingsRate: number
 }
@@ -47,6 +51,7 @@ export function summarize(incomes: Income[], expenses: Expense[], goals: Savings
   const income = monthlyTotal(incomes)
   const costs = monthlyTotal(expenses)
   const savings = monthlySavings(goals)
+
   return {
     income,
     expenses: costs,
@@ -55,7 +60,6 @@ export function summarize(incomes: Income[], expenses: Expense[], goals: Savings
     savingsRate: income > 0 ? roundCents((savings / income) * 100) : 0,
   }
 }
-
 
 export interface CategoryTotal {
   category: ExpenseCategory
@@ -67,11 +71,15 @@ export interface CategoryTotal {
 /** Kosten per categorie, grootste eerst, met hun aandeel in procent. */
 export function totalsByCategory(expenses: Expense[]): CategoryTotal[] {
   const totals = new Map<ExpenseCategory, number>()
+
   for (const expense of expenses) {
     const current = totals.get(expense.category) ?? 0
+
     totals.set(expense.category, current + toMonthly(expense.amount, expense.frequency))
   }
+
   const all = [...totals.values()].reduce((a, b) => a + b, 0)
+
   return [...totals.entries()]
     .map(([category, amount]) => ({
       category,
@@ -83,11 +91,13 @@ export function totalsByCategory(expenses: Expense[]): CategoryTotal[] {
 }
 
 export interface RuleSplit {
+
   /** Jouw gekozen verdeling, standaard 50/30/20. */
   targets: RuleTargets
   needs: number
   wants: number
   savings: number
+
   /** Percentages van het inkomen. */
   needsPct: number
   wantsPct: number
@@ -101,5 +111,6 @@ export function ruleSplit(incomes: Income[], expenses: Expense[], goals: Savings
   const wants = monthlyTotal(expenses.filter(e => !e.essential))
   const savings = monthlySavings(goals)
   const pct = (value: number) => (income > 0 ? roundCents((value / income) * 100) : 0)
+
   return { targets, needs, wants, savings, needsPct: pct(needs), wantsPct: pct(wants), savingsPct: pct(savings) }
 }

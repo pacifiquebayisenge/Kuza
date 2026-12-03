@@ -9,6 +9,7 @@ export interface YearMonth {
   month: string
   income: number
   planned: number
+
   /** Echt uitgegeven volgens je logboek; valt terug op het geplande bedrag als je niets logde. */
   spent: number
   logged: boolean
@@ -19,6 +20,7 @@ export interface YearMonth {
 export interface CategoryTrend {
   category: ExpenseCategory
   label: string
+
   /** Bedrag per maand (jan → dec). */
   values: number[]
   total: number
@@ -30,6 +32,7 @@ export interface YearOverview {
   income: number
   spent: number
   saved: number
+
   /** Inkomen min uitgaven min sparen. */
   rest: number
   savingsRate: number
@@ -45,6 +48,7 @@ export interface YearOverview {
  */
 export function yearOverview(state: BudgetState, year: number, currentMonth = ''): YearOverview {
   const trends = new Map<ExpenseCategory, number[]>()
+
   const months: YearMonth[] = Array.from({ length: 12 }, (_, index) => {
     const key = `${year}-${String(index + 1).padStart(2, '0')}`
     const data = effectiveMonth(state, key)
@@ -55,9 +59,11 @@ export function yearOverview(state: BudgetState, year: number, currentMonth = ''
     // Per categorie: echt uitgegeven als er gelogd werd, anders gepland.
     const add = (category: ExpenseCategory, amount: number) => {
       const values = trends.get(category) ?? Array.from({ length: 12 }, () => 0)
+
       values[index] = roundCents(values[index]! + amount)
       trends.set(category, values)
     }
+
     if (logged) transactions.forEach(t => add(t.category, t.amount))
     else data?.expenses.forEach(e => add(e.category, toMonthly(e.amount, e.frequency)))
 
@@ -100,5 +106,6 @@ export function yearOverview(state: BudgetState, year: number, currentMonth = ''
 /** Jaren waarvoor er gegevens zijn, nieuwste eerst. */
 export function availableYears(state: BudgetState, currentYear: number): number[] {
   const years = new Set<number>([currentYear, ...Object.keys(state.months).map(key => Number(key.slice(0, 4)))])
+
   return [...years].sort((a, b) => b - a)
 }

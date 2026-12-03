@@ -65,8 +65,10 @@ import { annuityPayment, creditStatus, creditTerms } from '~/utils/credit'
 import { formatEuro, formatMonth, formatNumber, parseAmount } from '~/utils/format'
 
 const props = defineProps<{
+
   /** Het bedrag van de kost, om te vergelijken met de berekende maandlast. */
   amount: number | null
+
   /** Standaard eerste afbetaling. */
   month: MonthKey
 }>()
@@ -84,13 +86,16 @@ const mortgage = ref(model.value?.mortgage ?? false)
 const draft = computed<CreditInfo | null>(() => {
   const rate = parseAmount(rateText.value)
   const term = (Number(years.value) || 0) * 12 + (Number(months.value) || 0)
+
   if (!principal.value || principal.value <= 0 || term <= 0 || Number.isNaN(rate) || rate < 0 || rate >= 30 || !/^\d{4}-\d{2}$/.test(start.value)) return null
+
   return {
     principal: principal.value,
     annualRate: rate,
     termMonths: term,
     start: start.value,
     mortgage: mortgage.value,
+
     // Het bedrag van de kost is je maandlast volgens de bank.
     payment: props.amount && props.amount > 0 ? props.amount : undefined,
   }

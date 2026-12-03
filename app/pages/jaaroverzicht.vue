@@ -91,6 +91,7 @@ const highlight = computed(() => (year.value === currentYear ? store.today : '')
 
 const averageHint = computed(() => {
   const active = overview.value.activeMonths
+
   return active > 0 ? t('gemiddeld {a} per maand', { a: formatEuro(overview.value.spent / active) }) : t('nog niets')
 })
 

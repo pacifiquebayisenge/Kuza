@@ -131,9 +131,12 @@ const visible = computed(() => {
     if (filter.value === 'nodig') return e.essential
     if (filter.value === 'wens') return !e.essential
     if (filter.value === 'open') return e.pending
+
     return true
   })
+
   const total = (e: Expense) => toMonthly(e.amount, e.frequency, store.selectedMonth, e.dueDay)
+
   return [...list].sort((a, b) => total(b) - total(a))
 })
 
@@ -141,6 +144,7 @@ const visible = computed(() => {
 const visiblePlanned = computed(() => plannedThisMonth.value.filter(({ item }) => {
   if (filter.value === 'nodig') return item.essential
   if (filter.value === 'wens') return !item.essential
+
   return filter.value !== 'open'
 }))
 
@@ -155,14 +159,15 @@ const needsVsWants = computed(() => [
 
 const needsTotal = computed(() => needsVsWants.value.reduce((sum, s) => sum + s.value, 0))
 
-
 function metaFor(expense: Expense): string[] {
   const meta = [categoryLabel(expense.category), frequencyLabel(expense.frequency)]
+
   if (expense.dueDay && expense.frequency === 'wekelijks') meta.push(t('vanaf dag {a}', { a: expense.dueDay }))
   meta.push(expense.essential ? t('noodzakelijk') : t('wens'))
   if (expense.credit) meta.push(t('krediet'))
   if (expense.until) meta.push(t('tot {maand}', { maand: formatMonth(expense.until) }))
   if (expense.note) meta.push(expense.note)
+
   return meta
 }
 
@@ -190,7 +195,6 @@ async function remove(expense: Expense) {
   .go { margin-left: .35rem; color: var(--ink); font-weight: 750; white-space: nowrap; }
   .go:hover { text-decoration: underline; }
 }
-
 
 .extras-block { margin-top: $gap; }
 

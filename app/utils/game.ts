@@ -48,6 +48,7 @@ export function monthQuests(state: BudgetState, key: MonthKey): Quest[] {
 /** Een geslaagde maand is afgesloten en bleef binnen budget. */
 export function monthSucceeded(state: BudgetState, key: MonthKey): boolean {
   const month = effectiveMonth(state, key)
+
   return Boolean(state.months[key]?.closedAt && month && month.incomes.length > 0 && monthFree(state, month) >= 0)
 }
 
@@ -62,6 +63,7 @@ export function streak(state: BudgetState, today: MonthKey): Streak {
   // De lopende maand telt mee zodra ze geslaagd is; anders tellen we vanaf vorige maand.
   let cursor = monthSucceeded(state, today) ? today : shiftMonth(today, -1)
   let current = 0
+
   while (monthSucceeded(state, cursor)) {
     current++
     cursor = shiftMonth(cursor, -1)
@@ -71,13 +73,16 @@ export function streak(state: BudgetState, today: MonthKey): Streak {
   let run = 0
   const keys = Object.keys(state.months).sort()
   let previous: MonthKey | null = null
+
   for (const key of keys) {
     const consecutive = previous !== null && shiftMonth(previous, 1) === key
+
     if (monthSucceeded(state, key)) run = consecutive ? run + 1 : 1
     else run = 0
     best = Math.max(best, run)
     previous = key
   }
+
   return { current, best: Math.max(best, current) }
 }
 
@@ -134,16 +139,21 @@ export function earnedBadges(state: BudgetState, today: MonthKey): BadgeId[] {
   for (const own of months) {
     if (!own.closedAt) continue
     const month = effectiveMonth(state, own.month) ?? own
+
     // Binnen de lijntjes: wat je noteerde, past in je vrij te besteden geld.
     const outside = categoryBudgets(month).reduce((sum, c) => sum + Math.max(0, c.spent - c.budget), 0)
     const free = monthlyTotal(month.incomes) - monthlyTotal(month.expenses) - monthlySavings(state.goals)
+
     if ((month.transactions?.length ?? 0) > 0 && free - outside >= 0) {
       earned.add('binnen-de-lijntjes')
     }
+
     const income = monthlyTotal(month.incomes)
+
     if (income <= 0) continue
     if (depositedIn(state, month.month) >= income * 0.2) earned.add('spaarquote-20')
     const wants = monthlyTotal(month.expenses.filter(e => !e.essential))
+
     if (wants <= income * 0.05) earned.add('zuinig')
     if (monthQuests(state, month.month).every(q => q.done)) earned.add('perfecte-maand')
   }
@@ -158,6 +168,7 @@ export interface LevelInfo {
   name: string
   min: number
   next: number | null
+
   /** 0–100 binnen het huidige level. */
   progress: number
 }
@@ -176,12 +187,15 @@ export const levels = [
 
 export function levelFor(xp: number): LevelInfo {
   let index = 0
+
   levels.forEach((level, i) => {
     if (xp >= level.min) index = i
   })
+
   const current = levels[index]!
   const next = levels[index + 1]
   const progress = next ? Math.round(((xp - current.min) / (next.min - current.min)) * 100) : 100
+
   return { level: index + 1, name: t(current.name), min: current.min, next: next?.min ?? null, progress }
 }
 
@@ -199,9 +213,11 @@ export function gameProgress(state: BudgetState, today: MonthKey): GameProgress 
     (sum, key) => sum + monthQuests(state, key).filter(q => q.done).reduce((s, q) => s + q.xp, 0),
     0,
   )
+
   const badges = earnedBadges(state, today)
   const badgeXp = badgeDefinitions.filter(b => badges.includes(b.id)).reduce((sum, b) => sum + b.xp, 0)
   const xp = questXp + badgeXp
+
   return { xp, level: levelFor(xp), streak: streak(state, today), badges, quests: monthQuests(state, today) }
 }
 
@@ -213,5 +229,6 @@ export function uncelebrated(progress: GameProgress, celebrated: string[], goals
     ...progress.badges.map(b => `badge:${b}`),
     ...Array.from({ length: progress.level.level - 1 }, (_, i) => `level:${i + 2}`),
   ]
+
   return ids.filter(id => !celebrated.includes(id))
 }

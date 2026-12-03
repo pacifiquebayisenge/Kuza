@@ -89,11 +89,13 @@ describe('spaarpot zonder doelbedrag', () => {
 describe('savingsProjection', () => {
   it('groeit elke maand en stopt aan het doelbedrag', () => {
     const points = savingsProjection([goal({ target: 500 })], 5)
+
     expect(points).toEqual([200, 300, 400, 500, 500, 500])
   })
 
   it('telt meerdere doelen op', () => {
     const goals = [goal(), goal({ id: 'b', saved: 50, monthly: 50 })]
+
     expect(savingsProjection(goals, 1)).toEqual([250, 400])
     expect(totalSaved(goals)).toBe(250)
   })

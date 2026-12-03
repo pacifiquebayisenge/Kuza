@@ -6,6 +6,7 @@ export default defineNuxtPlugin(() => {
 
   try {
     const saved = localStorage.getItem(THEME_STORAGE_KEY)
+
     if (isThemePreference(saved)) preference.value = saved
   }
   catch {
@@ -13,6 +14,7 @@ export default defineNuxtPlugin(() => {
   }
 
   const media = window.matchMedia('(prefers-color-scheme: dark)')
+
   systemDark.value = media.matches
   media.addEventListener('change', event => (systemDark.value = event.matches))
 

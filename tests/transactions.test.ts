@@ -25,6 +25,7 @@ function month(): MonthBudget {
 describe('categoryBudgets', () => {
   it('vergelijkt gepland met echt uitgegeven per categorie', () => {
     const groceries = categoryBudgets(month()).find(b => b.category === 'boodschappen')!
+
     expect(groceries).toMatchObject({ budget: 300, spent: 250.5, remaining: 49.5, percent: 84, status: 'bijna' })
   })
 
@@ -34,13 +35,16 @@ describe('categoryBudgets', () => {
 
   it('markeert uitgaven zonder budget en zet problemen bovenaan', () => {
     const list = categoryBudgets(month())
+
     expect(list[0]).toMatchObject({ category: 'vrije-tijd', status: 'geen-budget', budget: 0 })
   })
 
   it('ziet wanneer je over budget gaat', () => {
     const data = month()
+
     data.transactions!.push({ id: 't5', date: '2026-12-09', amount: 60, description: 'Aldi', category: 'boodschappen' })
     const groceries = categoryBudgets(data).find(b => b.category === 'boodschappen')!
+
     expect(groceries.status).toBe('over')
     expect(groceries.remaining).toBe(-10.5)
   })
@@ -61,6 +65,7 @@ describe('fixedPayments', () => {
 
   it('slaat wekelijkse kosten over (geen vaste betaaldag)', () => {
     const data = month()
+
     data.expenses.push({ id: 'poets', name: 'Poetshulp', amount: 40, frequency: 'wekelijks', category: 'wonen', essential: false, dueDay: 2 })
     expect(fixedPayments(data).some(p => p.expense.id === 'poets')).toBe(false)
   })
@@ -69,8 +74,10 @@ describe('fixedPayments', () => {
 describe('groepering en opmaak', () => {
   it('telt op en groepeert per dag, nieuwste eerst', () => {
     const data = month()
+
     expect(spentTotal(data.transactions!)).toBe(1092.5)
     const groups = groupByDay(data.transactions!)
+
     expect(groups.map(g => g.date)).toEqual(['2026-12-05', '2026-12-03', '2026-12-01'])
     expect(groups[1]!.total).toBe(250.5)
   })
@@ -84,6 +91,7 @@ describe('groepering en opmaak', () => {
 describe('demo-logboek', () => {
   it('logt deze maand alleen wat al voorbij is', () => {
     const tx = createDemoState(TODAY).months[THIS_MONTH]!.transactions!
+
     expect(tx.every(t => t.date <= '2026-12-10')).toBe(true)
     expect(tx.map(t => t.description)).toContain('Woonkrediet')
     expect(tx.map(t => t.description)).not.toContain('Internet & telefoon')
@@ -91,6 +99,7 @@ describe('demo-logboek', () => {
 
   it('noteert boodschappen als uitgaven, zonder kost', () => {
     const october = createDemoState(TODAY).months['2026-10']!
+
     expect(october.expenses.some(e => e.category === 'boodschappen')).toBe(false)
     expect(categoryBudgets(october).find(b => b.category === 'boodschappen')).toMatchObject({ status: 'geen-budget', spent: 320.44 })
   })

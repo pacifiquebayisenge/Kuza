@@ -15,6 +15,7 @@ describe('spendNote', () => {
   it('toont wat er nog over is in het budget', () => {
     const budgets = categoryBudgets({ expenses, transactions: [tx('boodschappen', 216)] })
     const note = spendNote(budgets, 500, 'boodschappen', 216)
+
     expect(note.source).toBe('budget')
     expect(note.detail).toContain('84,00')
     expect(note.percent).toBe(72)
@@ -23,6 +24,7 @@ describe('spendNote', () => {
   it('meldt het deel boven budget als vrij te besteden', () => {
     const budgets = categoryBudgets({ expenses, transactions: [tx('boodschappen', 320)] })
     const note = spendNote(budgets, 480, 'boodschappen', 320)
+
     expect(note.source).toBe('budget-over')
     expect(note.title).toContain('20,00')
     expect(note.detail).toContain('480,00')
@@ -31,6 +33,7 @@ describe('spendNote', () => {
   it('zonder budget gaat het van vrij te besteden af', () => {
     const budgets = categoryBudgets({ expenses, transactions: [tx('vrije-tijd', 32.8)] })
     const note = spendNote(budgets, 846.18, 'vrije-tijd', 32.8)
+
     expect(note.source).toBe('free')
     expect(note.title).toContain('32,80')
     expect(note.detail).toContain('846,18')
@@ -38,6 +41,7 @@ describe('spendNote', () => {
 
   it('waarschuwt als het vrij te besteden geld op is', () => {
     const note = spendNote([], -12, 'vrije-tijd', 50)
+
     expect(note.source).toBe('free-over')
     expect(note.detail).toContain('12,00')
   })

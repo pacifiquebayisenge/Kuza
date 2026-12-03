@@ -5,6 +5,7 @@ const DAY = 86_400_000
 
 function parseDay(date: string): { year: number, month: number, day: number } {
   const [year, month, day] = date.split('-').map(Number)
+
   return { year: year!, month: month!, day: day! }
 }
 
@@ -24,6 +25,7 @@ function lastDayOf(year: number, month: number): number {
 export function occurrencesIn(item: ExtraItem, month: MonthKey): string[] {
   const start = parseDay(item.date)
   const startKey = item.date.slice(0, 7)
+
   if (month < startKey) return []
   if (item.until && month > item.until) return []
 
@@ -38,13 +40,16 @@ export function occurrencesIn(item: ExtraItem, month: MonthKey): string[] {
       return [dayIn(start.day)]
     case 'jaarlijks':
       return monthNumber === start.month ? [dayIn(start.day)] : []
+
     case 'wekelijks': {
       const first = utc(start.year, start.month, start.day)
       const monthStart = utc(year, monthNumber, 1)
       const monthEnd = utc(year, monthNumber, last)
       const skip = Math.max(0, Math.ceil((monthStart - first) / (7 * DAY)))
       const dates: string[] = []
+
       for (let time = first + skip * 7 * DAY; time <= monthEnd; time += 7 * DAY) dates.push(iso(time))
+
       return dates
     }
   }
@@ -74,8 +79,10 @@ export function extrasInMonth(extras: ExtraItem[], month: MonthKey, kind?: Extra
 export function extraSources(extras: ExtraItem[], month: MonthKey): { incomes: Income[], expenses: Expense[] } {
   const incomes: Income[] = []
   const expenses: Expense[] = []
+
   for (const { item, dates, total } of extrasInMonth(extras, month)) {
     const id = `extra-${item.id}-${month}`
+
     if (item.kind === 'inkomen') {
       incomes.push({ id, name: item.name, amount: total, frequency: 'maandelijks', extraId: item.id, note: item.note })
     }
@@ -87,6 +94,7 @@ export function extraSources(extras: ExtraItem[], month: MonthKey): { incomes: I
         frequency: 'maandelijks',
         category: item.category ?? 'overig',
         essential: item.essential ?? false,
+
         // Eén betaling deze maand: dan kan ze als vaste kost met datum verschijnen.
         dueDay: dates.length === 1 ? Number(dates[0]!.slice(8)) : undefined,
         extraId: item.id,
@@ -94,6 +102,7 @@ export function extraSources(extras: ExtraItem[], month: MonthKey): { incomes: I
       })
     }
   }
+
   return { incomes, expenses }
 }
 
@@ -105,10 +114,12 @@ export function resolveSources<T extends Income | Expense>(items: T[], month: Mo
   return items.map((item) => {
     if (item.frequency !== 'wekelijks') return item
     const times = weeklyCount(month, item.dueDay)
+
     return {
       ...item,
       amount: toMonthly(item.amount, 'wekelijks', month, item.dueDay),
       frequency: 'maandelijks',
+
       // Meerdere betalingen in een maand zijn geen vaste kost met één betaaldag.
       dueDay: times === 1 ? item.dueDay : undefined,
     }
@@ -122,8 +133,10 @@ export function resolveSources<T extends Income | Expense>(items: T[], month: Mo
 export function effectiveMonth(state: Pick<BudgetState, 'months' | 'extras'>, month: MonthKey): MonthBudget | undefined {
   const own = state.months[month]
   const extra = extraSources(state.extras ?? [], month)
+
   if (!own && extra.incomes.length + extra.expenses.length === 0) return undefined
   const base = own ?? { month, incomes: [], expenses: [] }
+
   return {
     ...base,
     incomes: [...resolveSources(base.incomes, month), ...extra.incomes],

@@ -3,10 +3,13 @@ export type InstallPlatform = 'ios' | 'android' | 'desktop'
 /** Bepaalt welke installatie-uitleg past bij het toestel. */
 export function installPlatform(userAgent: string, maxTouchPoints = 0): InstallPlatform {
   const ua = userAgent.toLowerCase()
+
   // iPadOS doet zich voor als een Mac, maar heeft een touchscreen.
   const isIpad = ua.includes('macintosh') && maxTouchPoints > 1
+
   if (/iphone|ipad|ipod/.test(ua) || isIpad) return 'ios'
   if (ua.includes('android')) return 'android'
+
   return 'desktop'
 }
 

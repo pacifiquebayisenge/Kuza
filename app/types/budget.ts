@@ -15,17 +15,19 @@ export type BuiltinCategory =
   | 'verzekeringen'
   | 'vrije-tijd'
   | 'overig'
-
-// eslint-disable-next-line @typescript-eslint/no-empty-object-type
+ 
 export type ExpenseCategory = BuiltinCategory | (string & {})
 
 export interface CategoryDef {
   id: ExpenseCategory
   label: string
+
   /** Kleur in grafieken (hex). */
   color: string
+
   /** Verborgen categorieën verschijnen niet meer in de keuzelijsten. */
   hidden?: boolean
+
   /** Zelf toegevoegd (en dus ook te verwijderen). */
   custom?: boolean
 }
@@ -42,23 +44,32 @@ export interface RuleTargets {
 export type WeekStart = 'maandag' | 'zondag'
 
 export interface Settings {
+
   /** Verdeling van je inkomen, standaard 50/30/20. */
   rule: RuleTargets
   weekStart: WeekStart
+
   /** Toon "€ •••" in plaats van bedragen. */
   hideAmounts: boolean
+
   /** Taal van de app. */
   language: 'nl' | 'fr' | 'en'
+
   /** Voorstellen voor vaste kosten die je wegklikte. */
   dismissedRecurring: string[]
+
   /** Weggetikte meldingen over opvallende veranderingen. */
   dismissedChanges: string[]
+
   /** Korte trilling bij bevestigen, afsluiten en vieren. */
   haptics: boolean
+
   /** Zachte geluidjes bij dezelfde momenten. */
   sound: boolean
+
   /** Alleen wat afwijkt van de standaard: hernoemd, andere kleur, verborgen of zelf toegevoegd. */
   categories: CategoryOverride[]
+
   /** Welke kaarten je op het overzicht ziet. */
   overview: OverviewCards
 }
@@ -72,6 +83,7 @@ export type Pastel = 'lavender' | 'mint' | 'peach' | 'butter' | 'sky' | 'rose'
 export interface Profile {
   firstName: string
   lastName: string
+
   /** Hoeveel maanden kosten je noodfonds moet dekken. */
   bufferMonths: number
 }
@@ -81,14 +93,19 @@ export interface Income {
   name: string
   amount: number
   frequency: Frequency
+
   /** Bij wekelijks: de dag van de eerste keer in de maand (bepaalt 4 of 5 keer). */
   dueDay?: number
+
   /** Laatste maand (JJJJ-MM) waarin dit nog meetelt; daarna komt het niet meer terug. */
   until?: MonthKey
+
   /** Eigen notitie, bv. "contract loopt af in juni". */
   note?: string
+
   /** Overgenomen van vorige maand en nog niet bevestigd voor deze maand. */
   pending?: boolean
+
   /** Berekend uit een extra (niet zelf opgeslagen in de maand). */
   extraId?: string
 }
@@ -99,18 +116,25 @@ export interface Expense {
   amount: number
   frequency: Frequency
   category: ExpenseCategory
+
   /** Noodzakelijke kost (behoefte) of eerder een wens. */
   essential: boolean
+
   /** Enkel bij wekelijks: de dag van de eerste keer in de maand (bepaalt 4 of 5 keer). */
   dueDay?: number
+
   /** Laatste maand (JJJJ-MM) waarin dit nog meetelt; daarna komt het niet meer terug. */
   until?: MonthKey
+
   /** Eigen notitie. */
   note?: string
+
   /** Ingevuld als deze kost de afbetaling van een krediet is. */
   credit?: CreditInfo
+
   /** Overgenomen van vorige maand en nog niet bevestigd voor deze maand. */
   pending?: boolean
+
   /** Berekend uit een extra (niet zelf opgeslagen in de maand). */
   extraId?: string
 }
@@ -121,9 +145,11 @@ export interface SavingsGoal {
   target: number
   saved: number
   monthly: number
+
   /** Gewenste einddatum als JJJJ-MM. */
   deadline?: string
   color: Pastel
+
   /** Dit doel is je noodfonds (buffer voor onverwachte kosten). */
   emergency?: boolean
 }
@@ -136,10 +162,13 @@ export interface MonthBudget {
   month: MonthKey
   incomes: Income[]
   expenses: Expense[]
+
   /** Wat je echt uitgaf deze maand. */
   transactions?: Transaction[]
+
   /** ISO-datum waarop de maand werd afgesloten. */
   closedAt?: string
+
   /** Vaste kosten die je uitvinkte: die worden niet meer vanzelf als betaald genoteerd. */
   notPaid?: string[]
 }
@@ -147,13 +176,16 @@ export interface MonthBudget {
 /** Een echte uitgave, zoals een kasticket of een betaalde factuur. */
 export interface Transaction {
   id: string
+
   /** JJJJ-MM-DD */
   date: string
   amount: number
   description: string
   category: ExpenseCategory
+
   /** Ingevuld als dit de betaling van een vaste kost is. */
   expenseId?: string
+
   /** Vanzelf toegevoegd op de betaaldag van een vaste kost (tot je ze zelf aanpast). */
   auto?: boolean
 }
@@ -162,16 +194,22 @@ export type Repeat = Frequency
 
 /** Een krediet met vaste maandlast (annuïteit), zoals een woon- of autokrediet. */
 export interface CreditInfo {
+
   /** Het volledige geleende bedrag. */
   principal: number
+
   /** Jaarlijkse rentevoet in procent, bv. 2.95. */
   annualRate: number
+
   /** Looptijd in maanden. */
   termMonths: number
+
   /** Maand van de eerste afbetaling (JJJJ-MM). */
   start: MonthKey
+
   /** Hypothecair krediet (voor een woning). */
   mortgage?: boolean
+
   /** Maandlast zoals je bank ze aanrekent; Kuza leidt daar de exacte maandrente uit af. */
   payment?: number
 }
@@ -185,14 +223,18 @@ export interface ExtraItem {
   kind: 'inkomen' | 'uitgave'
   name: string
   amount: number
+
   /** Eerste keer, JJJJ-MM-DD. */
   date: string
   repeat: Repeat
+
   /** Laatste maand (JJJJ-MM) waarin het nog meetelt. Leeg = blijft doorlopen. */
   until?: MonthKey
+
   /** Alleen voor uitgaven. */
   category?: ExpenseCategory
   essential?: boolean
+
   /** Eigen notitie. */
   note?: string
 }
@@ -206,11 +248,14 @@ export type EntryResult<T> =
 export interface Loan {
   id: string
   name: string
+
   /** Openstaand kapitaal vandaag. */
   balance: number
+
   /** Jaarlijkse rentevoet in procent, bv. 2.95. */
   annualRate: number
   monthlyPayment: number
+
   /** Hypothecair krediet: vervroegd terugbetalen kost max. 3 maanden intrest. */
   mortgage: boolean
   color: Pastel
@@ -223,11 +268,13 @@ export interface Deposit {
   amount: number
   month: MonthKey
   date: string
+
   /** Waarom je geld uit de spaarpot haalde (optioneel). */
   note?: string
 }
 
 export interface GameState {
+
   /** Badges en levels waarvoor de felicitatie al getoond werd. */
   celebrated: string[]
 }
@@ -241,6 +288,7 @@ export interface BudgetState {
   loans: Loan[]
   extras: ExtraItem[]
   game: GameState
+
   /** Ontbreekt in oudere back-ups; dan gelden de standaardinstellingen. */
   settings?: Settings
 }

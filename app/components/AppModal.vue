@@ -28,6 +28,7 @@ const titleId = useId()
 
 function sync(value: boolean) {
   const element = dialog.value
+
   if (!element) return
   if (value && !element.open) element.showModal()
   if (!value && element.open) element.close()

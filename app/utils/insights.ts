@@ -18,6 +18,7 @@ export interface Insight {
 /** Aanbevolen noodfonds: X maanden noodzakelijke kosten. */
 export function recommendedBuffer(state: BudgetView): number {
   const needs = monthlyTotal(state.expenses.filter(e => e.essential))
+
   return roundCents(needs * state.profile.bufferMonths)
 }
 
@@ -29,6 +30,7 @@ export function yearlyCost(expenses: Expense[]): number {
 export function freePerDay(free: number, today = new Date()): number {
   const lastDay = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate()
   const daysLeft = lastDay - today.getDate() + 1
+
   return free > 0 ? roundCents(free / daysLeft) : 0
 }
 
@@ -49,6 +51,7 @@ export function buildInsights(state: BudgetView, today = new Date(), targets: Ru
 
   const buffer = state.goals.find(g => g.emergency)
   const advised = recommendedBuffer(state)
+
   if (!buffer) {
     list.push({
       id: 'buffer-ontbreekt',
@@ -86,6 +89,7 @@ export function buildInsights(state: BudgetView, today = new Date(), targets: Ru
   }
 
   const subscriptions = state.expenses.filter(e => e.category === 'abonnementen')
+
   if (subscriptions.length > 0) {
     list.push({
       id: 'abonnementen',
@@ -112,6 +116,7 @@ export function buildInsights(state: BudgetView, today = new Date(), targets: Ru
   }
 
   const budgets = categoryBudgets({ expenses: state.expenses, transactions: state.transactions })
+
   for (const item of budgets.filter(b => b.status === 'over')) {
     list.push({
       id: `over-${item.category}`,
@@ -120,6 +125,7 @@ export function buildInsights(state: BudgetView, today = new Date(), targets: Ru
       text: t('Je gaf {uitgegeven} uit, {meer} meer dan gepland.', { uitgegeven: formatEuro(item.spent), meer: formatEuro(-item.remaining) }),
     })
   }
+
   for (const item of budgets.filter(b => b.status === 'bijna')) {
     list.push({
       id: `bijna-${item.category}`,
@@ -130,6 +136,7 @@ export function buildInsights(state: BudgetView, today = new Date(), targets: Ru
   }
 
   const pending = [...state.incomes, ...state.expenses].filter(item => item.pending).length
+
   if (pending > 0) {
     list.push({
       id: 'te-bevestigen',
@@ -140,5 +147,6 @@ export function buildInsights(state: BudgetView, today = new Date(), targets: Ru
   }
 
   const order: InsightTone[] = ['probleem', 'let-op', 'tip', 'goed']
+
   return list.sort((a, b) => order.indexOf(a.tone) - order.indexOf(b.tone))
 }

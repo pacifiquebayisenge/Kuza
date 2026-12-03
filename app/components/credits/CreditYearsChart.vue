@@ -37,7 +37,9 @@ const max = computed(() => Math.max(1, ...props.years.map(y => y.capital + y.int
 const ariaLabel = computed(() => {
   const first = props.years[0]
   const last = props.years.at(-1)
+
   if (!first || !last) return t('Geen gegevens')
+
   return t('In {a} betaal je {b} intrest en {c} kapitaal; in {d} {e} intrest en {f} kapitaal.', { a: first.year, b: formatEuro(first.interest), c: formatEuro(first.capital), d: last.year, e: formatEuro(last.interest), f: formatEuro(last.capital) })
 })
 </script>

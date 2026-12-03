@@ -49,6 +49,7 @@ import { formatEuro } from '~/utils/format'
 import { withdrawalReasons } from '~/utils/withdrawals'
 
 const props = defineProps<{ goal: SavingsGoal }>()
+
 const emit = defineEmits<{
   save: [amount: number, note?: string]
   cancel: []

@@ -28,30 +28,39 @@ export const FALLBACK_CATEGORY: ExpenseCategory = 'overig'
  * zodat een hernoemde categorie meteen overal verandert.
  */
 export const categoryLabels = reactive<Record<string, string>>({})
+
 export const categoryColors = reactive<Record<string, string>>({})
+
 export const categoryList = ref<CategoryDef[]>([])
 
 /** Standaardcategorieën (in de gekozen taal) met jouw aanpassingen erover, gevolgd door je eigen categorieën. */
 export function mergeCategories(overrides: CategoryOverride[] = []): CategoryDef[] {
   const byId = new Map(overrides.map(c => [c.id, c]))
+
   const builtins = builtinCategories.map((c) => {
     const own = byId.get(c.id)
+
     return { ...c, ...own, id: c.id, label: own?.label || t(c.label), custom: false }
   })
+
   const own = overrides
     .filter(c => c.custom && !builtinCategories.some(b => b.id === c.id))
     .map(c => ({ ...c, label: c.label || t('Categorie'), color: c.color ?? '#e2d4c3' }))
+
   return [...builtins, ...own]
 }
 
 export function applyCategories(overrides: CategoryOverride[] = []): void {
   const all = mergeCategories(overrides)
+
   for (const key of Object.keys(categoryLabels)) delete categoryLabels[key]
   for (const key of Object.keys(categoryColors)) delete categoryColors[key]
+
   for (const c of all) {
     categoryLabels[c.id] = c.label
     categoryColors[c.id] = c.color
   }
+
   categoryList.value = all
 }
 
@@ -79,7 +88,9 @@ export function newCategoryId(label: string, existing: ExpenseCategory[]): Expen
   const slug = label.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'categorie'
   let id = `eigen-${slug}`
   let n = 2
+
   while (existing.includes(id)) id = `eigen-${slug}-${n++}`
+
   return id
 }
 

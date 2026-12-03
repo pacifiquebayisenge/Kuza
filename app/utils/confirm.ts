@@ -15,6 +15,7 @@ export const confirmState = shallowReactive<{ current: Pending | null }>({ curre
 export function askConfirm(request: ConfirmRequest): Promise<boolean> {
   // Een vorige vraag die nog openstaat, telt als geannuleerd.
   confirmState.current?.resolve(false)
+
   return new Promise((resolve) => {
     confirmState.current = { ...request, resolve }
   })
@@ -22,6 +23,7 @@ export function askConfirm(request: ConfirmRequest): Promise<boolean> {
 
 export function answerConfirm(ok: boolean) {
   const pending = confirmState.current
+
   if (!pending) return
   confirmState.current = null
   pending.resolve(ok)

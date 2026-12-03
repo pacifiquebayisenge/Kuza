@@ -40,6 +40,7 @@ const store = useBudgetStore()
 const props = withDefaults(defineProps<{
   items: CategoryBudget[]
   limit?: number
+
   /** Opvallende verschillen met vorige maanden, voor een pijltje ▲▼ bij de categorie. */
   changes?: CategoryChange[]
 }>(), {
@@ -66,6 +67,7 @@ function leftText(item: CategoryBudget): string {
   if (item.status === 'geen-budget') return t('niet gepland')
   if (item.remaining < 0) return t('{bedrag} te veel', { bedrag: formatEuro(-item.remaining) })
   if (item.remaining === 0 && item.spent > 0) return t('volledig besteed')
+
   return t('nog {bedrag}', { bedrag: formatEuro(item.remaining) })
 }
 
@@ -73,6 +75,7 @@ function barColor(item: CategoryBudget): string {
   if (fromFree(item)) return categoryColor(item.category)
   if (item.status === 'over' || item.status === 'geen-budget') return '#f3b0b8'
   if (item.status === 'bijna') return '#f2d88a'
+
   return categoryColor(item.category)
 }
 </script>

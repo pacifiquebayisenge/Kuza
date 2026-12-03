@@ -122,9 +122,11 @@ import { freePerDay } from '~/utils/insights'
 useHead({ title: t('Overzicht') })
 
 const store = useBudgetStore()
+
 /** Detail van "Waar gaat je inkomen naartoe?" */
 const flowOpen = ref(false)
 const summary = computed(() => store.summary)
+
 /** Welke kaarten je in de instellingen aanzette. */
 const show = computed(() => store.settings.overview)
 
@@ -136,6 +138,7 @@ const freeHint = computed(() => {
   if (store.freeLeft < 0) return t('tekort deze maand')
   if (store.outsidePlan > 0) return t('{a} al uitgegeven', { a: formatEuro(store.outsidePlan) })
   if (store.isCurrent) return t('± {a} per dag', { a: formatEuro(freePerDay(store.freeLeft)) })
+
   return t('{pct} van je inkomen', { pct: formatPercent(summary.value.income > 0 ? (summary.value.free / summary.value.income) * 100 : 0) })
 })
 

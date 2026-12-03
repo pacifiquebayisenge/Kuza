@@ -16,7 +16,9 @@ describe('einddatum', () => {
         { id: 'b', name: 'Huur', amount: 800, frequency: 'maandelijks', category: 'wonen', essential: true, until: '2027-06' },
       ],
     }
+
     const next = startMonth('2027-01', template)
+
     expect(next.expenses.map(e => e.name)).toEqual(['Huur'])
     expect(next.incomes).toHaveLength(1)
   })
@@ -36,6 +38,7 @@ describe('useEntryEditor', () => {
   it('zet een gewone kost in de maand', () => {
     const store = useBudgetStore()
     const editor = useEntryEditor<Expense>('uitgave')
+
     editor.openNew()
     editor.save({ target: 'maand', draft: { ...base, frequency: 'maandelijks' } })
     expect(store.expenses.some(e => e.name === 'Orthodontist')).toBe(true)
@@ -45,6 +48,7 @@ describe('useEntryEditor', () => {
   it('plant een kost in een andere maand in', () => {
     const store = useBudgetStore()
     const editor = useEntryEditor<Expense>('uitgave')
+
     editor.openNew()
     editor.save({ target: 'ingepland', draft: { ...base, kind: 'uitgave', date: '2027-03-12', repeat: 'eenmalig' } })
     expect(store.extras.find(e => e.name === 'Orthodontist')).toMatchObject({ date: '2027-03-12', kind: 'uitgave' })
@@ -55,10 +59,12 @@ describe('useEntryEditor', () => {
     const store = useBudgetStore()
     const editor = useEntryEditor<Expense>('uitgave')
     const gym = store.expenses.find(e => e.name === 'Gym')!
+
     editor.openEdit(gym)
     editor.save({ target: 'ingepland', draft: { ...base, name: 'Gym', kind: 'uitgave', date: '2027-02-01', repeat: 'maandelijks' } })
     expect(store.expenses.some(e => e.name === 'Gym')).toBe(false)
     const planned = store.extras.find(e => e.name === 'Gym')!
+
     editor.openPlanned(planned)
     editor.save({ target: 'maand', draft: { ...base, name: 'Gym', frequency: 'maandelijks' } })
     expect(store.extras.some(e => e.name === 'Gym')).toBe(false)

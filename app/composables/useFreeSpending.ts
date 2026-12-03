@@ -18,10 +18,13 @@ export interface FreeSpendingItem {
  */
 export function useFreeSpending() {
   const store = useBudgetStore()
+
   return computed(() => {
     const out: FreeSpendingItem[] = []
+
     for (const b of store.budgets) {
       if (b.spent <= b.budget) continue
+
       if (b.budget <= 0) {
         for (const tx of store.transactions.filter(x => x.category === b.category)) {
           out.push({ key: tx.id, category: tx.category, label: tx.description, amount: tx.amount, sub: `${b.label} · ${formatDay(tx.date)}` })
@@ -31,6 +34,7 @@ export function useFreeSpending() {
         out.push({ key: b.category, category: b.category, label: b.label, amount: b.spent - b.budget, sub: t('meer dan de geplande {bedrag}', { bedrag: formatEuro(b.budget) }) })
       }
     }
+
     return out.sort((a, b) => b.amount - a.amount)
   })
 }

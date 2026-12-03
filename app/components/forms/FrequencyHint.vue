@@ -20,13 +20,16 @@ const props = defineProps<{
 const text = computed(() => {
   const name = formatMonth(props.month)
   const day = typeof props.dueDay === 'number' ? props.dueDay : undefined
+
   switch (props.frequency) {
     case 'wekelijks': {
       const times = weeklyCount(props.month, day)
       const total = props.amount ? ` = ${formatEuro(toMonthly(props.amount, 'wekelijks', props.month, day))}` : ''
       const amount = props.amount ? formatEuro(props.amount) : t('het bedrag')
+
       return t('In {a}: {b} × {c}{d}. Elke week telt het volledige bedrag.', { a: name, b: times, c: amount, d: total })
     }
+
     case 'jaarlijks':
       return t('Het volledige bedrag telt in {a}. Volgend jaar komt het in dezelfde maand terug als voorstel.', { a: name })
     case 'eenmalig':

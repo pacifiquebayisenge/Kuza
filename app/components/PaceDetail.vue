@@ -74,7 +74,9 @@ const pace = computed(() => monthPace(store.summary.free, store.outsidePlan, new
 /** Tot wanneer "deze week" loopt: het einde van je week, of het einde van de maand. */
 const weekNote = computed(() => {
   const end = new Date()
+
   end.setDate(end.getDate() + pace.value.daysLeftInWeek - 1)
+
   return pace.value.daysLeft === pace.value.daysLeftInWeek
     ? t('Tot het einde van de maand.')
     : t('Tot en met {dag}.', { dag: weekdayName(end.getDay()) })

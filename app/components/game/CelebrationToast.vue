@@ -34,33 +34,45 @@ let timer: ReturnType<typeof setTimeout> | undefined
 /** Toont telkens één mijlpaal; de rest volgt na het sluiten. */
 const current = computed(() => {
   const id = store.toCelebrate[0]
+
   if (!id) return null
   const [kind, value, step] = id.split(':')
   const extra = store.toCelebrate.length - 1
   const more = extra > 0 ? ` ${t('(+{n} meer)', { n: extra })}` : ''
+
   if (kind === 'record') {
     const record = store.records.find(r => r.id === value)
+
     return { id, kicker: `${t('Nieuw record')}${more}`, title: `🏆 ${record?.title ?? t('Persoonlijk record')}`, body: record ? t('{waarde} in {maand}, beter dan ooit tevoren.', { waarde: record.value, maand: formatMonth(step!) }) : '', pastel: record?.pastel ?? 'butter', big: false }
   }
+
   if (kind === 'goal') {
     const goal = store.goals.find(g => g.id === value)
     const name = goal?.name ?? t('Je spaarpot')
+
     if (step === '100') {
       return { id, kicker: `${t('Doel bereikt')}${more}`, title: t('{naam} is vol! 🎉', { naam: name }), body: t('Je spaarde {bedrag} bij elkaar. Tijd om ervan te genieten.', { bedrag: formatEuro(goal?.target ?? 0) }), pastel: goal?.color ?? 'mint', big: true }
     }
+
     const left = goal ? formatEuro(Math.max(0, goal.target - goal.saved)) : ''
     const cheer = step === '25' ? t('Mooie start!') : step === '50' ? t('Halfweg!') : t('Bijna daar!')
+
     return { id, kicker: `${t('Mijlpaal {pct} %', { pct: step! })}${more}`, title: `${cheer} ${t('{naam} is voor {pct} % gevuld', { naam: name, pct: step! })}`, body: t('Nog {bedrag} te gaan.', { bedrag: left }), pastel: goal?.color ?? 'mint', big: false }
   }
+
   if (kind === 'level') {
     const level = levels[Number(value) - 1]
+
     return { id, kicker: `Level ${value}${more}`, title: t('Je groeide naar {level}!', { level: level ? t(level.name) : t('een nieuw level') }), body: t('Je plant is weer een stukje groter.'), pastel: 'mint', big: false }
   }
+
   const badge = badgeDefinitions.find(b => b.id === value)
+
   return { id, kicker: `${t('Nieuwe badge')}${more}`, title: badge ? t(badge.title) : t('Badge behaald'), body: badge ? t(badge.description) : '', pastel: badge?.pastel ?? 'lavender', big: false }
 })
 
 const colors = ['#cbb5f0', '#9fdcbf', '#ffc2ab', '#f2d88a', '#a9cdf2', '#f3b0b8']
+
 const pieces = Array.from({ length: 44 }, (_, i) => ({
   id: i,
   style: {
@@ -69,6 +81,7 @@ const pieces = Array.from({ length: 44 }, (_, i) => ({
     animationDelay: `${(i % 7) * 0.08}s`,
     transform: `rotate(${i * 29}deg)`,
   },
+
   // De laatste stukjes verschijnen enkel bij een volle spaarpot.
   extra: i >= 28,
 }))
@@ -79,6 +92,7 @@ function dismiss() {
 
 watch(() => current.value?.id, (id) => {
   clearTimeout(timer)
+
   if (id) {
     timer = setTimeout(dismiss, 6000)
     feedback('celebrate')

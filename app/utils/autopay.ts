@@ -14,6 +14,7 @@ export function isAutoPay(expense: Pick<Expense, 'category' | 'credit'>): boolea
 /** Datum waarop een geplande kost als betaald telt: een extra op zijn eigen dag, een gewone kost op de 1e. */
 export function payDate(month: MonthBudget, expense: Expense): string {
   const day = expense.extraId && expense.dueDay ? expense.dueDay : 1
+
   return `${month.month}-${String(day).padStart(2, '0')}`
 }
 
@@ -23,6 +24,7 @@ export function payDate(month: MonthBudget, expense: Expense): string {
  */
 export function autoPayable(month: MonthBudget, extras: Expense[] = []): Expense[] {
   const skipped = new Set(month.notPaid ?? [])
+
   return [...month.expenses, ...extras.filter(e => e.dueDay)]
     .filter(e => isAutoPay(e) && !e.pending && e.frequency !== 'wekelijks' && e.amount > 0 && !skipped.has(e.id))
 }
@@ -45,11 +47,14 @@ export function syncAutoPayments(month: MonthBudget, today: string, extras: Expe
       next.push(tx)
       continue
     }
+
     const expense = tx.expenseId ? payable.get(tx.expenseId) : undefined
+
     if (expense) next.push({ ...tx, date: payDate(month, expense), amount: expense.amount, description: expense.name, category: expense.category })
   }
 
   const linked = new Set(next.map(tx => tx.expenseId).filter(Boolean))
+
   for (const expense of payable.values()) {
     if (linked.has(expense.id)) continue
     next.push({ id: `auto-${expense.id}`, date: payDate(month, expense), amount: expense.amount, description: expense.name, category: expense.category, expenseId: expense.id, auto: true })

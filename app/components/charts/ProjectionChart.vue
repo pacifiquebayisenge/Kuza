@@ -69,9 +69,11 @@ let observer: ResizeObserver | undefined
 
 onMounted(() => {
   if (!wrapper.value || typeof ResizeObserver === 'undefined') return
+
   observer = new ResizeObserver(([entry]) => {
     if (entry) width.value = Math.max(280, Math.round(entry.contentRect.width))
   })
+
   observer.observe(wrapper.value)
 })
 
@@ -88,6 +90,7 @@ function y(value: number): number {
 
 function niceMax(value: number): number {
   const magnitude = 10 ** Math.floor(Math.log10(value))
+
   return Math.ceil(value / magnitude) * magnitude
 }
 
@@ -95,6 +98,7 @@ const points = computed(() => props.values.map((value, index) => {
   const monthIndex = props.start.getMonth() + index
   const year = props.start.getFullYear() + Math.floor(monthIndex / 12)
   const month = String((monthIndex % 12) + 1).padStart(2, '0')
+
   return {
     x: pad.left + index * step.value,
     y: y(value),
@@ -105,10 +109,13 @@ const points = computed(() => props.values.map((value, index) => {
 }))
 
 const linePath = computed(() => points.value.map((p, i) => `${i ? 'L' : 'M'} ${p.x} ${p.y}`).join(' '))
+
 const areaPath = computed(() => {
   const first = points.value[0]
   const last = points.value.at(-1)
+
   if (!first || !last) return ''
+
   return `${linePath.value} L ${last.x} ${height - pad.bottom} L ${first.x} ${height - pad.bottom} Z`
 })
 
@@ -124,6 +131,7 @@ const activePoint = computed(() => (active.value === null ? null : points.value[
 const ariaLabel = computed(() => {
   const first = props.values[0] ?? 0
   const last = props.values.at(-1) ?? 0
+
   return t('Spaarpot groeit van {a} naar {b} in {c} maanden', { a: formatEuro(first), b: formatEuro(last), c: props.values.length - 1 })
 })
 </script>

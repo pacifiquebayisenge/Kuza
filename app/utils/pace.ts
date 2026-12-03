@@ -2,16 +2,21 @@ import type { WeekStart } from '../types/budget'
 import { roundCents } from './budget'
 
 export interface Pace {
+
   /** Dagen in de maand, vandaag inbegrepen, die nog over zijn. */
   daysLeft: number
+
   /** Wat je per dag nog vrij kunt besteden. */
   perDay: number
+
   /** Wat je deze week (tot het einde van de week of van de maand) nog kunt besteden. */
   thisWeek: number
   daysLeftInWeek: number
+
   /** Verwacht saldo op de laatste dag als je in hetzelfde tempo extra blijft uitgeven. */
   forecast: number
   lastDay: number
+
   /** Of er al genoeg gegevens zijn om een tempo te berekenen. */
   hasTrend: boolean
 }

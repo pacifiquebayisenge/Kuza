@@ -16,19 +16,25 @@ export function defaultSettings(): Settings {
 
 function normalizeOverview(input: unknown): OverviewCards {
   const base = defaultOverview()
+
   if (!input || typeof input !== 'object') return base
+
   for (const id of overviewCardIds) {
     const value = (input as Record<string, unknown>)[id]
+
     if (typeof value === 'boolean') base[id] = value
   }
+
   return base
 }
 
 /** Vult ontbrekende of ongeldige waarden aan, bv. uit een oudere back-up. */
 export function normalizeSettings(input?: Partial<Settings> | null): Settings {
   const base = defaultSettings()
+
   if (!input || typeof input !== 'object') return base
   const rule = input.rule && validRule(input.rule) ? { ...input.rule } : base.rule
+
   return {
     rule,
     weekStart: input.weekStart === 'zondag' ? 'zondag' : 'maandag',
@@ -46,6 +52,7 @@ export function normalizeSettings(input?: Partial<Settings> | null): Settings {
 /** Een verdeling is geldig als elk deel tussen 0 en 100 ligt en alles samen 100 % is. */
 export function validRule(rule: RuleTargets): boolean {
   const parts = [rule.needs, rule.wants, rule.savings]
+
   return parts.every(p => Number.isFinite(p) && p >= 0 && p <= 100) && Math.round(parts.reduce((a, b) => a + b, 0)) === 100
 }
 

@@ -56,6 +56,7 @@ import { feedback } from '~/utils/feedback'
 
 const props = withDefaults(defineProps<{
   options: SelectOption<T>[]
+
   /** Voor schermlezers en als titel van het menu op een telefoon. */
   label?: string
   placeholder?: string
@@ -83,10 +84,13 @@ const current = computed(() => props.options.find(o => o.value === model.value))
  */
 async function show() {
   const button = trigger.value
+
   if (!button || open.value) return
+
   // In een open venster moet de laag in dat venster; daarbuiten is alles onklikbaar.
   host.value = button.closest('dialog[open]') ?? document.body
   asSheet.value = window.matchMedia('(max-width: 639px)').matches
+
   if (asSheet.value) {
     menuStyle.value = {}
   }
@@ -94,7 +98,9 @@ async function show() {
     const rect = button.getBoundingClientRect()
     const below = window.innerHeight - rect.bottom - 12
     const height = Math.min(320, props.options.length * 44 + 12)
+
     openUp.value = below < height && rect.top > below
+
     menuStyle.value = {
       left: `${rect.left}px`,
       width: `${rect.width}px`,
@@ -102,10 +108,12 @@ async function show() {
       ...(openUp.value ? { bottom: `${window.innerHeight - rect.top + 6}px` } : { top: `${rect.bottom + 6}px` }),
     }
   }
+
   open.value = true
   feedback('tap')
   await nextTick()
   const selected = list.value?.querySelector<HTMLButtonElement>('.option.on') ?? list.value?.querySelector<HTMLButtonElement>('.option')
+
   selected?.focus({ preventScroll: true })
   selected?.scrollIntoView({ block: 'nearest' })
 }
@@ -125,11 +133,18 @@ function onKey(event: KeyboardEvent) {
   const buttons = [...(list.value?.querySelectorAll<HTMLButtonElement>('.option') ?? [])]
   const index = buttons.indexOf(document.activeElement as HTMLButtonElement)
   let next = -1
+
   if (event.key === 'ArrowDown') next = Math.min(buttons.length - 1, index + 1)
   else if (event.key === 'ArrowUp') next = Math.max(0, index - 1)
   else if (event.key === 'Home') next = 0
   else if (event.key === 'End') next = buttons.length - 1
-  else if (event.key === 'Tab') { event.preventDefault(); close(); return }
+  else if (event.key === 'Tab') {
+    event.preventDefault()
+    close()
+
+    return
+  }
+
   if (next >= 0) {
     event.preventDefault()
     buttons[next]?.focus()

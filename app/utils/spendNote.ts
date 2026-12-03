@@ -12,6 +12,7 @@ export interface SpendNote {
   title: string
   detail: string
   color: string
+
   /** Hoeveel van het budget gebruikt is (0-100), enkel bij een budget. */
   percent: number | null
 }
@@ -24,6 +25,7 @@ export function spendNote(budgets: CategoryBudget[], freeLeft: number, category:
   const budget = budgets.find(b => b.category === category && b.budget > 0)
   const label = categoryLabel(category)
   const color = categoryColor(category)
+
   const freeText = freeLeft >= 0
     ? t('Nog {a} vrij te besteden.', { a: formatEuro(freeLeft) })
     : t('Je vrij te besteden geld is op: {a} te veel.', { a: formatEuro(-freeLeft) })
@@ -37,6 +39,7 @@ export function spendNote(budgets: CategoryBudget[], freeLeft: number, category:
       percent: Math.min(100, budget.percent),
     }
   }
+
   if (budget) {
     return {
       source: 'budget-over',
@@ -46,6 +49,7 @@ export function spendNote(budgets: CategoryBudget[], freeLeft: number, category:
       percent: 100,
     }
   }
+
   return {
     source: freeLeft >= 0 ? 'free' : 'free-over',
     title: t('{a} uit vrij te besteden', { a: formatEuro(amount) }),

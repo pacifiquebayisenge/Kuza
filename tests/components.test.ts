@@ -11,6 +11,7 @@ import { plain } from './helpers'
 describe('StatCard', () => {
   it('toont het bedrag met spaties als duizendtalscheiding', () => {
     const wrapper = mount(StatCard, { props: { label: 'Inkomen', value: 2563.23 } })
+
     expect(plain(wrapper.text())).toContain('€ 2 563,23')
     expect(plain(wrapper.text())).not.toContain('2.563')
   })
@@ -25,12 +26,14 @@ describe('DonutChart', () => {
 
   it('tekent een boog per segment met een waarde', () => {
     const wrapper = mount(DonutChart, { props: { segments } })
+
     expect(wrapper.findAll('circle.arc')).toHaveLength(2)
     expect(plain(wrapper.text())).toContain('€ 1 500,00')
   })
 
   it('toont details van het segment onder de muis', async () => {
     const wrapper = mount(DonutChart, { props: { segments } })
+
     await wrapper.findAll('circle.arc')[1]!.trigger('mouseenter')
     expect(plain(wrapper.text())).toContain('Eten')
     expect(plain(wrapper.text())).toContain('20 %')
@@ -40,12 +43,14 @@ describe('DonutChart', () => {
 describe('CashflowBar', () => {
   it('verdeelt het inkomen over kosten, sparen en vrij', () => {
     const wrapper = mount(CashflowBar, { props: { income: 2000, expenses: 1000, savings: 500 } })
+
     expect(plain(wrapper.text())).toContain('€ 500,00')
     expect(wrapper.find('.overspent').exists()).toBe(false)
   })
 
   it('waarschuwt bij een tekort', () => {
     const wrapper = mount(CashflowBar, { props: { income: 1000, expenses: 1100, savings: 100 } })
+
     expect(plain(wrapper.find('.overspent').text())).toContain('€ 200,00')
   })
 })
@@ -60,6 +65,7 @@ describe('ProgressRing', () => {
 describe('MoneyInput', () => {
   it('leest Belgische notatie in', async () => {
     const wrapper = mount(MoneyInput, { props: { label: 'Bedrag', modelValue: null } })
+
     await wrapper.find('input').setValue('1 200,53')
     await nextTick()
     expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([1200.53])
@@ -67,12 +73,14 @@ describe('MoneyInput', () => {
 
   it('toont een fout bij een ongeldig bedrag', async () => {
     const wrapper = mount(MoneyInput, { props: { label: 'Bedrag', modelValue: null } })
+
     await wrapper.find('input').setValue('abc')
     expect(wrapper.find('.error').exists()).toBe(true)
   })
 
   it('toont een bestaande waarde netjes', () => {
     const wrapper = mount(MoneyInput, { props: { label: 'Bedrag', modelValue: 2563.23 } })
+
     expect(plain((wrapper.find('input').element as HTMLInputElement).value)).toBe('2 563,23')
   })
 })

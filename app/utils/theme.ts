@@ -1,4 +1,5 @@
 export type ThemePreference = 'systeem' | 'licht' | 'donker'
+
 export type ThemeName = 'kuza' | 'kuza-dark'
 
 export const THEME_STORAGE_KEY = 'kuza:theme'
@@ -16,6 +17,7 @@ export function isThemePreference(value: unknown): value is ThemePreference {
 export function resolveTheme(preference: ThemePreference, systemPrefersDark: boolean): ThemeName {
   if (preference === 'donker') return 'kuza-dark'
   if (preference === 'licht') return 'kuza'
+
   return systemPrefersDark ? 'kuza-dark' : 'kuza'
 }
 

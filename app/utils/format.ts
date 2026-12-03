@@ -9,8 +9,10 @@ export function formatNumber(value: number, decimals = 2): string {
   const rounded = Number((Number.isFinite(value) ? value : 0).toFixed(decimals))
   const [whole = '0', fraction] = Math.abs(rounded).toFixed(decimals).split('.')
   const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, NBSP)
+
   // Engels gebruikt een decimaal punt; Nederlands en Frans een komma. Duizendtallen altijd met een spatie.
   const body = fraction ? `${grouped}${locale.value === 'en' ? '.' : ','}${fraction}` : grouped
+
   return rounded < 0 ? `-${body}` : body
 }
 
@@ -21,6 +23,7 @@ export const privacy = reactive({ hidden: false })
 function withEuro(body: string): string {
   if (locale.value === 'fr') return `${body}${NBSP}€`
   if (locale.value === 'en') return `€${body}`
+
   return `€${NBSP}${body}`
 }
 
@@ -28,6 +31,7 @@ function withEuro(body: string): string {
 export function formatEuro(value: number, decimals = 2): string {
   if (privacy.hidden) return withEuro('•••')
   const text = formatNumber(value, decimals)
+
   return text.startsWith('-') ? `-${withEuro(text.slice(1))}` : withEuro(text)
 }
 
@@ -48,10 +52,12 @@ export function formatPercent(value: number, decimals = 0): string {
 export function parseAmount(input: string | number): number {
   if (typeof input === 'number') return input
   let clean = input.replace(/[€\s  ]/g, '')
+
   if (!clean) return Number.NaN
   if (clean.includes(',')) clean = clean.replace(/\./g, '').replace(',', '.')
   else if (/^-?\d{1,3}(\.\d{3})+$/.test(clean)) clean = clean.replace(/\./g, '')
   if (!/^-?\d+(\.\d+)?$/.test(clean)) return Number.NaN
+
   return Number(clean)
 }
 
@@ -90,7 +96,9 @@ export function capitalize(text: string): string {
 /** "2027-07" → "juli 2027" */
 export function formatMonth(yearMonth: string): string {
   const [year, month] = yearMonth.split('-').map(Number)
+
   if (!year || !month) return yearMonth
+
   return `${monthName(month - 1)} ${year}`
 }
 
@@ -103,5 +111,6 @@ export function formatMonthTitle(yearMonth: string): string {
 export function shortMonth(index: number): string {
   // "juin" en "juillet" zouden allebei "jui" worden; Frans krijgt daarom 4 letters.
   const name = monthName(index)
+
   return locale.value === 'fr' ? (name.length <= 4 ? name : `${name.slice(0, 4)}.`) : name.slice(0, 3)
 }

@@ -19,16 +19,21 @@ export const BUDGET_TABLE = 'budgets'
 export function getAppwrite(): AppwriteKit | null {
   if (kit !== undefined) return kit
   const config = useRuntimeConfig().public as { appwriteEndpoint?: string, appwriteProject?: string, appwriteDatabase?: string }
+
   if (!config.appwriteEndpoint || !config.appwriteProject) {
     kit = null
+
     return kit
   }
+
   const client = new Client().setEndpoint(config.appwriteEndpoint).setProject(config.appwriteProject)
+
   kit = {
     account: new Account(client),
     tables: new TablesDB(client),
     databaseId: config.appwriteDatabase || 'kuza',
     tableId: BUDGET_TABLE,
   }
+
   return kit
 }

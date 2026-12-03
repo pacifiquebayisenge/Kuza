@@ -24,10 +24,12 @@ const note = computed(() => spendToast.note)
 const isOver = computed(() => note.value?.source === 'budget-over' || note.value?.source === 'free-over')
 
 let timer: ReturnType<typeof setTimeout> | undefined
+
 watch(() => spendToast.key, () => {
   clearTimeout(timer)
   timer = setTimeout(hideSpendNote, 5000)
 })
+
 onBeforeUnmount(() => clearTimeout(timer))
 </script>
 

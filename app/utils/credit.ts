@@ -13,12 +13,14 @@ export function equivalentMonthlyRate(annualRate: number): number {
 
 function annuity(principal: number, monthlyRate: number, termMonths: number): number {
   if (monthlyRate === 0) return principal / termMonths
+
   return (principal * monthlyRate) / (1 - (1 + monthlyRate) ** -termMonths)
 }
 
 /** Vaste maandlast van een annuïtair krediet. */
 export function annuityPayment(principal: number, annualRate: number, termMonths: number): number {
   if (principal <= 0 || termMonths <= 0) return 0
+
   return roundCents(annuity(principal, equivalentMonthlyRate(annualRate), termMonths))
 }
 
@@ -30,13 +32,17 @@ export function annuityPayment(principal: number, annualRate: number, termMonths
 function rateForPayment(principal: number, payment: number, termMonths: number): number {
   let low = 0
   let high = 0.05
+
   for (let i = 0; i < 100; i++) {
     const mid = (low + high) / 2
+
     if (annuity(principal, mid, termMonths) > payment) high = mid
     else low = mid
   }
+
   const exact = (low + high) / 2
   const bankRate = Math.round(exact * 1e7) / 1e7
+
   return roundCents(annuity(principal, bankRate, termMonths)) === roundCents(payment) ? bankRate : exact
 }
 
@@ -51,19 +57,23 @@ export function creditTerms(credit: CreditInfo): { payment: number, monthlyRate:
   const monthlyRate = equivalentMonthlyRate(credit.annualRate)
   const computed = annuityPayment(credit.principal, credit.annualRate, credit.termMonths)
   const bank = credit.payment
+
   if (bank && computed > 0 && Math.abs(bank - computed) / computed <= PAYMENT_TOLERANCE && bank * credit.termMonths > credit.principal) {
     return { payment: roundCents(bank), monthlyRate: rateForPayment(credit.principal, bank, credit.termMonths), followsBank: true }
   }
+
   return { payment: computed, monthlyRate, followsBank: false }
 }
 
 export interface ScheduleRow {
+
   /** 1 = eerste betaling */
   index: number
   month: MonthKey
   payment: number
   interest: number
   capital: number
+
   /** Openstaand kapitaal na deze betaling. */
   balance: number
 }
@@ -73,13 +83,16 @@ export function creditSchedule(credit: CreditInfo): ScheduleRow[] {
   const { payment, monthlyRate: rate } = creditTerms(credit)
   const rows: ScheduleRow[] = []
   let balance = credit.principal
+
   for (let index = 1; index <= credit.termMonths; index++) {
     const interest = roundCents(balance * rate)
     const last = index === credit.termMonths
     const capital = last ? roundCents(balance) : roundCents(payment - interest)
+
     balance = roundCents(balance - capital)
     rows.push({ index, month: shiftMonth(credit.start, index - 1), payment: roundCents(capital + interest), interest, capital, balance: Math.max(0, balance) })
   }
+
   return rows
 }
 
@@ -88,6 +101,7 @@ export interface YearSplit {
   capital: number
   interest: number
   balance: number
+
   /** Al betaald (tot en met de gekozen maand)? */
   done: 'ja' | 'deels' | 'nee'
 }
@@ -106,9 +120,11 @@ export interface CreditStatus {
   remainingInterest: number
   remainingTotal: number
   endMonth: MonthKey
+
   /** 0–100: hoeveel van het geleende bedrag al afgelost is. */
   capitalPercent: number
   finished: boolean
+
   /** Verdeling van de volgende betaling. */
   next: ScheduleRow | null
   years: YearSplit[]
@@ -127,9 +143,11 @@ export function creditStatus(credit: CreditInfo, month: MonthKey): CreditStatus 
   const paidInterest = sum(paid, r => r.interest)
 
   const byYear = new Map<number, YearSplit & { paidRows: number, rows: number }>()
+
   rows.forEach((row, i) => {
     const year = Number(row.month.slice(0, 4))
     const entry = byYear.get(year) ?? { year, capital: 0, interest: 0, balance: 0, done: 'nee', paidRows: 0, rows: 0 }
+
     entry.capital = roundCents(entry.capital + row.capital)
     entry.interest = roundCents(entry.interest + row.interest)
     entry.balance = row.balance
@@ -171,7 +189,9 @@ export function creditRunning(credit: CreditInfo, month: MonthKey): boolean {
 export function creditAsLoan(expense: Expense, month: MonthKey): Loan | null {
   if (!expense.credit) return null
   const status = creditStatus(expense.credit, month)
+
   if (status.finished) return null
+
   return {
     id: `credit-${expense.name}`,
     name: expense.name,
@@ -188,7 +208,9 @@ export function formatTerm(months: number): string {
   const years = Math.floor(months / 12)
   const rest = months % 12
   const monthsText = tn(rest, '{n} maand', '{n} maanden')
+
   if (years === 0) return monthsText
   const yearsText = tn(years, '1 jaar', '{n} jaar')
+
   return rest === 0 ? yearsText : t('{jaren} en {maanden}', { jaren: yearsText, maanden: monthsText })
 }

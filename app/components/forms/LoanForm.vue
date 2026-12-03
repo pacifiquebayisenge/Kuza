@@ -36,6 +36,7 @@ import type { Loan, Pastel } from '~/types/budget'
 import { formatNumber, parseAmount } from '~/utils/format'
 
 const props = defineProps<{ initial?: Loan | null }>()
+
 const emit = defineEmits<{
   save: [draft: Omit<Loan, 'id'>]
   cancel: []
@@ -49,6 +50,7 @@ const mortgage = ref(props.initial?.mortgage ?? false)
 const color: Pastel = props.initial?.color ?? 'lavender'
 
 const rate = computed(() => parseAmount(rateText.value))
+
 const tooLow = computed(() => Boolean(balance.value && monthlyPayment.value && rate.value >= 0
   && monthlyPayment.value <= balance.value * (rate.value / 100 / 12)))
 
@@ -60,6 +62,7 @@ const valid = computed(() => name.value.length > 0
 
 function submit() {
   if (!valid.value || balance.value === null || monthlyPayment.value === null) return
+
   emit('save', {
     name: name.value,
     balance: balance.value,

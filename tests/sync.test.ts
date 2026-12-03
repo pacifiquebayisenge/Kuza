@@ -23,22 +23,26 @@ describe('decideSync', () => {
 
   it('een ander toestel wijzigde iets: ophalen', () => {
     const synced = '2026-12-03T08:00:00Z'
+
     expect(decideSync(meta({ owner: user, syncedAt: synced, localAt: synced }), user, '2026-12-03T09:00:00Z')).toBe('pull')
   })
 
   it('offline iets gewijzigd: opsturen', () => {
     const synced = '2026-12-03T08:00:00Z'
+
     expect(decideSync(meta({ owner: user, syncedAt: synced, localAt: '2026-12-03T08:30:00Z' }), user, synced)).toBe('push')
   })
 
   it('beide gewijzigd: de laatste wijziging wint', () => {
     const synced = '2026-12-03T08:00:00Z'
+
     expect(decideSync(meta({ owner: user, syncedAt: synced, localAt: '2026-12-03T10:00:00Z' }), user, '2026-12-03T09:00:00Z')).toBe('push')
     expect(decideSync(meta({ owner: user, syncedAt: synced, localAt: '2026-12-03T08:30:00Z' }), user, '2026-12-03T09:00:00Z')).toBe('pull')
   })
 
   it('niets veranderd: niets doen', () => {
     const synced = '2026-12-03T08:00:00Z'
+
     expect(decideSync(meta({ owner: user, syncedAt: synced, localAt: synced }), user, synced)).toBe('none')
   })
 

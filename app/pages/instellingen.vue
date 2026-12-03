@@ -121,9 +121,11 @@ async function exportData() {
   const name = `kuza-backup-${new Date().toISOString().slice(0, 10)}.json`
   const file = new File([serializeBudget(store.state)], name, { type: 'application/json' })
   const touch = window.matchMedia?.('(pointer: coarse)').matches
+
   if (touch && navigator.canShare?.({ files: [file] })) {
     try {
       await navigator.share({ files: [file], title: t('Kuza-back-up') })
+
       return
     }
     catch (error) {
@@ -131,8 +133,10 @@ async function exportData() {
       if ((error as DOMException)?.name === 'AbortError') return
     }
   }
+
   const url = URL.createObjectURL(file)
   const link = document.createElement('a')
+
   link.href = url
   link.download = name
   link.click()
@@ -142,11 +146,14 @@ async function exportData() {
 async function importData(event: Event) {
   const input = event.target as HTMLInputElement
   const file = input.files?.[0]
+
   if (!file) return
   const data = parseBudget(await file.text())
+
   if (data) {
     const months = Object.keys(data.months ?? {}).length
     const goals = data.goals?.length ?? 0
+
     const ok = await askConfirm({
       title: t('Deze back-up terugzetten?'),
       message: t('Ze bevat {maanden} en {doelen}. Al je huidige gegevens worden vervangen.', {
@@ -155,6 +162,7 @@ async function importData(event: Event) {
       }),
       confirm: t('Terugzetten'),
     })
+
     if (!ok) {
       importMessage.value = t('Niets veranderd.')
     }
@@ -167,6 +175,7 @@ async function importData(event: Event) {
   else {
     importMessage.value = t('Dit bestand is geen geldige Kuza-back-up.')
   }
+
   input.value = ''
 }
 

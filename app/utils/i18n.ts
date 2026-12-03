@@ -31,7 +31,9 @@ export function localeTag(value: Locale = locale.value): string {
 export function t(text: string, params?: Record<string, string | number>): string {
   const current = locale.value
   const out = current === 'nl' ? text : (dictionaries[current][text] ?? text)
+
   if (!params) return out
+
   return out.replace(/\{(\w+)\}/g, (match, key: string) => (key in params ? String(params[key]) : match))
 }
 
@@ -44,7 +46,9 @@ export function tn(n: number, one: string, many: string, params?: Record<string,
 export function browserLocale(languages: readonly string[] = typeof navigator === 'undefined' ? [] : navigator.languages): Locale {
   for (const lang of languages) {
     const code = lang.slice(0, 2).toLowerCase()
+
     if (isLocale(code)) return code
   }
+
   return 'nl'
 }

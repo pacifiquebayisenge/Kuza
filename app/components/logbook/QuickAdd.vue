@@ -55,11 +55,14 @@ const open = ref(false)
 // Snel noteren gaat altijd naar de lopende maand.
 const currentMonth = computed(() => effectiveMonth(store.state, store.today))
 const budgets = computed(() => categoryBudgets(currentMonth.value))
+
 const freeLeft = computed(() => {
   const month = currentMonth.value
+
   if (!month) return 0
   const free = summarize(month.incomes, month.expenses, store.goals).free
   const outside = budgets.value.reduce((sum, b) => sum + Math.max(0, b.spent - b.budget), 0)
+
   return roundCents(free - outside)
 })
 

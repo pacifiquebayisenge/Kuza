@@ -10,10 +10,12 @@ export const GROCERIES = 'boodschappen'
 export function dropGroceryCosts(months: Record<MonthKey, MonthBudget>): Record<MonthKey, MonthBudget> {
   for (const month of Object.values(months)) {
     if (month.closedAt) continue
+
     if (month.expenses.some(e => e.category === GROCERIES)) {
       month.expenses = month.expenses.filter(e => e.category !== GROCERIES)
     }
   }
+
   return months
 }
 

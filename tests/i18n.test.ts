@@ -20,11 +20,13 @@ describe('vertalingen', () => {
 
   it.each([['fr', fr], ['en', en]] as const)('heeft elke zin in het %s', (_, dictionary) => {
     const missing = keys.filter(key => !(key in dictionary))
+
     expect(missing).toEqual([])
   })
 
   it.each([['fr', fr], ['en', en]] as const)('houdt de invulplekken gelijk in het %s', (_, dictionary) => {
     const wrong = Object.entries(dictionary).filter(([key, value]) => placeholders(key).join() !== placeholders(value).join())
+
     expect(wrong).toEqual([])
   })
 })

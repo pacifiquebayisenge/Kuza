@@ -85,6 +85,7 @@ const props = defineProps<{
   kind: 'inkomen' | 'uitgave'
   month: MonthKey
   initial?: Income | Expense | null
+
   /** Bewerken van iets ingeplands. */
   initialPlanned?: ExtraItem | null
 }>()
@@ -101,8 +102,10 @@ const planned0 = props.initialPlanned ?? null
 /** Standaard: vandaag als je de lopende maand bekijkt, anders de 1e van die maand. */
 function defaultStart(): string {
   const today = isoDay()
+
   if (today.startsWith(props.month)) return today
   if (props.initial?.dueDay) return `${props.month}-${String(props.initial.dueDay).padStart(2, '0')}`
+
   return `${props.month}-01`
 }
 
@@ -154,6 +157,7 @@ function submit() {
   if (!valid.value || amount.value === null) return
   const untilMonth = frequency.value === 'eenmalig' || !until.value ? undefined : until.value
   const extra = { note: note.value || undefined }
+
   if (planned.value) {
     emit('save', {
       target: 'ingepland',
@@ -168,9 +172,12 @@ function submit() {
         ...extra,
       },
     })
+
     return
   }
+
   const base = { name: name.value, amount: amount.value, frequency: frequency.value, dueDay: weekDay.value, until: untilMonth, ...extra }
+
   if (isCost.value) {
     emit('save', {
       target: 'maand',

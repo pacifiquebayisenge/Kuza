@@ -34,20 +34,25 @@ const danger = computed(() => request.value?.tone === 'danger')
 
 async function sync(value: typeof request.value) {
   const element = dialog.value
+
   if (!element) return
+
   if (value && !element.open) {
     // Ook boven een ander open venster: showModal legt het bovenop.
     element.showModal()
     feedback('tap')
     await nextTick()
+
     // De focus op het venster zelf, niet op een knop: anders tekent Safari er een rand rond.
     // Met Tab kom je daarna gewoon bij Annuleren en Bevestigen.
     card.value?.focus({ preventScroll: true })
   }
+
   if (!value && element.open) element.close()
 }
 
 watch(request, sync, { flush: 'post' })
+
 // Een vraag die al openstond (bv. net na een wissel van layout) verschijnt ook meteen.
 onMounted(() => sync(request.value))
 

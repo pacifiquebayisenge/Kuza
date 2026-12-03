@@ -13,10 +13,12 @@ export type BudgetStatus = 'ok' | 'bijna' | 'over' | 'geen-budget'
 export interface CategoryBudget {
   category: ExpenseCategory
   label: string
+
   /** Gepland voor deze maand (uit je kosten). */
   budget: number
   spent: number
   remaining: number
+
   /** 0–… procent van het budget dat op is. */
   percent: number
   status: BudgetStatus
@@ -25,9 +27,11 @@ export interface CategoryBudget {
 function statusFor(budget: number, spent: number): BudgetStatus {
   if (budget <= 0) return spent > 0 ? 'geen-budget' : 'ok'
   if (spent > budget + 0.005) return 'over'
+
   // Precies op (bv. een betaalde vaste kost) is geen waarschuwing waard.
   if (Math.abs(budget - spent) < 0.01) return 'ok'
   if (spent >= budget * 0.8) return 'bijna'
+
   return 'ok'
 }
 
@@ -38,20 +42,25 @@ function statusFor(budget: number, spent: number): BudgetStatus {
 export function categoryBudgets(month: Pick<MonthBudget, 'expenses' | 'transactions'> | undefined): CategoryBudget[] {
   if (!month) return []
   const budgets = new Map<ExpenseCategory, number>()
+
   for (const expense of month.expenses) {
     budgets.set(expense.category, (budgets.get(expense.category) ?? 0) + toMonthly(expense.amount, expense.frequency))
   }
+
   const spent = new Map<ExpenseCategory, number>()
+
   for (const t of month.transactions ?? []) {
     spent.set(t.category, (spent.get(t.category) ?? 0) + t.amount)
   }
 
   const categories = new Set<ExpenseCategory>([...budgets.keys(), ...spent.keys()])
   const order: BudgetStatus[] = ['over', 'geen-budget', 'bijna', 'ok']
+
   return [...categories]
     .map((category) => {
       const budget = roundCents(budgets.get(category) ?? 0)
       const used = roundCents(spent.get(category) ?? 0)
+
       return {
         category,
         label: categoryLabel(category),
@@ -69,10 +78,13 @@ export function categoryBudgets(month: Pick<MonthBudget, 'expenses' | 'transacti
 export interface FixedPayment {
   expense: Expense
   paid: boolean
+
   /** Vanzelf als betaald genoteerd op de betaaldag. */
   auto: boolean
+
   /** Door jou uitgevinkt: wordt niet vanzelf betaald. */
   skipped: boolean
+
   /** Nog niet bevestigd voor deze maand: komt bij Uitgaves zodra je bevestigt. */
   pending: boolean
 }
@@ -82,6 +94,7 @@ export function fixedPayments(month: MonthBudget | undefined, extras: Expense[] 
   if (!month) return []
   const linked = new Map((month.transactions ?? []).filter(t => t.expenseId).map(t => [t.expenseId!, t]))
   const skipped = new Set(month.notPaid ?? [])
+
   return [...month.expenses, ...extras.filter(e => e.dueDay)]
     .filter(e => isAutoPay(e) && e.frequency !== 'wekelijks')
     .sort((a, b) => b.amount - a.amount)
@@ -97,7 +110,9 @@ export interface DayGroup {
 /** Transacties per dag, nieuwste dag eerst. */
 export function groupByDay(transactions: Transaction[]): DayGroup[] {
   const groups = new Map<string, Transaction[]>()
+
   for (const t of transactions) groups.set(t.date, [...(groups.get(t.date) ?? []), t])
+
   return [...groups.entries()]
     .sort(([a], [b]) => b.localeCompare(a))
     .map(([date, items]) => ({ date, total: spentTotal(items), items }))
@@ -107,6 +122,7 @@ export function groupByDay(transactions: Transaction[]): DayGroup[] {
 export function formatDay(date: string): string {
   const [y, m, d] = date.split('-').map(Number)
   const day = new Date(y!, m! - 1, d!)
+
   return `${weekdayName(day.getDay())} ${formatDayMonth(d!, m! - 1)}`
 }
 
@@ -118,6 +134,7 @@ export function isoDay(date = new Date()): string {
 export interface QuickPick {
   description: string
   category: ExpenseCategory
+
   /** Laatst betaalde bedrag, als voorstel. */
   amount: number
   count: number
@@ -129,17 +146,22 @@ export interface QuickPick {
  */
 export function quickPicks(months: MonthBudget[], limit = 6): QuickPick[] {
   const picks = new Map<string, QuickPick & { last: string }>()
+
   for (const month of months) {
     for (const t of month.transactions ?? []) {
       if (t.expenseId) continue
       const key = t.description.trim().toLowerCase()
+
       if (!key) continue
       const existing = picks.get(key)
+
       if (!existing) {
         picks.set(key, { description: t.description.trim(), category: t.category, amount: t.amount, count: 1, last: t.date })
         continue
       }
+
       existing.count++
+
       if (t.date >= existing.last) {
         existing.last = t.date
         existing.amount = t.amount
@@ -147,6 +169,7 @@ export function quickPicks(months: MonthBudget[], limit = 6): QuickPick[] {
       }
     }
   }
+
   return [...picks.values()]
     .sort((a, b) => b.count - a.count || b.last.localeCompare(a.last))
     .slice(0, limit)

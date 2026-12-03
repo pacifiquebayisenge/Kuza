@@ -41,11 +41,13 @@ const overspent = computed(() => Math.max(0, -free.value))
 
 const parts = computed(() => {
   const base = Math.max(props.income, props.expenses + props.savings, 1)
+
   const raw = [
     { label: t('Kosten'), value: props.expenses, color: '#ffc2ab' },
     { label: t('Sparen'), value: props.savings, color: '#9fdcbf' },
     { label: t('Vrij te besteden'), value: Math.max(0, free.value), color: '#cbb5f0' },
   ]
+
   return raw.map(part => ({
     ...part,
     width: (part.value / base) * 100,

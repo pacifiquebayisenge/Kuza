@@ -25,17 +25,20 @@ import { recurringSuggestions, type RecurringSuggestion } from '../utils/recurri
 import { confirmationProgress, monthKey, previousFilledMonth, shiftMonth, startMonth as buildMonth } from '../utils/months'
 
 export const STORAGE_KEY = 'kuza:budget:v2'
+
 export const LEGACY_STORAGE_KEY = 'kuza:budget:v1'
 
 type Draft<T> = Omit<T, 'id' | 'pending'>
 
 function newId(prefix: string): string {
   const random = globalThis.crypto?.randomUUID?.() ?? Math.random().toString(36).slice(2)
+
   return `${prefix}-${random}`
 }
 
 function replaceById<T extends { id: string }>(list: T[], id: string, changes: Partial<NoInfer<T>>): void {
   const index = list.findIndex(item => item.id === id)
+
   if (index !== -1) list[index] = { ...list[index]!, ...changes }
 }
 
@@ -57,6 +60,7 @@ export const useBudgetStore = defineStore('budget', () => {
   watch(() => settings.value.language, (language) => {
     locale.value = language
   }, { immediate: true, flush: 'sync' })
+
   // Standaardcategorieën volgen de taal, dus ook bij een taalwissel opnieuw opbouwen.
   watch([() => settings.value.categories, locale], ([list]) => applyCategories(list), { immediate: true, deep: true, flush: 'sync' })
   watch(() => settings.value.hideAmounts, hidden => (privacy.hidden = hidden), { immediate: true, flush: 'sync' })
@@ -80,20 +84,25 @@ export const useBudgetStore = defineStore('budget', () => {
   const started = computed(() => Boolean(month.value))
   const isClosed = computed(() => Boolean(month.value?.closedAt))
   const isCurrent = computed(() => selectedMonth.value === today.value)
+
   // Je eigen bronnen (om te bewerken) …
   const incomes = computed(() => month.value?.incomes ?? [])
   const expenses = computed(() => month.value?.expenses ?? [])
+
   // … en alles samen met de extra's van deze maand (om mee te rekenen).
   const withExtras = computed(() => effectiveMonth(state.value, selectedMonth.value))
   const allIncomes = computed(() => withExtras.value?.incomes ?? [])
   const allExpenses = computed(() => withExtras.value?.expenses ?? [])
   const monthExtras = computed(() => extrasInMonth(extras.value, selectedMonth.value))
+
   /** Kosten die de afbetaling van een krediet zijn, in de gekozen maand. */
   const credits = computed(() => allExpenses.value.filter(e => e.credit))
+
   /** Lopende kredieten van vandaag, als leningen (voor de leningenpagina). */
   const creditLoans = computed(() => (effectiveMonth(state.value, today.value)?.expenses ?? [])
     .map(e => creditAsLoan(e, today.value))
     .filter(loan => loan !== null))
+
   const template = computed(() => previousFilledMonth(months.value, selectedMonth.value))
   const confirmation = computed(() => confirmationProgress(month.value))
   const canGoForward = computed(() => selectedMonth.value < shiftMonth(today.value, 1))
@@ -101,8 +110,10 @@ export const useBudgetStore = defineStore('budget', () => {
   const transactions = computed(() => month.value?.transactions ?? [])
   const budgets = computed(() => categoryBudgets(withExtras.value))
   const spent = computed(() => spentTotal(transactions.value))
+
   // Enkel je eigen vaste kosten (geen extra's): die gaan vanzelf van je rekening.
   const payments = computed(() => fixedPayments(month.value, extraSources(extras.value, selectedMonth.value).expenses))
+
   /** Wat je uitgaf bovenop je plan: in categorieën zonder budget of boven het budget. */
   /** Vaak genoteerde uitgaven, voor de snelkeuze. */
   const picks = computed(() => quickPicks(Object.values(months.value)))
@@ -118,6 +129,7 @@ export const useBudgetStore = defineStore('budget', () => {
 
   const fullName = computed(() => `${profile.value.firstName} ${profile.value.lastName}`.trim())
   const summary = computed(() => summarize(allIncomes.value, allExpenses.value, goals.value))
+
   /** Vrij te besteden min wat je al uitgaf buiten je plan. */
   const freeLeft = computed(() => roundCents(summary.value.free - outsidePlan.value))
   const categories = computed(() => totalsByCategory(allExpenses.value))
@@ -136,6 +148,7 @@ export const useBudgetStore = defineStore('budget', () => {
 
   const progress = computed(() => gameProgress(state.value, today.value))
   const quests = computed(() => monthQuests(state.value, selectedMonth.value))
+
   /** Persoonlijke records over alle afgeronde maanden. */
   const records = computed(() => personalRecords(state.value, today.value, progress.value.streak.best))
   const toCelebrate = computed(() => uncelebrated(progress.value, game.value.celebrated, goals.value, newRecordIds(records.value)))
@@ -153,6 +166,7 @@ export const useBudgetStore = defineStore('budget', () => {
   /** Begin de geselecteerde maand: leeg of met de bronnen van vorige maand als voorstel. */
   function startMonth(copyPrevious: boolean) {
     if (month.value) return
+
     months.value = {
       ...months.value,
       [selectedMonth.value]: buildMonth(
@@ -165,11 +179,13 @@ export const useBudgetStore = defineStore('budget', () => {
 
   function editable(): MonthBudget | null {
     const current = month.value
+
     return current && !current.closedAt ? current : null
   }
 
   function closeMonth() {
     const current = month.value
+
     if (current && confirmation.value.pending === 0) {
       current.closedAt = new Date().toISOString()
       feedback('close')
@@ -186,42 +202,56 @@ export const useBudgetStore = defineStore('budget', () => {
     if (!month.value) startMonth(false)
     editable()?.incomes.push({ ...draft, id: newId('inc') })
   }
+
   function updateIncome(id: string, changes: Partial<Draft<Income>>) {
     const current = editable()
+
     if (current) replaceById(current.incomes, id, { ...changes, pending: false })
   }
+
   function confirmIncome(id: string) {
     updateIncome(id, {})
     feedback('confirm')
   }
+
   function removeIncome(id: string) {
     const current = editable()
+
     if (current) current.incomes = current.incomes.filter(i => i.id !== id)
   }
 
   function addExpense(draft: Draft<Expense>): string | undefined {
     if (!month.value) startMonth(false)
     const target = editable()
+
     if (!target) return undefined
     const id = newId('exp')
+
     target.expenses.push({ ...draft, id })
+
     return id
   }
+
   function updateExpense(id: string, changes: Partial<Draft<Expense>>) {
     const current = editable()
+
     if (current) replaceById(current.expenses, id, { ...changes, pending: false })
   }
+
   function confirmExpense(id: string) {
     updateExpense(id, {})
     feedback('confirm')
   }
+
   function removeExpense(id: string) {
     const current = editable()
+
     if (current) current.expenses = current.expenses.filter(e => e.id !== id)
   }
 
   function confirmAll() {
     const current = editable()
+
     if (!current) return
     current.incomes.forEach(i => (i.pending = false))
     current.expenses.forEach(e => (e.pending = false))
@@ -233,19 +263,25 @@ export const useBudgetStore = defineStore('budget', () => {
   function addTransaction(draft: Omit<Transaction, 'id'>) {
     if (!month.value) startMonth(false)
     const current = editable()
+
     if (!current) return
     current.transactions = [...(current.transactions ?? []), { ...draft, id: newId('tx') }]
     feedback('confirm')
   }
+
   function updateTransaction(id: string, changes: Partial<Omit<Transaction, 'id'>>) {
     const current = editable()
+
     // Zelf aangepast: Kuza laat deze betaling voortaan met rust.
     if (current?.transactions) replaceById(current.transactions, id, { ...changes, auto: undefined })
   }
+
   function removeTransaction(id: string) {
     const current = editable()
+
     if (!current?.transactions) return
     const tx = current.transactions.find(t => t.id === id)
+
     // Een vaste kost die je wist, komt niet vanzelf terug.
     if (tx?.expenseId) current.notPaid = [...new Set([...(current.notPaid ?? []), tx.expenseId])]
     current.transactions = current.transactions.filter(t => t.id !== id)
@@ -255,17 +291,22 @@ export const useBudgetStore = defineStore('budget', () => {
   function markPaid(expenseId: string) {
     const current = editable()
     const expense = allExpenses.value.find(e => e.id === expenseId)
+
     if (!current || !expense) return
     current.notPaid = (current.notPaid ?? []).filter(id => id !== expenseId)
     syncAuto()
     if (transactions.value.some(t => t.expenseId === expenseId)) return
+
     // Geen automatische kost (of nog niet bevestigd), maar wel betaald: vandaag noteren.
     const date = isCurrent.value ? isoDay() : `${selectedMonth.value}-01`
+
     addTransaction({ date, amount: expense.amount, description: expense.name, category: expense.category, expenseId })
   }
+
   /** Uitvinken: de betaling verdwijnt en wordt ook niet vanzelf opnieuw genoteerd. */
   function unmarkPaid(expenseId: string) {
     const current = editable()
+
     if (!current) return
     current.transactions = (current.transactions ?? []).filter(t => t.expenseId !== expenseId)
     current.notPaid = [...new Set([...(current.notPaid ?? []), expenseId])]
@@ -277,9 +318,11 @@ export const useBudgetStore = defineStore('budget', () => {
   function syncAuto(now = new Date()) {
     const today = isoDay(now)
     const thisMonth = today.slice(0, 7)
+
     for (const m of Object.values(months.value)) {
       if (m.month > thisMonth || m.closedAt) continue
       const next = syncAutoPayments(m, today, extraSources(extras.value, m.month).expenses)
+
       if (next) m.transactions = next
     }
   }
@@ -290,14 +333,18 @@ export const useBudgetStore = defineStore('budget', () => {
   /* ---------- Extra inkomsten en uitgaven ---------- */
 
   function addExtra(draft: Omit<ExtraItem, 'id'>) { extras.value.push({ ...draft, id: newId('extra') }) }
+
   function updateExtra(id: string, changes: Partial<Omit<ExtraItem, 'id'>>) { replaceById(extras.value, id, changes) }
+
   function removeExtra(id: string) { extras.value = extras.value.filter(e => e.id !== id) }
 
   /** Een herhaling stoppen vanaf de gekozen maand; vroegere maanden blijven ongewijzigd. */
   function stopExtra(id: string) {
     const item = extras.value.find(e => e.id === id)
+
     if (!item) return
     const until = shiftMonth(selectedMonth.value, -1)
+
     if (until < item.date.slice(0, 7)) removeExtra(id)
     else updateExtra(id, { until })
   }
@@ -305,7 +352,9 @@ export const useBudgetStore = defineStore('budget', () => {
   /* ---------- Leningen ---------- */
 
   function addLoan(draft: Omit<Loan, 'id'>) { loans.value.push({ ...draft, id: newId('loan') }) }
+
   function updateLoan(id: string, changes: Partial<Omit<Loan, 'id'>>) { replaceById(loans.value, id, changes) }
+
   function removeLoan(id: string) { loans.value = loans.value.filter(l => l.id !== id) }
 
   /* ---------- Spaardoelen ---------- */
@@ -314,10 +363,12 @@ export const useBudgetStore = defineStore('budget', () => {
     if (draft.emergency) goals.value.forEach(g => (g.emergency = false))
     goals.value.push({ ...draft, id: newId('goal') })
   }
+
   function updateGoal(id: string, changes: Partial<Omit<SavingsGoal, 'id'>>) {
     if (changes.emergency) goals.value.forEach(g => (g.emergency = g.id === id))
     replaceById(goals.value, id, changes)
   }
+
   function removeGoal(id: string) {
     goals.value = goals.value.filter(g => g.id !== id)
     deposits.value = deposits.value.filter(d => d.goalId !== id)
@@ -326,11 +377,14 @@ export const useBudgetStore = defineStore('budget', () => {
   /** Zet geld in (positief) of haal geld uit (negatief) een spaarpot. Wordt bewaard bij de huidige maand. */
   function deposit(id: string, amount: number, note?: string) {
     const goal = goals.value.find(g => g.id === id)
+
     if (!goal || amount === 0) return
     const actual = roundCents(Math.max(amount, -goal.saved))
+
     if (actual === 0) return
     goal.saved = roundCents(goal.saved + actual)
     const reason = actual < 0 ? note?.trim() : undefined
+
     feedback(actual > 0 ? 'confirm' : 'tap')
     deposits.value.push({ id: newId('dep'), goalId: id, amount: actual, month: today.value, date: new Date().toISOString(), ...(reason ? { note: reason } : {}) })
   }
@@ -359,32 +413,40 @@ export const useBudgetStore = defineStore('budget', () => {
   /** Bewaart enkel wat afwijkt van de standaard (of zelf toegevoegd is). */
   function saveCategory(def: CategoryOverride) {
     const others = settings.value.categories.filter(c => c.id !== def.id)
+
     settings.value = { ...settings.value, categories: [...others, def] }
   }
 
   function addCategory(label: string, color?: string): ExpenseCategory | null {
     const name = label.trim()
+
     if (!name) return null
     const all = categoryDefs.value
     const id = newCategoryId(name, all.map(c => c.id))
     const used = new Set(all.map(c => c.color))
+
     saveCategory({ id, label: name, color: color ?? categoryPalette.find(c => !used.has(c)) ?? categoryPalette[all.length % categoryPalette.length]!, custom: true })
+
     return id
   }
 
   function updateCategory(id: ExpenseCategory, changes: Partial<Pick<CategoryDef, 'label' | 'color' | 'hidden'>>) {
     const current = categoryDefs.value.find(c => c.id === id)
+
     if (!current) return
     const override = settings.value.categories.find(c => c.id === id) ?? { id }
     const builtin = builtinCategories.find(c => c.id === id)
     const next: CategoryOverride = { ...override, ...changes }
     const label = changes.label?.trim()
+
     if (changes.label !== undefined) {
       if (!label) next.label = override.label
+
       // Een standaardcategorie die haar standaardnaam terugkrijgt, volgt opnieuw de taal.
       else if (builtin && label === t(builtin.label)) delete next.label
       else next.label = label
     }
+
     if (current.custom) next.custom = true
     saveCategory(next)
   }
@@ -392,11 +454,14 @@ export const useBudgetStore = defineStore('budget', () => {
   /** Eigen categorie weg; alles wat erin zat gaat naar "Overig". Standaardcategorieën kun je enkel verbergen. */
   function removeCategory(id: ExpenseCategory) {
     const def = categoryDefs.value.find(c => c.id === id)
+
     if (!def?.custom) return
+
     for (const m of Object.values(months.value)) {
       m.expenses.forEach(e => e.category === id && (e.category = FALLBACK_CATEGORY))
       m.transactions?.forEach(t => t.category === id && (t.category = FALLBACK_CATEGORY))
     }
+
     extras.value.forEach(x => x.category === id && (x.category = FALLBACK_CATEGORY))
     settings.value = { ...settings.value, categories: settings.value.categories.filter(c => c.id !== id) }
   }
@@ -404,6 +469,7 @@ export const useBudgetStore = defineStore('budget', () => {
   /* ---------- Opvallende veranderingen ---------- */
 
   const changes = computed(() => categoryChanges(months.value, selectedMonth.value, new Date()))
+
   /** Wat nog niet weggetikt is, voor het overzicht. */
   const openChanges = computed(() => changes.value.filter(c => !settings.value.dismissedChanges.includes(c.id)))
 
@@ -421,8 +487,10 @@ export const useBudgetStore = defineStore('budget', () => {
   /** Maakt van een terugkerende uitgave een vaste maandelijkse kost; wat je deze maand al betaalde telt als betaald. */
   function acceptRecurring(suggestion: RecurringSuggestion) {
     const id = addExpense({ name: suggestion.description, amount: suggestion.amount, frequency: 'maandelijks', category: suggestion.category, essential: false })
+
     if (!id) return
     const key = suggestion.key
+
     for (const t of month.value?.transactions ?? []) {
       if (!t.expenseId && t.description.trim().toLowerCase().replace(/\s+/g, ' ') === key) t.expenseId = id
     }
@@ -442,9 +510,11 @@ export const useBudgetStore = defineStore('budget', () => {
   /** Hoeveel kosten, extra's en uitgaven een categorie gebruiken (over alle maanden). */
   function categoryUsage(id: ExpenseCategory): number {
     let count = extras.value.filter(x => x.category === id).length
+
     for (const m of Object.values(months.value)) {
       count += m.expenses.filter(e => e.category === id).length + (m.transactions?.filter(t => t.category === id).length ?? 0)
     }
+
     return count
   }
 

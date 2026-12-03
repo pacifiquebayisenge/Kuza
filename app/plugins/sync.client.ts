@@ -22,6 +22,7 @@ export default defineNuxtPlugin({
     const store = useBudgetStore()
 
     let meta: SyncMeta = readSyncMeta()
+
     // Gegevens van vóór deze functie (al bewaard, maar nog nooit gesynchroniseerd) tellen als eigen gegevens.
     try {
       if (!meta.localAt && !meta.owner && localStorage.getItem(STORAGE_KEY)) {
@@ -49,8 +50,10 @@ export default defineNuxtPlugin({
 
     if (!appwrite) {
       auth.ready = true
+
       return
     }
+
     const kit = appwrite
 
     function schedulePush(delay = 1500) {
@@ -62,6 +65,7 @@ export default defineNuxtPlugin({
       applyingRemote = true
       store.load(data)
       store.selectMonth(store.today)
+
       // Pas na de volgende render: de watcher mag deze wijziging niet als eigen wijziging zien.
       await nextTick()
       applyingRemote = false
@@ -73,6 +77,7 @@ export default defineNuxtPlugin({
     async function remoteUpdatedAt(userId: string): Promise<string | null> {
       try {
         const row = await kit.tables.getRow({ ...where(userId), queries: [Query.select(['$id', '$updatedAt'])] })
+
         return row.$updatedAt
       }
       catch (error) {
@@ -83,43 +88,65 @@ export default defineNuxtPlugin({
 
     async function push(): Promise<boolean> {
       const user = auth.user
+
       if (!user) return false
-      if (!navigator.onLine) { auth.status = 'offline'; return false }
+
+      if (!navigator.onLine) {
+        auth.status = 'offline'
+
+        return false
+      }
+
       auth.status = 'syncing'
+
       try {
         const row = await kit.tables.upsertRow({
           ...where(user.id),
           data: { data: serializeBudget(store.state) },
+
           // Enkel jij mag je eigen budget lezen, wijzigen of verwijderen.
           permissions: [Permission.read(Role.user(user.id)), Permission.update(Role.user(user.id)), Permission.delete(Role.user(user.id))],
         })
+
         save({ owner: user.id, syncedAt: row.$updatedAt, localAt: row.$updatedAt })
         auth.status = 'synced'
         auth.lastSync = row.$updatedAt
+
         return true
       }
       catch {
         auth.status = 'error'
+
         return false
       }
     }
 
     async function pull(): Promise<boolean> {
       const user = auth.user
+
       if (!user) return false
       auth.status = 'syncing'
+
       try {
         const row = await kit.tables.getRow(where(user.id))
         const parsed = parseBudget(String(row.data ?? ''))
-        if (!parsed) { auth.status = 'error'; return false }
+
+        if (!parsed) {
+          auth.status = 'error'
+
+          return false
+        }
+
         await applyRemote(parsed)
         save({ owner: user.id, syncedAt: row.$updatedAt, localAt: row.$updatedAt })
         auth.status = 'synced'
         auth.lastSync = row.$updatedAt
+
         return true
       }
       catch {
         auth.status = 'error'
+
         return false
       }
     }
@@ -127,20 +154,32 @@ export default defineNuxtPlugin({
     /** Vergelijkt dit toestel met je account en doet wat nodig is. */
     async function reconcile() {
       const user = auth.user
+
       if (!user || busy) return
-      if (!navigator.onLine) { auth.status = 'offline'; return }
+
+      if (!navigator.onLine) {
+        auth.status = 'offline'
+
+        return
+      }
+
       busy = true
+
       try {
         auth.status = 'syncing'
         let remoteAt: string | null
+
         try {
           remoteAt = await remoteUpdatedAt(user.id)
         }
         catch {
           auth.status = 'error'
+
           return
         }
+
         const decision = decideSync(meta, user.id, remoteAt)
+
         if (decision === 'push') await push()
         else if (decision === 'pull') await pull()
         else if (decision === 'ask-upload') {
@@ -150,10 +189,12 @@ export default defineNuxtPlugin({
             confirm: t('Meenemen'),
             cancel: t('Leeg beginnen'),
           })
+
           if (!keep) {
             store.clearAll()
             await nextTick()
           }
+
           await push()
         }
         else if (decision === 'ask-conflict') {
@@ -165,6 +206,7 @@ export default defineNuxtPlugin({
             cancel: t('Mijn account'),
             tone: 'danger',
           })
+
           if (useDevice) await push()
           else await pull()
         }
@@ -191,6 +233,7 @@ export default defineNuxtPlugin({
       if (document.visibilityState === 'visible') void reconcile()
       else if (auth.user && meta.localAt && meta.localAt !== meta.syncedAt) void push()
     })
+
     window.addEventListener('online', () => void reconcile())
 
     return {
@@ -199,14 +242,17 @@ export default defineNuxtPlugin({
         signOut: async () => {
           clearTimeout(pushTimer)
           if (auth.user && meta.localAt !== meta.syncedAt) await push()
+
           try { await kit.account.deleteSession({ sessionId: 'current' }) }
           catch { /* sessie was al weg */ }
+
           applyingRemote = true
           store.resetToDemo()
           save({ owner: null, syncedAt: null, localAt: null })
           auth.user = null
           auth.status = 'off'
           auth.lastSync = null
+
           // Na de volgende render: de demo mag niet als "eigen gegevens" bewaard blijven.
           await nextTick()
           applyingRemote = false

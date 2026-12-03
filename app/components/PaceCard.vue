@@ -55,6 +55,7 @@ const dayMonth = computed(() => formatDayMonth(pace.value.lastDay, Number(store.
 const tone = computed(() => {
   if (pace.value.forecast < 0) return 'bad'
   if (pace.value.forecast < store.summary.free * 0.1) return 'warn'
+
   return 'ok'
 })
 </script>

@@ -51,6 +51,7 @@ export function useEntryEditor<T extends Income | Expense>(kind: ExtraItem['kind
   function save(result: EntryResult<Income> | EntryResult<Expense>) {
     const planned = editingPlanned.value
     const entry = editing.value
+
     if (result.target === 'ingepland') {
       if (planned) store.updateExtra(planned.id, { ...result.draft, until: result.draft.until })
       else {
@@ -69,12 +70,14 @@ export function useEntryEditor<T extends Income | Expense>(kind: ExtraItem['kind
     else {
       addToMonth(result.draft as Omit<T, 'id'>)
     }
+
     modalOpen.value = false
   }
 
   /** Een herhaling die al eerder liep, stopt vanaf deze maand; anders verdwijnt ze helemaal. */
   async function removePlanned(item: ExtraItem) {
     const repeating = item.repeat !== 'eenmalig' && item.date.slice(0, 7) < store.selectedMonth
+
     if (repeating) {
       const ok = await askConfirm({
         title: t('"{naam}" stoppen vanaf {maand}?', { naam: item.name, maand: formatMonth(store.selectedMonth) }),
@@ -82,6 +85,7 @@ export function useEntryEditor<T extends Income | Expense>(kind: ExtraItem['kind
         confirm: t('Stoppen'),
         tone: 'danger',
       })
+
       if (ok) store.stopExtra(item.id)
     }
     else if (await askConfirm({ title: t('"{naam}" verwijderen?', { naam: item.name }), confirm: t('Verwijderen'), tone: 'danger' })) {
@@ -94,9 +98,11 @@ export function useEntryEditor<T extends Income | Expense>(kind: ExtraItem['kind
     const month = Number(store.selectedMonth.slice(5)) - 1
     const days = dates.map(d => Number(d.slice(8)))
     const meta = [t(repeatLabels[item.repeat]), dates.length === 1 ? t('op {datum}', { datum: formatDayMonth(days[0]!, month) }) : t('op {dagen}', { dagen: days.join(', ') })]
+
     if (item.until) meta.push(t('tot {maand}', { maand: formatMonth(item.until) }))
     meta.push(t('ingepland'))
     if (item.note) meta.push(item.note)
+
     return meta
   }
 

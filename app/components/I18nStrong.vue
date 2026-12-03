@@ -18,6 +18,7 @@ const props = withDefaults(defineProps<{
   text: string
   values: Record<string, string | number>
   strongClass?: string
+
   /** Waarden die niet vet moeten, bv. een datum. */
   plain?: string[]
 }>(), {
@@ -27,6 +28,7 @@ const props = withDefaults(defineProps<{
 
 const parts = computed(() => t(props.text).split(/(\{\w+\})/).filter(Boolean).map((piece) => {
   const key = /^\{(\w+)\}$/.exec(piece)?.[1]
+
   return key !== undefined && key in props.values
     ? { value: String(props.values[key]), bold: !props.plain.includes(key) }
     : { text: piece, value: undefined, bold: false }

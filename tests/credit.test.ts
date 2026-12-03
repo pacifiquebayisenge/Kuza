@@ -38,6 +38,7 @@ describe('creditSchedule', () => {
 
   it('lost precies het geleende bedrag af', () => {
     const capital = rows.reduce((sum, r) => sum + r.capital, 0)
+
     expect(Math.round(capital * 100) / 100).toBe(15000)
   })
 })
@@ -45,6 +46,7 @@ describe('creditSchedule', () => {
 describe('vergelijking met een echte aflossingstabel van de bank', () => {
   // Woonkrediet € 224 000, 3,55 %, 25 jaar, eerste afbetaling mei 2026; maandlast bij de bank € 1 120,59.
   const mortgage: CreditInfo = { principal: 224000, annualRate: 3.55, termMonths: 300, start: '2026-05', mortgage: true, payment: 1120.59 }
+
   const bank = [
     { interest: 652.09, capital: 468.5 }, { interest: 650.72, capital: 469.87 }, { interest: 649.35, capital: 471.24 },
     { interest: 647.98, capital: 472.61 }, { interest: 646.61, capital: 473.98 }, { interest: 645.23, capital: 475.36 },
@@ -57,6 +59,7 @@ describe('vergelijking met een echte aflossingstabel van de bank', () => {
 
   it('splitst elke maand op de cent zoals de bank', () => {
     const rows = creditSchedule(mortgage)
+
     bank.forEach((expected, i) => {
       expect(rows[i]).toMatchObject(expected)
     })
@@ -64,6 +67,7 @@ describe('vergelijking met een echte aflossingstabel van de bank', () => {
 
   it('komt na december 2026 uit op het openstaande kapitaal van de bank', () => {
     const status = creditStatus(mortgage, '2026-12')
+
     expect(status.paymentsMade).toBe(8)
     expect(status.paymentsLeft).toBe(292)
     expect(status.paidCapital).toBe(3786.44)
@@ -81,11 +85,15 @@ describe('vergelijking met een echte aflossingstabel van de bank', () => {
       2046: [11344.73, 2102.35], 2047: [11747.46, 1699.62], 2048: [12164.46, 1282.62], 2049: [12596.27, 850.81],
       2050: [13043.44, 403.64], 2051: [4452.09, 32.46],
     }
+
     const years = creditStatus(mortgage, '2026-12').years
+
     expect(years).toHaveLength(26)
+
     for (const year of years) {
       expect([year.capital, year.interest]).toEqual(bankYears[year.year])
     }
+
     // Laatste betaling (april 2051) vangt de afronding op, net als bij de bank: 2051 = € 4 484,55.
     expect(creditSchedule(mortgage).at(-1)!.payment).toBe(1122.78)
   })
@@ -99,6 +107,7 @@ describe('creditStatus', () => {
   it('toont wat al betaald is en wat nog open staat', () => {
     // juni 2025 t.e.m. december 2026 = 19 betalingen
     const status = creditStatus(car, '2026-12')
+
     expect(status.paymentsMade).toBe(19)
     expect(status.paymentsLeft).toBe(41)
     expect(status.paidCapital + status.remainingCapital).toBeCloseTo(15000, 2)
@@ -115,6 +124,7 @@ describe('creditStatus', () => {
 
   it('geeft een overzicht per jaar met wat al betaald is', () => {
     const years = creditStatus(car, '2026-12').years
+
     expect(years.map(y => y.year)).toEqual([2025, 2026, 2027, 2028, 2029, 2030])
     expect(years.map(y => y.done)).toEqual(['ja', 'ja', 'nee', 'nee', 'nee', 'nee'])
     expect(creditStatus(car, '2026-06').years[1]!.done).toBe('deels')
@@ -123,6 +133,7 @@ describe('creditStatus', () => {
   it('klopt voor het woonkrediet uit de demo', () => {
     const expense = createDemoState(TODAY).months[THIS_MONTH]!.expenses.find(e => e.name === 'Woonkrediet')!
     const status = creditStatus(expense.credit!, THIS_MONTH)
+
     expect(status.paymentsMade).toBe(110)
     expect(status.remainingCapital).toBeGreaterThan(181000)
     expect(status.remainingCapital).toBeLessThan(183000)
@@ -137,6 +148,7 @@ describe('hulpfuncties', () => {
 
   it('maakt van een kost met krediet een lening met het openstaande saldo', () => {
     const loan = creditAsLoan({ id: 'a', name: 'Auto', amount: 279.03, frequency: 'maandelijks', category: 'vervoer', essential: true, credit: car }, '2026-12')
+
     expect(loan).toMatchObject({ name: 'Auto', monthlyPayment: 279.03, annualRate: 4.5, mortgage: false })
     expect(loan!.balance).toBe(creditStatus(car, '2026-12').remainingCapital)
     expect(creditAsLoan({ id: 'b', name: 'Huur', amount: 800, frequency: 'maandelijks', category: 'wonen', essential: true }, '2026-12')).toBeNull()
@@ -154,6 +166,7 @@ describe('hulpfuncties', () => {
       incomes: [],
       expenses: [{ id: 'a', name: 'Auto', amount: 279.65, frequency: 'maandelijks', category: 'vervoer', essential: true, credit: car }],
     }
+
     expect(startMonth('2030-05', may).expenses).toHaveLength(1)
     expect(startMonth('2030-06', may).expenses).toHaveLength(0)
   })

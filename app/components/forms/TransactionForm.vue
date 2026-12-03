@@ -59,6 +59,7 @@ const props = defineProps<{
   month: MonthKey
   initial?: Transaction | null
   budgets?: CategoryBudget[]
+
   /** Vaak genoteerde uitgaven als snelkeuze. */
   picks?: QuickPick[]
 }>()
@@ -87,9 +88,11 @@ const valid = computed(() => amount.value !== null && amount.value > 0 && descri
 /** Toont meteen wat er na deze uitgave nog overblijft in de categorie. */
 const remainingHint = computed(() => {
   const budget = props.budgets?.find(b => b.category === category.value)
+
   if (!budget || budget.budget <= 0 || !amount.value) return null
   const before = props.initial?.category === category.value ? props.initial.amount : 0
   const left = budget.remaining + before - amount.value
+
   return left >= 0
     ? { over: false, text: t('Daarna nog {a} over in {b}.', { a: formatEuro(left), b: budget.label.toLowerCase() }) }
     : { over: true, text: t('Hiermee ga je {a} over je budget voor {b}.', { a: formatEuro(-left), b: budget.label.toLowerCase() }) }
@@ -104,6 +107,7 @@ function choose(pick: QuickPick) {
 
 function submit() {
   if (!valid.value || amount.value === null) return
+
   emit('save', {
     amount: amount.value,
     description: description.value,

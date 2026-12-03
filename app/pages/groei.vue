@@ -81,9 +81,11 @@ const store = useBudgetStore()
 const calendar = computed(() => Array.from({ length: 12 }, (_, i) => {
   const month = shiftMonth(store.today, i - 11)
   const data = store.months[month]
+
   if (monthSucceeded(store.state, month)) return { month, state: 'ok', label: 'geslaagd' }
   if (data?.closedAt) return { month, state: 'miss', label: t('afgesloten met tekort') }
   if (data) return { month, state: 'open', label: t('nog open') }
+
   return { month, state: 'none', label: t('geen gegevens') }
 }))
 </script>

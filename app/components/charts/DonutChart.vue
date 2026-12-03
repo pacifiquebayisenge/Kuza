@@ -62,13 +62,16 @@ const total = computed(() => props.segments.reduce((sum, s) => sum + Math.max(0,
 
 const arcs = computed(() => {
   let offset = 0
+
   return props.segments
     .filter(s => s.value > 0)
     .map((segment) => {
       const share = total.value > 0 ? segment.value / total.value : 0
       const full = share * circumference
       const arc = { ...segment, share: share * 100, offset, length: Math.max(0, full - gap) }
+
       offset += full
+
       return arc
     })
 })

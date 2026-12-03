@@ -46,10 +46,13 @@ const statusText = computed(() => {
   if (auth.status === 'syncing') return t('Bezig met synchroniseren…')
   if (auth.status === 'offline') return t('Offline: je wijzigingen gaan mee zodra je weer online bent.')
   if (auth.status === 'error') return t('Synchroniseren lukte niet. Probeer het opnieuw.')
+
   if (auth.lastSync) {
     const time = new Date(auth.lastSync).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+
     return t('Alles staat in je account · laatst om {uur}', { uur: time })
   }
+
   return t('Alles staat in je account.')
 })
 
@@ -59,6 +62,7 @@ async function logout() {
     message: t('Je budget blijft veilig in je account. Op dit toestel komt de demo terug tot je opnieuw inlogt.'),
     confirm: t('Uitloggen'),
   })
+
   if (ok) await nuxtApp.$signOut()
 }
 </script>

@@ -60,6 +60,7 @@ const store = useBudgetStore()
 
 const questPercent = computed(() => {
   const done = store.quests.filter(q => q.done).length
+
   return (done / store.quests.length) * 100
 })
 
@@ -71,8 +72,10 @@ function closeAndReport() {
 
 const subtitle = computed(() => {
   const open = store.quests.filter(q => !q.done)
+
   if (open.length === 0) return t('Alle quests voltooid. Knap gedaan! 🌟')
   const xp = open.reduce((sum, q) => sum + q.xp, 0)
+
   return tn(open.length, 'Nog {n} quest · {xp} XP te verdienen', 'Nog {n} quests · {xp} XP te verdienen', { xp })
 })
 </script>
