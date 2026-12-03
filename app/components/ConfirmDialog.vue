@@ -18,7 +18,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, ref, useId, watch } from 'vue'
+import { computed, nextTick, onMounted, ref, useId, watch } from 'vue'
 import { CircleHelp, Trash2 } from '@lucide/vue'
 import { answerConfirm, confirmState } from '~/utils/confirm'
 import { feedback } from '~/utils/feedback'
@@ -32,7 +32,7 @@ const messageId = useId()
 const request = computed(() => confirmState.current)
 const danger = computed(() => request.value?.tone === 'danger')
 
-watch(request, async (value) => {
+async function sync(value: typeof request.value) {
   const element = dialog.value
   if (!element) return
   if (value && !element.open) {
@@ -45,7 +45,11 @@ watch(request, async (value) => {
     card.value?.focus({ preventScroll: true })
   }
   if (!value && element.open) element.close()
-})
+}
+
+watch(request, sync, { flush: 'post' })
+// Een vraag die al openstond (bv. net na een wissel van layout) verschijnt ook meteen.
+onMounted(() => sync(request.value))
 
 function onBackdrop(event: MouseEvent) {
   if (event.target === dialog.value) answerConfirm(false)

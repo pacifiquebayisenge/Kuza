@@ -1,24 +1,25 @@
 import { nextTick, watch } from 'vue'
-import { auth } from '~/composables/useAuth'
+import { AppwriteException, Permission, Query, Role } from 'appwrite'
+import { auth, refreshUser } from '~/composables/useAuth'
 import { STORAGE_KEY, useBudgetStore } from '~/stores/budget'
 import type { BudgetState } from '~/types/budget'
+import { getAppwrite } from '~/utils/appwrite'
 import { askConfirm } from '~/utils/confirm'
 import { t } from '~/utils/i18n'
-import { parseBudget } from '~/utils/storage'
-import { getSupabase } from '~/utils/supabase'
+import { parseBudget, serializeBudget } from '~/utils/storage'
 import { decideSync, readSyncMeta, type SyncMeta, writeSyncMeta } from '~/utils/sync'
 
 /**
- * Houdt je budget gelijk met je Supabase-account.
+ * Houdt je budget gelijk met je Appwrite-account.
  * localStorage blijft de snelle kopie (ook offline); je account is de back-up voor al je toestellen.
+ * In Appwrite staat per gebruiker één rij in de tabel "budgets", met de gebruikers-id als rij-id.
  */
 export default defineNuxtPlugin({
   name: 'kuza-sync',
   dependsOn: ['kuza-persist'],
   setup() {
-    const supabase = getSupabase()
+    const appwrite = getAppwrite()
     const store = useBudgetStore()
-    const router = useRouter()
 
     let meta: SyncMeta = readSyncMeta()
     // Gegevens van vóór deze functie (al bewaard, maar nog nooit gesynchroniseerd) tellen als eigen gegevens.
@@ -46,64 +47,100 @@ export default defineNuxtPlugin({
       if (auth.user && meta.owner === auth.user.id) schedulePush()
     }, { deep: true })
 
-    if (!supabase) {
+    if (!appwrite) {
       auth.ready = true
       return
     }
+    const kit = appwrite
 
     function schedulePush(delay = 1500) {
       clearTimeout(pushTimer)
       pushTimer = setTimeout(() => void push(), delay)
     }
 
-    function applyRemote(data: BudgetState) {
+    async function applyRemote(data: BudgetState) {
       applyingRemote = true
       store.load(data)
       store.selectMonth(store.today)
-      // Na de volgende tick: de watcher heeft de wijziging dan al gezien.
-      queueMicrotask(() => { applyingRemote = false })
+      // Pas na de volgende render: de watcher mag deze wijziging niet als eigen wijziging zien.
+      await nextTick()
+      applyingRemote = false
+    }
+
+    const where = (userId: string) => ({ databaseId: kit.databaseId, tableId: kit.tableId, rowId: userId })
+
+    /** updated_at van je account, of null als er nog niets staat. */
+    async function remoteUpdatedAt(userId: string): Promise<string | null> {
+      try {
+        const row = await kit.tables.getRow({ ...where(userId), queries: [Query.select(['$id', '$updatedAt'])] })
+        return row.$updatedAt
+      }
+      catch (error) {
+        if (error instanceof AppwriteException && error.code === 404) return null
+        throw error
+      }
     }
 
     async function push(): Promise<boolean> {
       const user = auth.user
-      if (!user || !supabase) return false
+      if (!user) return false
       if (!navigator.onLine) { auth.status = 'offline'; return false }
       auth.status = 'syncing'
-      const updatedAt = new Date().toISOString()
-      const { error } = await supabase.from('budgets').upsert({ user_id: user.id, data: store.state, updated_at: updatedAt })
-      if (error) { auth.status = 'error'; return false }
-      save({ owner: user.id, syncedAt: updatedAt, localAt: updatedAt })
-      auth.status = 'synced'
-      auth.lastSync = updatedAt
-      return true
+      try {
+        const row = await kit.tables.upsertRow({
+          ...where(user.id),
+          data: { data: serializeBudget(store.state) },
+          // Enkel jij mag je eigen budget lezen, wijzigen of verwijderen.
+          permissions: [Permission.read(Role.user(user.id)), Permission.update(Role.user(user.id)), Permission.delete(Role.user(user.id))],
+        })
+        save({ owner: user.id, syncedAt: row.$updatedAt, localAt: row.$updatedAt })
+        auth.status = 'synced'
+        auth.lastSync = row.$updatedAt
+        return true
+      }
+      catch {
+        auth.status = 'error'
+        return false
+      }
     }
 
     async function pull(): Promise<boolean> {
       const user = auth.user
-      if (!user || !supabase) return false
+      if (!user) return false
       auth.status = 'syncing'
-      const { data, error } = await supabase.from('budgets').select('data, updated_at').eq('user_id', user.id).maybeSingle()
-      if (error || !data) { auth.status = error ? 'error' : 'synced'; return false }
-      const parsed = parseBudget(JSON.stringify(data.data))
-      if (!parsed) { auth.status = 'error'; return false }
-      applyRemote(parsed)
-      save({ owner: user.id, syncedAt: data.updated_at, localAt: data.updated_at })
-      auth.status = 'synced'
-      auth.lastSync = data.updated_at
-      return true
+      try {
+        const row = await kit.tables.getRow(where(user.id))
+        const parsed = parseBudget(String(row.data ?? ''))
+        if (!parsed) { auth.status = 'error'; return false }
+        await applyRemote(parsed)
+        save({ owner: user.id, syncedAt: row.$updatedAt, localAt: row.$updatedAt })
+        auth.status = 'synced'
+        auth.lastSync = row.$updatedAt
+        return true
+      }
+      catch {
+        auth.status = 'error'
+        return false
+      }
     }
 
     /** Vergelijkt dit toestel met je account en doet wat nodig is. */
     async function reconcile() {
       const user = auth.user
-      if (!user || !supabase || busy) return
+      if (!user || busy) return
       if (!navigator.onLine) { auth.status = 'offline'; return }
       busy = true
       try {
         auth.status = 'syncing'
-        const { data, error } = await supabase.from('budgets').select('updated_at').eq('user_id', user.id).maybeSingle()
-        if (error) { auth.status = 'error'; return }
-        const decision = decideSync(meta, user.id, data?.updated_at ?? null)
+        let remoteAt: string | null
+        try {
+          remoteAt = await remoteUpdatedAt(user.id)
+        }
+        catch {
+          auth.status = 'error'
+          return
+        }
+        const decision = decideSync(meta, user.id, remoteAt)
         if (decision === 'push') await push()
         else if (decision === 'pull') await pull()
         else if (decision === 'ask-upload') {
@@ -113,7 +150,10 @@ export default defineNuxtPlugin({
             confirm: t('Meenemen'),
             cancel: t('Leeg beginnen'),
           })
-          if (!keep) store.clearAll()
+          if (!keep) {
+            store.clearAll()
+            await nextTick()
+          }
           await push()
         }
         else if (decision === 'ask-conflict') {
@@ -138,20 +178,13 @@ export default defineNuxtPlugin({
       }
     }
 
-    supabase.auth.onAuthStateChange((event, session) => {
-      auth.session = session
-      auth.user = session?.user ?? null
-      auth.ready = true
-      if (event === 'PASSWORD_RECOVERY') {
-        auth.recovering = true
-        void router.push('/wachtwoord')
-      }
-      if (!session) { auth.status = 'off'; return }
-      if (event === 'INITIAL_SESSION' || event === 'SIGNED_IN') {
-        // Niet binnen de callback zelf wachten op Supabase: dat kan de client blokkeren.
-        setTimeout(() => void reconcile(), 0)
-      }
+    // Inloggen (of bij het opstarten al ingelogd): meteen vergelijken.
+    watch(() => auth.user?.id, (id) => {
+      if (id) void reconcile()
+      else auth.status = 'off'
     })
+
+    void refreshUser().finally(() => { auth.ready = true })
 
     // Terug in de app of weer online: kijken of een ander toestel iets wijzigde.
     document.addEventListener('visibilitychange', () => {
@@ -166,16 +199,18 @@ export default defineNuxtPlugin({
         signOut: async () => {
           clearTimeout(pushTimer)
           if (auth.user && meta.localAt !== meta.syncedAt) await push()
-          await supabase.auth.signOut()
+          try { await kit.account.deleteSession({ sessionId: 'current' }) }
+          catch { /* sessie was al weg */ }
           applyingRemote = true
           store.resetToDemo()
-          queueMicrotask(() => { applyingRemote = false })
           save({ owner: null, syncedAt: null, localAt: null })
-          // Na de volgende render: de demo mag niet als "eigen gegevens" bewaard blijven.
-          await nextTick()
-          try { localStorage.removeItem(STORAGE_KEY) } catch { /* geen opslag */ }
+          auth.user = null
           auth.status = 'off'
           auth.lastSync = null
+          // Na de volgende render: de demo mag niet als "eigen gegevens" bewaard blijven.
+          await nextTick()
+          applyingRemote = false
+          try { localStorage.removeItem(STORAGE_KEY) } catch { /* geen opslag */ }
         },
         syncNow: () => reconcile(),
       },

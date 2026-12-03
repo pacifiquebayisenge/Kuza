@@ -10,10 +10,11 @@ export default defineNuxtConfig({
   devtools: { enabled: false },
   runtimeConfig: {
     public: {
-      // Zet NUXT_PUBLIC_SUPABASE_URL en NUXT_PUBLIC_SUPABASE_KEY (de publishable/anon key) in Vercel.
+      // Zet NUXT_PUBLIC_APPWRITE_ENDPOINT en NUXT_PUBLIC_APPWRITE_PROJECT in Vercel (zie docs/appwrite.md).
       // Zonder die twee werkt Kuza gewoon lokaal, zonder account.
-      supabaseUrl: '',
-      supabaseKey: '',
+      appwriteEndpoint: '',
+      appwriteProject: '',
+      appwriteDatabase: 'kuza',
     },
   },
   // De budgetdata leeft in localStorage, dus de app draait volledig in de browser.

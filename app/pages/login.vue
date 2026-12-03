@@ -5,13 +5,13 @@
       <h1>{{ heading }}</h1>
       <p class="muted lead">{{ intro }}</p>
 
-      <!-- Kuza is nog niet gekoppeld aan Supabase -->
+      <!-- Kuza is nog niet gekoppeld aan Appwrite -->
       <p v-if="!enabled" class="note-box">{{ t('Inloggen is nog niet ingesteld voor deze versie van Kuza. Je gegevens blijven in deze browser.') }}</p>
 
       <!-- Bevestigingsmail verstuurd -->
       <div v-else-if="sentTo" class="done">
         <span class="done-icon mint" aria-hidden="true"><MailCheck :size="24" /></span>
-        <p><I18nStrong :text="mode === 'reset' ? 'We stuurden een link naar {mail} om een nieuw wachtwoord te kiezen.' : 'We stuurden een bevestigingslink naar {mail}. Klik erop en je bent meteen ingelogd.'" :values="{ mail: sentTo }" strong-class="" /></p>
+        <p><I18nStrong :text="'We stuurden een link naar {mail} om een nieuw wachtwoord te kiezen.'" :values="{ mail: sentTo }" strong-class="" /></p>
         <p class="muted small">{{ t('Niets ontvangen? Kijk ook bij je spam.') }}</p>
         <button type="button" class="btn tactile subtle" @click="back">{{ t('Terug naar inloggen') }}</button>
       </div>
@@ -121,9 +121,9 @@ const submitLabel = computed(() => ({
   reset: t('Link versturen'),
 })[mode.value])
 
-// Ingelogd (ook via de link in je mail)? Terug naar je overzicht.
+// Ingelogd? Terug naar je overzicht.
 watch(() => auth.user, (user) => {
-  if (user && !auth.recovering) void router.replace('/')
+  if (user) void router.replace('/')
 }, { immediate: true })
 
 function setMode(next: Mode) {
@@ -155,11 +155,8 @@ async function submit() {
     else if (mode.value === 'register') {
       const result = await signUp(email.value, password.value, firstName.value)
       if (result.error) error.value = t(result.error)
-      else {
-        // Je voornaam meteen in je profiel, zodat Kuza je juist begroet.
-        store.profile.firstName = firstName.value
-        if (result.confirm) sentTo.value = email.value
-      }
+      // Je voornaam meteen in je profiel, zodat Kuza je juist begroet.
+      else store.profile.firstName = firstName.value
     }
     else {
       const result = await sendReset(email.value)

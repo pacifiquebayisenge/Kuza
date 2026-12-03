@@ -5,14 +5,16 @@
       <h1>{{ t('Nieuw wachtwoord') }}</h1>
 
       <template v-if="done">
-        <p class="muted">{{ t('Je wachtwoord is aangepast. Je bent ingelogd.') }}</p>
-        <NuxtLink to="/" class="btn tactile mint">{{ t('Naar je overzicht') }}</NuxtLink>
+        <p class="muted">{{ t('Je wachtwoord is aangepast. Log in met je nieuwe wachtwoord.') }}</p>
+        <NuxtLink to="/login" class="btn tactile mint">{{ t('Inloggen') }}</NuxtLink>
       </template>
 
-      <p v-else-if="!auth.user" class="muted">{{ t('Deze link is verlopen of al gebruikt. Vraag een nieuwe aan.') }}</p>
+      <template v-else-if="!userId || !secret">
+        <p class="muted">{{ t('Deze link is verlopen of al gebruikt. Vraag een nieuwe aan.') }}</p>
+        <NuxtLink to="/login" class="btn tactile subtle">{{ t('Terug naar inloggen') }}</NuxtLink>
+      </template>
 
       <form v-else class="form" @submit.prevent="submit">
-        <p class="muted">{{ t('Kies een nieuw wachtwoord voor {mail}.', { mail: auth.user.email ?? '' }) }}</p>
         <label class="row">
           <span class="field-label">{{ t('Nieuw wachtwoord') }}</span>
           <input v-model="password" class="input field" type="password" autocomplete="new-password" minlength="8" required>
@@ -21,8 +23,6 @@
         <p v-if="error" class="error" role="alert">{{ error }}</p>
         <button type="submit" class="btn tactile lavender" :disabled="busy">{{ t('Wachtwoord bewaren') }}</button>
       </form>
-
-      <NuxtLink v-if="!done && !auth.user" to="/login" class="btn tactile subtle">{{ t('Terug naar inloggen') }}</NuxtLink>
     </section>
   </div>
 </template>
@@ -36,7 +36,13 @@ import { t } from '~/utils/i18n'
 // Geen menu of knoppen bovenaan op deze pagina.
 definePageMeta({ layout: 'auth' })
 
-const { auth, updatePassword } = useAuth()
+const route = useRoute()
+const { resetPassword } = useAuth()
+
+// Appwrite zet userId en secret in de link uit de herstelmail.
+const userId = String(route.query.userId ?? '')
+const secret = String(route.query.secret ?? '')
+
 const password = ref('')
 const busy = ref(false)
 const error = ref('')
@@ -50,7 +56,7 @@ async function submit() {
     return
   }
   busy.value = true
-  const result = await updatePassword(password.value)
+  const result = await resetPassword(userId, secret, password.value)
   busy.value = false
   if (result.error) error.value = t(result.error)
   else done.value = true
@@ -60,7 +66,7 @@ async function submit() {
 <style scoped lang="scss">
 @use "~/assets/scss/form";
 
-.auth-page { display: grid; justify-items: center;  }
+.auth-page { display: grid; justify-items: center; }
 
 .auth-card {
   display: grid;
