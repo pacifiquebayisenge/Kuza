@@ -64,7 +64,16 @@
         <button v-else-if="mode === 'reset'" type="button" class="link" @click="setMode('login')">{{ t('Terug naar inloggen') }}</button>
       </template>
 
-      <NuxtLink to="/" class="link skip">{{ t('Zonder account verder') }}</NuxtLink>
+      <div v-if="enabled" class="or" aria-hidden="true"><span>{{ t('of') }}</span></div>
+
+      <button type="button" class="btn tactile subtle guest" @click="continueAsGuest">
+        <PlayCircle v-if="!hasOwnData" :size="17" aria-hidden="true" />
+        <ArrowRight v-else :size="17" aria-hidden="true" />
+        {{ hasOwnData ? t('Verder zonder account') : t('Bekijk de demo') }}
+      </button>
+      <p class="muted small guest-note">
+        {{ hasOwnData ? t('Je budget blijft dan enkel in deze browser.') : t('Rondkijken met voorbeeldgegevens, zonder account.') }}
+      </p>
     </section>
 
     <ul class="perks" :aria-label="t('Waarom een account?')">
@@ -77,8 +86,10 @@
 
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { Cloud, Eye, EyeOff, MailCheck, Smartphone, Sprout, WifiOff } from '@lucide/vue'
-import { useAuth } from '~/composables/useAuth'
+import { ArrowRight, Cloud, Eye, EyeOff, MailCheck, PlayCircle, Smartphone, Sprout, WifiOff } from '@lucide/vue'
+import { setGuest, useAuth } from '~/composables/useAuth'
+import { STORAGE_KEY } from '~/stores/budget'
+import { readSyncMeta } from '~/utils/sync'
 import { useBudgetStore } from '~/stores/budget'
 import { t } from '~/utils/i18n'
 
@@ -104,7 +115,7 @@ const sentTo = ref('')
 useHead({ title: computed(() => (mode.value === 'register' ? t('Account maken') : t('Inloggen'))) })
 
 const heading = computed(() => ({
-  login: t('Welkom terug'),
+  login: t('Welkom bij Kuza'),
   register: t('Maak je account'),
   reset: t('Wachtwoord vergeten'),
 })[mode.value])
@@ -121,10 +132,34 @@ const submitLabel = computed(() => ({
   reset: t('Link versturen'),
 })[mode.value])
 
-// Ingelogd? Terug naar je overzicht.
+/** Waar je naartoe wou voor je hier terechtkwam. */
+const target = computed(() => {
+  const back = String(route.query.terug ?? '')
+
+  return back.startsWith('/') && !back.startsWith('//') ? back : '/'
+})
+
+// Ingelogd? Door naar waar je naartoe wou.
 watch(() => auth.user, (user) => {
-  if (user) void router.replace('/')
+  if (user) void router.replace(target.value)
 }, { immediate: true })
+
+/** Staat er op dit toestel al een eigen budget (niet de demo)? */
+const hasOwnData = (() => {
+  try {
+    const meta = readSyncMeta()
+
+    return !!localStorage.getItem(STORAGE_KEY) && !meta.owner
+  }
+  catch {
+    return false
+  }
+})()
+
+function continueAsGuest() {
+  setGuest(true)
+  void router.replace(target.value)
+}
 
 function setMode(next: Mode) {
   mode.value = next
@@ -267,7 +302,20 @@ h1 { font-size: 1.6rem; line-height: 1.15; }
   &:hover { color: var(--ink); text-decoration: underline; }
 }
 
-.skip { margin-top: -.25rem; }
+.or {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  color: var(--ink-faint);
+  font-size: .8rem;
+  font-weight: 700;
+
+  &::before, &::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+}
+
+.guest { width: 100%; }
+
+.guest-note { margin-top: -.5rem; }
 
 .note-box {
   padding: .8rem 1rem;

@@ -63,7 +63,11 @@ async function logout() {
     confirm: t('Uitloggen'),
   })
 
-  if (ok) await nuxtApp.$signOut()
+  if (!ok) return
+  await nuxtApp.$signOut()
+
+  // Terug naar het welkomstscherm: inloggen of de demo bekijken.
+  await navigateTo('/login')
 }
 </script>
 

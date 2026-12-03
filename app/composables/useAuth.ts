@@ -23,6 +23,38 @@ export const auth = reactive<{
   lastSync: null,
 })
 
+let markReady: () => void = () => {}
+
+/** Wordt vervuld zodra we weten of je ingelogd bent (of als er geen account-koppeling is). */
+export const authReady = new Promise<void>((resolve) => {
+  markReady = resolve
+})
+
+export function setAuthReady() {
+  auth.ready = true
+  markReady()
+}
+
+/** Onthoudt op dit toestel dat je bewust zonder account verder gaat (demo of je eigen lokale budget). */
+export const GUEST_KEY = 'kuza:guest'
+
+export function isGuest(): boolean {
+  try {
+    return localStorage.getItem(GUEST_KEY) === '1'
+  }
+  catch {
+    return false
+  }
+}
+
+export function setGuest(on: boolean) {
+  try {
+    if (on) localStorage.setItem(GUEST_KEY, '1')
+    else localStorage.removeItem(GUEST_KEY)
+  }
+  catch { /* geen opslag */ }
+}
+
 const GENERIC = 'Er ging iets mis. Probeer het opnieuw.'
 
 /** Vertaalt een Appwrite-fout naar een korte zin (een vertaalsleutel). */

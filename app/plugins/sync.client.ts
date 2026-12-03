@@ -1,6 +1,6 @@
 import { nextTick, watch } from 'vue'
 import { AppwriteException, Permission, Query, Role } from 'appwrite'
-import { auth, refreshUser } from '~/composables/useAuth'
+import { auth, refreshUser, setAuthReady, setGuest } from '~/composables/useAuth'
 import { STORAGE_KEY, useBudgetStore } from '~/stores/budget'
 import type { BudgetState } from '~/types/budget'
 import { getAppwrite } from '~/utils/appwrite'
@@ -49,7 +49,7 @@ export default defineNuxtPlugin({
     }, { deep: true })
 
     if (!appwrite) {
-      auth.ready = true
+      setAuthReady()
 
       return
     }
@@ -222,11 +222,12 @@ export default defineNuxtPlugin({
 
     // Inloggen (of bij het opstarten al ingelogd): meteen vergelijken.
     watch(() => auth.user?.id, (id) => {
+      if (id) setGuest(false)
       if (id) void reconcile()
       else auth.status = 'off'
     })
 
-    void refreshUser().finally(() => { auth.ready = true })
+    void refreshUser().finally(setAuthReady)
 
     // Terug in de app of weer online: kijken of een ander toestel iets wijzigde.
     document.addEventListener('visibilitychange', () => {
@@ -257,6 +258,8 @@ export default defineNuxtPlugin({
           await nextTick()
           applyingRemote = false
           try { localStorage.removeItem(STORAGE_KEY) } catch { /* geen opslag */ }
+          // Uitgelogd: de volgende keer begint Kuza weer bij het welkomstscherm.
+          setGuest(false)
         },
         syncNow: () => reconcile(),
       },
