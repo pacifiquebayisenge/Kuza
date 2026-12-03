@@ -36,7 +36,8 @@ onBeforeUnmount(() => clearTimeout(timer))
 <style scoped lang="scss">
 .spend-toast {
   position: fixed;
-  bottom: 1.25rem;
+  // Boven het zwevende menu.
+  bottom: calc(6rem + env(safe-area-inset-bottom));
   left: 50%;
   z-index: 55;
   width: min(24rem, calc(100vw - 2rem));

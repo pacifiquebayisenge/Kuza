@@ -9,13 +9,6 @@
           <span class="brand-name">{{ t('Kuza') }}</span>
         </NuxtLink>
 
-        <nav class="main-nav" :aria-label="t('Hoofdmenu')">
-          <NuxtLink v-for="link in links" :key="link.to" :to="link.to" class="nav-link">
-            <component :is="link.icon" :size="18" aria-hidden="true" />
-            <span>{{ link.label }}</span>
-          </NuxtLink>
-        </nav>
-
         <div class="header-end">
           <PrivacyToggle />
           <ThemeToggle />
@@ -25,14 +18,10 @@
               <strong>Lvl {{ store.progress.level.level }}</strong>
               <small>{{ formatNumber(store.progress.xp, 0) }} XP</small>
             </span>
-            <span v-if="store.progress.streak.current > 0" class="streak" :title="t('{a} geslaagde maanden op rij', { a: store.progress.streak.current })">
-              <Flame :size="14" aria-hidden="true" />{{ store.progress.streak.current }}
-            </span>
           </NuxtLink>
 
           <NuxtLink to="/instellingen" class="user-chip" :aria-label="t('Instellingen en profiel van {a}', { a: store.fullName })">
             <span class="user-avatar peach">{{ initials }}</span>
-            <span class="user-name">{{ store.fullName }}</span>
           </NuxtLink>
         </div>
       </div>
@@ -41,6 +30,14 @@
     <main id="inhoud" class="page">
       <slot />
     </main>
+
+    <!-- Het menu zweeft onderaan, op elk scherm. Buiten de header, zodat het echt vast blijft staan. -->
+    <nav class="main-nav" :aria-label="t('Hoofdmenu')">
+      <NuxtLink v-for="link in links" :key="link.to" :to="link.to" class="nav-link">
+        <component :is="link.icon" :size="20" aria-hidden="true" />
+        <span>{{ link.label }}</span>
+      </NuxtLink>
+    </nav>
 
     <LogbookQuickAdd />
     <LogbookSpendToast />
@@ -53,7 +50,7 @@
 <script setup lang="ts">
 import { t } from '~/utils/i18n'
 import { computed } from 'vue'
-import { Flame, LayoutDashboard, NotebookPen, PiggyBank, ReceiptText, Sprout, Wallet } from '@lucide/vue'
+import { LayoutDashboard, NotebookPen, PiggyBank, ReceiptText, Sprout, Wallet } from '@lucide/vue'
 import { useBudgetStore } from '~/stores/budget'
 import { formatNumber } from '~/utils/format'
 
@@ -117,16 +114,34 @@ const initials = computed(() =>
 
 .brand-icon { @include icon-tile(2.5rem); }
 
-.main-nav { display: flex; gap: .25rem; }
+.main-nav {
+  position: fixed;
+  bottom: calc(1rem + env(safe-area-inset-bottom));
+  left: 50%;
+  z-index: 30;
+  display: flex;
+  justify-content: space-around;
+  width: min(34rem, calc(100vw - 2rem));
+  padding: .35rem;
+  border: 1px solid var(--line);
+  border-radius: 1.2rem;
+  background: var(--surface);
+  box-shadow: 0 6px 24px var(--shadow);
+  translate: -50% 0;
+}
 
 .nav-link {
   display: flex;
+  flex: 1;
+  flex-direction: column;
   align-items: center;
-  gap: .45rem;
-  min-height: 2.5rem;
-  padding: .5rem .8rem;
+  justify-content: center;
+  gap: .2rem;
+  min-height: 3.4rem;
+  padding: .35rem .2rem;
   border-radius: $radius-small;
   color: var(--ink-soft);
+  font-size: .74rem;
   font-weight: 700;
   transition: background .18s ease, color .18s ease;
 
@@ -174,17 +189,6 @@ const initials = computed(() =>
   small { color: var(--ink-soft); font-size: .68rem; font-weight: 700; }
 }
 
-.streak {
-  display: flex;
-  align-items: center;
-  gap: .1rem;
-  padding: .1rem .4rem;
-  border-radius: .45rem;
-  background: var(--peach);
-  font-size: .75rem;
-  font-weight: 800;
-}
-
 .user-chip {
   display: flex;
   align-items: center;
@@ -202,26 +206,19 @@ const initials = computed(() =>
 .page {
   max-width: 80rem;
   margin: auto;
-  padding: clamp(1rem, 3vw, 2.25rem) clamp(1rem, 4vw, 3rem) 4rem;
+  // Onderaan plaats voor het zwevende menu.
+  padding: clamp(1rem, 3vw, 2.25rem) clamp(1rem, 4vw, 3rem) calc(7rem + env(safe-area-inset-bottom));
 }
 
-// Volledige naam alleen als er echt plaats is.
-@media (max-width: 1320px) {
-  .user-name { display: none; }
-}
-
-.level-text small, .user-name { white-space: nowrap; }
+.level-text small { white-space: nowrap; }
 
 @include compact {
-  .user-name, .brand-name, .level-text small { display: none; }
+  .brand-name, .level-text small { display: none; }
   .site-header-inner { gap: .6rem; }
-  .main-nav { gap: .1rem; }
-  .nav-link { gap: .35rem; padding: .45rem .55rem; font-size: .92rem; }
 }
 
 @include tablet {
   .level-text small, .brand-name { display: none; }
-  .nav-link { gap: .35rem; font-size: .92rem; }
 }
 
 @include narrow {
@@ -232,33 +229,19 @@ const initials = computed(() =>
   .level-text small { display: block; }
 
   .main-nav {
-    position: fixed;
-    inset: auto .5rem calc(.5rem + env(safe-area-inset-bottom));
-    z-index: 30;
-    justify-content: space-around;
-    padding: .35rem;
-    border: 1px solid var(--line);
-    border-radius: 1.2rem;
-    background: var(--surface);
-    box-shadow: 0 6px 24px var(--shadow);
+    bottom: calc(.5rem + env(safe-area-inset-bottom));
+    width: calc(100vw - 1rem);
   }
 
   .nav-link {
-    flex: 1;
-    flex-direction: column;
-    justify-content: center;
-    gap: .15rem;
     min-height: 3.2rem;
     padding: .35rem .1rem;
     font-size: .64rem;
   }
-
-  .page { padding-bottom: calc(6.5rem + env(safe-area-inset-bottom)); }
 }
 
 @include mobile {
   .brand-icon { width: 2.2rem; height: 2.2rem; }
-  .streak { display: none; }
 }
 
 // Heel smalle telefoons: plaats maken voor het oogje en de thema-knop.

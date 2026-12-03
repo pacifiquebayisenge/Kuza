@@ -66,7 +66,8 @@ const visible = computed(() =>
 .pwa-prompts {
   position: fixed;
   right: 1rem;
-  bottom: 1rem;
+  // Boven de knop om een uitgave te noteren.
+  bottom: calc(6rem + env(safe-area-inset-bottom));
   z-index: 55;
   width: min(26rem, calc(100vw - 2rem));
 

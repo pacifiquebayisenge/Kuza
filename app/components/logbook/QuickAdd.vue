@@ -82,7 +82,7 @@ function save(draft: Omit<Transaction, 'id'>) {
 .quick-add.btn {
   position: fixed;
   right: 1.25rem;
-  bottom: 1.25rem;
+  bottom: calc(1rem + env(safe-area-inset-bottom));
   z-index: 25;
   width: 3.6rem;
   height: 3.6rem;
