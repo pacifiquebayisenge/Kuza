@@ -33,6 +33,9 @@ defineProps<{ records: PersonalRecord[] }>()
   @include mobile {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: .55rem;
+
+    // Een oneven laatste tegel staat niet alleen op een halve rij, maar neemt de volle breedte.
+    > :last-child:nth-child(odd) { grid-column: 1 / -1; }
   }
 }
 

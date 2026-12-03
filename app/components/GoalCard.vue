@@ -153,6 +153,9 @@ h3 {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: .6rem;
+
+  // Een oneven laatste gegeven neemt de volle breedte in plaats van een halve rij.
+  > :last-child:nth-child(odd) { grid-column: 1 / -1; }
   padding: .75rem;
   border-radius: .9rem;
   background: var(--surface-soft);
