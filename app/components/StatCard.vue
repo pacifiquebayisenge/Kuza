@@ -1,5 +1,11 @@
 <template>
-  <component :is="to ? NuxtLink : 'article'" :to="to" class="stat-card surface" :class="[tone, { linked: to }]">
+  <component
+    :is="to ? NuxtLink : (clickable ? 'button' : 'article')"
+    :to="to"
+    :type="clickable && !to ? 'button' : undefined"
+    class="stat-card surface"
+    :class="[tone, { linked: to || clickable }]"
+  >
     <!-- Binnenlaag: zo kan de tegel zijn schikking aanpassen aan zijn eigen breedte (container query). -->
     <span class="inner">
       <span class="icon"><slot name="icon" /></span>
@@ -9,7 +15,7 @@
         <span v-if="hint" class="hint">{{ hint }}</span>
       </span>
     </span>
-    <ChevronRight v-if="to" class="go" :size="16" aria-hidden="true" />
+    <ChevronRight v-if="to || clickable" class="go" :size="16" aria-hidden="true" />
   </component>
 </template>
 
@@ -27,6 +33,9 @@ withDefaults(defineProps<{
 
   /** Maakt van de tegel een link naar die pagina. */
   to?: string
+
+  /** Maakt van de tegel een knop (bv. om een uitleg te openen); luister naar @click. */
+  clickable?: boolean
 }>(), {
   hint: '',
   tone: 'lavender',
@@ -54,7 +63,11 @@ const NuxtLink = resolveComponent('NuxtLink')
 .icon { @include icon-tile(2.6rem); flex: none; }
 
 .linked {
+  width: 100%;
   color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
   text-decoration: none;
   transition: transform .15s ease, box-shadow .15s ease;
 

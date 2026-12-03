@@ -15,13 +15,13 @@
 
     <template v-else>
       <section class="summary">
-        <StatCard :label="t('Gepland')" :value="store.summary.expenses" tone="lavender" :hint="t('kosten deze maand')">
+        <StatCard :label="t('Gepland')" :value="store.summary.expenses" tone="lavender" :hint="t('kosten deze maand')" clickable @click="detail = 'planned'">
           <template #icon><ClipboardList :size="20" /></template>
         </StatCard>
-        <StatCard :label="t('Echt uitgegeven')" :value="store.spent" tone="peach" :hint="tn(store.transactions.length, '{n} uitgave genoteerd', '{n} uitgaven genoteerd')">
+        <StatCard :label="t('Echt uitgegeven')" :value="store.spent" tone="peach" :hint="tn(store.transactions.length, '{n} uitgave genoteerd', '{n} uitgaven genoteerd')" clickable @click="detail = 'spent'">
           <template #icon><Receipt :size="20" /></template>
         </StatCard>
-        <StatCard :label="t('Vrij te besteden')" :value="store.freeLeft" :tone="store.freeLeft < 0 ? 'rose' : 'mint'" :hint="leftHint">
+        <StatCard :label="t('Vrij te besteden')" :value="store.freeLeft" :tone="store.freeLeft < 0 ? 'rose' : 'mint'" :hint="leftHint" clickable @click="detail = 'free'">
           <template #icon><Wallet :size="20" /></template>
         </StatCard>
       </section>
@@ -62,6 +62,13 @@
       </div>
     </template>
 
+    <!-- Tik op een tegel: de berekening erachter, stap voor stap. -->
+    <AppModal v-model:open="detailOpen" :title="detailTitle">
+      <PlannedDetail v-if="detail === 'planned'" />
+      <SpentDetail v-else-if="detail === 'spent'" />
+      <MoneyFlowDetail v-else-if="detail === 'free'" />
+    </AppModal>
+
     <AppModal v-model:open="modalOpen" :title="editing ? t('Uitgave bewerken') : t('Uitgave noteren')">
       <FormsTransactionForm
         v-if="modalOpen"
@@ -92,6 +99,22 @@ useHead({ title: t('Uitgaves') })
 const store = useBudgetStore()
 const modalOpen = ref(false)
 const editing = ref<Transaction | null>(null)
+
+/** Welke berekening openstaat na een tik op een tegel. */
+const detail = ref<'planned' | 'spent' | 'free' | null>(null)
+
+const detailOpen = computed({
+  get: () => detail.value !== null,
+  set: (open: boolean) => {
+    if (!open) detail.value = null
+  },
+})
+
+const detailTitle = computed(() => ({
+  planned: t('Gepland'),
+  spent: t('Echt uitgegeven'),
+  free: t('Vrij te besteden'),
+})[detail.value ?? 'planned'])
 
 const paidCount = computed(() => store.payments.filter(p => p.paid).length)
 
