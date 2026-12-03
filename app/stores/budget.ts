@@ -534,8 +534,13 @@ export const useBudgetStore = defineStore('budget', () => {
     selectedMonth.value = today.value
   }
 
+  /** Alles wissen. Je eigen naam blijft; de naam uit de demo niet. */
   function clearAll() {
-    load({ version: 2, profile: profile.value, months: {}, goals: [], deposits: [], loans: [], extras: [], game: { celebrated: [] } }, true)
+    const demo = createDemoState().profile
+    const fromDemo = profile.value.firstName === demo.firstName && profile.value.lastName === demo.lastName
+    const keep = fromDemo ? { firstName: '', lastName: '', bufferMonths: profile.value.bufferMonths } : profile.value
+
+    load({ version: 2, profile: keep, months: {}, goals: [], deposits: [], loans: [], extras: [], game: { celebrated: [] } }, true)
     selectedMonth.value = today.value
   }
 

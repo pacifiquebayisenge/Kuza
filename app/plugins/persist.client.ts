@@ -1,6 +1,19 @@
 import { LEGACY_STORAGE_KEY, STORAGE_KEY, useBudgetStore } from '~/stores/budget'
-import { browserLocale } from '~/utils/i18n'
+import { browserLocale, isLocale, type Locale } from '~/utils/i18n'
 import { parseBudget, serializeBudget } from '~/utils/storage'
+
+const LANGUAGE_KEY = 'kuza:language'
+
+function savedLanguage(): Locale | null {
+  try {
+    const value = localStorage.getItem(LANGUAGE_KEY)
+
+    return isLocale(value) ? value : null
+  }
+  catch {
+    return null
+  }
+}
 
 /** Bewaart het budget in localStorage en laadt het bij het opstarten. */
 export default defineNuxtPlugin({
@@ -15,8 +28,8 @@ export default defineNuxtPlugin({
 
       if (data) store.load(data)
 
-      // Eerste keer: de taal van het toestel kiezen (Nederlands, Frans of Engels).
-      else store.updateSettings({ language: browserLocale() })
+      // Geen budget (eerste keer, of na uitloggen): je laatst gekozen taal, anders die van het toestel.
+      else store.updateSettings({ language: savedLanguage() ?? browserLocale() })
     }
     catch {
       // Geen toegang tot localStorage (bv. privévenster): we werken met de demodata.
@@ -26,6 +39,16 @@ export default defineNuxtPlugin({
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') store.syncAuto()
     })
+
+    // De taal apart bewaren, zodat ze uitloggen en "Alles leegmaken" overleeft.
+    watch(() => store.settings.language, (language) => {
+      try {
+        localStorage.setItem(LANGUAGE_KEY, language)
+      }
+      catch {
+        // Geen opslag.
+      }
+    }, { immediate: true })
 
     watch(
       () => store.state,

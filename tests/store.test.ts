@@ -314,10 +314,20 @@ describe('budget store', () => {
     expect(store.goals).toHaveLength(0)
     expect(store.loans).toHaveLength(0)
     expect(store.progress.xp).toBe(0)
-    expect(store.fullName).toBe('Elise Vandenbroucke')
+
+    // De naam uit de demo hoort bij de demo.
+    expect(store.fullName).toBe('')
 
     store.resetToDemo()
     expect(store.goals).toHaveLength(3)
     expect(Object.keys(store.months)).toHaveLength(6)
+  })
+
+  it('houdt je eigen naam bij alles leegmaken', () => {
+    const store = useBudgetStore()
+
+    store.updateProfile({ firstName: 'Pacifique', lastName: 'Honore', bufferMonths: 3 })
+    store.clearAll()
+    expect(store.fullName).toBe('Pacifique Honore')
   })
 })

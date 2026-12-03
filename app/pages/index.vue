@@ -1,6 +1,6 @@
 <template>
   <div class="dashboard">
-    <PageHeader :eyebrow="todayLabel" :title="t('Hallo {a} 👋', { a: store.profile.firstName })" :intro="t('Zo ziet je maand eruit. Tik of beweeg over de grafieken voor details.')">
+    <PageHeader :eyebrow="todayLabel" :title="store.profile.firstName ? t('Hallo {a} 👋', { a: store.profile.firstName }) : t('Hallo 👋')" :intro="t('Zo ziet je maand eruit. Tik of beweeg over de grafieken voor details.')">
       <template #actions>
         <MonthSwitcher />
       </template>

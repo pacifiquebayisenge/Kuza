@@ -909,4 +909,5 @@ export const en: Record<string, string> = {
   "al afgeschreven": "already paid",
   "na wat je echt uitgaf en stortte": "after what you actually spent and deposited",
   "Spaarquote {pct} van {gepland} gepland": "Savings rate {pct} of {gepland} planned",
+  "Hallo 👋": "Hi 👋",
 }

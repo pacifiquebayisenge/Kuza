@@ -20,7 +20,7 @@
             </span>
           </NuxtLink>
 
-          <NuxtLink to="/instellingen" class="user-chip" :aria-label="t('Instellingen en profiel van {a}', { a: store.fullName })">
+          <NuxtLink to="/instellingen" class="user-chip" :aria-label="store.fullName ? t('Instellingen en profiel van {a}', { a: store.fullName }) : t('Instellingen')">
             <span class="user-avatar peach">{{ initials }}</span>
           </NuxtLink>
         </div>

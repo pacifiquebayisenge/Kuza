@@ -77,7 +77,7 @@
 import { t, tn } from '~/utils/i18n'
 import { auth } from '~/composables/useAuth'
 import { askConfirm } from '~/utils/confirm'
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { Download, HardDriveDownload, RotateCcw, Upload, UserRound } from '@lucide/vue'
 import { useBudgetStore } from '~/stores/budget'
 import { formatEuro } from '~/utils/format'
@@ -105,6 +105,9 @@ function syncForm() {
   lastName.value = store.profile.lastName
   bufferMonths.value = store.profile.bufferMonths
 }
+
+// Na uitloggen, de demo of een back-up: het formulier volgt het profiel.
+watch(() => store.profile, syncForm, { deep: true })
 
 function saveProfile() {
   store.updateProfile({ firstName: firstName.value, lastName: lastName.value, bufferMonths: bufferMonths.value })

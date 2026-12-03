@@ -307,7 +307,7 @@ export const fr: Record<string, string> = {
   "Installeer Kuza": "Installer Kuza",
   "Installeren": "Installer",
   "Instellingen": "Paramètres",
-  "Instellingen en profiel van {a}": "Paramètres et profil de {a}",
+  "Instellingen en profiel van {a}": "Paramètres et profil : {a}",
   "Intrest": "Intérêts",
   "Intrest die je nog betaalt": "Intérêts qu'il te reste à payer",
   "Inzichten": "Conseils",
@@ -909,4 +909,5 @@ export const fr: Record<string, string> = {
   "al afgeschreven": "déjà prélevé",
   "na wat je echt uitgaf en stortte": "après ce que tu as vraiment dépensé et versé",
   "Spaarquote {pct} van {gepland} gepland": "Taux d'épargne {pct} sur {gepland} prévus",
+  "Hallo 👋": "Bonjour 👋",
 }
