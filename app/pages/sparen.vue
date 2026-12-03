@@ -45,7 +45,7 @@
       <ChartsProjectionChart :values="store.projection" :target="store.target" />
     </section>
 
-    <SavingsSimulator class="simulator-block" />
+    <SavingsSimulator v-if="store.goals.length > 0" class="simulator-block" />
 
     <section class="goals">
       <GoalCard

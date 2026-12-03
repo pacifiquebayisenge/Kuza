@@ -1,5 +1,5 @@
 import { LEGACY_STORAGE_KEY, STORAGE_KEY, useBudgetStore } from '~/stores/budget'
-import { browserLocale, isLocale, type Locale } from '~/utils/i18n'
+import { browserLocale, isLocale, locale, type Locale } from '~/utils/i18n'
 import { parseBudget, serializeBudget } from '~/utils/storage'
 
 const LANGUAGE_KEY = 'kuza:language'
@@ -29,7 +29,15 @@ export default defineNuxtPlugin({
       if (data) store.load(data)
 
       // Geen budget (eerste keer, of na uitloggen): je laatst gekozen taal, anders die van het toestel.
-      else store.updateSettings({ language: savedLanguage() ?? browserLocale() })
+      else {
+        const language = savedLanguage() ?? browserLocale()
+
+        store.updateSettings({ language })
+
+        // De demo in die taal, niet in het Nederlands.
+        locale.value = language
+        if (language !== 'nl') store.resetToDemo()
+      }
     }
     catch {
       // Geen toegang tot localStorage (bv. privévenster): we werken met de demodata.

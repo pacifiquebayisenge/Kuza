@@ -6,6 +6,7 @@ import { isoDay } from './transactions'
 import { newRecordIds, personalRecords } from './records'
 import { monthKey, shiftMonth } from './months'
 import { defaultSettings } from './settings'
+import { t } from './i18n'
 
 const baseIncomes: Omit<Income, 'id'>[] = [
   { name: 'Nettoloon', amount: 2563.23, frequency: 'maandelijks' },
@@ -191,9 +192,34 @@ export function createDemoState(today = new Date()): BudgetState {
     if (next) m.transactions = next
   }
 
+  localizeDemo(state)
+
   const progress = gameProgress(state, current)
 
   state.game.celebrated = uncelebrated(progress, [], state.goals, newRecordIds(personalRecords(state, current, progress.streak.best)))
 
   return state
+}
+
+/** De namen in de demo, zodat ze in het Frans of Engels ook Frans of Engels zijn. */
+const DEMO_TEXTS = new Set([
+  'Nettoloon', 'Woonkrediet', 'Internet & telefoon', 'Water', 'Gas en elektriciteit', 'Gym', 'Verjaardagscadeau', 'Etentje met vrienden',
+  'Winterbanden', 'Nieuwe laptop', 'Noodfonds', 'Zomerreis Portugal', 'Bijles wiskunde', 'Tandarts', 'Autoverzekering', 'Autopech', 'Bakker en slager',
+])
+
+/** Vertaalt de demonamen (naam, omschrijving, notitie) in de huidige taal. Je eigen namen blijven altijd zoals je ze schreef. */
+function localizeDemo(value: unknown): void {
+  if (Array.isArray(value)) {
+    value.forEach(localizeDemo)
+
+    return
+  }
+
+  if (!value || typeof value !== 'object') return
+  const record = value as Record<string, unknown>
+
+  for (const [key, field] of Object.entries(record)) {
+    if ((key === 'name' || key === 'description' || key === 'note') && typeof field === 'string' && DEMO_TEXTS.has(field)) record[key] = t(field)
+    else if (field && typeof field === 'object') localizeDemo(field)
+  }
 }

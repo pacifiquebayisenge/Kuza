@@ -89,3 +89,23 @@ describe('taal wisselen', () => {
     expect(browserLocale(['de-DE'])).toBe('nl')
   })
 })
+
+describe('demo in de gekozen taal', () => {
+  afterEach(() => {
+    locale.value = 'nl'
+  })
+
+  it('vertaalt de demonamen, maar niet in het Nederlands', async () => {
+    const { createDemoState } = await import('../app/utils/demo')
+    const nl = createDemoState(new Date(2026, 11, 3))
+
+    expect(nl.goals.map(g => g.name)).toContain('Noodfonds')
+
+    locale.value = 'fr'
+    const fr = createDemoState(new Date(2026, 11, 3))
+
+    expect(fr.goals.map(g => g.name)).toContain('Fonds d\'urgence')
+    expect(Object.values(fr.months).flatMap(m => m.expenses.map(e => e.name))).toContain('Prêt hypothécaire')
+    expect(Object.values(fr.months).flatMap(m => m.expenses.map(e => e.name))).toContain('Netflix')
+  })
+})

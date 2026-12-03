@@ -47,10 +47,28 @@ export function splitExtra(goals: SavingsGoal[], extra: number, split: ExtraSpli
 
   // Evenredig met wat nog nodig is; heb je enkel potten zonder doelbedrag, dan gelijk verdeeld.
   const withTarget = goals.filter(g => hasTarget(g) && goalRemaining(g) > 0)
-  const open = withTarget.length > 0 ? withTarget : goals.filter(g => !hasTarget(g))
+  let open = withTarget.length > 0 ? withTarget : goals.filter(g => !hasTarget(g))
 
   if (open.length === 0) return result
-  const weight = (g: SavingsGoal) => (withTarget.length > 0 ? goalRemaining(g) : 1)
+
+  // Een doel dat er met zijn deel geen maand sneller komt, krijgt niets: dat geld gaat naar de andere.
+  for (let round = 0; round < goals.length; round++) {
+    const trial = shareOut(open, extra, withTarget.length > 0)
+    const useful = open.filter(g => !hasTarget(g) || monthsToGoal(g) !== monthsToGoal({ ...g, monthly: g.monthly + (trial.get(g.id) ?? 0) }))
+
+    if (useful.length === open.length || useful.length === 0) break
+    open = useful
+  }
+
+  for (const [id, share] of shareOut(open, extra, withTarget.length > 0)) result.set(id, share)
+
+  return result
+}
+
+/** Verdeelt het bedrag over de gegeven potten, naar wat nog nodig is (of gelijk). */
+function shareOut(open: SavingsGoal[], extra: number, byRemaining: boolean): Map<string, number> {
+  const result = new Map<string, number>()
+  const weight = (g: SavingsGoal) => (byRemaining ? goalRemaining(g) : 1)
   const totalWeight = open.reduce((sum, g) => sum + weight(g), 0)
   let assigned = 0
 

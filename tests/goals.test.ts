@@ -122,3 +122,20 @@ describe('mijlpalen', () => {
     expect(goalMilestoneIds([goal(500, 0), goal(500)])).toEqual(['goal:reis:50'])
   })
 })
+
+describe('extra sparen verdelen', () => {
+  it('geeft niets aan een doel dat er toch niet sneller komt', async () => {
+    const { splitExtra } = await import('../app/utils/simulator')
+
+    const goals = [
+      // Bijna vol: 10 euro tekort, gaat volgende maand al rond.
+      { id: 'bijna', name: 'Bijna', color: 'mint', target: 1000, saved: 990, monthly: 50 },
+      { id: 'ver', name: 'Ver', color: 'peach', target: 5000, saved: 0, monthly: 100 },
+    ] as const
+
+    const split = splitExtra(goals.map(g => ({ ...g })), 50, 'evenredig')
+
+    expect(split.get('bijna') ?? 0).toBe(0)
+    expect(split.get('ver')).toBe(50)
+  })
+})
