@@ -97,7 +97,7 @@ const paidCount = computed(() => store.payments.filter(p => p.paid).length)
 
 const leftHint = computed(() => {
   if (store.freeLeft < 0) return t('meer uitgegeven dan je hebt')
-  if (store.outsidePlan > 0) return t('{a} buiten je plan uitgegeven', { a: formatEuro(store.outsidePlan) })
+  if (store.outsidePlan > 0) return t('{a} al uitgegeven', { a: formatEuro(store.outsidePlan) })
   if (store.isCurrent) return t('± {a} per dag', { a: formatEuro(freePerDay(store.freeLeft)) })
 
   return t('na je kosten en sparen')

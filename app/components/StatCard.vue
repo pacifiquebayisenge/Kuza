@@ -86,8 +86,33 @@ const NuxtLink = resolveComponent('NuxtLink')
 }
 
 // Smalle tegel (bv. twee naast elkaar op een gsm): icoon boven de tekst.
-// Een brede tegel houdt het icoon naast de tekst, zodat hij niet leeg oogt.
 @container (max-width: 15rem) {
   .inner { flex-direction: column; gap: .6rem; }
+}
+
+// Brede tegel (bv. alleen op een rij op een gsm): icoon links, naam en uitleg in het midden,
+// het bedrag groot rechts. Zo blijft er geen lege ruimte rechts over.
+@container (min-width: 20rem) {
+  .inner {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      'icon label value'
+      'icon hint value';
+    grid-template-rows: auto auto;
+    column-gap: .8rem;
+    row-gap: .15rem;
+    align-content: center;
+    align-items: center;
+  }
+
+  .body { display: contents; }
+  .icon { grid-area: icon; }
+  .stat-label { grid-area: label; }
+  .hint { grid-area: hint; margin-top: 0; }
+  .value { grid-area: value; margin: 0; padding-right: .25rem; font-size: 1.45rem; text-align: right; }
+
+  // Met een pijltje (link naar een pagina) wat plaats houden rechts.
+  .linked .value { padding-right: 1.25rem; }
 }
 </style>

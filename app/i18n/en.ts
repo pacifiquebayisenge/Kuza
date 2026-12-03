@@ -688,7 +688,6 @@ export const en: Record<string, string> = {
   "{a} al uitgegeven": "{a} already spent",
   "{a} bereikt": "{a} reached",
   "{a} bewerken": "Edit {a}",
-  "{a} buiten je plan uitgegeven": "{a} spent outside your plan",
   "{a} geslaagde maanden op rij": "{a} successful months in a row",
   "{a} maanden met gegevens": "{a} months with data",
   "{a} van je inkomen": "{a} of your income",
