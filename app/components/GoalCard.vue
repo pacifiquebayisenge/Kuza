@@ -49,6 +49,13 @@
       </div>
     </dl>
 
+    <!-- Wat er al gestort of uitgehaald werd: tik om te bekijken, aan te passen of te verwijderen. -->
+    <button type="button" class="history-link" @click="emit('history', goal)">
+      <History :size="15" aria-hidden="true" />
+      <span>{{ depositCount ? tn(depositCount, '{n} storting bekijken', '{n} stortingen bekijken') : t('Nog geen stortingen') }}</span>
+      <ChevronRight v-if="depositCount" :size="15" class="chev" aria-hidden="true" />
+    </button>
+
     <footer class="goal-actions">
       <button type="button" class="btn tactile btn-sm mint" @click="emit('deposit', goal)">
         <Plus :size="15" aria-hidden="true" /> {{ t('Storten') }}
@@ -64,20 +71,26 @@
 </template>
 
 <script setup lang="ts">
-import { t } from '~/utils/i18n'
+import { t, tn } from '~/utils/i18n'
 import { computed } from 'vue'
-import { Check, Pencil, PiggyBank, Plus, Trash2 } from '@lucide/vue'
+import { Check, ChevronRight, History, Pencil, PiggyBank, Plus, Trash2 } from '@lucide/vue'
 import type { SavingsGoal } from '~/types/budget'
 import { pastelHex } from '~/utils/colors'
 import { formatEuro, formatMonth } from '~/utils/format'
 import { expectedDate, goalProgress, goalRemaining, goalStatus, hasTarget, milestoneSteps, requiredMonthly } from '~/utils/goals'
 
-const props = defineProps<{ goal: SavingsGoal }>()
+const props = withDefaults(defineProps<{
+  goal: SavingsGoal
+
+  /** Hoeveel stortingen (erin en eruit) deze spaarpot heeft. */
+  depositCount?: number
+}>(), { depositCount: 0 })
 
 const emit = defineEmits<{
   deposit: [goal: SavingsGoal]
   edit: [goal: SavingsGoal]
   remove: [goal: SavingsGoal]
+  history: [goal: SavingsGoal]
 }>()
 
 const withTarget = computed(() => hasTarget(props.goal))
@@ -167,6 +180,27 @@ h3 {
 }
 
 .goal-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+
+.history-link {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  width: 100%;
+  padding: .55rem .7rem;
+  border: 1px dashed var(--line-strong);
+  border-radius: .8rem;
+  color: var(--ink-soft);
+  font-size: .84rem;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+  transition: background .15s ease, color .15s ease;
+
+  &:hover, &:focus-visible { background: var(--surface-soft); color: var(--ink); }
+  &:focus-visible { outline: 3px solid #8e6cc0; outline-offset: 2px; }
+
+  .chev { margin-left: auto; }
+}
 .milestones {
   position: relative;
   display: grid;

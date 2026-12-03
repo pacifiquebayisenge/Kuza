@@ -121,12 +121,14 @@ describe('in de store', () => {
     expect(store.settings.dismissedRecurring).toEqual(['disney+'])
   })
 
-  it('bewaart een reden enkel bij een opname', () => {
+  it('bewaart een notitie bij opnames en stortingen, zonder lege notities', () => {
     const store = useBudgetStore()
 
     store.deposit('goal-portugal', -40, '  Vakantie ')
-    store.deposit('goal-portugal', 20, 'niet bewaren')
-    expect(store.deposits.at(-2)).toMatchObject({ amount: -40, note: 'Vakantie' })
+    store.deposit('goal-portugal', 20, 'Kerstgeld')
+    store.deposit('goal-portugal', 10, '   ')
+    expect(store.deposits.at(-3)).toMatchObject({ amount: -40, note: 'Vakantie' })
+    expect(store.deposits.at(-2)).toMatchObject({ amount: 20, note: 'Kerstgeld' })
     expect(store.deposits.at(-1)?.note).toBeUndefined()
   })
 

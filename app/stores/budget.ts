@@ -383,10 +383,45 @@ export const useBudgetStore = defineStore('budget', () => {
 
     if (actual === 0) return
     goal.saved = roundCents(goal.saved + actual)
-    const reason = actual < 0 ? note?.trim() : undefined
+    const text = note?.trim()
 
     feedback(actual > 0 ? 'confirm' : 'tap')
-    deposits.value.push({ id: newId('dep'), goalId: id, amount: actual, month: today.value, date: new Date().toISOString(), ...(reason ? { note: reason } : {}) })
+    deposits.value.push({ id: newId('dep'), goalId: id, amount: actual, month: today.value, date: new Date().toISOString(), ...(text ? { note: text } : {}) })
+  }
+
+  /**
+   * Past een storting achteraf aan (bedrag en notitie). Het saldo van de spaarpot verandert mee,
+   * maar zakt nooit onder nul. Een bedrag van 0 verwijdert de storting.
+   */
+  function updateDeposit(id: string, amount: number, note?: string) {
+    const entry = deposits.value.find(d => d.id === id)
+
+    if (!entry) return
+    const goal = goals.value.find(g => g.id === entry.goalId)
+    const lowest = goal ? roundCents(entry.amount - goal.saved) : amount
+    const next = roundCents(Math.max(amount, lowest))
+
+    if (next === 0) {
+      removeDeposit(id)
+
+      return
+    }
+
+    if (goal) goal.saved = roundCents(goal.saved + next - entry.amount)
+    const text = note?.trim()
+
+    deposits.value = deposits.value.map(d => (d.id === id ? { ...d, amount: next, note: text || undefined } : d))
+  }
+
+  /** Verwijdert een storting en draait ze terug op het saldo van de spaarpot. */
+  function removeDeposit(id: string) {
+    const entry = deposits.value.find(d => d.id === id)
+
+    if (!entry) return
+    const goal = goals.value.find(g => g.id === entry.goalId)
+
+    if (goal) goal.saved = roundCents(Math.max(0, goal.saved - entry.amount))
+    deposits.value = deposits.value.filter(d => d.id !== id)
   }
 
   /* ---------- Profiel en opslag ---------- */
@@ -559,7 +594,7 @@ export const useBudgetStore = defineStore('budget', () => {
     addTransaction, updateTransaction, removeTransaction, markPaid, unmarkPaid, syncAuto,
     addLoan, updateLoan, removeLoan,
     addExtra, updateExtra, removeExtra, stopExtra,
-    addGoal, updateGoal, removeGoal, deposit,
+    addGoal, updateGoal, removeGoal, deposit, updateDeposit, removeDeposit,
     updateProfile, load, resetToDemo, clearAll,
   }
 })

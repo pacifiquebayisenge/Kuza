@@ -35,3 +35,11 @@
   font-size: .78rem;
   line-height: 1.4;
 }
+
+// "optioneel" naast een veldnaam: klein en zacht, zodat het verplichte opvalt.
+.optional {
+  margin-left: .3rem;
+  color: var(--ink-faint);
+  font-size: .76rem;
+  font-weight: 600;
+}

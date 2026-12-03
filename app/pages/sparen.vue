@@ -52,6 +52,8 @@
         v-for="goal in store.goals"
         :key="goal.id"
         :goal="goal"
+        :deposit-count="store.deposits.filter(d => d.goalId === goal.id).length"
+        @history="openHistory"
         @deposit="openDeposit"
         @edit="openEdit"
         @remove="remove"
@@ -68,6 +70,22 @@
       <FormsGoalForm v-if="goalOpen" :initial="editing" @save="save" @cancel="goalOpen = false" />
     </AppModal>
 
+    <!-- Stortingen van één spaarpot; tik er één aan om ze in hetzelfde venster aan te passen. -->
+    <AppModal v-model:open="historyOpen" :title="editingDeposit ? t('Storting aanpassen') : t('Stortingen · {pot}', { pot: historyGoal?.name ?? '' })">
+      <template v-if="historyOpen && historyGoal">
+        <FormsDepositForm
+          v-if="editingDeposit"
+          :key="editingDeposit.id"
+          :goal="historyGoal"
+          :initial="editingDeposit"
+          @save="saveDeposit"
+          @remove="removeDeposit"
+          @cancel="editingDeposit = null"
+        />
+        <DepositHistory v-else :goal="historyGoal" :deposits="store.deposits" @edit="editingDeposit = $event" />
+      </template>
+    </AppModal>
+
     <AppModal v-model:open="depositOpen" :title="t('Spaarpot aanpassen')">
       <FormsDepositForm v-if="depositOpen && depositGoal" :goal="depositGoal" @save="deposit" @cancel="depositOpen = false" />
     </AppModal>
@@ -80,7 +98,7 @@ import { askConfirm } from '~/utils/confirm'
 import { computed, ref } from 'vue'
 import { Landmark, PiggyBank, Plus } from '@lucide/vue'
 import { useBudgetStore } from '~/stores/budget'
-import type { SavingsGoal } from '~/types/budget'
+import type { Deposit, SavingsGoal } from '~/types/budget'
 import { roundCents } from '~/utils/budget'
 import { pastelHex } from '~/utils/colors'
 import { formatEuro } from '~/utils/format'
@@ -93,6 +111,9 @@ const goalOpen = ref(false)
 const depositOpen = ref(false)
 const editing = ref<SavingsGoal | null>(null)
 const depositGoal = ref<SavingsGoal | null>(null)
+const historyOpen = ref(false)
+const historyGoal = ref<SavingsGoal | null>(null)
+const editingDeposit = ref<Deposit | null>(null)
 
 /** Voor doelen met een deadline het vereiste bedrag, anders het gekozen maandbedrag. */
 const neededMonthly = computed(() => roundCents(store.goals.reduce((sum, goal) => {
@@ -114,6 +135,35 @@ function openEdit(goal: SavingsGoal) {
 function openDeposit(goal: SavingsGoal) {
   depositGoal.value = goal
   depositOpen.value = true
+}
+
+function openHistory(goal: SavingsGoal) {
+  historyGoal.value = goal
+  editingDeposit.value = null
+  historyOpen.value = true
+}
+
+/** Bewaart de aangepaste storting en gaat terug naar de lijst. */
+function saveDeposit(amount: number, note?: string) {
+  if (editingDeposit.value) store.updateDeposit(editingDeposit.value.id, amount, note)
+  editingDeposit.value = null
+}
+
+async function removeDeposit() {
+  const item = editingDeposit.value
+
+  if (!item) return
+
+  const ok = await askConfirm({
+    title: t('Deze storting verwijderen?'),
+    message: t('Het bedrag gaat ook van het saldo van je spaarpot af (of komt erbij als het een opname was).'),
+    confirm: t('Verwijderen'),
+    tone: 'danger',
+  })
+
+  if (!ok) return
+  store.removeDeposit(item.id)
+  editingDeposit.value = null
 }
 
 function save(draft: Omit<SavingsGoal, 'id'>) {

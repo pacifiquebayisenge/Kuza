@@ -5,9 +5,10 @@
       <input v-model.trim="name" class="input field" required maxlength="60" :placeholder="isCost ? t('bv. Huur') : t('bv. Nettoloon')">
     </label>
 
-    <FormsFrequencyPicker v-if="!isCredit" v-model="frequency" />
-
+    <!-- Eerst wat, dan hoeveel, dan hoe vaak. -->
     <FormsMoneyInput v-model="amount" :label="frequency === 'wekelijks' ? t('Bedrag per week') : t('Bedrag')" />
+
+    <FormsFrequencyPicker v-if="!isCredit" v-model="frequency" />
 
     <FormsFrequencyHint v-if="!isCredit && !planned" :frequency="frequency" :amount="amount" :month="month" :due-day="weekDay" />
     <p v-else-if="planned" class="field-hint planned-hint">
@@ -43,6 +44,11 @@
       </p>
     </template>
 
+    <label class="row">
+      <span class="field-label">{{ t('Notitie') }} <span class="optional">{{ t('optioneel') }}</span></span>
+      <input v-model.trim="note" class="input field" maxlength="120" :placeholder="isCost ? t('bv. contract loopt af in juni') : t('bv. inclusief maaltijdcheques')">
+    </label>
+
     <label class="more-toggle">
       <input v-model="more" type="checkbox" class="checkbox checkbox-xs">
       <span>{{ t('Meer opties') }}</span>
@@ -63,11 +69,6 @@
       <p v-if="!isCredit" class="field-hint">
         {{ t('Valt de startdatum in een andere maand, dan plant Kuza het daar in. Bij een wekelijks bedrag bepaalt de dag of het 4 of 5 keer per maand is.') }}
       </p>
-
-      <label class="row">
-        <span class="field-label">{{ t('Notitie (optioneel)') }}</span>
-        <input v-model.trim="note" class="input field" maxlength="120" :placeholder="t('bv. contract loopt af in juni')">
-      </label>
     </div>
 
     <footer class="form-actions">
@@ -127,7 +128,7 @@ const credit = ref<CreditInfo | null>(asExpense?.credit ?? null)
 const start = ref(planned0?.date ?? (props.initial?.dueDay ? `${props.month}-${String(props.initial.dueDay).padStart(2, '0')}` : defaultStart()))
 const until = ref<string>(planned0?.until ?? props.initial?.until ?? '')
 const note = ref(planned0?.note ?? props.initial?.note ?? '')
-const more = ref(Boolean(planned0 || props.initial?.until || props.initial?.note))
+const more = ref(Boolean(planned0 || props.initial?.until))
 
 // Boodschappen zijn geen kost: die noteer je bij Uitgaves. Een oude kost met die categorie blijft wel kiesbaar.
 const startCategory = category.value
@@ -163,10 +164,7 @@ const planned = computed(() => !isCredit.value && (Boolean(planned0) || (more.va
 const weekDay = computed(() => (frequency.value === 'wekelijks' && start.value.startsWith(props.month) ? Number(start.value.slice(8)) : undefined))
 
 /** Wat er onder "Meer opties" ingevuld staat, zodat je het ziet zonder open te klappen. */
-const moreSummary = computed(() => [
-  until.value ? t('tot {maand}', { maand: formatMonth(until.value) }) : '',
-  note.value,
-].filter(Boolean).join(' · '))
+const moreSummary = computed(() => (until.value ? t('tot {maand}', { maand: formatMonth(until.value) }) : ''))
 
 const valid = computed(() => name.value.length > 0 && amount.value !== null && amount.value >= 0
   && (!isCredit.value || credit.value !== null)

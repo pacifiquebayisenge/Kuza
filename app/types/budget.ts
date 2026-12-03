@@ -188,6 +188,9 @@ export interface Transaction {
 
   /** Vanzelf toegevoegd op de betaaldag van een vaste kost (tot je ze zelf aanpast). */
   auto?: boolean
+
+  /** Een korte notitie, bv. voor wie het cadeau was. */
+  note?: string
 }
 
 export type Repeat = Frequency

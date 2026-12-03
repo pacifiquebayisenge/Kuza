@@ -13,6 +13,9 @@
             <p class="cat">
               {{ categoryLabel(item.category) }}<span v-if="item.expenseId"> · {{ item.auto ? t('vaste kost, automatisch') : t('vaste kost') }}</span>
             </p>
+            <p v-if="item.note" class="tx-note">
+              <StickyNote :size="12" aria-hidden="true" /> {{ item.note }}
+            </p>
           </div>
           <span class="money amount">{{ formatEuro(item.amount) }}</span>
           <div v-if="!locked" class="actions">
@@ -34,7 +37,7 @@
 import { t } from '~/utils/i18n'
 import { computed } from 'vue'
 import { categoryColor, categoryLabel } from '~/utils/categories'
-import { Pencil, Trash2 } from '@lucide/vue'
+import { Pencil, StickyNote, Trash2 } from '@lucide/vue'
 import type { Transaction } from '~/types/budget'
 import { formatEuro } from '~/utils/format'
 import { formatDay, groupByDay } from '~/utils/transactions'
@@ -57,6 +60,20 @@ const isLong = computed(() => props.transactions.length > SCROLL_FROM)
 </script>
 
 <style scoped lang="scss">
+.tx-note {
+  display: flex;
+  align-items: flex-start;
+  gap: .3rem;
+  margin-top: .15rem;
+  color: var(--ink-soft);
+  font-size: .78rem;
+  font-style: italic;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+
+  svg { flex: none; margin-top: .15rem; }
+}
+
 .days { display: grid; gap: 1.1rem; }
 
 .days.long {

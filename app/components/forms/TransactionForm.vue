@@ -18,12 +18,13 @@
       </div>
     </div>
 
-    <FormsMoneyInput v-model="amount" :label="t('Bedrag')" />
-
+    <!-- Eerst wat, dan hoeveel: zoals in elk formulier van Kuza. -->
     <label class="row">
       <span class="field-label">{{ t('Waaraan?') }}</span>
       <input v-model.trim="description" class="input field" required maxlength="60" :placeholder="t('bv. Colruyt, tankbeurt, cinema')">
     </label>
+
+    <FormsMoneyInput v-model="amount" :label="t('Bedrag')" />
 
     <div class="split">
       <div class="row">
@@ -37,6 +38,11 @@
     </div>
 
     <p v-if="remainingHint" class="hint" :class="{ over: remainingHint.over }">{{ remainingHint.text }}</p>
+
+    <label class="row">
+      <span class="field-label">{{ t('Notitie') }} <span class="optional">{{ t('optioneel') }}</span></span>
+      <input v-model.trim="note" class="input field" maxlength="120" :placeholder="t('bv. cadeau voor Lisa, met korting')">
+    </label>
 
     <footer class="form-actions">
       <button type="button" class="btn tactile subtle" @click="emit('cancel')">{{ t('Annuleren') }}</button>
@@ -82,6 +88,7 @@ const amount = ref<number | null>(props.initial?.amount ?? null)
 const description = ref(props.initial?.description ?? '')
 const category = ref<ExpenseCategory>(props.initial?.category ?? 'boodschappen')
 const date = ref(props.initial?.date ?? defaultDate)
+const note = ref(props.initial?.note ?? '')
 
 const valid = computed(() => amount.value !== null && amount.value > 0 && description.value.length > 0 && date.value.startsWith(props.month))
 
@@ -114,6 +121,7 @@ function submit() {
     category: category.value,
     date: date.value,
     expenseId: props.initial?.expenseId,
+    note: note.value || undefined,
   })
 }
 </script>

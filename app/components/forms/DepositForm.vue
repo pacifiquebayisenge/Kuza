@@ -1,7 +1,10 @@
 <template>
   <form class="form" @submit.prevent="submit">
-    <p class="muted">
+    <p v-if="!initial" class="muted">
       {{ t('Op deze spaarpot staat nu {bedrag}.', { bedrag: formatEuro(goal.saved) }) }}
+    </p>
+    <p v-else class="muted">
+      {{ t('Op {datum} · {pot}', { datum: formatDay(initial.date.slice(0, 10)), pot: goal.name }) }}
     </p>
 
     <div class="mode join">
@@ -9,12 +12,20 @@
       <button type="button" class="btn join-item" :class="mode === 'out' ? 'btn-active peach-on' : ''" @click="mode = 'out'">{{ t('Geld eruit') }}</button>
     </div>
 
-    <FormsMoneyInput v-model="amount" :label="t('Bedrag')" />
-
-    <div v-if="mode === 'out'" class="reason">
-      <label class="field-label" for="deposit-reason">{{ t('Waarom haal je het eruit? (optioneel)') }}</label>
-      <input id="deposit-reason" v-model="note" class="input field" maxlength="40" :placeholder="t('bv. Autopech')">
-      <div class="chips">
+    <!-- Eerst wat, dan hoeveel: zoals in elk formulier van Kuza. -->
+    <div class="reason">
+      <label class="field-label" for="deposit-note">
+        {{ mode === 'out' ? t('Waarom haal je het eruit?') : t('Omschrijving') }}
+        <span class="optional">{{ t('optioneel') }}</span>
+      </label>
+      <input
+        id="deposit-note"
+        v-model="note"
+        class="input field"
+        maxlength="40"
+        :placeholder="mode === 'out' ? t('bv. Autopech') : t('bv. Kerstgeld, overschot van november')"
+      >
+      <div v-if="mode === 'out'" class="chips">
         <button
           v-for="reason in withdrawalReasons"
           :key="reason"
@@ -28,43 +39,57 @@
       </div>
     </div>
 
-    <div class="quick">
+    <FormsMoneyInput v-model="amount" :label="t('Bedrag')" />
+
+    <div v-if="!initial" class="quick">
       <button v-for="value in quickAmounts" :key="value" type="button" class="btn tactile btn-sm subtle" @click="amount = value">
         {{ formatEuro(value, 0) }}
       </button>
     </div>
 
     <footer class="form-actions">
+      <button v-if="initial" type="button" class="btn tactile rose btn-square remove" :aria-label="t('Storting verwijderen')" @click="emit('remove')">
+        <Trash2 :size="16" aria-hidden="true" />
+      </button>
       <button type="button" class="btn tactile subtle" @click="emit('cancel')">{{ t('Annuleren') }}</button>
-      <button type="submit" class="btn tactile mint" :disabled="!amount">{{ t('Bevestigen') }}</button>
+      <button type="submit" class="btn tactile mint" :disabled="!amount">{{ initial ? t('Bewaren') : t('Bevestigen') }}</button>
     </footer>
   </form>
 </template>
 
 <script setup lang="ts">
-import { t } from '~/utils/i18n'
 import { computed, ref } from 'vue'
-import type { SavingsGoal } from '~/types/budget'
+import { Trash2 } from '@lucide/vue'
+import type { Deposit, SavingsGoal } from '~/types/budget'
 import { formatEuro } from '~/utils/format'
+import { t } from '~/utils/i18n'
+import { formatDay } from '~/utils/transactions'
 import { withdrawalReasons } from '~/utils/withdrawals'
 
-const props = defineProps<{ goal: SavingsGoal }>()
+const props = defineProps<{
+  goal: SavingsGoal
+
+  /** Een bestaande storting om te bewerken; zonder is het een nieuwe. */
+  initial?: Deposit | null
+}>()
 
 const emit = defineEmits<{
   save: [amount: number, note?: string]
+  remove: []
   cancel: []
 }>()
 
-const mode = ref<'in' | 'out'>('in')
-const amount = ref<number | null>(props.goal.monthly || null)
-const note = ref('')
+const mode = ref<'in' | 'out'>(props.initial && props.initial.amount < 0 ? 'out' : 'in')
+const amount = ref<number | null>(props.initial ? Math.abs(props.initial.amount) : (props.goal.monthly || null))
+const note = ref(props.initial?.note ?? '')
 
 const quickAmounts = computed(() => [25, 50, 100, props.goal.monthly].filter((v, i, list) => v > 0 && list.indexOf(v) === i))
 
 function submit() {
   if (!amount.value) return
-  if (mode.value === 'in') emit('save', amount.value)
-  else emit('save', -amount.value, note.value.trim() || undefined)
+  const text = note.value.trim() || undefined
+
+  emit('save', mode.value === 'in' ? amount.value : -amount.value, text)
 }
 </script>
 
@@ -92,4 +117,7 @@ function submit() {
 
   &.on { border-color: var(--peach-edge); background: var(--peach); }
 }
+
+// Verwijderen links, los van Annuleren en Bewaren.
+.remove { margin-right: auto; }
 </style>
