@@ -33,3 +33,34 @@ export const installSteps: Record<InstallPlatform, string[]> = {
     'Of open het browsermenu en kies "Kuza installeren".',
   ],
 }
+
+/** Hoelang "Later" de installatievraag verbergt. */
+export const INSTALL_LATER_MS = 12 * 60 * 60 * 1000
+
+export const INSTALL_LATER_KEY = 'kuza:install-later'
+
+/** Bewaart dat je "Later" koos; geeft het tijdstip terug waarop de vraag weer mag komen. */
+export function rememberInstallLater(storage: Pick<Storage, 'setItem'> | undefined, now = Date.now()): number {
+  const until = now + INSTALL_LATER_MS
+
+  try {
+    storage?.setItem(INSTALL_LATER_KEY, String(until))
+  }
+  catch {
+    // Geen opslag (privévenster): dan geldt "Later" enkel voor deze sessie.
+  }
+
+  return until
+}
+
+/** Is de installatievraag nog uitgesteld? */
+export function installPostponed(storage: Pick<Storage, 'getItem'> | undefined, now = Date.now()): boolean {
+  try {
+    const until = Number(storage?.getItem(INSTALL_LATER_KEY))
+
+    return Number.isFinite(until) && until > now
+  }
+  catch {
+    return false
+  }
+}

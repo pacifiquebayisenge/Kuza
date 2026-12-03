@@ -33,7 +33,7 @@
         <p class="prompt-body">{{ t('Open je budget met één tik vanaf je beginscherm, ook zonder internet.') }}</p>
       </div>
       <div class="prompt-actions">
-        <button type="button" class="btn tactile btn-sm subtle" @click="later = true">{{ t('Later') }}</button>
+        <button type="button" class="btn tactile btn-sm subtle" @click="postpone">{{ t('Later') }}</button>
         <button type="button" class="btn tactile btn-sm mint" @click="pwa?.install()">
           <Download :size="15" aria-hidden="true" /> {{ t('Installeren') }}
         </button>
@@ -44,21 +44,53 @@
 
 <script setup lang="ts">
 import { t } from '~/utils/i18n'
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { Download, RefreshCw, WifiOff } from '@lucide/vue'
 import { useBudgetStore } from '~/stores/budget'
+import { installPostponed, rememberInstallLater } from '~/utils/install'
 
 const { $pwa: pwa } = useNuxtApp()
 const store = useBudgetStore()
 
-/** "Later" verbergt de vraag tot de volgende keer dat je Kuza opent. */
-const later = ref(false)
+const route = useRoute()
 
-const showInstall = computed(() => Boolean(pwa?.showInstallPrompt && !pwa.isPWAInstalled && !later.value))
+/** "Later" verbergt de vraag 12 uur, ook als je Kuza intussen sluit. */
+const later = ref(import.meta.client ? installPostponed(safeStorage()) : false)
+
+function safeStorage(): Storage | undefined {
+  try {
+    return window.localStorage
+  }
+  catch {
+    return undefined
+  }
+}
+
+function postpone() {
+  rememberInstallLater(safeStorage())
+  later.value = true
+}
+
+// Op Instellingen staat al een kaart om te installeren, en de vraag zou er knoppen bedekken.
+const showInstall = computed(() => Boolean(pwa?.showInstallPrompt && !pwa.isPWAInstalled && !later.value && route.path !== '/instellingen'))
+
+/** Staat er een venster open (formulier, bevestiging)? Dan wacht elke melding. */
+const dialogOpen = ref(false)
+let observer: MutationObserver | undefined
+
+onMounted(() => {
+  const check = () => { dialogOpen.value = document.querySelector('dialog[open]') !== null }
+
+  observer = new MutationObserver(check)
+  observer.observe(document.body, { subtree: true, attributes: true, attributeFilter: ['open'] })
+  check()
+})
+
+onBeforeUnmount(() => observer?.disconnect())
 
 // Felicitaties gaan voor, zodat er nooit twee meldingen over elkaar liggen.
 const visible = computed(() =>
-  store.toCelebrate.length === 0 && Boolean(pwa?.needRefresh || pwa?.offlineReady || showInstall.value),
+  !dialogOpen.value && store.toCelebrate.length === 0 && Boolean(pwa?.needRefresh || pwa?.offlineReady || showInstall.value),
 )
 </script>
 

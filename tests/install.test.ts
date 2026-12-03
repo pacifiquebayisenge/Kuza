@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { installPlatform, installSteps, isStandalone } from '../app/utils/install'
+import { installPlatform, installPostponed, installSteps, isStandalone, rememberInstallLater } from '../app/utils/install'
 
 const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1'
 const IPAD = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Version/18.0 Safari/605.1.15'
@@ -33,5 +33,28 @@ describe('isStandalone', () => {
     expect(isStandalone(() => ({ matches: true }))).toBe(true)
     expect(isStandalone(() => ({ matches: false }), true)).toBe(true)
     expect(isStandalone(() => ({ matches: false }))).toBe(false)
+  })
+})
+
+describe('Later bij de installatievraag', () => {
+  function memoryStorage() {
+    const data = new Map<string, string>()
+
+    return { getItem: (k: string) => data.get(k) ?? null, setItem: (k: string, v: string) => void data.set(k, v) }
+  }
+
+  it('verbergt de vraag 12 uur en daarna komt ze terug', () => {
+    const storage = memoryStorage()
+    const now = Date.UTC(2026, 11, 3, 12)
+
+    expect(installPostponed(storage, now)).toBe(false)
+    rememberInstallLater(storage, now)
+    expect(installPostponed(storage, now + 11 * 3600_000)).toBe(true)
+    expect(installPostponed(storage, now + 12 * 3600_000 + 1)).toBe(false)
+  })
+
+  it('werkt zonder opslag', () => {
+    expect(installPostponed(undefined)).toBe(false)
+    expect(() => rememberInstallLater(undefined)).not.toThrow()
   })
 })
