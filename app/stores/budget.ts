@@ -69,7 +69,7 @@ export const useBudgetStore = defineStore('budget', () => {
   watch(locale, () => {
     if (!isDemoProfile()) return
     localizeDemo([months.value, goals.value, deposits.value, extras.value])
-  })
+  }, { flush: 'sync' })
 
   // Standaardcategorieën volgen de taal, dus ook bij een taalwissel opnieuw opbouwen.
   watch([() => settings.value.categories, locale], ([list]) => applyCategories(list), { immediate: true, deep: true, flush: 'sync' })
