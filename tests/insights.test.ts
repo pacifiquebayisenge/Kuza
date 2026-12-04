@@ -65,4 +65,38 @@ describe('buildInsights', () => {
 
     expect(plain(text)).toContain('€ 4 096,59')
   })
+
+  it('zet een losse uitgave naast een vaste kost van dezelfde categorie niet in het rood', () => {
+    const state = demoView()
+
+    state.incomes = [{ ...state.incomes[0]!, amount: 3541.65, frequency: 'maandelijks' }]
+    state.goals = []
+
+    state.expenses = [
+      { id: 'solidaris', name: 'Solidaris', amount: 112, frequency: 'maandelijks', category: 'overig', essential: true },
+      { id: 'energie', name: 'Energie', amount: 100, frequency: 'maandelijks', category: 'energie', essential: true },
+    ]
+
+    state.transactions = [
+      { id: 'a1', date: '2026-12-01', amount: 112, description: 'Solidaris', category: 'overig', expenseId: 'solidaris', auto: true },
+      { id: 'a2', date: '2026-12-01', amount: 100, description: 'Energie', category: 'energie', expenseId: 'energie', auto: true },
+      { id: 't1', date: '2026-12-03', amount: 221.5, description: 'Kapper', category: 'overig' },
+    ]
+
+    expect(buildInsights(state, today).filter(i => i.tone === 'probleem')).toEqual([])
+  })
+
+  it('kleurt rood zodra je meer uitgeeft dan vrij te besteden', () => {
+    const state = demoView()
+
+    state.incomes = [{ ...state.incomes[0]!, amount: 1000, frequency: 'maandelijks' }]
+    state.goals = []
+    state.expenses = [{ id: 'huur', name: 'Huur', amount: 800, frequency: 'maandelijks', category: 'wonen', essential: true }]
+    state.transactions = [{ id: 't1', date: '2026-12-03', amount: 250, description: 'Kapper', category: 'overig' }]
+
+    const insight = buildInsights(state, today).find(i => i.id === 'vrij-op')
+
+    expect(insight?.tone).toBe('probleem')
+    expect(plain(insight?.text ?? '')).toContain('€ 50,00')
+  })
 })

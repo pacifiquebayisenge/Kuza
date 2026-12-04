@@ -115,23 +115,26 @@ export function buildInsights(state: BudgetView, today = new Date(), targets: Ru
     })
   }
 
-  const budgets = categoryBudgets({ expenses: state.expenses, transactions: state.transactions })
+  // Kosten zijn vast en zitten al in je plan. Pas als je uitgaves meer opsouperen
+  // dan je vrij te besteden hebt, is er echt een probleem.
+  const outsidePlan = categoryBudgets({ expenses: state.expenses, transactions: state.transactions })
+    .reduce((sum, b) => sum + Math.max(0, b.spent - b.budget), 0)
 
-  for (const item of budgets.filter(b => b.status === 'over')) {
+  const freeLeft = roundCents(summary.free - outsidePlan)
+
+  if (summary.free >= 0 && freeLeft < 0) {
     list.push({
-      id: `over-${item.category}`,
+      id: 'vrij-op',
       tone: 'probleem',
-      title: t('{categorie}: over budget', { categorie: item.label }),
-      text: t('Je gaf {uitgegeven} uit, {meer} meer dan gepland.', { uitgegeven: formatEuro(item.spent), meer: formatEuro(-item.remaining) }),
+      title: t('Meer uitgegeven dan vrij te besteden'),
+      text: t('Je gaf deze maand {meer} meer uit dan je vrij te besteden had.', { meer: formatEuro(-freeLeft) }),
     })
-  }
-
-  for (const item of budgets.filter(b => b.status === 'bijna')) {
+  } else if (outsidePlan > 0 && freeLeft < summary.free * 0.1) {
     list.push({
-      id: `bijna-${item.category}`,
+      id: 'vrij-bijna-op',
       tone: 'let-op',
-      title: t('{categorie}: bijna op', { categorie: item.label }),
-      text: t('Nog {over} over van {budget}.', { over: formatEuro(item.remaining), budget: formatEuro(item.budget) }),
+      title: t('Vrij te besteden bijna op'),
+      text: t('Nog {over} over van {budget}.', { over: formatEuro(freeLeft), budget: formatEuro(summary.free) }),
     })
   }
 
