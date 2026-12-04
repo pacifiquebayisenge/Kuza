@@ -42,7 +42,7 @@
 
     <!-- Het menu zweeft onderaan, op elk scherm. Buiten de header, zodat het echt vast blijft staan. -->
     <nav class="main-nav" :aria-label="t('Hoofdmenu')">
-      <NuxtLink v-for="link in links" :key="link.to" :to="link.to" class="nav-link">
+      <NuxtLink v-for="link in navLinks" :key="link.to" :to="link.to" class="nav-link">
         <component :is="link.icon" :size="20" aria-hidden="true" />
         <span>{{ link.label }}</span>
       </NuxtLink>
@@ -64,6 +64,9 @@ import { useBudgetStore } from '~/stores/budget'
 import { formatNumber } from '~/utils/format'
 
 const store = useBudgetStore()
+
+/** In de eenvoudige modus valt Uitgaves weg uit het menu. */
+const navLinks = computed(() => links.filter(link => !store.settings.simple || link.to !== '/logboek'))
 
 const links = [
   { to: '/', label: t('Overzicht'), icon: LayoutDashboard },

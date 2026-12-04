@@ -11,7 +11,7 @@ export function defaultOverview(): OverviewCards {
 }
 
 export function defaultSettings(): Settings {
-  return { rule: { ...defaultRule }, weekStart: 'maandag', hideAmounts: false, language: 'nl', dismissedRecurring: [], dismissedChanges: [], haptics: true, sound: false, categories: [], overview: defaultOverview() }
+  return { rule: { ...defaultRule }, weekStart: 'maandag', hideAmounts: false, language: 'nl', dismissedRecurring: [], dismissedChanges: [], haptics: true, sound: false, categories: [], overview: defaultOverview(), hiddenTiles: [], simple: false }
 }
 
 function normalizeOverview(input: unknown): OverviewCards {
@@ -46,6 +46,8 @@ export function normalizeSettings(input?: Partial<Settings> | null): Settings {
     sound: input.sound === true,
     categories: Array.isArray(input.categories) ? input.categories.filter(c => c && typeof c.id === 'string') : [],
     overview: normalizeOverview(input.overview),
+    hiddenTiles: Array.isArray(input.hiddenTiles) ? [...new Set(input.hiddenTiles.filter(k => typeof k === 'string' && k.includes(':')))] : [],
+    simple: input.simple === true,
   }
 }
 

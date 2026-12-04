@@ -85,7 +85,7 @@ const currentYear = Number(store.today.slice(0, 4))
 const year = ref(currentYear)
 
 const years = computed(() => availableYears(store.state, currentYear))
-const overview = computed(() => yearOverview(store.state, year.value, store.today))
+const overview = computed(() => yearOverview(store.state, year.value, store.today, store.settings.simple))
 const loggedMonths = computed(() => overview.value.months.filter(m => m.logged).length)
 const highlight = computed(() => (year.value === currentYear ? store.today : ''))
 

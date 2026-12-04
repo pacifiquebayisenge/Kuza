@@ -91,6 +91,7 @@ import type { CreditInfo, EntryResult, Expense, ExpenseCategory, ExtraItem, Freq
 import { categoryChoices, categoryColor, defaultEssential, guessCategory } from '~/utils/categories'
 import { isAutoPay } from '~/utils/autopay'
 import { GROCERIES } from '~/utils/groceries'
+import { useBudgetStore } from '~/stores/budget'
 import { formatMonth } from '~/utils/format'
 import { t } from '~/utils/i18n'
 import { formatDay, isoDay } from '~/utils/transactions'
@@ -143,7 +144,10 @@ const more = ref(Boolean(planned0 || props.initial?.until))
 
 // Boodschappen zijn geen kost: die noteer je bij Uitgaves. Een oude kost met die categorie blijft wel kiesbaar.
 const startCategory = category.value
-const categoryList = computed(() => categoryChoices(startCategory, [GROCERIES]).map(c => ({ ...c, color: categoryColor(c.value) })))
+
+// Boodschappen noteer je bij Uitgaves; in de eenvoudige modus plan je ze gewoon als kost.
+const store = useBudgetStore()
+const categoryList = computed(() => categoryChoices(startCategory, store.settings.simple ? [] : [GROCERIES]).map(c => ({ ...c, color: categoryColor(c.value) })))
 
 // Behoefte of wens volgt de categorie, tot je het zelf aanpast.
 watch(category, (value) => {

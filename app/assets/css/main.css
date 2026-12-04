@@ -40,9 +40,9 @@
 @plugin "daisyui/theme" {
   name: "kuza-dark";
   color-scheme: dark;
-  --color-base-100: #1b1d3c;
-  --color-base-200: #11122a;
-  --color-base-300: #262a52;
+  --color-base-100: #282b57;
+  --color-base-200: #1d2045;
+  --color-base-300: #343868;
   --color-base-content: #eef0ff;
   --color-primary: #c9ccf5;
   --color-primary-content: #1b1c3a;
@@ -51,7 +51,7 @@
   --color-accent: #f4ccbd;
   --color-accent-content: #1b1c3a;
   --color-neutral: #b9b5c8;
-  --color-neutral-content: #11122a;
+  --color-neutral-content: #1d2045;
   --color-info: #c4dbf2;
   --color-info-content: #1b1c3a;
   --color-success: #6fb294;
@@ -115,39 +115,39 @@
   --ink: #eef0ff;
   --ink-soft: #cdd1f2;
   --ink-faint: #9aa0d4;
-  --line: #2e3160;
-  --line-strong: #393d72;
-  --surface: #1b1d3c;
-  --surface-soft: #20234a;
-  --track: #262a52;
-  --page: #11122a;
+  --line: #3d4178;
+  --line-strong: #4a4f8a;
+  --surface: #282b57;
+  --surface-soft: #2e3260;
+  --track: #343868;
+  --page: #1d2045;
   --danger-ink: #ffc4cb;
   --warning-ink: #fbd9b0;
   --success-ink: #b8edd2;
-  --stripe-a: color-mix(in srgb, #fbefc8 10%, #1b1d3c);
-  --stripe-b: color-mix(in srgb, #fbefc8 6%, #1b1d3c);
-  --glow-mint: color-mix(in srgb, #c8f0dd 14%, #1b1d3c);
-  --glow-peach: color-mix(in srgb, #ffe1d5 14%, #1b1d3c);
-  --glow-lavender: color-mix(in srgb, #e5d8fa 14%, #1b1d3c);
+  --stripe-a: color-mix(in srgb, #fbefc8 10%, #282b57);
+  --stripe-b: color-mix(in srgb, #fbefc8 6%, #282b57);
+  --glow-mint: color-mix(in srgb, #c8f0dd 14%, #282b57);
+  --glow-peach: color-mix(in srgb, #ffe1d5 14%, #282b57);
+  --glow-lavender: color-mix(in srgb, #e5d8fa 14%, #282b57);
   --shadow: rgb(4 5 20 / 45%);
 
-  --lavender: color-mix(in srgb, #e5d8fa 22%, #1b1d3c);
-  --lavender-edge: color-mix(in srgb, #e5d8fa 55%, #1b1d3c);
-  --mint: color-mix(in srgb, #c8f0dd 22%, #1b1d3c);
-  --mint-edge: color-mix(in srgb, #c8f0dd 55%, #1b1d3c);
-  --peach: color-mix(in srgb, #ffe1d5 22%, #1b1d3c);
-  --peach-edge: color-mix(in srgb, #ffe1d5 55%, #1b1d3c);
-  --butter: color-mix(in srgb, #fbefc8 22%, #1b1d3c);
-  --butter-edge: color-mix(in srgb, #fbefc8 55%, #1b1d3c);
-  --sky: color-mix(in srgb, #d6e8fb 22%, #1b1d3c);
-  --sky-edge: color-mix(in srgb, #d6e8fb 55%, #1b1d3c);
-  --rose: color-mix(in srgb, #fcd9dc 22%, #1b1d3c);
-  --rose-edge: color-mix(in srgb, #fcd9dc 55%, #1b1d3c);
+  --lavender: color-mix(in srgb, #e5d8fa 22%, #282b57);
+  --lavender-edge: color-mix(in srgb, #e5d8fa 55%, #282b57);
+  --mint: color-mix(in srgb, #c8f0dd 22%, #282b57);
+  --mint-edge: color-mix(in srgb, #c8f0dd 55%, #282b57);
+  --peach: color-mix(in srgb, #ffe1d5 22%, #282b57);
+  --peach-edge: color-mix(in srgb, #ffe1d5 55%, #282b57);
+  --butter: color-mix(in srgb, #fbefc8 22%, #282b57);
+  --butter-edge: color-mix(in srgb, #fbefc8 55%, #282b57);
+  --sky: color-mix(in srgb, #d6e8fb 22%, #282b57);
+  --sky-edge: color-mix(in srgb, #d6e8fb 55%, #282b57);
+  --rose: color-mix(in srgb, #fcd9dc 22%, #282b57);
+  --rose-edge: color-mix(in srgb, #fcd9dc 55%, #282b57);
 
   color-scheme: dark;
 }
 
-[data-theme="kuza-dark"] .subtle { --fill: #20234a; --edge: #393d72; }
+[data-theme="kuza-dark"] .subtle { --fill: #2e3260; --edge: #4a4f8a; }
 
 /*
  * Knoppen en icoontegels blijven in donkere modus gewoon pastel met donkere tekst,
@@ -160,7 +160,8 @@
 [data-theme="kuza-dark"] .butter { --btn-fill: #efe0ae; --btn-edge: #bfa65c; }
 [data-theme="kuza-dark"] .sky { --btn-fill: #c4dbf2; --btn-edge: #7fa3c9; }
 [data-theme="kuza-dark"] .rose { --btn-fill: #f1c3c9; --btn-edge: #c4808b; }
-[data-theme="kuza-dark"] .subtle { --btn-fill: #262a52; --btn-edge: #393d72; --btn-ink: #eef0ff; }
+[data-theme="kuza-dark"] { --check-fill: #c9ccf5; --check-ink: #1b1c3a; --check-edge: #8b90d6; }
+[data-theme="kuza-dark"] .subtle { --btn-fill: #343868; --btn-edge: #4a4f8a; --btn-ink: #eef0ff; }
 
 body { min-height: 100vh; color: var(--ink); background: var(--page); }
 

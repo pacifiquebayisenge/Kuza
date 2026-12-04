@@ -46,13 +46,13 @@ export interface YearOverview {
  * Alle cijfers van één kalenderjaar. De lopende maand (`currentMonth`) telt mee in de totalen,
  * maar niet voor "duurste" en "zuinigste" maand, want die is nog niet voorbij.
  */
-export function yearOverview(state: BudgetState, year: number, currentMonth = ''): YearOverview {
+export function yearOverview(state: BudgetState, year: number, currentMonth = '', ignoreLogs = false): YearOverview {
   const trends = new Map<ExpenseCategory, number[]>()
 
   const months: YearMonth[] = Array.from({ length: 12 }, (_, index) => {
     const key = `${year}-${String(index + 1).padStart(2, '0')}`
     const data = effectiveMonth(state, key)
-    const transactions = data?.transactions ?? []
+    const transactions = ignoreLogs ? [] : data?.transactions ?? []
     const logged = transactions.length > 0
     const planned = data ? monthlyTotal(data.expenses) : 0
 

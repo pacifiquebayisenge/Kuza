@@ -140,7 +140,12 @@ function openFlow(title: string) {
 const summary = computed(() => store.summary)
 
 /** Welke kaarten je in de instellingen aanzette. */
-const show = computed(() => store.settings.overview)
+const show = computed(() => {
+  const cards = store.settings.overview
+
+  // De eenvoudige modus kent geen echte uitgaves: die kaarten vallen weg.
+  return store.settings.simple ? { ...cards, pace: false, groceries: false, budget: false, upcoming: false } : cards
+})
 
 const now = new Date()
 const todayLabel = capitalize(`${weekdayName(now.getDay())} ${formatDayMonth(now.getDate(), now.getMonth())}`)

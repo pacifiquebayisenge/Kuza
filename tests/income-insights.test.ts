@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { BudgetState, Income } from '../app/types/budget'
-import { incomeByMonth, incomeChanges, lastYear, nextPayday, perHundred, weatherFor } from '../app/utils/incomeInsights'
+import { incomeByMonth, incomeChanges, lastYear, nextPayday, perHundred, weatherFor, yearToDate } from '../app/utils/incomeInsights'
 
 function income(name: string, amount: number, extra: Partial<Income> = {}): Income {
   return { id: `${name}-${amount}`, name, amount, frequency: 'maandelijks', ...extra }
@@ -92,5 +92,24 @@ describe('vorig jaar', () => {
 
     expect(r.diff).toBe(225)
     expect(r.newNames).toEqual(['Bijles'])
+  })
+})
+
+describe('dit jaar tot nu', () => {
+  it('telt wat je verdiende en verwacht de rest met je vaste inkomen', () => {
+    const s = state({
+      '2026-10': [income('Loon', 2500)],
+      '2026-11': [income('Loon', 2500)],
+      '2026-12': [income('Loon', 2500), income('Premie', 1000, { frequency: 'eenmalig' })],
+    })
+
+    expect(yearToDate(s, '2026-11')).toMatchObject({ year: 2026, earned: 5000, expectedRest: 3500, monthsWithData: 2 })
+    expect(yearToDate(s, '2026-12').expectedRest).toBe(0)
+  })
+
+  it('verwacht niets meer van een bron die stopt', () => {
+    const s = state({ '2026-10': [income('Loon', 2000, { until: '2026-11' })] })
+
+    expect(yearToDate(s, '2026-10').expectedRest).toBe(2000)
   })
 })

@@ -58,7 +58,7 @@
     </div>
 
     <!-- 4. Wat je ervan uitgaf -->
-    <section class="step rose">
+    <section v-if="!store.settings.simple" class="step rose">
       <header class="step-head">
         <span class="sign">−</span>
         <span class="step-title">{{ t('Daarvan al uitgegeven') }}</span>

@@ -72,6 +72,12 @@ export interface Settings {
 
   /** Welke kaarten je op het overzicht ziet. */
   overview: OverviewCards
+
+  /** Verborgen tegels op de andere pagina's, als "pagina:tegel". */
+  hiddenTiles: string[]
+
+  /** Eenvoudige modus: zonder Uitgaves, enkel inkomsten, kosten en sparen. */
+  simple: boolean
 }
 
 export type OverviewCardId = 'pace' | 'checkin' | 'groceries' | 'cash' | 'history' | 'level' | 'budget' | 'donut' | 'rule' | 'projection' | 'upcoming' | 'insights'

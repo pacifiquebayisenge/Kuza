@@ -40,12 +40,12 @@
       </p>
     </section>
 
-    <section class="surface chart">
+    <section v-if="store.tileShown('sparen', 'groei')" class="surface chart">
       <h2>{{ t('Groei van je spaarpot') }}</h2>
       <ChartsProjectionChart :values="store.projection" :target="store.target" />
     </section>
 
-    <SavingsSimulator v-if="store.goals.length > 0" class="simulator-block" />
+    <SavingsSimulator v-if="store.goals.length > 0 && store.tileShown('sparen', 'simulator')" class="simulator-block" />
 
     <section class="goals">
       <GoalCard
@@ -64,7 +64,7 @@
       </button>
     </section>
 
-    <WithdrawalsCard :year="Number(store.today.slice(0, 4))" class="withdrawals-block" />
+    <WithdrawalsCard v-if="store.tileShown('sparen', 'opnames')" :year="Number(store.today.slice(0, 4))" class="withdrawals-block" />
 
     <AppModal v-model:open="goalOpen" :title="editing ? t('Spaarpot bewerken') : t('Nieuwe spaarpot')">
       <FormsGoalForm v-if="goalOpen" :initial="editing" @save="save" @cancel="goalOpen = false" />

@@ -354,4 +354,24 @@ describe('demo en taal', () => {
     await nextTick()
     expect(names()).toContain('Emergency fund')
   }, 20_000)
+
+  it('verbergt tegels per pagina en toont ze weer', () => {
+    const store = useBudgetStore()
+
+    expect(store.tileShown('inkomsten', 'plant')).toBe(true)
+    store.setTileShown('inkomsten', 'plant', false)
+    expect(store.tileShown('inkomsten', 'plant')).toBe(false)
+    expect(store.tileShown('sparen', 'groei')).toBe(true)
+    store.setTileShown('inkomsten', 'plant', true)
+    expect(store.settings.hiddenTiles).toEqual([])
+  })
+
+  it('negeert genoteerde uitgaves in de eenvoudige modus', () => {
+    const store = useBudgetStore()
+
+    store.addTransaction({ date: '2026-12-10', amount: 5000, description: 'Restaurant', category: 'vrije-tijd' })
+    expect(store.freeLeft).toBeLessThan(store.summary.free)
+    store.updateSettings({ simple: true })
+    expect(store.freeLeft).toBe(store.summary.free)
+  })
 })

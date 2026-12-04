@@ -13,7 +13,7 @@
 
     <MonthBanner v-if="store.started" />
 
-    <p v-if="store.started" class="groceries-note">
+    <p v-if="store.started && !store.settings.simple" class="groceries-note">
       <span aria-hidden="true">🛒</span>
       <span>
         <I18nStrong text="Boodschappen horen niet bij je kosten. Noteer ze bij {uitgaves}: ze gaan van je vrij te besteden geld af." :values="{ uitgaves: t('Uitgaves') }" strong-class="" />
@@ -73,17 +73,21 @@
         <p v-if="visible.length === 0 && visiblePlanned.length === 0" class="empty muted">{{ t('Geen kosten in deze lijst.') }}</p>
       </section>
 
-      <aside class="surface">
-        <h2>{{ t('Per categorie') }}</h2>
-        <ChartsCategoryBars :items="store.categories" />
-        <h2>{{ t('Behoeften of wensen?') }}</h2>
-        <ChartsDonutChart :segments="needsVsWants" :caption="t('Kosten per maand')" :aria-label="t('Noodzakelijke kosten tegenover wensen')" />
+      <aside v-if="store.tileShown('uitgaven', 'categorie') || store.tileShown('uitgaven', 'wensen')" class="surface">
+        <template v-if="store.tileShown('uitgaven', 'categorie')">
+          <h2>{{ t('Per categorie') }}</h2>
+          <ChartsCategoryBars :items="store.categories" />
+        </template>
+        <template v-if="store.tileShown('uitgaven', 'wensen')">
+          <h2>{{ t('Behoeften of wensen?') }}</h2>
+          <ChartsDonutChart :segments="needsVsWants" :caption="t('Kosten per maand')" :aria-label="t('Noodzakelijke kosten tegenover wensen')" />
+        </template>
       </aside>
     </div>
 
-    <CreditsCreditList v-if="store.started" :expenses="store.allExpenses" :month="store.selectedMonth" class="extras-block" />
+    <CreditsCreditList v-if="store.started && store.tileShown('uitgaven', 'kredieten')" :expenses="store.allExpenses" :month="store.selectedMonth" class="extras-block" />
 
-    <PlannedLater kind="uitgave" class="extras-block" @edit="openPlanned" @remove="removePlanned" />
+    <PlannedLater v-if="store.tileShown('uitgaven', 'later')" kind="uitgave" class="extras-block" @edit="openPlanned" @remove="removePlanned" />
 
     <AppModal v-model:open="modalOpen" :title="editing || editingPlanned ? t('Kost bewerken') : t('Nieuwe kost')">
       <FormsEntryForm v-if="modalOpen" kind="uitgave" :month="store.selectedMonth" :initial="editing" :initial-planned="editingPlanned" @save="save" @cancel="modalOpen = false" />

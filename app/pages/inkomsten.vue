@@ -50,24 +50,24 @@
         <p v-if="store.incomes.length === 0 && plannedThisMonth.length === 0" class="empty muted">{{ t('Nog geen inkomsten. Voeg je loon toe om te starten.') }}</p>
       </section>
 
-      <aside class="surface">
+      <aside v-if="store.tileShown('inkomsten', 'verdeling')" class="surface">
         <h2>{{ t('Verdeling') }}</h2>
         <ChartsDonutChart :segments="segments" :caption="t('Inkomen per maand')" :aria-label="t('Verdeling van je inkomsten')" />
       </aside>
     </div>
 
     <div v-if="store.started" class="insights">
-      <IncomeYear class="wide" />
-      <IncomeChanges />
-      <IncomePer100 />
-      <IncomePaydayCountdown v-if="store.isCurrent" @setup="openEdit" />
-      <IncomePlant />
-      <IncomeLastYear class="wide" />
+      <IncomeYear v-if="store.tileShown('inkomsten', 'jaar')" class="wide" />
+      <IncomeChanges v-if="store.tileShown('inkomsten', 'veranderingen')" />
+      <IncomeYearToDate v-if="store.tileShown('inkomsten', 'tot-nu')" />
+      <IncomePaydayCountdown v-if="store.isCurrent && store.tileShown('inkomsten', 'loondag')" @setup="openEdit" />
+      <IncomePlant v-if="store.tileShown('inkomsten', 'plant')" />
+      <IncomeLastYear v-if="store.tileShown('inkomsten', 'vorig-jaar')" class="wide" />
     </div>
 
-    <PlannedLater kind="inkomen" class="extras-block" @edit="openPlanned" @remove="removePlanned" />
+    <PlannedLater v-if="store.tileShown('inkomsten', 'later')" kind="inkomen" class="extras-block" @edit="openPlanned" @remove="removePlanned" />
 
-    <IncomeMonthWeather v-if="store.started" class="extras-block" />
+    <IncomeMonthWeather v-if="store.started && store.tileShown('inkomsten', 'weer')" class="extras-block" />
 
     <AppModal v-model:open="modalOpen" :title="editing || editingPlanned ? t('Inkomen bewerken') : t('Nieuw inkomen')">
       <FormsEntryForm v-if="modalOpen" kind="inkomen" :month="store.selectedMonth" :initial="editing" :initial-planned="editingPlanned" @save="save" @cancel="modalOpen = false" />

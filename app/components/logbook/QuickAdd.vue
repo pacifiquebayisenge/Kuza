@@ -69,7 +69,7 @@ const freeLeft = computed(() => {
 
 // Niet op de pagina's waar je je budget plant: daar zou de knop verwarren met "toevoegen".
 const hiddenOn = ['/logboek', '/inkomsten', '/uitgaven', '/instellingen', '/login', '/wachtwoord']
-const visible = computed(() => !store.months[store.today]?.closedAt && !hiddenOn.includes(route.path))
+const visible = computed(() => !store.settings.simple && !store.months[store.today]?.closedAt && !hiddenOn.includes(route.path))
 
 /**
  * Naar beneden scrollen schuift de knop weg, zodat hij geen knoppen of bedragen bedekt;

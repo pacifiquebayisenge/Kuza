@@ -127,7 +127,7 @@ export const useBudgetStore = defineStore('budget', () => {
   /** Wat je uitgaf bovenop je plan: in categorieën zonder budget of boven het budget. */
   /** Vaak genoteerde uitgaven, voor de snelkeuze. */
   const picks = computed(() => quickPicks(Object.values(months.value)))
-  const outsidePlan = computed(() => roundCents(budgets.value.reduce((sum, b) => sum + Math.max(0, b.spent - b.budget), 0)))
+  const outsidePlan = computed(() => settings.value.simple ? 0 : roundCents(budgets.value.reduce((sum, b) => sum + Math.max(0, b.spent - b.budget), 0)))
 
   const view = computed<BudgetView>(() => ({
     profile: profile.value,
@@ -451,6 +451,18 @@ export const useBudgetStore = defineStore('budget', () => {
     settings.value = { ...settings.value, overview: { ...settings.value.overview, [id]: on } }
   }
 
+  /** Tegels die je per pagina kunt verbergen; die van het overzicht staan in settings.overview. */
+  function tileShown(page: string, id: string): boolean {
+    return !settings.value.hiddenTiles.includes(`${page}:${id}`)
+  }
+
+  function setTileShown(page: string, id: string, on: boolean) {
+    const key = `${page}:${id}`
+    const rest = settings.value.hiddenTiles.filter(k => k !== key)
+
+    settings.value = { ...settings.value, hiddenTiles: on ? rest : [...rest, key] }
+  }
+
   function toggleHideAmounts() {
     settings.value = { ...settings.value, hideAmounts: !settings.value.hideAmounts }
   }
@@ -589,7 +601,7 @@ export const useBudgetStore = defineStore('budget', () => {
 
   return {
     today, selectedMonth, profile, months, goals, deposits, loans, extras, game, settings,
-    categoryDefs, updateSettings, setOverviewCard, toggleHideAmounts, addCategory, updateCategory, removeCategory, categoryUsage, restoreCategories, builtinsChanged, recurring, acceptRecurring, dismissRecurring, changes, openChanges, dismissChange,
+    categoryDefs, updateSettings, setOverviewCard, tileShown, setTileShown, toggleHideAmounts, addCategory, updateCategory, removeCategory, categoryUsage, restoreCategories, builtinsChanged, recurring, acceptRecurring, dismissRecurring, changes, openChanges, dismissChange,
     allIncomes, allExpenses, monthExtras, credits, creditLoans,
     transactions, budgets, spent, payments, outsidePlan, freeLeft, picks,
     state, month, started, isClosed, isCurrent, incomes, expenses, template, confirmation, canGoForward,

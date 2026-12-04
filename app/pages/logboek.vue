@@ -29,13 +29,13 @@
       <div class="layout">
         <!-- Vaste kosten staan links onder je uitgaves: zo zijn beide kolommen ongeveer even lang. -->
         <div class="main-col">
-          <LogbookRecurringCard />
+          <LogbookRecurringCard v-if="store.tileShown('logboek', 'terugkerend')" />
           <section class="surface">
             <h2>{{ t('Uitgaves') }}</h2>
             <LogbookTransactionList :transactions="store.transactions" :locked="store.isClosed" @edit="openEdit" @remove="remove" />
           </section>
 
-          <section class="surface">
+          <section v-if="store.tileShown('logboek', 'vaste-kosten')" class="surface">
             <div class="side-head">
               <h2>{{ t('Vaste kosten') }}</h2>
               <span class="muted">{{ t('{n} / {totaal} betaald', { n: paidCount, totaal: store.payments.length }) }}</span>
@@ -50,8 +50,8 @@
         </div>
 
         <aside class="side">
-          <PaceCard v-if="store.isCurrent" />
-          <section class="surface">
+          <PaceCard v-if="store.isCurrent && store.tileShown('logboek', 'tempo')" />
+          <section v-if="store.tileShown('logboek', 'budgetten')" class="surface">
             <h2>{{ t('Budget per categorie') }}</h2>
             <LogbookCategoryBudgets :items="store.budgets" :changes="store.changes" />
           </section>
@@ -86,7 +86,7 @@
 <script setup lang="ts">
 import { t, tn } from '~/utils/i18n'
 import { askConfirm } from '~/utils/confirm'
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watchEffect } from 'vue'
 import { CalendarRange, ClipboardList, Plus, Receipt, Wallet } from '@lucide/vue'
 import { useBudgetStore } from '~/stores/budget'
 import type { Transaction } from '~/types/budget'
@@ -97,6 +97,12 @@ import { showSpendNote, spendNote } from '~/utils/spendNote'
 useHead({ title: t('Uitgaves') })
 
 const store = useBudgetStore()
+
+// In de eenvoudige modus bestaat deze pagina niet: terug naar het overzicht.
+watchEffect(() => {
+  if (store.settings.simple) navigateTo('/', { replace: true })
+})
+
 const modalOpen = ref(false)
 const editing = ref<Transaction | null>(null)
 

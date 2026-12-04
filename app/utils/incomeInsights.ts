@@ -1,6 +1,6 @@
 import type { BudgetState, Income, MonthKey, SavingsGoal } from '../types/budget'
 import { roundCents, summarize, toMonthly } from './budget'
-import { effectiveMonth } from './extras'
+import { effectiveMonth, extraSources } from './extras'
 import { shiftMonth } from './months'
 
 /** Een bron herkennen over maanden heen: ingeplande extra's op hun id, de rest op naam. */
@@ -175,4 +175,47 @@ export function lastYear(state: Pick<BudgetState, 'months' | 'extras'>, month: M
   const newNames = now.slices.filter(s => !then.slices.some(p => p.key === s.key)).map(s => s.name)
 
   return { before: then.total, now: now.total, diff: roundCents(now.total - then.total), newNames, month: earlier }
+}
+
+export interface YearToDate {
+  year: number
+
+  /** Verdiend van januari tot en met de gekozen maand. */
+  earned: number
+
+  /** Verwacht voor de rest van het jaar: ingevulde maanden zoals ze zijn, andere met je vaste inkomsten van nu plus de geplande extra's. */
+  expectedRest: number
+  monthsWithData: number
+}
+
+/** Dit jaar tot nu, en wat er tot 31 december nog verwacht wordt. */
+export function yearToDate(state: Pick<BudgetState, 'months' | 'extras'>, month: MonthKey): YearToDate {
+  const year = Number(month.slice(0, 4))
+  const monthIndex = Number(month.slice(5))
+  const past = incomeByMonth(state, month, monthIndex)
+  const own = state.months[month]?.incomes ?? []
+  const template = own.filter(income => !income.until || income.until > month)
+  let expectedRest = 0
+
+  for (let offset = 1; offset <= 12 - monthIndex; offset++) {
+    const key = shiftMonth(month, offset)
+
+    if (state.months[key]?.incomes.length) {
+      expectedRest += incomeByMonth(state, key, 1)[0]!.total
+      continue
+    }
+
+    // Nog niet ingevuld: je vaste inkomsten van nu (wat dan nog loopt) plus wat er al ingepland staat.
+    const recurring = template.filter(income => (income.frequency === 'maandelijks' || income.frequency === 'wekelijks') && (!income.until || income.until >= key))
+    const extras = extraSources(state.extras ?? [], key).incomes
+
+    expectedRest += [...recurring, ...extras].reduce((sum, income) => sum + incomeOf(income, key), 0)
+  }
+
+  return {
+    year,
+    earned: roundCents(past.reduce((sum, m) => sum + m.total, 0)),
+    expectedRest: roundCents(expectedRest),
+    monthsWithData: past.filter(m => m.hasData).length,
+  }
 }

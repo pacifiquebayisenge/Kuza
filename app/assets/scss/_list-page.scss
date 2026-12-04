@@ -8,6 +8,9 @@
   align-items: start;
 
   @include tablet { grid-template-columns: minmax(0, 1fr); }
+
+  // Zijkolom verborgen in de instellingen: de lijst neemt de hele breedte.
+  &:not(:has(> aside)) { grid-template-columns: minmax(0, 1fr); }
 }
 
 .total {
