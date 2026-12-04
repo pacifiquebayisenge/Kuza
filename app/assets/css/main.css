@@ -40,26 +40,26 @@
 @plugin "daisyui/theme" {
   name: "kuza-dark";
   color-scheme: dark;
-  --color-base-100: #2f2850;
-  --color-base-200: #241e3d;
-  --color-base-300: #3f3666;
-  --color-base-content: #f5f2ff;
-  --color-primary: #d4c6f2;
-  --color-primary-content: #2c2a38;
+  --color-base-100: #1b1d3c;
+  --color-base-200: #11122a;
+  --color-base-300: #262a52;
+  --color-base-content: #eef0ff;
+  --color-primary: #c9ccf5;
+  --color-primary-content: #1b1c3a;
   --color-secondary: #b4e6cd;
-  --color-secondary-content: #2c2a38;
+  --color-secondary-content: #1b1c3a;
   --color-accent: #f4ccbd;
-  --color-accent-content: #2c2a38;
+  --color-accent-content: #1b1c3a;
   --color-neutral: #b9b5c8;
-  --color-neutral-content: #241e3d;
+  --color-neutral-content: #11122a;
   --color-info: #c4dbf2;
-  --color-info-content: #2c2a38;
+  --color-info-content: #1b1c3a;
   --color-success: #6fb294;
-  --color-success-content: #2c2a38;
+  --color-success-content: #1b1c3a;
   --color-warning: #efe0ae;
-  --color-warning-content: #2c2a38;
+  --color-warning-content: #1b1c3a;
   --color-error: #f1c3c9;
-  --color-error-content: #2c2a38;
+  --color-error-content: #1b1c3a;
   --radius-box: 1.25rem;
   --radius-field: .8rem;
   --radius-selector: .8rem;
@@ -111,58 +111,73 @@
 
 /* Donkere modus: dezelfde pastels, maar als gedempte tinten op een diepe paarsgrijze basis. */
 [data-theme="kuza-dark"] {
-  /* Middernachtpaars: diep paars dat aansluit bij de lavendel; de pastels worden er zachte tinten op. */
-  --ink: #f5f2ff;
-  --ink-soft: #d8d1f2;
-  --ink-faint: #aaa1cf;
-  --line: #463d70;
-  --line-strong: #554b84;
-  --surface: #2f2850;
-  --surface-soft: #362e5a;
-  --track: #3f3666;
-  --page: #241e3d;
+  /* Sterrennacht: diep indigo met kleine sterren in de achtergrond; de pastels worden er zachte tinten op. */
+  --ink: #eef0ff;
+  --ink-soft: #cdd1f2;
+  --ink-faint: #9aa0d4;
+  --line: #2e3160;
+  --line-strong: #393d72;
+  --surface: #1b1d3c;
+  --surface-soft: #20234a;
+  --track: #262a52;
+  --page: #11122a;
   --danger-ink: #ffc4cb;
   --warning-ink: #fbd9b0;
   --success-ink: #b8edd2;
-  --stripe-a: color-mix(in srgb, #fbefc8 10%, #2f2850);
-  --stripe-b: color-mix(in srgb, #fbefc8 6%, #2f2850);
-  --glow-mint: color-mix(in srgb, #c8f0dd 14%, #2f2850);
-  --glow-peach: color-mix(in srgb, #ffe1d5 14%, #2f2850);
-  --glow-lavender: color-mix(in srgb, #e5d8fa 14%, #2f2850);
-  --shadow: rgb(12 8 30 / 35%);
+  --stripe-a: color-mix(in srgb, #fbefc8 10%, #1b1d3c);
+  --stripe-b: color-mix(in srgb, #fbefc8 6%, #1b1d3c);
+  --glow-mint: color-mix(in srgb, #c8f0dd 14%, #1b1d3c);
+  --glow-peach: color-mix(in srgb, #ffe1d5 14%, #1b1d3c);
+  --glow-lavender: color-mix(in srgb, #e5d8fa 14%, #1b1d3c);
+  --shadow: rgb(4 5 20 / 45%);
 
-  --lavender: color-mix(in srgb, #e5d8fa 22%, #2f2850);
-  --lavender-edge: color-mix(in srgb, #e5d8fa 55%, #2f2850);
-  --mint: color-mix(in srgb, #c8f0dd 22%, #2f2850);
-  --mint-edge: color-mix(in srgb, #c8f0dd 55%, #2f2850);
-  --peach: color-mix(in srgb, #ffe1d5 22%, #2f2850);
-  --peach-edge: color-mix(in srgb, #ffe1d5 55%, #2f2850);
-  --butter: color-mix(in srgb, #fbefc8 22%, #2f2850);
-  --butter-edge: color-mix(in srgb, #fbefc8 55%, #2f2850);
-  --sky: color-mix(in srgb, #d6e8fb 22%, #2f2850);
-  --sky-edge: color-mix(in srgb, #d6e8fb 55%, #2f2850);
-  --rose: color-mix(in srgb, #fcd9dc 22%, #2f2850);
-  --rose-edge: color-mix(in srgb, #fcd9dc 55%, #2f2850);
+  --lavender: color-mix(in srgb, #e5d8fa 22%, #1b1d3c);
+  --lavender-edge: color-mix(in srgb, #e5d8fa 55%, #1b1d3c);
+  --mint: color-mix(in srgb, #c8f0dd 22%, #1b1d3c);
+  --mint-edge: color-mix(in srgb, #c8f0dd 55%, #1b1d3c);
+  --peach: color-mix(in srgb, #ffe1d5 22%, #1b1d3c);
+  --peach-edge: color-mix(in srgb, #ffe1d5 55%, #1b1d3c);
+  --butter: color-mix(in srgb, #fbefc8 22%, #1b1d3c);
+  --butter-edge: color-mix(in srgb, #fbefc8 55%, #1b1d3c);
+  --sky: color-mix(in srgb, #d6e8fb 22%, #1b1d3c);
+  --sky-edge: color-mix(in srgb, #d6e8fb 55%, #1b1d3c);
+  --rose: color-mix(in srgb, #fcd9dc 22%, #1b1d3c);
+  --rose-edge: color-mix(in srgb, #fcd9dc 55%, #1b1d3c);
 
   color-scheme: dark;
 }
 
-[data-theme="kuza-dark"] .subtle { --fill: #362e5a; --edge: #554b84; }
+[data-theme="kuza-dark"] .subtle { --fill: #20234a; --edge: #393d72; }
 
 /*
  * Knoppen en icoontegels blijven in donkere modus gewoon pastel met donkere tekst,
  * net als overdag. Alleen vlakken en kaarten krijgen de gedempte tinten.
  */
-[data-theme="kuza-dark"] :is(.lavender, .mint, .peach, .butter, .sky, .rose) { --btn-ink: #2c2a38; }
-[data-theme="kuza-dark"] .lavender { --btn-fill: #d4c6f2; --btn-edge: #9a86cf; }
+[data-theme="kuza-dark"] :is(.lavender, .mint, .peach, .butter, .sky, .rose) { --btn-ink: #1b1c3a; }
+[data-theme="kuza-dark"] .lavender { --btn-fill: #c9ccf5; --btn-edge: #8b90d6; }
 [data-theme="kuza-dark"] .mint { --btn-fill: #b4e6cd; --btn-edge: #6fb294; }
 [data-theme="kuza-dark"] .peach { --btn-fill: #f4ccbd; --btn-edge: #c58e78; }
 [data-theme="kuza-dark"] .butter { --btn-fill: #efe0ae; --btn-edge: #bfa65c; }
 [data-theme="kuza-dark"] .sky { --btn-fill: #c4dbf2; --btn-edge: #7fa3c9; }
 [data-theme="kuza-dark"] .rose { --btn-fill: #f1c3c9; --btn-edge: #c4808b; }
-[data-theme="kuza-dark"] .subtle { --btn-fill: #3f3666; --btn-edge: #554b84; --btn-ink: #f5f2ff; }
+[data-theme="kuza-dark"] .subtle { --btn-fill: #262a52; --btn-edge: #393d72; --btn-ink: #eef0ff; }
 
 body { min-height: 100vh; color: var(--ink); background: var(--page); }
+
+/* Sterrennacht: een paar vaste sterretjes achter de inhoud, enkel in donkere modus. */
+[data-theme="kuza-dark"] body {
+  background-image:
+    radial-gradient(1.5px 1.5px at 12% 18%, rgb(255 255 255 / 55%), transparent),
+    radial-gradient(1px 1px at 27% 64%, rgb(255 255 255 / 40%), transparent),
+    radial-gradient(1.5px 1.5px at 46% 32%, rgb(255 255 255 / 35%), transparent),
+    radial-gradient(1px 1px at 63% 82%, rgb(255 255 255 / 45%), transparent),
+    radial-gradient(2px 2px at 78% 14%, rgb(239 224 174 / 50%), transparent),
+    radial-gradient(1px 1px at 88% 52%, rgb(255 255 255 / 40%), transparent),
+    radial-gradient(1.5px 1.5px at 5% 88%, rgb(255 255 255 / 35%), transparent),
+    radial-gradient(1px 1px at 56% 8%, rgb(255 255 255 / 45%), transparent);
+  background-attachment: fixed;
+  background-size: 640px 640px;
+}
 
 /* In de app scrollt een vak binnen de pagina, niet de pagina zelf (omweg voor iOS 26 Safari). */
 html.inner-scroll, html.inner-scroll body { height: 100%; overflow: hidden; }

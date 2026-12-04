@@ -27,7 +27,7 @@
             :amount="income.amount"
             :monthly="toMonthly(income.amount, income.frequency, store.selectedMonth, income.dueDay)"
             :meta="incomeMeta(income)"
-            :color="colorOf(income.id)"
+            :color="colorOf(sourceKey(income))"
             :pending="income.pending"
             :locked="store.isClosed"
             @confirm="store.confirmIncome(income.id)"
@@ -41,7 +41,7 @@
             :amount="item.amount"
             :monthly="total"
             :meta="plannedMeta(item, dates)"
-            :color="colorOf(item.id, true)"
+            :color="colorOf(`extra:${item.id}`)"
             :locked="store.isClosed"
             @edit="openPlanned(item)"
             @remove="removePlanned(item)"
@@ -56,7 +56,18 @@
       </aside>
     </div>
 
+    <div v-if="store.started" class="insights">
+      <IncomeYear class="wide" />
+      <IncomeChanges />
+      <IncomePer100 />
+      <IncomePaydayCountdown v-if="store.isCurrent" @setup="openEdit" />
+      <IncomePlant />
+      <IncomeLastYear class="wide" />
+    </div>
+
     <PlannedLater kind="inkomen" class="extras-block" @edit="openPlanned" @remove="removePlanned" />
+
+    <IncomeMonthWeather v-if="store.started" class="extras-block" />
 
     <AppModal v-model:open="modalOpen" :title="editing || editingPlanned ? t('Inkomen bewerken') : t('Nieuw inkomen')">
       <FormsEntryForm v-if="modalOpen" kind="inkomen" :month="store.selectedMonth" :initial="editing" :initial-planned="editingPlanned" @save="save" @cancel="modalOpen = false" />
@@ -72,7 +83,8 @@ import { Plus } from '@lucide/vue'
 import { useBudgetStore } from '~/stores/budget'
 import type { Income } from '~/types/budget'
 import { toMonthly } from '~/utils/budget'
-import { pastelHex } from '~/utils/colors'
+import { useIncomeColors } from '~/composables/useIncomeColors'
+import { sourceKey } from '~/utils/incomeInsights'
 import { formatEuro, formatMonth } from '~/utils/format'
 import { frequencyLabel } from '~/utils/options'
 
@@ -81,19 +93,13 @@ useHead({ title: t('Inkomsten') })
 const store = useBudgetStore()
 const { modalOpen, editing, editingPlanned, plannedThisMonth, openNew, openEdit, openPlanned, save, removePlanned, plannedMeta } = useEntryEditor<Income>('inkomen')
 
-const palette = Object.values(pastelHex)
-
-/** Eén kleur per inkomen: dezelfde in de lijst en in de grafiek. */
-const colors = computed(() => new Map(store.allIncomes.map((income, index) => [income.extraId ?? income.id, palette[index % palette.length]!])))
-
-function colorOf(id: string, extra = false): string {
-  return colors.value.get(id) ?? (extra ? pastelHex.sky : pastelHex.lavender)
-}
+/** Eén kleur per bron: dezelfde in de lijst, de ring en het jaaroverzicht. */
+const { colorOf } = useIncomeColors()
 
 const segments = computed(() => store.allIncomes.map(income => ({
   label: income.name,
   value: toMonthly(income.amount, income.frequency),
-  color: colorOf(income.extraId ?? income.id),
+  color: colorOf(sourceKey(income)),
 })))
 
 function incomeMeta(income: Income): string[] {
@@ -115,4 +121,16 @@ async function remove(income: Income) {
 @use "~/assets/scss/list-page";
 
 .extras-block { margin-top: $gap; }
+
+.insights {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: $gap;
+  align-items: start;
+  margin-top: $gap;
+
+  .wide { grid-column: 1 / -1; }
+
+  @include tablet { grid-template-columns: minmax(0, 1fr); }
+}
 </style>

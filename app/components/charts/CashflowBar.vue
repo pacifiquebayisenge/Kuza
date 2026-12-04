@@ -29,6 +29,7 @@
 import { t } from '~/utils/i18n'
 import { computed } from 'vue'
 import { formatEuro, formatPercent } from '~/utils/format'
+import { perHundred } from '~/utils/incomeInsights'
 
 const props = defineProps<{
   income: number
@@ -48,10 +49,14 @@ const parts = computed(() => {
     { label: t('Vrij te besteden'), value: Math.max(0, free.value), color: '#cbb5f0' },
   ]
 
-  return raw.map(part => ({
+  // Hele procenten die samen precies 100 zijn (anders soms 99 % of 101 %).
+  const whole = perHundred(props.income, props.expenses, props.savings)
+  const shares = whole ? [whole.costs, whole.savings, whole.free] : raw.map(part => (props.income > 0 ? (part.value / props.income) * 100 : 0))
+
+  return raw.map((part, index) => ({
     ...part,
     width: (part.value / base) * 100,
-    share: props.income > 0 ? (part.value / props.income) * 100 : 0,
+    share: shares[index]!,
   }))
 })
 

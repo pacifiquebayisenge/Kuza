@@ -16,6 +16,12 @@
       {{ t('Ingepland vanaf {datum}. Het volledige bedrag telt telkens mee.', { datum: formatDay(start) }) }}
     </p>
 
+    <label v-if="!isCost && frequency === 'maandelijks' && !planned" class="row">
+      <span class="field-label">{{ t('Op welke dag komt het binnen?') }}</span>
+      <input v-model.number="payDay" class="input field pay-day" type="number" inputmode="numeric" min="1" max="31" :placeholder="t('bv. 27')">
+      <small class="field-hint">{{ t('Optioneel. Dan telt Kuza af tot je volgende loon.') }}</small>
+    </label>
+
     <template v-if="isCost">
       <label class="check credit-check">
         <input v-model="isCredit" type="checkbox" class="checkbox checkbox-sm">
@@ -125,6 +131,11 @@ const essential = ref(planned0?.essential ?? asExpense?.essential ?? defaultEsse
 const essentialTouched = ref(Boolean(planned0 || asExpense))
 const isCredit = ref(Boolean(asExpense?.credit))
 const credit = ref<CreditInfo | null>(asExpense?.credit ?? null)
+const payDay = ref<number | ''>(props.initial && 'payDay' in props.initial ? props.initial.payDay ?? '' : '')
+
+/** Een geldige betaaldag (1–31), of niets. */
+const payDayValue = computed(() => (typeof payDay.value === 'number' && Number.isInteger(payDay.value) && payDay.value >= 1 && payDay.value <= 31 ? payDay.value : undefined))
+
 const start = ref(planned0?.date ?? (props.initial?.dueDay ? `${props.month}-${String(props.initial.dueDay).padStart(2, '0')}` : defaultStart()))
 const until = ref<string>(planned0?.until ?? props.initial?.until ?? '')
 const note = ref(planned0?.note ?? props.initial?.note ?? '')
@@ -203,7 +214,7 @@ function submit() {
     })
   }
   else {
-    emit('save', { target: 'maand', draft: base })
+    emit('save', { target: 'maand', draft: { ...base, payDay: frequency.value === 'maandelijks' ? payDayValue.value : undefined } })
   }
 }
 </script>
@@ -212,6 +223,8 @@ function submit() {
 @use "~/assets/scss/form";
 
 .check { min-height: 2.5rem; }
+
+.pay-day { max-width: 7rem; }
 
 .pay-note { margin-top: -.4rem; color: var(--ink-faint); font-size: .78rem; line-height: 1.35; }
 

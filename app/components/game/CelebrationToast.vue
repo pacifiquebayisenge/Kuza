@@ -1,6 +1,8 @@
 <template>
   <Transition name="pop">
     <div v-if="current" class="celebration" role="status" aria-live="polite">
+      <!-- Sterrennacht: in donkere modus schiet er een vallende ster over het scherm. -->
+      <span :key="current.title" class="shooting-star" aria-hidden="true" />
       <div class="confetti" :class="{ big: current.big }" aria-hidden="true">
         <span v-for="piece in pieces" :key="piece.id" :class="{ extra: piece.extra }" :style="piece.style" />
       </div>
@@ -111,6 +113,45 @@ onBeforeUnmount(() => clearTimeout(timer))
   width: min(24rem, calc(100vw - 2rem));
 
   @include narrow { top: auto; right: .75rem; bottom: 5.75rem; left: .75rem; width: auto; }
+}
+
+.shooting-star {
+  display: none;
+  position: fixed;
+  top: 12vh;
+  left: -10vw;
+  width: 7rem;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, rgb(239 224 174 / 90%));
+  pointer-events: none;
+  transform: rotate(-18deg);
+
+  &::after {
+    content: "";
+    position: absolute;
+    top: -2px;
+    right: -2px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #fff6d6;
+  }
+}
+
+:global([data-theme="kuza-dark"]) .shooting-star {
+  display: block;
+  animation: shoot 1.4s ease-out forwards;
+}
+
+@keyframes shoot {
+  0% { opacity: 0; transform: translate(0, 0) rotate(-18deg); }
+  15% { opacity: 1; }
+  100% { opacity: 0; transform: translate(120vw, -38vh) rotate(-18deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :global([data-theme="kuza-dark"]) .shooting-star { display: none; }
 }
 
 .toast-card {
