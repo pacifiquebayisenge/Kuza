@@ -115,45 +115,6 @@ onBeforeUnmount(() => clearTimeout(timer))
   @include narrow { top: auto; right: .75rem; bottom: 5.75rem; left: .75rem; width: auto; }
 }
 
-.shooting-star {
-  display: none;
-  position: fixed;
-  top: 12vh;
-  left: -10vw;
-  width: 7rem;
-  height: 2px;
-  border-radius: 2px;
-  background: linear-gradient(90deg, transparent, rgb(239 224 174 / 90%));
-  pointer-events: none;
-  transform: rotate(-18deg);
-
-  &::after {
-    content: "";
-    position: absolute;
-    top: -2px;
-    right: -2px;
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: #fff6d6;
-  }
-}
-
-:global([data-theme="kuza-dark"]) .shooting-star {
-  display: block;
-  animation: shoot 1.4s ease-out forwards;
-}
-
-@keyframes shoot {
-  0% { opacity: 0; transform: translate(0, 0) rotate(-18deg); }
-  15% { opacity: 1; }
-  100% { opacity: 0; transform: translate(120vw, -38vh) rotate(-18deg); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  :global([data-theme="kuza-dark"]) .shooting-star { display: none; }
-}
-
 .toast-card {
   position: relative;
   display: flex;
