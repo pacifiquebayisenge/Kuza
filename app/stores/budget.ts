@@ -14,6 +14,7 @@ import { categoryBudgets, fixedPayments, isoDay, quickPicks, spentTotal } from '
 import { effectiveMonth, extraSources, extrasInMonth } from '../utils/extras'
 import { syncAutoPayments } from '../utils/autopay'
 import { creditAsLoan } from '../utils/credit'
+import { costsToLogs, logsToCosts } from '../utils/simpleMode'
 import { applyCategories, builtinCategories, categoryPalette, FALLBACK_CATEGORY, mergeCategories, newCategoryId } from '../utils/categories'
 import { feedback, feedbackPrefs } from '../utils/feedback'
 import { privacy } from '../utils/format'
@@ -451,6 +452,13 @@ export const useBudgetStore = defineStore('budget', () => {
     settings.value = { ...settings.value, overview: { ...settings.value.overview, [id]: on } }
   }
 
+  /** Eenvoudige modus: uitgaves verhuizen naar je kosten, en terug als je hem weer uitzet. */
+  function setSimple(on: boolean) {
+    if (settings.value.simple === on) return
+    months.value = on ? logsToCosts(months.value) : costsToLogs(months.value)
+    settings.value = { ...settings.value, simple: on }
+  }
+
   /** Tegels die je per pagina kunt verbergen; die van het overzicht staan in settings.overview. */
   function tileShown(page: string, id: string): boolean {
     return !settings.value.hiddenTiles.includes(`${page}:${id}`)
@@ -577,13 +585,16 @@ export const useBudgetStore = defineStore('budget', () => {
 
   function load(data: BudgetState, keepSettings = false) {
     profile.value = { ...initial.profile, ...data.profile }
-    months.value = dropGroceryCosts(data.months ?? {})
+    const nextSettings = keepSettings ? settings.value : normalizeSettings(data.settings)
+
+    // In de eenvoudige modus horen boodschappen juist bij je kosten.
+    months.value = nextSettings.simple ? data.months ?? {} : dropGroceryCosts(data.months ?? {})
     goals.value = data.goals ?? []
     deposits.value = data.deposits ?? []
     loans.value = data.loans ?? []
     extras.value = data.extras ?? []
     game.value = { celebrated: data.game?.celebrated ?? [] }
-    if (!keepSettings) settings.value = normalizeSettings(data.settings)
+    if (!keepSettings) settings.value = nextSettings
   }
 
   function resetToDemo() {
@@ -601,7 +612,7 @@ export const useBudgetStore = defineStore('budget', () => {
 
   return {
     today, selectedMonth, profile, months, goals, deposits, loans, extras, game, settings,
-    categoryDefs, updateSettings, setOverviewCard, tileShown, setTileShown, toggleHideAmounts, addCategory, updateCategory, removeCategory, categoryUsage, restoreCategories, builtinsChanged, recurring, acceptRecurring, dismissRecurring, changes, openChanges, dismissChange,
+    categoryDefs, updateSettings, setOverviewCard, tileShown, setTileShown, setSimple, toggleHideAmounts, addCategory, updateCategory, removeCategory, categoryUsage, restoreCategories, builtinsChanged, recurring, acceptRecurring, dismissRecurring, changes, openChanges, dismissChange,
     allIncomes, allExpenses, monthExtras, credits, creditLoans,
     transactions, budgets, spent, payments, outsidePlan, freeLeft, picks,
     state, month, started, isClosed, isCurrent, incomes, expenses, template, confirmation, canGoForward,

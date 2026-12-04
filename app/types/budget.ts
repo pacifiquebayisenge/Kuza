@@ -146,6 +146,9 @@ export interface Expense {
 
   /** Berekend uit een extra (niet zelf opgeslagen in de maand). */
   extraId?: string
+
+  /** In de eenvoudige modus van Uitgaves naar Kosten verhuisd; gaat terug als je de modus uitzet. */
+  fromLog?: { id: string, date: string }
 }
 
 export interface SavingsGoal {

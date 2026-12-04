@@ -5,9 +5,9 @@
     <label class="switch-row">
       <span>
         <span class="field-label">{{ t('Eenvoudige modus') }}</span>
-        <span class="muted small block">{{ t('Zonder Uitgaves: je plant je budget enkel met inkomsten, kosten en sparen. Boodschappen zet je dan gewoon bij je kosten.') }}</span>
+        <span class="muted small block">{{ t('Zonder Uitgaves: je plant je budget enkel met inkomsten, kosten en sparen. Wat je al bij Uitgaves noteerde, verhuist naar je kosten, en gaat terug als je dit weer uitzet.') }}</span>
       </span>
-      <input type="checkbox" class="toggle toggle-success" :checked="store.settings.simple" @change="store.updateSettings({ simple: !store.settings.simple })">
+      <input type="checkbox" class="toggle toggle-success" :checked="store.settings.simple" @change="store.setSimple(!store.settings.simple)">
     </label>
 
     <div class="group">
@@ -168,7 +168,7 @@ h2 { display: flex; align-items: center; gap: .6rem; font-size: 1.1rem; }
 .tiles {
   display: grid;
   gap: .15rem;
-  max-height: 15rem;
+  max-height: min(26rem, 60vh);
   padding: .35rem .5rem .5rem;
   overflow-y: auto;
   overscroll-behavior: contain;

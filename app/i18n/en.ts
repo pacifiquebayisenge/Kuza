@@ -1001,5 +1001,5 @@ export const en: Record<string, string> = {
   "Alles weer tonen": "Show everything again",
   "Wat je ziet": "What you see",
   "Eenvoudige modus": "Simple mode",
-  "Zonder Uitgaves: je plant je budget enkel met inkomsten, kosten en sparen. Boodschappen zet je dan gewoon bij je kosten.": "Without Spending: you plan your budget with just income, costs and savings. Groceries simply go under your costs.",
+  "Zonder Uitgaves: je plant je budget enkel met inkomsten, kosten en sparen. Wat je al bij Uitgaves noteerde, verhuist naar je kosten, en gaat terug als je dit weer uitzet.": "Without Spending: you plan your budget with just income, costs and savings. What you already logged under Spending moves to your costs, and moves back if you turn this off.",
 }

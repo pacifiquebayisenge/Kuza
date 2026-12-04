@@ -282,3 +282,27 @@ button { touch-action: manipulation; }
   .page { padding: 0 !important; }
   .surface { box-shadow: none; break-inside: avoid; }
 }
+
+/* Schakelaars: duidelijk aan of uit, in de kleuren van Kuza (daisyUI's success-groen is te bleek). */
+.toggle {
+  --toggle-on: #4fae84;
+  --toggle-off: #c9c3d8;
+
+  width: 2.9rem;
+  height: 1.65rem;
+  color: #fff;
+  background-color: var(--toggle-off);
+  border: 2px solid var(--toggle-off);
+  box-shadow: none;
+}
+
+.toggle:checked {
+  color: #fff;
+  background-color: var(--toggle-on);
+  border-color: var(--toggle-on);
+}
+
+.toggle:focus-visible { outline: 2px solid var(--lavender-edge); outline-offset: 2px; }
+
+[data-theme="kuza-dark"] .toggle { --toggle-on: #7fd1aa; --toggle-off: #4a4f8a; }
+[data-theme="kuza-dark"] .toggle:checked { color: #1b1c3a; }

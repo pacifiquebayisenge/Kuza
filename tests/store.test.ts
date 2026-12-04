@@ -366,12 +366,29 @@ describe('demo en taal', () => {
     expect(store.settings.hiddenTiles).toEqual([])
   })
 
-  it('negeert genoteerde uitgaves in de eenvoudige modus', () => {
+  it('verhuist uitgaves naar kosten in de eenvoudige modus en zet ze terug', () => {
     const store = useBudgetStore()
 
-    store.addTransaction({ date: '2026-12-10', amount: 5000, description: 'Restaurant', category: 'vrije-tijd' })
-    expect(store.freeLeft).toBeLessThan(store.summary.free)
-    store.updateSettings({ simple: true })
+    store.addTransaction({ date: '2026-12-10', amount: 45, description: 'Restaurant', category: 'vrije-tijd', note: 'verjaardag' })
+    const logs = store.transactions.length
+    const fixedPayments = store.transactions.filter(tx => tx.expenseId).length
+    const costs = store.summary.expenses
+
+    store.setSimple(true)
+    expect(store.settings.simple).toBe(true)
+    expect(store.transactions).toHaveLength(fixedPayments)
+    const moved = store.expenses.find(e => e.name === 'Restaurant')
+
+    expect(moved).toMatchObject({ amount: 45, frequency: 'eenmalig', category: 'vrije-tijd', note: 'verjaardag' })
+    expect(store.summary.expenses).toBeGreaterThan(costs)
     expect(store.freeLeft).toBe(store.summary.free)
+
+    // Intussen aangepast als kost: de wijziging gaat mee terug.
+    store.updateExpense(moved!.id, { amount: 50 })
+    store.setSimple(false)
+    expect(store.transactions).toHaveLength(logs)
+    expect(store.transactions.find(tx => tx.description === 'Restaurant')).toMatchObject({ amount: 50, date: '2026-12-10', note: 'verjaardag' })
+    expect(store.expenses.some(e => e.fromLog)).toBe(false)
+    expect(store.summary.expenses).toBe(costs)
   })
 })
