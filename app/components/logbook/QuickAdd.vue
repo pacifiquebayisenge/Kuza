@@ -39,7 +39,7 @@
 
 <script setup lang="ts">
 import { t } from '~/utils/i18n'
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { ClipboardCheck, Plus, ShoppingBag } from '@lucide/vue'
 import { useBudgetStore } from '~/stores/budget'
 import type { Transaction } from '~/types/budget'
@@ -78,17 +78,27 @@ const visible = computed(() => !store.months[store.today]?.closedAt && !hiddenOn
 const tucked = ref(false)
 let lastY = 0
 
-function onScroll() {
-  const y = window.scrollY
-  const bottom = y > 80 && window.innerHeight + y >= document.documentElement.scrollHeight - 8
+// De inhoud scrollt in een vak in de layout (niet het venster); daarom luisteren we op het hele document.
+function onScroll(event: Event) {
+  const box = event.target instanceof HTMLElement ? event.target : document.scrollingElement
+
+  if (!box) return
+  const y = box.scrollTop
+  const bottom = y > 80 && box.clientHeight + y >= box.scrollHeight - 8
 
   if (Math.abs(y - lastY) < 6 && !bottom) return
   tucked.value = bottom || (y > lastY && y > 80)
   lastY = y
 }
 
-onMounted(() => window.addEventListener('scroll', onScroll, { passive: true }))
-onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
+onMounted(() => document.addEventListener('scroll', onScroll, { passive: true, capture: true }))
+onBeforeUnmount(() => document.removeEventListener('scroll', onScroll, { capture: true }))
+
+// Op een andere pagina staat het vak weer bovenaan: knop terug.
+watch(() => route.path, () => {
+  tucked.value = false
+  lastY = 0
+})
 
 function save(draft: Omit<Transaction, 'id'>) {
   store.selectMonth(store.today)
