@@ -1,5 +1,5 @@
 <template>
-  <dialog ref="dialog" class="modal modal-bottom sm:modal-middle" :aria-labelledby="titleId" @close="open = false">
+  <dialog ref="dialog" class="modal modal-bottom sm:modal-middle" :aria-labelledby="titleId" @close="onClose">
     <div class="modal-box sheet" :class="{ wide }">
       <header class="sheet-head">
         <h2 :id="titleId">{{ title }}</h2>
@@ -17,7 +17,7 @@
 
 <script setup lang="ts">
 import { t } from '~/utils/i18n'
-import { onMounted, ref, useId, watch } from 'vue'
+import { onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
 import { X } from '@lucide/vue'
 
 withDefaults(defineProps<{ title: string, wide?: boolean }>(), { wide: false })
@@ -33,6 +33,35 @@ function sync(value: boolean) {
   if (value && !element.open) element.showModal()
   if (!value && element.open) element.close()
 }
+
+/**
+ * Na het sluiten zet de browser de focus terug op de tegel die de popup opende. Met de vinger
+ * of muis toont Safari daar dan een dikke focusrand; die is enkel nuttig voor wie met het toetsenbord werkt.
+ */
+let pointerUsed = false
+
+function onClose() {
+  open.value = false
+  if (pointerUsed) setTimeout(() => (document.activeElement as HTMLElement | null)?.blur?.(), 0)
+}
+
+function trackPointer() {
+  pointerUsed = true
+}
+
+function trackKeyboard(event: KeyboardEvent) {
+  if (event.key === 'Tab' || event.key === 'Enter' || event.key === ' ') pointerUsed = false
+}
+
+onMounted(() => {
+  window.addEventListener('pointerdown', trackPointer, true)
+  window.addEventListener('keydown', trackKeyboard, true)
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('pointerdown', trackPointer, true)
+  window.removeEventListener('keydown', trackKeyboard, true)
+})
 
 watch(open, sync)
 onMounted(() => sync(open.value))

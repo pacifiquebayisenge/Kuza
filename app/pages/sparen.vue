@@ -21,10 +21,11 @@
           </div>
         </div>
         <dl class="pot-facts">
-          <div><dt>{{ t('Samen nodig') }}</dt><dd class="money">{{ formatEuro(store.target) }}</dd></div>
-          <div><dt>{{ t('Gaat er elke maand naartoe') }}</dt><dd class="money">{{ formatEuro(store.summary.savings) }}</dd></div>
-          <div><dt>{{ t('Nodig voor je deadlines') }}</dt><dd class="money">{{ formatEuro(neededMonthly) }}</dd></div>
-          <div><dt>{{ t('Over een jaar') }}</dt><dd class="money">{{ formatEuro(store.projection.at(-1) ?? 0) }}</dd></div>
+          <div v-if="store.target > 0"><dt>{{ t('Je doel') }}</dt><dd class="money">{{ formatEuro(store.target) }}</dd></div>
+          <div v-if="store.target > 0"><dt>{{ t('Nog te sparen') }}</dt><dd class="money">{{ formatEuro(stillToSave) }}</dd></div>
+          <div><dt>{{ t('Elke maand') }}</dt><dd class="money">{{ formatEuro(store.summary.savings) }}</dd></div>
+          <div v-if="reachedOn"><dt>{{ t('Doel bereikt in') }}</dt><dd>{{ reachedOn }}</dd></div>
+          <div v-else><dt>{{ t('Over 12 maanden') }}</dt><dd class="money">{{ formatEuro(store.projection.at(-1) ?? 0) }}</dd></div>
         </dl>
       </div>
       <div class="share-bar" role="img" :aria-label="t('Verdeling spaarpot over {a} doelen', { a: store.goals.length })">
@@ -101,8 +102,8 @@ import { useBudgetStore } from '~/stores/budget'
 import type { Deposit, SavingsGoal } from '~/types/budget'
 import { roundCents } from '~/utils/budget'
 import { pastelHex } from '~/utils/colors'
-import { formatEuro } from '~/utils/format'
-import { requiredMonthly } from '~/utils/goals'
+import { formatEuro, formatMonth } from '~/utils/format'
+import { expectedDate, goalRemaining, hasTarget, requiredMonthly } from '~/utils/goals'
 
 useHead({ title: t('Sparen') })
 
@@ -114,6 +115,21 @@ const depositGoal = ref<SavingsGoal | null>(null)
 const historyOpen = ref(false)
 const historyGoal = ref<SavingsGoal | null>(null)
 const editingDeposit = ref<Deposit | null>(null)
+
+/** Wat er over al je doelen samen nog ontbreekt. */
+const stillToSave = computed(() => roundCents(store.goals.reduce((sum, goal) => sum + goalRemaining(goal), 0)))
+
+/** De maand waarin je laatste doel bereikt is, aan je huidige maandbedragen. Leeg als dat nooit lukt. */
+const reachedOn = computed(() => {
+  const goals = store.goals.filter(hasTarget)
+
+  if (goals.length === 0 || stillToSave.value === 0) return ''
+  const dates = goals.map(goal => expectedDate(goal))
+
+  if (dates.some(date => date === null)) return ''
+
+  return formatMonth((dates as string[]).sort().at(-1)!)
+})
 
 /** Voor doelen met een deadline het vereiste bedrag, anders het gekozen maandbedrag. */
 const neededMonthly = computed(() => roundCents(store.goals.reduce((sum, goal) => {

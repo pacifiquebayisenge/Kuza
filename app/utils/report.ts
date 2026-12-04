@@ -5,7 +5,7 @@ import { effectiveMonth } from './extras'
 import { categoryChanges } from './changes'
 import { personalRecords } from './records'
 import { formatEuro, formatPercent } from './format'
-import { GROCERIES } from './groceries'
+import { BUDGET_CATEGORIES } from './autopay'
 import { t } from './i18n'
 import { depositedIn, monthQuests } from './game'
 import { monthKey, shiftMonth } from './months'
@@ -90,23 +90,22 @@ export function monthReport(state: BudgetState, key: MonthKey, today?: Date): Mo
       : { tone: 'let-op', text: t('Je stortte {gestort} van de geplande {gepland} in je spaarpotten.', { gestort: formatEuro(now.saved), gepland: formatEuro(plannedSavings) }) })
   }
 
-  if (now.logged) {
-    // Boodschappen hebben bewust geen budget: die gaan gewoon van je vrij te besteden geld af.
-    const over = budgets.filter(b => b.status === 'over' || (b.status === 'geen-budget' && b.category !== GROCERIES))
-    const within = budgets.filter(b => b.budget > 0 && b.spent <= b.budget + 0.005)
+  if (now.logged && now.month) {
+    // Vaste kosten zitten in je plan, losse uitgaves gaan van je vrij te besteden geld af.
+    // Alleen een budget dat je zelf opmaakte (boodschappen, vrije tijd, vervoer) kan je overschrijden.
+    const over = budgets.filter(b => b.status === 'over' && BUDGET_CATEGORIES.includes(b.category))
+    const variable = spentTotal((now.month.transactions ?? []).filter(tx => !tx.expenseId))
+    const free = roundCents(now.income - now.planned - plannedSavings)
 
-    if (over.length === 0) lines.push({ tone: 'goed', text: t('Geen enkele categorie ging over budget.') })
-
-    for (const b of over) {
-      lines.push({
-        tone: 'let-op',
-        text: b.budget > 0
-          ? t('{categorie}: {bedrag} meer uitgegeven dan gepland.', { categorie: b.label, bedrag: formatEuro(b.spent - b.budget) })
-          : t('{categorie}: {bedrag} uitgegeven zonder budget.', { categorie: b.label, bedrag: formatEuro(b.spent) }),
-      })
+    if (variable > 0) {
+      lines.push(variable <= free + 0.005
+        ? { tone: 'goed', text: t('Je gaf {bedrag} uit vrij te besteden, binnen de {vrij} die je vrij had.', { bedrag: formatEuro(variable), vrij: formatEuro(Math.max(0, free)) }) }
+        : { tone: 'let-op', text: t('Je gaf {bedrag} meer uit dan je vrij te besteden had.', { bedrag: formatEuro(variable - free) }) })
     }
 
-    if (over.length > 0 && within.length > 0) lines.push({ tone: 'goed', text: t('{n} van de {totaal} categorieën bleven binnen budget.', { n: within.length, totaal: budgets.length }) })
+    for (const b of over) {
+      lines.push({ tone: 'let-op', text: t('{categorie}: {bedrag} meer uitgegeven dan gepland.', { categorie: b.label, bedrag: formatEuro(b.spent - b.budget) }) })
+    }
   }
 
   if (before.month && now.month && before.spent > 0) {

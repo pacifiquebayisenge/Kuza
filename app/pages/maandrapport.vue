@@ -30,7 +30,16 @@
       </section>
 
       <section class="tiles">
-        <article v-for="tile in tiles" :key="tile.label" class="tile surface" :class="tile.tone">
+        <button
+          v-for="tile in tiles"
+          :key="tile.kind"
+          type="button"
+          class="tile surface"
+          :class="tile.tone"
+          :aria-label="t('Berekening van {tegel}', { tegel: tile.label })"
+          @click="openTile = tile.kind"
+        >
+          <ChevronRight class="go no-print" :size="16" aria-hidden="true" />
           <p class="tile-label">{{ tile.label }}</p>
           <p class="money tile-value">{{ formatEuro(tile.value) }}</p>
           <p v-if="tile.delta !== null" class="delta" :class="tile.deltaTone">
@@ -38,8 +47,12 @@
             {{ t('{bedrag} t.o.v. vorige maand', { bedrag: formatEuro(Math.abs(tile.delta)) }) }}
           </p>
           <p v-else-if="tile.note" class="delta neutral">{{ tile.note }}</p>
-        </article>
+        </button>
       </section>
+
+      <AppModal :open="openTile !== null" :title="openTitle" @update:open="value => { if (!value) openTile = null }">
+        <ReportTileDetail v-if="openTile" :kind="openTile" :report="report" />
+      </AppModal>
 
       <div class="columns">
         <section class="surface">
@@ -70,7 +83,8 @@
 <script setup lang="ts">
 import { t } from '~/utils/i18n'
 import { computed, ref } from 'vue'
-import { AlertTriangle, Check, FileDown, Share2 } from '@lucide/vue'
+import { AlertTriangle, Check, ChevronRight, FileDown, Share2 } from '@lucide/vue'
+import type { ReportTileKind } from '~/components/ReportTileDetail.vue'
 import { useBudgetStore } from '~/stores/budget'
 import { formatEuro, formatMonth, formatMonthTitle, formatPercent } from '~/utils/format'
 import { monthReport } from '~/utils/report'
@@ -79,6 +93,7 @@ useHead({ title: t('Maandrapport') })
 
 const store = useBudgetStore()
 const copied = ref(false)
+const openTile = ref<ReportTileKind | null>(null)
 
 const report = computed(() => monthReport(store.state, store.selectedMonth, new Date()))
 
@@ -89,12 +104,14 @@ const tiles = computed(() => {
   const r = report.value
 
   return [
-    { label: t('Inkomen'), value: r.income, tone: 'lavender', delta: r.previous?.income ?? null, deltaTone: (r.previous?.income ?? 0) >= 0 ? 'up' : 'down', note: '' },
-    { label: r.logged ? t('Uitgegeven') : t('Kosten (gepland)'), value: r.spent, tone: 'peach', delta: r.previous?.spent ?? null, deltaTone: (r.previous?.spent ?? 0) <= 0 ? 'up' : 'down', note: '' },
-    { label: t('Gespaard'), value: r.saved, tone: 'mint', delta: r.previous?.saved ?? null, deltaTone: (r.previous?.saved ?? 0) >= 0 ? 'up' : 'down', note: '' },
-    { label: t('Over'), value: r.rest, tone: r.rest < 0 ? 'rose' : 'sky', delta: null, deltaTone: '', note: t('na wat je echt uitgaf en stortte') },
+    { kind: 'inkomen' as const, label: t('Inkomen'), value: r.income, tone: 'lavender', delta: r.previous?.income ?? null, deltaTone: (r.previous?.income ?? 0) >= 0 ? 'up' : 'down', note: '' },
+    { kind: 'uitgegeven' as const, label: r.logged ? t('Uitgegeven') : t('Kosten (gepland)'), value: r.spent, tone: 'peach', delta: r.previous?.spent ?? null, deltaTone: (r.previous?.spent ?? 0) <= 0 ? 'up' : 'down', note: '' },
+    { kind: 'gespaard' as const, label: t('Gespaard'), value: r.saved, tone: 'mint', delta: r.previous?.saved ?? null, deltaTone: (r.previous?.saved ?? 0) >= 0 ? 'up' : 'down', note: '' },
+    { kind: 'over' as const, label: t('Over'), value: r.rest, tone: r.rest < 0 ? 'rose' : 'sky', delta: null, deltaTone: '', note: t('na wat je echt uitgaf en stortte') },
   ]
 })
+
+const openTitle = computed(() => tiles.value.find(tile => tile.kind === openTile.value)?.label ?? '')
 
 /** Korte tekst om te delen, zonder rekeningnummers of andere persoonlijke details. */
 function summaryText(): string {
@@ -175,8 +192,20 @@ function printReport() {
 }
 
 .tile {
+  position: relative;
   display: grid;
+  align-content: start;
   gap: .15rem;
+  width: 100%;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform .15s ease;
+
+  &:active { transform: translateY(1px); }
+
+  .go { position: absolute; top: .9rem; right: .9rem; color: var(--ink-faint); }
   border-top: 5px solid var(--btn-fill, var(--fill));
 
   @include mobile { padding: .9rem; }

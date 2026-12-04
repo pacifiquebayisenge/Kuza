@@ -9,7 +9,7 @@ export const pageTiles: Record<TilePage, TileDef[]> = {
     { id: 'jaar', label: 'Inkomen per maand' },
     { id: 'veranderingen', label: 'Tegenover vorige maand' },
     { id: 'tot-nu', label: 'Dit jaar tot nu' },
-    { id: 'loondag', label: 'Aftellen tot loondag' },
+    { id: 'loondag', label: 'Aftellen tot volgende maand' },
     { id: 'plant', label: 'Je plantje drinkt mee' },
     { id: 'vorig-jaar', label: 'Tegenover vorig jaar' },
     { id: 'later', label: 'Later ingepland' },

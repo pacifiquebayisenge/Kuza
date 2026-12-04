@@ -60,7 +60,7 @@
       <IncomeYear v-if="store.tileShown('inkomsten', 'jaar')" class="wide" />
       <IncomeChanges v-if="store.tileShown('inkomsten', 'veranderingen')" />
       <IncomeYearToDate v-if="store.tileShown('inkomsten', 'tot-nu')" />
-      <IncomePaydayCountdown v-if="store.isCurrent && store.tileShown('inkomsten', 'loondag')" @setup="openEdit" />
+      <IncomePaydayCountdown v-if="store.isCurrent && store.tileShown('inkomsten', 'loondag')" />
       <IncomePlant v-if="store.tileShown('inkomsten', 'plant')" />
       <IncomeLastYear v-if="store.tileShown('inkomsten', 'vorig-jaar')" class="wide" />
     </div>

@@ -18,20 +18,37 @@ export function isStandalone(matchMedia: (query: string) => { matches: boolean }
   return navigatorStandalone === true || matchMedia('(display-mode: standalone)').matches
 }
 
-export const installSteps: Record<InstallPlatform, string[]> = {
+/** Een stap van de installatie-uitleg, met het icoon dat je op je scherm zoekt. */
+export interface InstallStep {
+  text: string
+  icon: 'safari' | 'share' | 'add' | 'menu' | 'install' | 'monitor' | 'home'
+
+  /** Korte naam van de knop, getoond naast het icoon. */
+  button?: string
+}
+
+export const installGuide: Record<InstallPlatform, InstallStep[]> = {
   ios: [
-    'Open Kuza in Safari.',
-    'Tik onderaan op de deelknop (vierkant met pijl omhoog).',
-    'Kies "Zet op beginscherm" en tik op "Voeg toe".',
+    { icon: 'safari', button: 'Safari', text: 'Open Kuza in Safari.' },
+    { icon: 'share', button: 'Delen', text: 'Tik op de deelknop: het vierkantje met de pijl omhoog. Zie je die niet? Tik eerst op ••• rechtsonder.' },
+    { icon: 'add', button: 'Zet op beginscherm', text: 'Scrol een beetje naar beneden en kies "Zet op beginscherm".' },
+    { icon: 'home', button: 'Voeg toe', text: 'Tik rechtsboven op "Voeg toe". Kuza staat nu tussen je apps.' },
   ],
   android: [
-    'Open het menu van je browser (de drie puntjes).',
-    'Kies "App installeren" of "Toevoegen aan startscherm".',
+    { icon: 'menu', button: '⋮', text: 'Open het menu van je browser: de drie puntjes rechtsboven.' },
+    { icon: 'install', button: 'App installeren', text: 'Kies "App installeren" of "Toevoegen aan startscherm".' },
+    { icon: 'home', button: 'Installeren', text: 'Bevestig met "Installeren". Kuza staat nu tussen je apps.' },
   ],
   desktop: [
-    'Klik in de adresbalk op het installatie-icoon (scherm met pijl).',
-    'Of open het browsermenu en kies "Kuza installeren".',
+    { icon: 'monitor', button: 'Installeren', text: 'Klik in de adresbalk op het installatie-icoon (scherm met pijl).' },
+    { icon: 'menu', button: '⋮', text: 'Zie je dat niet? Open het browsermenu en kies "Kuza installeren".' },
   ],
+}
+
+export const installSteps: Record<InstallPlatform, string[]> = {
+  ios: installGuide.ios.map(step => step.text),
+  android: installGuide.android.map(step => step.text),
+  desktop: installGuide.desktop.map(step => step.text),
 }
 
 /** Hoelang "Later" de installatievraag verbergt. */

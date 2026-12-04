@@ -99,8 +99,10 @@ describe('monthReport', () => {
     const october = monthReport(state, '2026-10')
     const texts = october.lines.map(l => plain(l.text))
 
-    expect(texts.some(t => t.startsWith('Abonnementen:') && t.includes('meer uitgegeven dan gepland'))).toBe(true)
+    // Vaste kosten zijn geen budget: wat je daar extra uitgaf, komt uit vrij te besteden en is geen waarschuwing.
+    expect(texts.some(t => t.startsWith('Abonnementen:'))).toBe(false)
     expect(texts.some(t => t.startsWith('Boodschappen:'))).toBe(false)
+    expect(texts.some(t => t.includes('uit vrij te besteden') || t.includes('meer uit dan je vrij te besteden had'))).toBe(true)
     expect(texts.some(t => t.includes('volledige spaarbedrag'))).toBe(true)
     expect(october.lines.find(l => l.text.includes('binnen je inkomen'))?.tone).toBe('goed')
   })
