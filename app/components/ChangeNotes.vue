@@ -47,7 +47,7 @@ const shown = computed(() => store.openChanges.slice(0, props.limit))
   height: 2rem;
   border: 1px solid var(--edge);
   border-radius: .7rem;
-  background: var(--fill);
+  background: var(--btn-fill, var(--fill));
   box-shadow: 0 2px 0 var(--edge);
   color: var(--btn-ink, var(--ink));
 }

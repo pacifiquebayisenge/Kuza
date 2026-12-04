@@ -27,7 +27,7 @@
             :amount="income.amount"
             :monthly="toMonthly(income.amount, income.frequency, store.selectedMonth, income.dueDay)"
             :meta="incomeMeta(income)"
-            color="#cbb5f0"
+            :color="colorOf(income.id)"
             :pending="income.pending"
             :locked="store.isClosed"
             @confirm="store.confirmIncome(income.id)"
@@ -41,7 +41,7 @@
             :amount="item.amount"
             :monthly="total"
             :meta="plannedMeta(item, dates)"
-            color="#a9cdf2"
+            :color="colorOf(item.id, true)"
             :locked="store.isClosed"
             @edit="openPlanned(item)"
             @remove="removePlanned(item)"
@@ -83,10 +83,17 @@ const { modalOpen, editing, editingPlanned, plannedThisMonth, openNew, openEdit,
 
 const palette = Object.values(pastelHex)
 
-const segments = computed(() => store.allIncomes.map((income, index) => ({
+/** Eén kleur per inkomen: dezelfde in de lijst en in de grafiek. */
+const colors = computed(() => new Map(store.allIncomes.map((income, index) => [income.extraId ?? income.id, palette[index % palette.length]!])))
+
+function colorOf(id: string, extra = false): string {
+  return colors.value.get(id) ?? (extra ? pastelHex.sky : pastelHex.lavender)
+}
+
+const segments = computed(() => store.allIncomes.map(income => ({
   label: income.name,
   value: toMonthly(income.amount, income.frequency),
-  color: palette[index % palette.length]!,
+  color: colorOf(income.extraId ?? income.id),
 })))
 
 function incomeMeta(income: Income): string[] {

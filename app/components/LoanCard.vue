@@ -31,14 +31,14 @@
           <span class="field-label">{{ t('Elke maand extra') }}</span>
           <span class="slider-row">
             <input v-model.number="extraMonthly" type="range" min="0" max="1000" step="25" class="range range-sm" :aria-label="t('Extra aflossing per maand voor {a}', { a: loan.name })">
-            <strong class="money">+ {{ formatEuro(extraMonthly, 0) }}</strong>
+            <strong class="money">+ {{ formatEuroAlways(extraMonthly, 0) }}</strong>
           </span>
         </label>
         <label class="control">
           <span class="field-label">{{ t('Eén keer extra') }}</span>
           <span class="slider-row">
             <input v-model.number="lumpSum" type="range" min="0" :max="lumpMax" :step="lumpStep" class="range range-sm" :aria-label="t('Eenmalige aflossing voor {a}', { a: loan.name })">
-            <strong class="money">{{ formatEuro(lumpSum, 0) }}</strong>
+            <strong class="money">{{ formatEuroAlways(lumpSum, 0) }}</strong>
           </span>
         </label>
       </div>
@@ -57,7 +57,7 @@
       <div v-if="changed" class="outcome">
         <div v-if="choice === 'lager' && lumpSum > 0" class="outcome-item mint">
           <span>{{ t('Nieuwe maandlast') }}</span>
-          <strong class="money">{{ formatEuro(effect.newPayment) }}</strong>
+          <strong class="money">{{ formatEuroAlways(effect.newPayment) }}</strong>
           <small>{{ t('{bedrag} minder per maand', { bedrag: formatEuro(effect.paymentSaved) }) }}<template v-if="extraMonthly > 0"> · {{ t('klaar in {datum}', { datum: endDate(effect.withExtra.months) }) }}</template></small>
         </div>
         <button
@@ -79,7 +79,7 @@
         </button>
         <div class="outcome-item butter">
           <span>{{ t('Minder intrest') }}</span>
-          <strong class="money">{{ formatEuro(Math.max(0, effect.interestSaved)) }}</strong>
+          <strong class="money">{{ formatEuroAlways(Math.max(0, effect.interestSaved)) }}</strong>
           <small v-if="effect.fee > 0">{{ t('na max.') }} <span class="money">{{ formatEuro(effect.fee) }}</span> {{ t('wederbeleggingsvergoeding') }}</small>
           <small v-else>{{ t('over de hele looptijd') }}</small>
         </div>
@@ -101,7 +101,10 @@ import { t } from '~/utils/i18n'
 import { computed, ref } from 'vue'
 import { ArrowLeftRight, Landmark, Pencil, Trash2 } from '@lucide/vue'
 import type { Loan } from '~/types/budget'
-import { formatEuro, formatMonth, formatNumber } from '~/utils/format'
+
+// Bij verborgen bedragen blijven je keuzes (extra aflossing), de nieuwe maandlast en de besparing op intrest zichtbaar;
+// het saldo, wat je per maand minder betaalt en de wederbeleggingsvergoeding niet.
+import { formatEuro, formatEuroAlways, formatMonth, formatNumber } from '~/utils/format'
 import { type RepaymentChoice, extraRepayment, formatDuration } from '~/utils/loans'
 import { monthKey } from '~/utils/months'
 

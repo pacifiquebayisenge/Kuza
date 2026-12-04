@@ -4,7 +4,7 @@ import type { OverviewCardId,
   BudgetState, BudgetView, CategoryDef, CategoryOverride, Deposit, Expense, ExpenseCategory, ExtraItem, GameState, Income, Loan, MonthBudget, MonthKey, Profile, SavingsGoal, Settings, Transaction,
 } from '../types/budget'
 import { roundCents, ruleSplit, summarize, totalsByCategory } from '../utils/budget'
-import { createDemoState } from '../utils/demo'
+import { createDemoState, DEMO_PROFILE, localizeDemo } from '../utils/demo'
 import { dropGroceryCosts } from '../utils/groceries'
 import { depositedIn, gameProgress, monthQuests, uncelebrated } from '../utils/game'
 import { savingsProjection, totalSaved, totalTarget } from '../utils/goals'
@@ -60,6 +60,16 @@ export const useBudgetStore = defineStore('budget', () => {
   watch(() => settings.value.language, (language) => {
     locale.value = language
   }, { immediate: true, flush: 'sync' })
+
+  function isDemoProfile(): boolean {
+    return profile.value.firstName === DEMO_PROFILE.firstName && profile.value.lastName === DEMO_PROFILE.lastName
+  }
+
+  // Staat de demo er nog, dan volgen ook de demonamen een taalwissel ("Salaire net" ↔ "Nettoloon").
+  watch(locale, () => {
+    if (!isDemoProfile()) return
+    localizeDemo([months.value, goals.value, deposits.value, extras.value])
+  })
 
   // Standaardcategorieën volgen de taal, dus ook bij een taalwissel opnieuw opbouwen.
   watch([() => settings.value.categories, locale], ([list]) => applyCategories(list), { immediate: true, deep: true, flush: 'sync' })
@@ -571,9 +581,7 @@ export const useBudgetStore = defineStore('budget', () => {
 
   /** Alles wissen. Je eigen naam blijft; de naam uit de demo niet. */
   function clearAll() {
-    const demo = createDemoState().profile
-    const fromDemo = profile.value.firstName === demo.firstName && profile.value.lastName === demo.lastName
-    const keep = fromDemo ? { firstName: '', lastName: '', bufferMonths: profile.value.bufferMonths } : profile.value
+    const keep = isDemoProfile() ? { firstName: '', lastName: '', bufferMonths: profile.value.bufferMonths } : profile.value
 
     load({ version: 2, profile: keep, months: {}, goals: [], deposits: [], loans: [], extras: [], game: { celebrated: [] } }, true)
     selectedMonth.value = today.value

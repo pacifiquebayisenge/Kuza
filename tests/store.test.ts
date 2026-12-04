@@ -331,3 +331,26 @@ describe('budget store', () => {
     expect(store.fullName).toBe('Pacifique Honore')
   })
 })
+
+describe('demo en taal', () => {
+  beforeEach(() => setActivePinia(createPinia()))
+
+  it('vertaalt de demonamen mee bij een taalwissel, maar niet je eigen namen', async () => {
+    const { nextTick } = await import('vue')
+    const store = useBudgetStore()
+    const names = () => store.goals.map(g => g.name)
+
+    store.updateSettings({ language: 'fr' })
+    await nextTick()
+    expect(names()).toContain('Fonds d\'urgence')
+
+    store.updateSettings({ language: 'en' })
+    await nextTick()
+    expect(names()).toContain('Emergency fund')
+
+    store.updateProfile({ firstName: 'Pacifique', lastName: 'Honore', bufferMonths: 3 })
+    store.updateSettings({ language: 'nl' })
+    await nextTick()
+    expect(names()).toContain('Emergency fund')
+  })
+})

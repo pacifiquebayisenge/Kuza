@@ -21,7 +21,10 @@
           </NuxtLink>
 
           <NuxtLink to="/instellingen" class="user-chip" :aria-label="store.fullName ? t('Instellingen en profiel van {a}', { a: store.fullName }) : t('Instellingen')">
-            <span class="user-avatar peach">{{ initials }}</span>
+            <span class="user-avatar peach">
+              <template v-if="initials">{{ initials }}</template>
+              <UserRound v-else :size="17" aria-hidden="true" />
+            </span>
           </NuxtLink>
         </div>
       </div>
@@ -71,7 +74,7 @@ const links = [
 ]
 
 const initials = computed(() =>
-  `${store.profile.firstName.charAt(0)}${store.profile.lastName.charAt(0)}`.toUpperCase() || '?',
+  `${store.profile.firstName.charAt(0)}${store.profile.lastName.charAt(0)}`.toUpperCase(),
 )
 
 /** Het vak waarin de inhoud scrollt; bij een andere pagina weer naar boven. */

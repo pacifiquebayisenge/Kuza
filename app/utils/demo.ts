@@ -6,7 +6,10 @@ import { isoDay } from './transactions'
 import { newRecordIds, personalRecords } from './records'
 import { monthKey, shiftMonth } from './months'
 import { defaultSettings } from './settings'
-import { t } from './i18n'
+import { inAllLanguages, t } from './i18n'
+
+/** De naam van de demogebruiker; zo herkent de app dat de demo nog geladen is. */
+export const DEMO_PROFILE = { firstName: 'Elise', lastName: 'Vandenbroucke' } as const
 
 const baseIncomes: Omit<Income, 'id'>[] = [
   { name: 'Nettoloon', amount: 2563.23, frequency: 'maandelijks' },
@@ -164,7 +167,7 @@ export function createDemoState(today = new Date()): BudgetState {
 
   const state: BudgetState = {
     version: 2,
-    profile: { firstName: 'Elise', lastName: 'Vandenbroucke', bufferMonths: 3 },
+    profile: { ...DEMO_PROFILE, bufferMonths: 3 },
     months,
     goals,
     deposits,
@@ -207,8 +210,20 @@ const DEMO_TEXTS = new Set([
   'Winterbanden', 'Nieuwe laptop', 'Noodfonds', 'Zomerreis Portugal', 'Bijles wiskunde', 'Tandarts', 'Autoverzekering', 'Autopech', 'Bakker en slager',
 ])
 
-/** Vertaalt de demonamen (naam, omschrijving, notitie) in de huidige taal. Je eigen namen blijven altijd zoals je ze schreef. */
-function localizeDemo(value: unknown): void {
+/** Elke demonaam in elke taal → de Nederlandse sleutel. */
+let variants: Map<string, string> | undefined
+
+function demoKey(text: string): string | undefined {
+  variants ??= new Map([...DEMO_TEXTS].flatMap(key => inAllLanguages(key).map(v => [v, key] as [string, string])))
+
+  return variants.get(text)
+}
+
+/**
+ * Vertaalt de demonamen (naam, omschrijving, notitie) in de huidige taal, ook als ze al in een andere taal stonden.
+ * Je eigen namen blijven altijd zoals je ze schreef.
+ */
+export function localizeDemo(value: unknown): void {
   if (Array.isArray(value)) {
     value.forEach(localizeDemo)
 
@@ -219,7 +234,9 @@ function localizeDemo(value: unknown): void {
   const record = value as Record<string, unknown>
 
   for (const [key, field] of Object.entries(record)) {
-    if ((key === 'name' || key === 'description' || key === 'note') && typeof field === 'string' && DEMO_TEXTS.has(field)) record[key] = t(field)
+    const demo = (key === 'name' || key === 'description' || key === 'note') && typeof field === 'string' ? demoKey(field) : undefined
+
+    if (demo) record[key] = t(demo)
     else if (field && typeof field === 'object') localizeDemo(field)
   }
 }

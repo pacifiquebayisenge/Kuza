@@ -35,6 +35,13 @@ export function formatEuro(value: number, decimals = 2): string {
   return text.startsWith('-') ? `-${withEuro(text.slice(1))}` : withEuro(text)
 }
 
+/** Bedrag dat ook zichtbaar blijft als bedragen verborgen zijn (bv. een gekozen extra aflossing of een besparing). */
+export function formatEuroAlways(value: number, decimals = 2): string {
+  const text = formatNumber(value, decimals)
+
+  return text.startsWith('-') ? `-${withEuro(text.slice(1))}` : withEuro(text)
+}
+
 /** As-label in grafieken: zonder euroteken, verborgen in de privacystand. */
 export function formatAxis(value: number): string {
   return privacy.hidden ? '•••' : formatNumber(value, 0)

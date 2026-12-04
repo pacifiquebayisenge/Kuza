@@ -41,11 +41,11 @@
         <dl>
           <div v-if="overview.priciest">
             <dt>{{ t('Duurste maand') }}</dt>
-            <dd><strong>{{ formatMonthTitle(overview.priciest.month) }}</strong> <span class="money">{{ formatEuro(overview.priciest.spent) }}</span></dd>
+            <dd><strong>{{ formatMonth(overview.priciest.month) }}</strong> <span class="money">{{ formatEuro(overview.priciest.spent) }}</span></dd>
           </div>
           <div v-if="overview.cheapest">
             <dt>{{ t('Zuinigste maand') }}</dt>
-            <dd><strong>{{ formatMonthTitle(overview.cheapest.month) }}</strong> <span class="money">{{ formatEuro(overview.cheapest.spent) }}</span></dd>
+            <dd><strong>{{ formatMonth(overview.cheapest.month) }}</strong> <span class="money">{{ formatEuro(overview.cheapest.spent) }}</span></dd>
           </div>
           <div v-if="overview.categories[0]">
             <dt>{{ t('Grootste kostenpost') }}</dt>
@@ -74,7 +74,7 @@ import { t, tn } from '~/utils/i18n'
 import { computed, ref } from 'vue'
 import { ChevronLeft, ChevronRight, PiggyBank, Receipt, Sparkles, Wallet } from '@lucide/vue'
 import { useBudgetStore } from '~/stores/budget'
-import { formatEuro, formatMonthTitle, formatPercent } from '~/utils/format'
+import { formatEuro, formatMonth, formatPercent } from '~/utils/format'
 import type { MonthPoint } from '~/utils/history'
 import { availableYears, yearOverview } from '~/utils/year'
 

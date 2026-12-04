@@ -28,6 +28,11 @@ export function localeTag(value: Locale = locale.value): string {
 }
 
 /** Vertaalt een Nederlandse zin; {naam} wordt vervangen door de waarde in `params`. */
+/** Dezelfde tekst in elke taal (Nederlands eerst). */
+export function inAllLanguages(text: string): string[] {
+  return [text, dictionaries.fr[text] ?? text, dictionaries.en[text] ?? text]
+}
+
 export function t(text: string, params?: Record<string, string | number>): string {
   const current = locale.value
   const out = current === 'nl' ? text : (dictionaries[current][text] ?? text)

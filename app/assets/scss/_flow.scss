@@ -56,8 +56,10 @@
   padding: .75rem .95rem;
   border: 1px solid var(--edge);
   border-radius: 1rem;
-  background: var(--fill);
-  box-shadow: 0 3px 0 var(--edge);
+
+  // Zelfde kleuren als de knoppen: in donkere modus een lichte pastel met donkere tekst, dus altijd leesbaar.
+  background: var(--btn-fill, var(--fill));
+  box-shadow: 0 3px 0 var(--btn-edge, var(--edge));
   color: var(--btn-ink, var(--ink));
   font-weight: 800;
 
