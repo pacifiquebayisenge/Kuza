@@ -8,7 +8,7 @@
       <div class="chips" role="radiogroup" :aria-label="t('Seizoen')">
         <button
           v-for="option in seasons"
-          :key="option.id ?? 'auto'"
+          :key="option.id"
           type="button"
           role="radio"
           class="chip"
@@ -19,7 +19,7 @@
           {{ option.label }}
         </button>
       </div>
-      <p class="muted small">{{ t('Op "Volgens de kalender" kiest Kuza zelf. Op "Uit" blijft de app het hele jaar in haar gewone kleuren; je tuin volgt wel altijd het seizoen. Je keuze geldt voor dit toestel.') }}</p>
+      <p class="muted small">{{ t('Standaard staat het seizoensthema uit: de app houdt haar gewone kleuren, je tuin volgt wel altijd het seizoen. Op "Volgens de kalender" kleurt de app mee met het seizoen. Je keuze geldt voor dit toestel.') }}</p>
     </div>
 
     <label class="switch-row">
@@ -48,9 +48,9 @@ import { burst, type EffectKind } from '~/utils/effects'
 import { t } from '~/utils/i18n'
 import { previewSeason, type SeasonChoice, seasonOverride, sleepPreview } from '~/utils/season'
 
-const seasons: { id: SeasonChoice | null, label: string }[] = [
-  { id: null, label: t('Volgens de kalender') },
+const seasons: { id: SeasonChoice, label: string }[] = [
   { id: 'uit', label: t('Uit') },
+  { id: 'kalender', label: t('Volgens de kalender') },
   { id: 'winter', label: `❄️ ${t('Winter')}` },
   { id: 'lente', label: `🌸 ${t('Lente')}` },
   { id: 'zomer', label: `☀️ ${t('Zomer')}` },

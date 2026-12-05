@@ -8,27 +8,30 @@ import { monthKey } from './months'
  */
 export const SEASON_KEY = 'kuza:seizoen'
 
-/** Een vast seizoen, 'uit' (geen seizoensthema) of null (volgens de kalender). */
-export type SeasonChoice = Season | 'uit'
+/** Geen seizoensthema ('uit', de standaard), volgens de kalender, of een vast seizoen om te bekijken. */
+export type SeasonChoice = 'uit' | 'kalender' | Season
 
-function savedSeason(): SeasonChoice | null {
+const choices: SeasonChoice[] = ['uit', 'kalender', 'winter', 'lente', 'zomer', 'herfst']
+
+function savedSeason(): SeasonChoice {
   try {
-    const value = localStorage.getItem(SEASON_KEY)
+    const value = localStorage.getItem(SEASON_KEY) as SeasonChoice | null
 
-    return value === 'winter' || value === 'lente' || value === 'zomer' || value === 'herfst' || value === 'uit' ? value : null
+    return value && choices.includes(value) ? value : 'uit'
   }
   catch {
-    return null
+    return 'uit'
   }
 }
 
-export const seasonOverride = ref<SeasonChoice | null>(typeof window === 'undefined' ? null : savedSeason())
+export const seasonOverride = ref<SeasonChoice>(typeof window === 'undefined' ? 'uit' : savedSeason())
 
-/** Het seizoen van de app, of null als je het seizoensthema uitzette. */
+/** Het seizoen van de app, of null als het seizoensthema uit staat. */
 export const season = computed<Season | null>(() => {
   if (seasonOverride.value === 'uit') return null
+  if (seasonOverride.value === 'kalender') return seasonOf(monthKey(new Date()))
 
-  return seasonOverride.value ?? seasonOf(monthKey(new Date()))
+  return seasonOverride.value
 })
 
 /**
@@ -38,15 +41,15 @@ export const season = computed<Season | null>(() => {
 export const gardenSeason = computed<Season>(() => {
   const choice = seasonOverride.value
 
-  return choice && choice !== 'uit' ? choice : seasonOf(monthKey(new Date()))
+  return choice === 'uit' || choice === 'kalender' ? seasonOf(monthKey(new Date())) : choice
 })
 
-export function previewSeason(value: SeasonChoice | null) {
+export function previewSeason(value: SeasonChoice) {
   seasonOverride.value = value
 
   try {
-    if (value) localStorage.setItem(SEASON_KEY, value)
-    else localStorage.removeItem(SEASON_KEY)
+    if (value === 'uit') localStorage.removeItem(SEASON_KEY)
+    else localStorage.setItem(SEASON_KEY, value)
   }
   catch {
     // Geen opslag: dan geldt het tot je de app sluit.

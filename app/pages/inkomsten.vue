@@ -47,7 +47,7 @@
             @remove="removePlanned(item)"
           />
         </ul>
-        <EmptyState v-if="store.incomes.length === 0 && plannedThisMonth.length === 0" drawing="inkomsten" :title="t('Nog geen inkomsten')" :text="t('Voeg je loon toe om te starten. Je gieter staat al klaar.')" />
+        <EmptyState v-if="store.incomes.length === 0 && plannedThisMonth.length === 0" drawing="inkomsten" :title="t('Nog geen inkomsten')" :text="t('Voeg je loon toe om te starten. De envelop kijkt er al naar uit.')" />
       </section>
 
       <aside v-if="store.tileShown('inkomsten', 'verdeling')" class="surface">

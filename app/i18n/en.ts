@@ -1174,4 +1174,6 @@ export const en: Record<string, string> = {
   "Laat los om te verversen": "Release to refresh",
   "Trek om te verversen": "Pull to refresh",
   "Op \"Volgens de kalender\" kiest Kuza zelf. Op \"Uit\" blijft de app het hele jaar in haar gewone kleuren; je tuin volgt wel altijd het seizoen. Je keuze geldt voor dit toestel.": "With \"Follow the calendar\" Kuza picks itself. With \"Off\" the app keeps its usual colours all year; your garden always follows the season. Your choice applies to this device.",
+  "Standaard staat het seizoensthema uit: de app houdt haar gewone kleuren, je tuin volgt wel altijd het seizoen. Op \"Volgens de kalender\" kleurt de app mee met het seizoen. Je keuze geldt voor dit toestel.": "The season theme is off by default: the app keeps its usual colours, but your garden always follows the season. With \"Follow the calendar\" the app changes colour with the season. Your choice applies to this device.",
+  "Voeg je loon toe om te starten. De envelop kijkt er al naar uit.": "Add your salary to get started. The envelope is already looking forward to it.",
 }
