@@ -4,7 +4,7 @@
 
     <header class="site-header">
       <div class="site-header-inner">
-        <NuxtLink to="/" class="brand" :aria-label="t('Kuza, naar het overzicht')">
+        <NuxtLink to="/" class="brand" :aria-label="t('Kuza, naar het overzicht')" @click="onBrandTap">
           <span class="brand-icon lavender"><Sprout :size="20" aria-hidden="true" /></span>
           <span class="brand-name">{{ t('Kuza') }}</span>
         </NuxtLink>
@@ -57,16 +57,19 @@
     <GameCelebrationToast />
     <GameXpFlyer @landed="onXpLanded" />
     <GameMonthStoryAuto />
+    <GameEffects />
     <PwaPrompts />
   </div>
 </template>
 
 <script setup lang="ts">
 import { t } from '~/utils/i18n'
-import { computed, ref, watch } from 'vue'
-import { LayoutDashboard, NotebookPen, PiggyBank, ReceiptText, Sprout, Wallet } from '@lucide/vue'
+import { computed, onMounted, ref, watch } from 'vue'
+import { LayoutDashboard, NotebookPen, PiggyBank, ReceiptText, Sprout, UserRound, Wallet } from '@lucide/vue'
 import { useBudgetStore } from '~/stores/budget'
+import { burst, holidayEffect } from '~/utils/effects'
 import { formatNumber } from '~/utils/format'
+import { isoDay } from '~/utils/transactions'
 
 const store = useBudgetStore()
 
@@ -101,6 +104,38 @@ function onXpLanded() {
     bumpTimer = setTimeout(() => (xpBump.value = false), 900)
   })
 }
+
+/** Paaseitje: tik vijf keer snel op het logo en het regent blaadjes. */
+let taps: number[] = []
+
+function onBrandTap() {
+  const now = Date.now()
+
+  taps = [...taps.filter(at => now - at < 2500), now]
+
+  if (taps.length >= 5) {
+    taps = []
+    burst('blaadjes')
+  }
+}
+
+/** Op feestdagen, één keer per dag bij het openen: sneeuw, confetti of paaseitjes. */
+const HOLIDAY_KEY = 'kuza:feestdag'
+
+onMounted(() => {
+  const day = isoDay()
+  const kind = holidayEffect(day)
+
+  try {
+    if (!kind || localStorage.getItem(HOLIDAY_KEY) === day) return
+    localStorage.setItem(HOLIDAY_KEY, day)
+  }
+  catch {
+    if (!kind) return
+  }
+
+  setTimeout(() => burst(kind), 900)
+})
 
 const currentRoute = useRoute()
 

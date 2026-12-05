@@ -23,6 +23,7 @@ export default defineNuxtConfig({
   // De budgetdata leeft in localStorage, dus de app draait volledig in de browser.
   ssr: false,
   app: {
+    pageTransition: { name: 'page-fade', mode: 'out-in' },
     head: {
       title: "Kuza – laat je budget groeien",
       htmlAttrs: { lang: "nl-BE" },

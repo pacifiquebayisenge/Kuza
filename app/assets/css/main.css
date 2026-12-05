@@ -244,16 +244,35 @@ button { touch-action: manipulation; }
 /* 3D-knoppen in de stijl van Night Shift. */
 .tactile.btn {
   min-height: 2.65rem;
+  /* Veert terug na het indrukken, zoals een echte knop. */
   border: 1px solid var(--btn-edge, var(--edge, var(--lavender-edge)));
   border-radius: .8rem;
   color: var(--btn-ink, var(--ink));
   background: var(--btn-fill, var(--fill, var(--lavender)));
   box-shadow: 0 4px 0 var(--btn-edge, var(--edge, var(--lavender-edge)));
   font-weight: 750;
-  transition: transform .18s ease, box-shadow .18s ease;
+  transition: transform .4s cubic-bezier(.3, 1.8, .45, 1), box-shadow .25s ease;
 }
 .tactile.btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 0 var(--btn-edge, var(--edge)); }
-.tactile.btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--btn-edge, var(--edge)); }
+.tactile.btn:active:not(:disabled) { transform: translateY(3px) scale(.97); box-shadow: 0 1px 0 var(--btn-edge, var(--edge)); transition-duration: .07s; }
+
+/* Overgangen tussen pagina's: inschuiven langs het menu, anders zacht infaden. */
+.slide-left-enter-active, .slide-left-leave-active,
+.slide-right-enter-active, .slide-right-leave-active { transition: transform .22s cubic-bezier(.25, .8, .35, 1), opacity .22s ease; }
+.slide-left-enter-from { opacity: 0; transform: translateX(28px); }
+.slide-left-leave-to { opacity: 0; transform: translateX(-28px); }
+.slide-right-enter-from { opacity: 0; transform: translateX(-28px); }
+.slide-right-leave-to { opacity: 0; transform: translateX(28px); }
+.page-fade-enter-active, .page-fade-leave-active { transition: opacity .18s ease, transform .18s ease; }
+.page-fade-enter-from { opacity: 0; transform: translateY(8px); }
+.page-fade-leave-to { opacity: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .slide-left-enter-active, .slide-left-leave-active, .slide-right-enter-active,
+  .slide-right-leave-active, .page-fade-enter-active, .page-fade-leave-active { transition: opacity .12s ease; }
+  .slide-left-enter-from, .slide-left-leave-to, .slide-right-enter-from,
+  .slide-right-leave-to, .page-fade-enter-from { transform: none; }
+}
 .tactile.btn:disabled { opacity: .55; }
 .tactile.btn-sm { min-height: 2.1rem; height: 2.1rem; border-radius: .65rem; }
 .tactile.btn-square { padding: 0; }

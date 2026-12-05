@@ -10,6 +10,7 @@ import { depositedIn, gameProgress, monthQuests, plantMood, uncelebrated } from 
 import { savingsProjection, totalSaved, totalTarget } from '../utils/goals'
 import { monthHistory } from '../utils/history'
 import { buildInsights } from '../utils/insights'
+import { burst } from '../utils/effects'
 import { categoryBudgets, fixedPayments, isoDay, quickPicks, spentTotal } from '../utils/transactions'
 import { effectiveMonth, extraSources, extrasInMonth } from '../utils/extras'
 import { syncAutoPayments } from '../utils/autopay'
@@ -246,6 +247,9 @@ export const useBudgetStore = defineStore('budget', () => {
   function confirmIncome(id: string) {
     updateIncome(id, {})
     feedback('confirm')
+
+    // Je loon is binnen: het regent even muntjes.
+    burst('munten')
   }
 
   function removeIncome(id: string) {
@@ -287,9 +291,12 @@ export const useBudgetStore = defineStore('budget', () => {
     const current = editable()
 
     if (!current) return
+    const incomeArrived = current.incomes.some(i => i.pending)
+
     current.incomes.forEach(i => (i.pending = false))
     current.expenses.forEach(e => (e.pending = false))
     feedback('confirm')
+    if (incomeArrived) burst('munten')
   }
 
   /* ---------- Logboek ---------- */
