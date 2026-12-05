@@ -1,7 +1,7 @@
 <template>
   <section class="surface plant-card">
     <div class="art">
-      <GamePlantAvatar :level="store.progress.level.level" />
+      <GamePlantAvatar :level="store.progress.level.level" :mood="store.mood" />
       <span class="weather" aria-hidden="true">
         <Droplet v-if="incomeQuest?.done" :size="18" class="drop" />
         <Sun v-if="hasExtra" :size="20" class="sun" />

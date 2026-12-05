@@ -23,7 +23,7 @@ import { t } from '~/utils/i18n'
 import { onBeforeUnmount, onMounted, ref, type Component } from 'vue'
 import {
   Milestone,
-  CalendarCheck, Crown, Flame, Footprints, Gem, HandCoins, Leaf, Moon, NotebookPen, Ruler, Shield, ShieldCheck, Sparkles, Target,
+  CalendarCheck, Crown, Droplets, Flame, Footprints, Gem, HandCoins, Leaf, Moon, NotebookPen, Ruler, Shield, ShieldCheck, Sparkles, Target,
 } from '@lucide/vue'
 import { badgeDefinitions, type BadgeId } from '~/utils/game'
 
@@ -97,6 +97,7 @@ const icons: Record<BadgeId, Component> = {
   'boekhouder': NotebookPen,
   'binnen-de-lijntjes': Ruler,
   'stille-week': Moon,
+  'trouwe-tuinier': Droplets,
 }
 </script>
 

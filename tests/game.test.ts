@@ -2,9 +2,10 @@ import { describe, expect, it } from 'vitest'
 import type { BudgetState } from '../app/types/budget'
 import { createDemoState } from '../app/utils/demo'
 import {
-  depositedIn, earnedBadges, gameProgress, levelFor, monthQuests, monthSucceeded, noSpendStreak, spendCalendar, streak, uncelebrated,
+  depositedIn, earnedBadges, gameProgress, levelFor, monthQuests, monthSucceeded, noSpendStreak, plantMood, spendCalendar, streak, uncelebrated, WATER_XP, wateringStreak,
 } from '../app/utils/game'
 import { DAY, THIS_MONTH, TODAY } from './helpers'
+import { isoDay } from '../app/utils/transactions'
 
 function demo(): BudgetState {
   return createDemoState(TODAY)
@@ -185,5 +186,42 @@ describe('dagen zonder uitgaves', () => {
 
     for (const month of Object.values(state.months)) month.transactions = []
     expect(noSpendStreak(state, DAY)).toEqual({ current: 0, best: 0 })
+  })
+})
+
+describe('water geven', () => {
+  it('telt dagen op rij, ook als je vandaag nog geen water gaf', () => {
+    const state = demo()
+
+    state.game.watered = ['2026-12-01', '2026-12-02', '2026-12-03', '2026-12-05', '2026-12-06', '2026-12-07', '2026-12-08', '2026-12-09']
+    expect(wateringStreak(state, DAY)).toEqual({ current: 5, best: 5 })
+    state.game.watered.pop()
+    state.game.watered.pop()
+    expect(wateringStreak(state, DAY).current).toBe(0)
+  })
+
+  it('geeft XP per dag water en de badge Trouwe tuinier na dertig dagen', () => {
+    const state = demo()
+    const before = gameProgress(state, THIS_MONTH, DAY).xp
+
+    state.game.watered = Array.from({ length: 30 }, (_, i) => isoDay(new Date(2026, 10, 11 + i)))
+    const after = gameProgress(state, THIS_MONTH, DAY)
+
+    expect(after.badges).toContain('trouwe-tuinier')
+    expect(after.xp - before).toBe(30 * WATER_XP + 80)
+  })
+})
+
+describe('stemming van je plantje', () => {
+  it('hangt slap als je bijna niets meer vrij hebt', () => {
+    expect(plantMood(demo(), 1000, 50, DAY)).toBe('dorstig')
+    expect(plantMood(demo(), 1000, -10, DAY)).toBe('dorstig')
+  })
+
+  it('staat fier na een dag zonder uitgaves', () => {
+    const state = demo()
+
+    for (const month of Object.values(state.months)) month.transactions = (month.transactions ?? []).filter(tx => tx.date !== '2026-12-09')
+    expect(plantMood(state, 1000, 600, DAY)).toBe('fier')
   })
 })

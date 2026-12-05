@@ -14,7 +14,7 @@
           <ThemeToggle />
           <NuxtLink to="/groei" class="level-chip" :class="{ bump: xpBump }" :aria-label="t('Level {a}: {b}, {c} XP', { a: store.progress.level.level, b: store.progress.level.name, c: store.progress.xp })">
             <span class="level-plant" :class="{ watered: xpBump }">
-              <GamePlantAvatar :level="store.progress.level.level" :animated="false" />
+              <GamePlantAvatar :level="store.progress.level.level" :animated="false" :mood="store.mood" />
               <span class="drop" aria-hidden="true" />
             </span>
             <span class="level-text">

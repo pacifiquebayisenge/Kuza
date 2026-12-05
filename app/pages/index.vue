@@ -29,6 +29,8 @@
         </StatCard>
       </section>
 
+      <GameWaterCard v-if="store.isCurrent" class="water-slot" />
+
       <GroceriesNudge v-if="show.groceries" />
 
       <!--
@@ -175,6 +177,8 @@ const categorySegments = computed(() => store.categories.map(item => ({
 
   @include tablet { grid-template-columns: minmax(0, 1fr); }
 }
+
+.water-slot { margin-bottom: $gap; }
 
 .stat-grid {
   display: grid;

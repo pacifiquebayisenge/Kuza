@@ -1,5 +1,5 @@
 <template>
-  <svg class="plant" :class="{ sway: animated }" viewBox="0 0 120 120" role="img" :aria-label="t('Plant op level {a}', { a: level })">
+  <svg class="plant" :class="[mood, { sway: animated }]" viewBox="0 0 120 120" role="img" :aria-label="t('Plant op level {a}', { a: level })">
     <ellipse cx="60" cy="112" rx="40" ry="5" fill="#ece6f3" />
 
     <!-- Woud: drie bomen op een grasheuvel -->
@@ -60,14 +60,19 @@
 </template>
 
 <script setup lang="ts">
+import type { PlantMood } from '~/utils/game'
 import { t } from '~/utils/i18n'
 import { computed } from 'vue'
 
 const props = withDefaults(defineProps<{
   level: number
   animated?: boolean
+
+  /** Slap als je bijna niets meer vrij hebt, fier rechtop na een dag zonder uitgaves. */
+  mood?: PlantMood
 }>(), {
   animated: true,
+  mood: 'gewoon',
 })
 
 const stemTop = computed(() => (props.level === 2 ? 66 : props.level === 3 ? 54 : 46))
@@ -96,5 +101,40 @@ const forest = [
 @keyframes sway {
   0%, 100% { transform: rotate(-2deg); }
   50% { transform: rotate(2deg); }
+}
+
+// Dorstig: de blaadjes hangen slap en verbleken een beetje.
+.dorstig .leaves {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  transform: rotate(-9deg) scaleY(.86);
+  filter: saturate(.45) sepia(.25);
+  transition: transform .8s ease, filter .8s ease;
+}
+
+.dorstig.sway .leaves { animation: droop 5s ease-in-out infinite; }
+
+@keyframes droop {
+  0%, 100% { transform: rotate(-9deg) scaleY(.86); }
+  50% { transform: rotate(-11deg) scaleY(.84); }
+}
+
+// Fier: rechtop en een tikje groter, met een vrolijk wipje.
+.fier .leaves {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  transform: scale(1.06);
+  filter: saturate(1.25);
+}
+
+.fier.sway .leaves { animation: proud 2.6s ease-in-out infinite; }
+
+@keyframes proud {
+  0%, 100% { transform: scale(1.06) translateY(0); }
+  50% { transform: scale(1.08) translateY(-2px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sway .leaves, .dorstig.sway .leaves, .fier.sway .leaves { animation: none; }
 }
 </style>

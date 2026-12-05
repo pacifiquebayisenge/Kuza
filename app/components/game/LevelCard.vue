@@ -1,7 +1,7 @@
 <template>
   <article class="level-card surface" :class="{ compact }">
     <div class="plant-wrap">
-      <GamePlantAvatar :level="progress.level.level" />
+      <GamePlantAvatar :level="progress.level.level" :mood="store.mood" />
     </div>
 
     <div class="level-body">
@@ -41,6 +41,7 @@
 import { t, tn } from '~/utils/i18n'
 import { computed } from 'vue'
 import { ArrowRight, Award, Flame } from '@lucide/vue'
+import { useBudgetStore } from '~/stores/budget'
 import { formatNumber } from '~/utils/format'
 import { badgeDefinitions, levels, type GameProgress } from '~/utils/game'
 
@@ -50,6 +51,8 @@ const props = withDefaults(defineProps<{
 }>(), {
   compact: false,
 })
+
+const store = useBudgetStore()
 
 const nextName = computed(() => t(levels[props.progress.level.level]?.name ?? ''))
 </script>

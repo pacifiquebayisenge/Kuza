@@ -403,3 +403,20 @@ describe('demo en taal', () => {
     expect(store.summary.expenses).toBe(costs)
   })
 })
+
+describe('water geven in de store', () => {
+  beforeEach(() => setActivePinia(createPinia()))
+
+  it('geeft één keer per dag water en behoudt dat bij een felicitatie', () => {
+    const store = useBudgetStore()
+    const before = store.progress.xp
+
+    store.waterPlant()
+    store.waterPlant()
+    expect(store.wateredToday).toBe(true)
+    expect(store.game.watered).toHaveLength(1)
+    store.markCelebrated(['badge:test'])
+    expect(store.game.watered).toHaveLength(1)
+    expect(store.progress.xp).toBe(before + 5)
+  })
+})

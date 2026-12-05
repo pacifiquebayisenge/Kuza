@@ -6,7 +6,7 @@ import type { OverviewCardId,
 import { roundCents, ruleSplit, summarize, totalsByCategory } from '../utils/budget'
 import { createDemoState, DEMO_PROFILE, localizeDemo } from '../utils/demo'
 import { dropGroceryCosts } from '../utils/groceries'
-import { depositedIn, gameProgress, monthQuests, uncelebrated } from '../utils/game'
+import { depositedIn, gameProgress, monthQuests, plantMood, uncelebrated } from '../utils/game'
 import { savingsProjection, totalSaved, totalTarget } from '../utils/goals'
 import { monthHistory } from '../utils/history'
 import { buildInsights } from '../utils/insights'
@@ -149,6 +149,9 @@ export const useBudgetStore = defineStore('budget', () => {
 
   /** Vrij te besteden min wat je al uitgaf buiten je plan. */
   const freeLeft = computed(() => roundCents(summary.value.free - outsidePlan.value))
+
+  /** Hoe je plantje erbij staat (slap, gewoon of fier). */
+  const mood = computed(() => plantMood(state.value, summary.value.free, freeLeft.value))
   const categories = computed(() => totalsByCategory(allExpenses.value))
   const rule = computed(() => ruleSplit(allIncomes.value, allExpenses.value, goals.value, settings.value.rule))
   const insights = computed(() => buildInsights(view.value, new Date(), settings.value.rule))
@@ -170,8 +173,16 @@ export const useBudgetStore = defineStore('budget', () => {
   const records = computed(() => personalRecords(state.value, today.value, progress.value.streak.best))
   const toCelebrate = computed(() => uncelebrated(progress.value, game.value.celebrated, goals.value, newRecordIds(records.value)))
 
+  /** Je plantje water geven: één keer per dag, voor een paar XP. */
+  const wateredToday = computed(() => (game.value.watered ?? []).includes(isoDay()))
+
+  function waterPlant() {
+    if (wateredToday.value) return
+    game.value = { ...game.value, watered: [...(game.value.watered ?? []), isoDay()] }
+  }
+
   function markCelebrated(ids: string[]) {
-    game.value = { celebrated: [...new Set([...game.value.celebrated, ...ids])] }
+    game.value = { ...game.value, celebrated: [...new Set([...game.value.celebrated, ...ids])] }
   }
 
   /* ---------- Maanden ---------- */
@@ -610,7 +621,7 @@ export const useBudgetStore = defineStore('budget', () => {
     deposits.value = data.deposits ?? []
     loans.value = data.loans ?? []
     extras.value = data.extras ?? []
-    game.value = { celebrated: data.game?.celebrated ?? [] }
+    game.value = { celebrated: data.game?.celebrated ?? [], watered: data.game?.watered ?? [] }
     if (!keepSettings) settings.value = nextSettings
   }
 
@@ -635,7 +646,7 @@ export const useBudgetStore = defineStore('budget', () => {
     state, month, started, isClosed, isCurrent, incomes, expenses, template, confirmation, canGoForward,
     fullName, summary, categories, rule, insights, history, depositedThisMonth,
     saved, target, projection,
-    progress, quests, records, toCelebrate, markCelebrated, loadCount, isDemo,
+    progress, quests, records, toCelebrate, markCelebrated, loadCount, isDemo, wateredToday, waterPlant, mood,
     selectMonth, startMonth, closeMonth, reopenMonth,
     addIncome, updateIncome, confirmIncome, removeIncome,
     addExpense, updateExpense, confirmExpense, removeExpense, confirmAll,

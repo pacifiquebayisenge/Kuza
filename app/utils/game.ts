@@ -155,12 +155,51 @@ export function noSpendStreak(state: BudgetState, day = isoDay()): Streak {
   return { current, best }
 }
 
+/* ---------- Water geven ---------- */
+
+/** XP per dag dat je je plantje water geeft. */
+export const WATER_XP = 5
+
+/** Dagen op rij dat je je plantje water gaf. Vandaag nog niet gegeven breekt de reeks niet. */
+export function wateringStreak(state: BudgetState, day = isoDay()): Streak {
+  const dates = [...new Set(state.game?.watered ?? [])].filter(d => d <= day).sort()
+  let best = 0
+  let run = 0
+  let previous = ''
+
+  for (const date of dates) {
+    run = previous && nextDay(previous) === date ? run + 1 : 1
+    best = Math.max(best, run)
+    previous = date
+  }
+
+  const last = dates.at(-1)
+  const alive = last === day || (last !== undefined && nextDay(last) === day)
+
+  return { current: alive ? run : 0, best }
+}
+
+export type PlantMood = 'dorstig' | 'gewoon' | 'fier'
+
+/**
+ * Hoe je plantje erbij staat: slap als je bijna niets meer vrij te besteden hebt,
+ * fier rechtop na een dag zonder uitgaves.
+ */
+export function plantMood(state: BudgetState, free: number, freeLeft: number, day = isoDay()): PlantMood {
+  if (freeLeft < 0 || (free > 0 && freeLeft < free * 0.1)) return 'dorstig'
+  const [y, m, d] = day.split('-').map(Number) as [number, number, number]
+  const yesterday = isoDay(new Date(y, m - 1, d - 1))
+  const calendar = spendCalendar(state, yesterday.slice(0, 7), day)
+
+  return calendar.find(c => c.date === yesterday)?.state === 'vrij' ? 'fier' : 'gewoon'
+}
+
 /* ---------- Badges ---------- */
 
 export type BadgeId =
   | 'eerste-maand' | 'eerste-storting' | 'drie-doelen' | 'buffer-half' | 'buffer-vol'
   | 'doel-bereikt' | 'reeks-3' | 'reeks-6' | 'spaarquote-20' | 'zuinig' | 'perfecte-maand'
-  | 'boekhouder' | 'binnen-de-lijntjes' | 'halfweg' | 'stille-week'
+  | 'boekhouder' | 'binnen-de-lijntjes' | 'halfweg' | 'stille-week' | 'trouwe-tuinier'
 
 export interface BadgeDefinition {
   id: BadgeId
@@ -185,6 +224,7 @@ export const badgeDefinitions: BadgeDefinition[] = [
   { id: 'perfecte-maand', title: 'Perfecte maand', description: 'Voltooi alle maandquests', xp: 80, pastel: 'lavender' },
   { id: 'boekhouder', title: 'Boekhouder', description: 'Noteer 25 echte uitgaven bij Uitgaves', xp: 60, pastel: 'butter' },
   { id: 'stille-week', title: 'Stille week', description: 'Geef zeven dagen op rij niets uit buiten je vaste kosten', xp: 60, pastel: 'sky' },
+  { id: 'trouwe-tuinier', title: 'Trouwe tuinier', description: 'Geef je plantje dertig dagen op rij water', xp: 80, pastel: 'mint' },
   { id: 'binnen-de-lijntjes', title: 'Binnen de lijntjes', description: 'Sluit een maand met genoteerde uitgaven af zonder meer uit te geven dan vrij te besteden', xp: 100, pastel: 'mint' },
 ]
 
@@ -206,6 +246,7 @@ export function earnedBadges(state: BudgetState, today: MonthKey, day = isoDay()
 
   if (months.reduce((sum, m) => sum + (m.transactions?.length ?? 0), 0) >= 25) earned.add('boekhouder')
   if (noSpendStreak(state, day).best >= 7) earned.add('stille-week')
+  if (wateringStreak(state, day).best >= 30) earned.add('trouwe-tuinier')
 
   for (const own of months) {
     if (!own.closedAt) continue
@@ -287,7 +328,8 @@ export function gameProgress(state: BudgetState, today: MonthKey, day = isoDay()
 
   const badges = earnedBadges(state, today, day)
   const badgeXp = badgeDefinitions.filter(b => badges.includes(b.id)).reduce((sum, b) => sum + b.xp, 0)
-  const xp = questXp + badgeXp
+  const waterXp = new Set(state.game?.watered ?? []).size * WATER_XP
+  const xp = questXp + badgeXp + waterXp
 
   return { xp, level: levelFor(xp), streak: streak(state, today), badges, quests: monthQuests(state, today) }
 }

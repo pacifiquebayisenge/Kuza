@@ -295,6 +295,9 @@ export interface GameState {
 
   /** Badges en levels waarvoor de felicitatie al getoond werd. */
   celebrated: string[]
+
+  /** Dagen (JJJJ-MM-DD) waarop je je plantje water gaf. */
+  watered?: string[]
 }
 
 export interface BudgetState {
