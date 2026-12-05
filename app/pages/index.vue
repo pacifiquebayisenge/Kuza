@@ -15,16 +15,16 @@
       <MonthBanner />
 
       <section class="stat-grid" :aria-label="t('Kerncijfers van deze maand')">
-        <StatCard :label="t('Inkomen')" :value="summary.income" tone="lavender" to="/inkomsten" :hint="tn(store.allIncomes.length, '{n} bron', '{n} bronnen')">
+        <StatCard count-up="overzicht-inkomen" :label="t('Inkomen')" :value="summary.income" tone="lavender" to="/inkomsten" :hint="tn(store.allIncomes.length, '{n} bron', '{n} bronnen')">
           <template #icon><Wallet :size="20" /></template>
         </StatCard>
-        <StatCard :label="t('Kosten')" :value="summary.expenses" tone="peach" to="/uitgaven" :hint="t('{a} van je inkomen', { a: formatPercent(costShare) })">
+        <StatCard count-up="overzicht-kosten" :label="t('Kosten')" :value="summary.expenses" tone="peach" to="/uitgaven" :hint="t('{a} van je inkomen', { a: formatPercent(costShare) })">
           <template #icon><ReceiptText :size="20" /></template>
         </StatCard>
-        <StatCard :label="t('Sparen')" :value="summary.savings" tone="mint" to="/sparen" :hint="t('al gestort: {a}', { a: formatEuro(store.depositedThisMonth) })">
+        <StatCard count-up="overzicht-sparen" :label="t('Sparen')" :value="summary.savings" tone="mint" to="/sparen" :hint="t('al gestort: {a}', { a: formatEuro(store.depositedThisMonth) })">
           <template #icon><PiggyBank :size="20" /></template>
         </StatCard>
-        <StatCard :label="t('Nog vrij te besteden')" :value="store.freeLeft" :tone="store.freeLeft < 0 ? 'rose' : 'sky'" :hint="freeHint" clickable @click="openFlow(t('Nog vrij te besteden'))">
+        <StatCard count-up="overzicht-vrij" :label="t('Nog vrij te besteden')" :value="store.freeLeft" :tone="store.freeLeft < 0 ? 'rose' : 'sky'" :hint="freeHint" clickable @click="openFlow(t('Nog vrij te besteden'))">
           <template #icon><Sparkles :size="20" /></template>
         </StatCard>
       </section>

@@ -21,7 +21,7 @@
 
 <script setup lang="ts">
 import { ChevronRight } from '@lucide/vue'
-import { resolveComponent } from 'vue'
+import { computed, resolveComponent } from 'vue'
 import { useCountUp } from '~/composables/useCountUp'
 import type { Pastel } from '~/types/budget'
 import { formatEuro } from '~/utils/format'
@@ -37,6 +37,9 @@ const props = withDefaults(defineProps<{
 
   /** Maakt van de tegel een knop (bv. om een uitleg te openen); luister naar @click. */
   clickable?: boolean
+
+  /** Telt het bedrag op wanneer je de app opent, één keer per sessie onder deze naam. */
+  countUp?: string
 }>(), {
   hint: '',
   tone: 'lavender',
@@ -44,8 +47,9 @@ const props = withDefaults(defineProps<{
 
 const NuxtLink = resolveComponent('NuxtLink')
 
-/** Het bedrag telt snel op tot zijn echte waarde. */
-const shown = useCountUp(() => props.value)
+/** Op het overzicht telt het bedrag op wanneer je de app opent (zie `countUp`); elders staat het er meteen. */
+const counter = props.countUp ? useCountUp(() => props.value, 1400, { once: props.countUp }) : null
+const shown = computed(() => counter?.value ?? props.value)
 </script>
 
 <style scoped lang="scss">

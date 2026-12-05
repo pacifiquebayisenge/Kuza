@@ -3,12 +3,25 @@ import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 /** Snelle start, zachte landing. */
 const easeOutCubic = (t: number) => 1 - (1 - t) ** 3
 
+/** Bedragen die deze sessie al optelden (zie `once`). */
+const played = new Set<string>()
+
+interface CountUpOptions {
+
+  /**
+   * Tel maar één keer op per keer dat je de app opent, onder deze naam.
+   * Kom je later terug naar de pagina, of verandert het bedrag, dan staat het er meteen.
+   */
+  once?: string
+}
+
 /**
- * Telt een bedrag snel op naar zijn echte waarde: bij het openen van de pagina vanaf 0,
- * daarna bij elke wijziging vanaf de vorige waarde. Wie minder beweging wil, ziet meteen het eindbedrag.
+ * Telt een bedrag op naar zijn echte waarde: vanaf 0 bij het tonen, daarna bij elke wijziging
+ * vanaf de vorige waarde (tenzij `once`). Wie minder beweging wil, ziet meteen het eindbedrag.
  */
-export function useCountUp(source: () => number, duration = 700) {
-  const shown = ref(0)
+export function useCountUp(source: () => number, duration = 700, options: CountUpOptions = {}) {
+  const skip = options.once !== undefined && played.has(options.once)
+  const shown = ref(skip ? source() : 0)
   let frame = 0
 
   const reducedMotion = () => typeof window === 'undefined' || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
@@ -29,14 +42,24 @@ export function useCountUp(source: () => number, duration = 700) {
       const progress = Math.min(1, (now - start) / duration)
 
       shown.value = progress < 1 ? from + (to - from) * easeOutCubic(progress) : to
-      if (progress < 1) frame = requestAnimationFrame(step)
+      frame = progress < 1 ? requestAnimationFrame(step) : 0
     }
 
     frame = requestAnimationFrame(step)
   }
 
-  onMounted(() => animate(source()))
-  watch(source, to => animate(to))
+  onMounted(() => {
+    if (skip) return
+    if (options.once !== undefined) played.add(options.once)
+    animate(source())
+  })
+
+  watch(source, (to) => {
+    if (options.once === undefined) animate(to)
+    else if (frame) animate(to)
+    else shown.value = to
+  })
+
   onBeforeUnmount(() => cancelAnimationFrame(frame))
 
   return shown
