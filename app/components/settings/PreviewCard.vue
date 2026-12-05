@@ -19,7 +19,7 @@
           {{ option.label }}
         </button>
       </div>
-      <p class="muted small">{{ t('Op "Volgens de kalender" kiest Kuza zelf. Een gekozen seizoen blijft op dit toestel tot je het terugzet.') }}</p>
+      <p class="muted small">{{ t('Op "Volgens de kalender" kiest Kuza zelf. Op "Uit" blijft de app het hele jaar in haar gewone kleuren. Je keuze geldt voor dit toestel.') }}</p>
     </div>
 
     <label class="switch-row">
@@ -45,12 +45,12 @@
 <script setup lang="ts">
 import { FlaskConical } from '@lucide/vue'
 import { burst, type EffectKind } from '~/utils/effects'
-import type { Season } from '~/utils/garden'
 import { t } from '~/utils/i18n'
-import { previewSeason, seasonOverride, sleepPreview } from '~/utils/season'
+import { previewSeason, type SeasonChoice, seasonOverride, sleepPreview } from '~/utils/season'
 
-const seasons: { id: Season | null, label: string }[] = [
+const seasons: { id: SeasonChoice | null, label: string }[] = [
   { id: null, label: t('Volgens de kalender') },
+  { id: 'uit', label: t('Uit') },
   { id: 'winter', label: `❄️ ${t('Winter')}` },
   { id: 'lente', label: `🌸 ${t('Lente')}` },
   { id: 'zomer', label: `☀️ ${t('Zomer')}` },

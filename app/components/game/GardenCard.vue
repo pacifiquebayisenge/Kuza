@@ -11,9 +11,9 @@
     <p class="muted small">{{ t('Elke geslaagde maand plant een bloem. Een maand met een tekort laat een slap plantje achter.') }}</p>
 
     <div v-if="plots.length" class="garden" :class="season">
-      <span class="season-tag">{{ seasonLabel }}</span>
+      <span v-if="seasonLabel" class="season-tag">{{ seasonLabel }}</span>
       <span v-if="season === 'zomer'" class="sun" aria-hidden="true" />
-      <div class="particles" aria-hidden="true">
+      <div v-if="season" class="particles" aria-hidden="true">
         <span
           v-for="(p, i) in particles"
           :key="i"
@@ -63,7 +63,7 @@ const storyYear = computed(() => {
 
 /** De tuin volgt het seizoen: sneeuw, bloesem, zon of vallende blaadjes. */
 const season = computed(() => currentSeason.value)
-const seasonLabel = computed(() => ({ winter: t('Winter'), lente: t('Lente'), zomer: t('Zomer'), herfst: t('Herfst') })[season.value])
+const seasonLabel = computed(() => (season.value ? { winter: t('Winter'), lente: t('Lente'), zomer: t('Zomer'), herfst: t('Herfst') }[season.value] : ''))
 
 /** Deeltjes voor het seizoen, telkens op een andere plek en met een andere snelheid. */
 const particles = Array.from({ length: 14 }, (_, i) => ({

@@ -7,7 +7,7 @@
         <NuxtLink to="/" class="brand" :aria-label="t('Kuza, naar het overzicht')" @click="onBrandTap">
           <span class="brand-icon">
             <Sprout :size="20" aria-hidden="true" />
-            <span class="season-mark" aria-hidden="true">{{ seasonMark }}</span>
+            <span v-if="seasonMark" class="season-mark" aria-hidden="true">{{ seasonMark }}</span>
           </span>
           <span class="brand-name">{{ t('Kuza') }}</span>
         </NuxtLink>
@@ -41,11 +41,9 @@
       vaste balken (header en menu) naar het midden van het scherm, zeker nadat het toetsenbord open was.
     -->
     <div ref="scroller" class="scroller">
-      <!-- Trek-om-te-verversen (op het overzicht): een blaadje dat groeit en draait. -->
-      <div class="pull" :class="{ ready: pull >= PULL_THRESHOLD, refreshing, dragging }" :style="{ height: `${pull}px` }" aria-hidden="true">
-        <span class="pull-leaf" :style="{ transform: `scale(${0.4 + Math.min(1, pull / PULL_THRESHOLD) * 0.6}) rotate(${pull * 3}deg)` }">
-          <Sprout :size="22" />
-        </span>
+      <!-- Trek-om-te-verversen (op het overzicht): een plantje dat zichzelf tekent. -->
+      <div class="pull" :class="{ dragging }" :style="{ height: `${pull}px` }" aria-hidden="true">
+        <PullDrawing :progress="pull / PULL_THRESHOLD" :refreshing="refreshing" />
       </div>
       <p class="sr-only" aria-live="polite">{{ refreshing ? t('Bezig met verversen…') : '' }}</p>
       <main id="inhoud" class="page">
@@ -128,10 +126,12 @@ const { pull, refreshing, dragging } = usePullToRefresh(scroller, () => currentR
 })
 
 /** Het seizoen kleurt de accenten van de app (logo, menu, achtergrond). */
-const seasonMark = computed(() => ({ winter: '❄️', lente: '🌸', zomer: '☀️', herfst: '🍂' })[season.value])
+const seasonMark = computed(() => (season.value ? { winter: '❄️', lente: '🌸', zomer: '☀️', herfst: '🍂' }[season.value] : ''))
 
 watchEffect(() => {
-  if (typeof document !== 'undefined') document.documentElement.dataset.season = season.value
+  if (typeof document === 'undefined') return
+  if (season.value) document.documentElement.dataset.season = season.value
+  else delete document.documentElement.dataset.season
 })
 
 /** Paaseitje: tik vijf keer snel op het logo en het regent blaadjes. */
@@ -382,24 +382,6 @@ useHead({ htmlAttrs: { class: 'inner-scroll' } })
 
   // Tijdens het trekken volgt het je vinger meteen; daarna veert het terug.
   &.dragging { transition: none; }
-}
-
-.pull-leaf {
-  display: grid;
-  place-items: center;
-  width: 2.4rem;
-  height: 2.4rem;
-  border-radius: 50%;
-  background: var(--surface);
-  box-shadow: 0 3px 10px var(--shadow);
-  transition: color .2s ease;
-
-  .ready & { color: var(--success-ink); }
-  .refreshing & { color: var(--success-ink); animation: spin-leaf .9s linear infinite; }
-}
-
-@keyframes spin-leaf {
-  to { rotate: 360deg; }
 }
 
 .scroller {

@@ -1,6 +1,14 @@
 <template>
   <svg class="plant" :class="[mood, { sway: animated, asleep: sleeping }]" viewBox="0 0 120 120" role="img" :aria-label="sleeping ? t('Plant op level {a}, slaapt', { a: level }) : t('Plant op level {a}', { a: level })">
-    <ellipse cx="60" cy="112" rx="40" ry="5" fill="#ece6f3" />
+    <!-- 's Nachts: een stukje nachthemel met maan en sterretjes achter het plantje -->
+    <g v-if="sleeping" class="night">
+      <circle cx="60" cy="60" r="58" fill="#2f3270" />
+      <path d="M30 22 a12 12 0 1 0 14 16 a10 10 0 1 1 -14 -16 Z" fill="#ffe39a" />
+      <circle cx="92" cy="22" r="2" fill="#fff" />
+      <circle cx="104" cy="44" r="1.5" fill="#fff" />
+      <circle cx="18" cy="60" r="1.5" fill="#fff" />
+    </g>
+    <ellipse cx="60" cy="112" rx="40" ry="5" :fill="sleeping ? '#24275c' : '#ece6f3'" />
 
     <!-- Woud: drie bomen op een grasheuvel -->
     <g v-if="level >= 9">
@@ -59,9 +67,9 @@
 
     <!-- 's Nachts slaapt je plantje -->
     <g v-if="sleeping" class="zzz">
-      <text x="88" y="40" class="z z1">z</text>
-      <text x="96" y="28" class="z z2">z</text>
-      <text x="104" y="16" class="z z3">Z</text>
+      <text x="80" y="44" class="z z1">z</text>
+      <text x="88" y="32" class="z z2">z</text>
+      <text x="96" y="20" class="z z3">Z</text>
     </g>
   </svg>
 </template>
@@ -119,9 +127,13 @@ const forest = [
   transform-box: fill-box;
   transform-origin: 50% 100%;
   transform: rotate(-9deg) scaleY(.86);
-  filter: saturate(.45) sepia(.25);
-  transition: transform .8s ease, filter .8s ease;
+  transition: transform .8s ease;
 }
+
+// Kleuren via het hele plaatje: Safari past CSS-filters niet toe op losse SVG-onderdelen.
+.plant.dorstig { filter: saturate(.5) sepia(.2); }
+.plant.fier { filter: saturate(1.2); }
+.plant.asleep { filter: saturate(.75); }
 
 .dorstig.sway .leaves { animation: droop 5s ease-in-out infinite; }
 
@@ -135,7 +147,6 @@ const forest = [
   transform-box: fill-box;
   transform-origin: 50% 100%;
   transform: scale(1.06);
-  filter: saturate(1.25);
 }
 
 .fier.sway .leaves { animation: proud 2.6s ease-in-out infinite; }
@@ -146,7 +157,8 @@ const forest = [
 }
 
 // Slaapstand: gedimd en wat blauwer, de blaadjes iets toegevouwen, en een zzz.
-.asleep > :not(.zzz) { filter: brightness(.72) saturate(.55) hue-rotate(12deg); transition: filter .6s ease; }
+// De pot en de blaadjes in het donker: een blauwige schaduw erover.
+.asleep .leaves, .asleep .pot-shade { opacity: .78; }
 
 .asleep .leaves { transform-box: fill-box; transform-origin: 50% 100%; transform: scaleX(.9) scaleY(.95); animation: breathe 4s ease-in-out infinite; }
 
@@ -156,7 +168,7 @@ const forest = [
 }
 
 .z {
-  fill: #8b8fc7;
+  fill: #ffffff;
   font-size: 11px;
   font-weight: 900;
   opacity: 0;

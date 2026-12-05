@@ -8,22 +8,30 @@ import { monthKey } from './months'
  */
 export const SEASON_KEY = 'kuza:seizoen'
 
-function savedSeason(): Season | null {
+/** Een vast seizoen, 'uit' (geen seizoensthema) of null (volgens de kalender). */
+export type SeasonChoice = Season | 'uit'
+
+function savedSeason(): SeasonChoice | null {
   try {
     const value = localStorage.getItem(SEASON_KEY)
 
-    return value === 'winter' || value === 'lente' || value === 'zomer' || value === 'herfst' ? value : null
+    return value === 'winter' || value === 'lente' || value === 'zomer' || value === 'herfst' || value === 'uit' ? value : null
   }
   catch {
     return null
   }
 }
 
-export const seasonOverride = ref<Season | null>(typeof window === 'undefined' ? null : savedSeason())
+export const seasonOverride = ref<SeasonChoice | null>(typeof window === 'undefined' ? null : savedSeason())
 
-export const season = computed<Season>(() => seasonOverride.value ?? seasonOf(monthKey(new Date())))
+/** Het seizoen van de app, of null als je het seizoensthema uitzette. */
+export const season = computed<Season | null>(() => {
+  if (seasonOverride.value === 'uit') return null
 
-export function previewSeason(value: Season | null) {
+  return seasonOverride.value ?? seasonOf(monthKey(new Date()))
+})
+
+export function previewSeason(value: SeasonChoice | null) {
   seasonOverride.value = value
 
   try {

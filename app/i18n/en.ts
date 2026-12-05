@@ -1168,4 +1168,9 @@ export const en: Record<string, string> = {
   "Voeg je loon toe om te starten. Je gieter staat al klaar.": "Add your salary to get started. Your watering can is ready.",
   "Volgens de kalender": "Follow the calendar",
   "Voorproefjes": "Sneak peeks",
+  "Uit": "Off",
+  "Op \"Volgens de kalender\" kiest Kuza zelf. Op \"Uit\" blijft de app het hele jaar in haar gewone kleuren. Je keuze geldt voor dit toestel.": "With \"Follow the calendar\" Kuza picks itself. With \"Off\" the app keeps its usual colours all year. Your choice applies to this device.",
+  "Even bijwerken…": "Updating…",
+  "Laat los om te verversen": "Release to refresh",
+  "Trek om te verversen": "Pull to refresh",
 }

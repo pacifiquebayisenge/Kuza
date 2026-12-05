@@ -1168,4 +1168,9 @@ export const fr: Record<string, string> = {
   "Voeg je loon toe om te starten. Je gieter staat al klaar.": "Ajoute ton salaire pour commencer. Ton arrosoir est prêt.",
   "Volgens de kalender": "Selon le calendrier",
   "Voorproefjes": "Avant-goûts",
+  "Uit": "Désactivé",
+  "Op \"Volgens de kalender\" kiest Kuza zelf. Op \"Uit\" blijft de app het hele jaar in haar gewone kleuren. Je keuze geldt voor dit toestel.": "Avec « Selon le calendrier », Kuza choisit lui-même. Avec « Désactivé », l'app garde ses couleurs habituelles toute l'année. Ton choix vaut pour cet appareil.",
+  "Even bijwerken…": "Mise à jour…",
+  "Laat los om te verversen": "Relâche pour actualiser",
+  "Trek om te verversen": "Tire pour actualiser",
 }

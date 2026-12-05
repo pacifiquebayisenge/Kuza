@@ -1,7 +1,7 @@
 import { onBeforeUnmount, onMounted, ref, type Ref } from 'vue'
 
 /** Hoe ver je moet trekken (px) voor er ververst wordt. */
-export const PULL_THRESHOLD = 70
+export const PULL_THRESHOLD = 95
 
 /**
  * Trek-om-te-verversen voor een vak dat zelf scrollt: trek je naar beneden terwijl je bovenaan staat,
@@ -30,7 +30,7 @@ export function usePullToRefresh(el: Ref<HTMLElement | null>, enabled: () => boo
     }
 
     // Weerstand: hoe verder je trekt, hoe trager het meegaat.
-    pull.value = Math.min(110, dy * 0.45)
+    pull.value = Math.min(135, dy * 0.5)
     if (event.cancelable) event.preventDefault()
   }
 
