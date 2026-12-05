@@ -51,6 +51,8 @@
 
       <ThemeCard />
 
+      <SettingsNotificationsCard />
+
       <SettingsHabitsCard />
 
       <SettingsFeedbackCard />

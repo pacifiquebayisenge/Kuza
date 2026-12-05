@@ -1,3 +1,5 @@
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import tailwindcss from "@tailwindcss/vite";
 import { earlyThemeScript } from "./app/utils/theme";
 
@@ -7,6 +9,21 @@ const description =
 export default defineNuxtConfig({
   compatibilityDate: "2026-12-01",
   modules: ["@pinia/nuxt", "@vite-pwa/nuxt"],
+  hooks: {
+    // De gegenereerde service worker kent geen importScripts-optie meer: we laden onze
+    // meldingen-code (tikken op een melding, Web Push) er na de build zelf in.
+    "nitro:init"(nitro) {
+      nitro.hooks.hook("close", () => {
+        const sw = join(nitro.options.output.publicDir, "sw.js");
+
+        if (!existsSync(sw)) return;
+        const code = readFileSync(sw, "utf8");
+        const line = 'importScripts("./sw-notify.js");\n';
+
+        if (!code.startsWith(line)) writeFileSync(sw, line + code);
+      });
+    },
+  },
   css: ["~/assets/css/main.css"],
   devtools: { enabled: false },
   runtimeConfig: {
