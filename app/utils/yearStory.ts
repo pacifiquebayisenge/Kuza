@@ -36,6 +36,7 @@ export function yearReport(state: BudgetState, year: number, now = new Date()): 
 
   const income = sum(r => r.income)
   const saved = sum(r => r.saved)
+
   // Een lopende maand is nog niet af: die kan nog geen beste maand zijn.
   const best = reports.filter(r => r.month < day.slice(0, 7)).sort((a, b) => b.rest - a.rest)[0]
 
