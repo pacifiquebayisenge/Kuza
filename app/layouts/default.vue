@@ -52,8 +52,12 @@
     </div>
 
     <!-- Het menu zweeft onderaan, op elk scherm. Buiten de header, zodat het echt vast blijft staan. -->
-    <nav class="main-nav" :aria-label="t('Hoofdmenu')">
-      <NuxtLink v-for="link in navLinks" :key="link.to" :to="link.to" class="nav-link">
+    <nav ref="navEl" class="main-nav" :aria-label="t('Hoofdmenu')">
+      <!-- Het actieve blokje glijdt als een elastiekje naar de nieuwe pagina. -->
+      <span v-if="pill" class="nav-pill" :class="[pill.dir, { ready: pill.ready }]" :style="{ left: `${pill.left}px`, width: `${pill.width}px` }" aria-hidden="true">
+        <span :key="currentRoute.path" class="nav-pill-inner" />
+      </span>
+      <NuxtLink v-for="link in navLinks" :key="link.to" :to="link.to" class="nav-link" :data-to="link.to">
         <component :is="link.icon" :size="20" aria-hidden="true" />
         <span>{{ link.label }}</span>
       </NuxtLink>
@@ -72,7 +76,7 @@
 
 <script setup lang="ts">
 import { t } from '~/utils/i18n'
-import { computed, onMounted, ref, watch, watchEffect } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch, watchEffect } from 'vue'
 import { LayoutDashboard, NotebookPen, PiggyBank, ReceiptText, Sprout, UserRound, Wallet } from '@lucide/vue'
 import { useBudgetStore } from '~/stores/budget'
 import { burst, holidayEffect } from '~/utils/effects'
@@ -116,6 +120,37 @@ function onXpLanded() {
 }
 
 const currentRoute = useRoute()
+
+/** Positie van het glijdende blokje in het menu onderaan. */
+const navEl = ref<HTMLElement | null>(null)
+const pill = ref<{ left: number, width: number, dir: 'naar-rechts' | 'naar-links' | '', ready: boolean } | null>(null)
+
+function placePill(animate = true) {
+  const link = navEl.value?.querySelector<HTMLElement>(`.nav-link[data-to="${currentRoute.path}"]`)
+
+  if (!link) {
+    pill.value = null
+
+    return
+  }
+
+  const previous = pill.value
+  const left = link.offsetLeft
+  const dir = !previous || !animate || previous.left === left ? '' : left > previous.left ? 'naar-rechts' : 'naar-links'
+
+  pill.value = { left, width: link.offsetWidth, dir, ready: Boolean(previous) && animate }
+}
+
+watch(() => [currentRoute.path, navLinks.value.length], () => nextTick(() => placePill()))
+
+const onResize = () => placePill(false)
+
+onMounted(() => {
+  nextTick(() => placePill(false))
+  window.addEventListener('resize', onResize)
+})
+
+onBeforeUnmount(() => window.removeEventListener('resize', onResize))
 
 /** Trek-om-te-verversen op het overzicht: vaste kosten bijwerken en vergelijken met je account. */
 const nuxtApp = useNuxtApp()
@@ -256,6 +291,8 @@ useHead({ htmlAttrs: { class: 'inner-scroll' } })
   background: var(--surface);
   box-shadow: 0 6px 24px var(--shadow);
   translate: -50% 0;
+  // Het elastische blokje mag even uitrekken, maar niet buiten de balk.
+  overflow: hidden;
 }
 
 .nav-link {
@@ -275,11 +312,46 @@ useHead({ htmlAttrs: { class: 'inner-scroll' } })
 
   &:hover { background: var(--track); color: var(--ink); }
 
-  &.router-link-exact-active {
-    color: var(--ink);
-    background: var(--season, var(--lavender));
-    box-shadow: 0 3px 0 var(--season-edge, var(--lavender-edge));
-  }
+  &.router-link-exact-active { color: var(--ink); }
+
+  &.router-link-exact-active:hover { background: none; }
+}
+
+.nav-link { position: relative; z-index: 1; }
+
+.nav-pill {
+  position: absolute;
+  top: .35rem;
+  bottom: .35rem;
+  pointer-events: none;
+
+  // Zonder vorige positie (eerste keer laden, ander schermformaat) springt het blokje gewoon op zijn plaats.
+  &.ready { transition: left .5s cubic-bezier(.34, 1.25, .5, 1), width .5s cubic-bezier(.34, 1.25, .5, 1); }
+}
+
+.nav-pill-inner {
+  display: block;
+  height: 100%;
+  border-radius: $radius-small;
+  background: var(--season, var(--lavender));
+  box-shadow: 0 3px 0 var(--season-edge, var(--lavender-edge));
+}
+
+// Elastiek: onderweg rekt het blokje uit in de looprichting en veert dan terug.
+.ready.naar-rechts .nav-pill-inner { transform-origin: left center; animation: kuza-rubber .5s ease-out; }
+.ready.naar-links .nav-pill-inner { transform-origin: right center; animation: kuza-rubber .5s ease-out; }
+
+@keyframes kuza-rubber {
+  0% { transform: scale(1, 1); }
+  30% { transform: scale(1.22, .88); }
+  60% { transform: scale(.94, 1.05); }
+  80% { transform: scale(1.02, .99); }
+  100% { transform: scale(1, 1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-pill.ready { transition: none; }
+  .ready .nav-pill-inner { animation: none; }
 }
 
 .header-end { display: flex; align-items: center; gap: .6rem; }
