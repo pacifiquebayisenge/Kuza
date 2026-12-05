@@ -5,8 +5,8 @@ export type ThemeName = 'kuza' | 'kuza-dark'
 export const THEME_STORAGE_KEY = 'kuza:theme'
 
 export const themeColors: Record<ThemeName, string> = {
-  'kuza': '#f7f5fa',
-  'kuza-dark': '#1d2045',
+  'kuza': '#ffffff',
+  'kuza-dark': '#282b57',
 }
 
 export function isThemePreference(value: unknown): value is ThemePreference {

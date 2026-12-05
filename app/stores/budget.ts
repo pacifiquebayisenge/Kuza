@@ -194,17 +194,23 @@ export const useBudgetStore = defineStore('budget', () => {
     return current && !current.closedAt ? current : null
   }
 
+  /** Sluit een heropende maand opnieuw af. Gewone maanden sluiten vanzelf (zie syncAuto). */
   function closeMonth() {
     const current = month.value
 
-    if (current && confirmation.value.pending === 0) {
+    if (current) {
       current.closedAt = new Date().toISOString()
+      current.reopened = undefined
       feedback('close')
     }
   }
 
   function reopenMonth() {
-    if (month.value) month.value.closedAt = undefined
+    if (!month.value) return
+
+    // Eerst markeren, anders sluit de watcher een voorbije maand meteen weer af.
+    if (month.value.month < today.value) month.value.reopened = true
+    month.value.closedAt = undefined
   }
 
   /* ---------- Inkomsten en kosten ---------- */
@@ -325,7 +331,10 @@ export const useBudgetStore = defineStore('budget', () => {
 
   /* ---------- Vaste kosten vanzelf als betaald ---------- */
 
-  /** Noteert bevestigde kosten (en ingeplande extra's) als uitgegeven, in elke open maand tot vandaag. */
+  /**
+   * Noteert bevestigde kosten (en ingeplande extra's) als uitgegeven, in elke open maand tot vandaag.
+   * Een voorbije maand wordt daarna vanzelf afgesloten, tenzij je ze zelf heropende.
+   */
   function syncAuto(now = new Date()) {
     const today = isoDay(now)
     const thisMonth = today.slice(0, 7)
@@ -335,6 +344,7 @@ export const useBudgetStore = defineStore('budget', () => {
       const next = syncAutoPayments(m, today, extraSources(extras.value, m.month).expenses)
 
       if (next) m.transactions = next
+      if (m.month < thisMonth && !m.reopened) m.closedAt = `${shiftMonth(m.month, 1)}-01T00:00:00.000Z`
     }
   }
 

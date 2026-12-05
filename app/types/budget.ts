@@ -178,8 +178,11 @@ export interface MonthBudget {
   /** Wat je echt uitgaf deze maand. */
   transactions?: Transaction[]
 
-  /** ISO-datum waarop de maand werd afgesloten. */
+  /** ISO-datum waarop de maand werd afgesloten. Gebeurt vanzelf zodra de maand voorbij is. */
   closedAt?: string
+
+  /** Een voorbije maand die je heropende om iets recht te zetten: die wordt niet vanzelf opnieuw afgesloten. */
+  reopened?: boolean
 
   /** Vaste kosten die je uitvinkte: die worden niet meer vanzelf als betaald genoteerd. */
   notPaid?: string[]

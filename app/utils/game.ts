@@ -8,7 +8,7 @@ import { effectiveMonth } from './extras'
 
 /* ---------- Maandquests ---------- */
 
-export type QuestId = 'inkomsten' | 'kosten' | 'sparen' | 'positief' | 'afgesloten'
+export type QuestId = 'inkomsten' | 'kosten' | 'sparen' | 'positief'
 
 export interface Quest {
   id: QuestId
@@ -39,9 +39,8 @@ export function monthQuests(state: BudgetState, key: MonthKey): Quest[] {
   return [
     { id: 'inkomsten', title: t('Inkomsten ingeven'), hint: t('Bevestig al je inkomsten van deze maand'), xp: 20, done: incomesDone },
     { id: 'kosten', title: t('Kosten ingeven'), hint: t('Bevestig al je kosten van deze maand'), xp: 20, done: expensesDone },
-    { id: 'sparen', title: t('Spaarpotten voeden'), hint: t('Stort minstens je geplande spaarbedrag'), xp: 40, done: savedDone },
-    { id: 'positief', title: t('Binnen budget blijven'), hint: t('Geef niet meer uit dan je verdient'), xp: 30, done: positive },
-    { id: 'afgesloten', title: t('Maand afsluiten'), hint: t('Sluit de maand af als alles klopt'), xp: 40, done: Boolean(month?.closedAt) },
+    { id: 'sparen', title: t('Spaarpotten voeden'), hint: t('Stort minstens je geplande spaarbedrag'), xp: 60, done: savedDone },
+    { id: 'positief', title: t('Binnen budget blijven'), hint: t('Geef niet meer uit dan je verdient'), xp: 50, done: positive },
   ]
 }
 

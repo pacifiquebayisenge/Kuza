@@ -5,6 +5,12 @@
     <button type="button" class="btn tactile btn-sm subtle" @click="store.reopenMonth()">{{ t('Heropenen') }}</button>
   </div>
 
+  <div v-else-if="store.month?.reopened" class="banner butter">
+    <LockOpen :size="18" aria-hidden="true" />
+    <p>{{ t('Je past {maand} aan. Klaar? Dan sluit je de maand terug af.', { maand: monthName }) }}</p>
+    <button type="button" class="btn tactile btn-sm mint" @click="store.closeMonth()">{{ t('Klaar') }}</button>
+  </div>
+
   <div v-else-if="store.confirmation.pending > 0" class="banner butter">
     <ListChecks :size="18" aria-hidden="true" />
     <div class="banner-text">
@@ -22,7 +28,7 @@
 <script setup lang="ts">
 import { t } from '~/utils/i18n'
 import { computed } from 'vue'
-import { CheckCheck, ListChecks, Lock } from '@lucide/vue'
+import { CheckCheck, ListChecks, Lock, LockOpen } from '@lucide/vue'
 import { useBudgetStore } from '~/stores/budget'
 import { formatMonthTitle } from '~/utils/format'
 

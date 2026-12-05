@@ -25,7 +25,6 @@
     <footer class="checkin-actions">
       <template v-if="store.isClosed">
         <p class="closed-note"><Lock :size="15" aria-hidden="true" /> {{ t('Deze maand is afgesloten.') }}</p>
-        <button type="button" class="btn tactile btn-sm subtle" @click="store.reopenMonth()">{{ t('Heropenen') }}</button>
         <NuxtLink to="/maandrapport" class="btn tactile btn-sm lavender">
           <FileText :size="15" aria-hidden="true" /> {{ t('Maandrapport') }}
         </NuxtLink>
@@ -34,17 +33,12 @@
         <NuxtLink v-if="store.confirmation.pending > 0" to="/uitgaven" class="btn tactile btn-sm butter">
           {{ t('{n} te bevestigen', { n: store.confirmation.pending }) }}
         </NuxtLink>
+        <button v-if="store.month?.reopened" type="button" class="btn tactile btn-sm mint" @click="store.closeMonth()">
+          <Lock :size="15" aria-hidden="true" /> {{ t('Klaar, terug afsluiten') }}
+        </button>
         <NuxtLink to="/maandrapport" class="btn tactile btn-sm subtle">
           <FileText :size="15" aria-hidden="true" /> {{ t('Rapport') }}
         </NuxtLink>
-        <button
-          type="button"
-          class="btn tactile btn-sm mint"
-          :disabled="store.confirmation.pending > 0 || store.confirmation.total === 0"
-          @click="closeAndReport"
-        >
-          <Lock :size="15" aria-hidden="true" /> {{ t('Maand afsluiten') }}
-        </button>
       </template>
     </footer>
   </article>
@@ -63,12 +57,6 @@ const questPercent = computed(() => {
 
   return (done / store.quests.length) * 100
 })
-
-/** Na het afsluiten meteen het maandrapport tonen. */
-function closeAndReport() {
-  store.closeMonth()
-  if (store.isClosed) navigateTo('/maandrapport')
-}
 
 const subtitle = computed(() => {
   const open = store.quests.filter(q => !q.done)

@@ -11,7 +11,7 @@
       <span class="icon"><slot name="icon" /></span>
       <span class="body">
         <span class="stat-label">{{ label }}</span>
-        <span class="money value">{{ formatEuro(value) }}</span>
+        <span class="money value" :aria-label="formatEuro(value)"><span aria-hidden="true">{{ formatEuro(shown) }}</span></span>
         <span v-if="hint" class="hint">{{ hint }}</span>
       </span>
     </span>
@@ -22,10 +22,11 @@
 <script setup lang="ts">
 import { ChevronRight } from '@lucide/vue'
 import { resolveComponent } from 'vue'
+import { useCountUp } from '~/composables/useCountUp'
 import type { Pastel } from '~/types/budget'
 import { formatEuro } from '~/utils/format'
 
-withDefaults(defineProps<{
+const props = withDefaults(defineProps<{
   label: string
   value: number
   hint?: string
@@ -42,6 +43,9 @@ withDefaults(defineProps<{
 })
 
 const NuxtLink = resolveComponent('NuxtLink')
+
+/** Het bedrag telt snel op tot zijn echte waarde. */
+const shown = useCountUp(() => props.value)
 </script>
 
 <style scoped lang="scss">
@@ -84,6 +88,7 @@ const NuxtLink = resolveComponent('NuxtLink')
 
 .value {
   margin-top: .1rem;
+  font-variant-numeric: tabular-nums;
   font-size: clamp(1.25rem, 2.2vw, 1.6rem);
   font-weight: 800;
   letter-spacing: -.035em;

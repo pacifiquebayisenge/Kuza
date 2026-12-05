@@ -47,14 +47,25 @@ describe('budget store', () => {
     expect(updated.pending).toBe(false)
   })
 
-  it('sluit een maand pas af als alles bevestigd is', () => {
+  it('sluit voorbije maanden vanzelf af, de lopende maand niet', () => {
     const store = useBudgetStore()
 
-    store.closeMonth()
     expect(store.isClosed).toBe(false)
-    store.confirmAll()
+    expect(Object.values(store.months).filter(m => m.month < '2026-12').every(m => m.closedAt)).toBe(true)
+  })
+
+  it('laat een heropende voorbije maand open tot je klaar bent', () => {
+    const store = useBudgetStore()
+
+    store.selectMonth('2026-11')
+    store.reopenMonth()
+    store.addExpense({ name: 'Extra', amount: 10, frequency: 'maandelijks', category: 'overig', essential: false })
+    expect(store.isClosed).toBe(false)
+    expect(store.month?.reopened).toBe(true)
+
     store.closeMonth()
     expect(store.isClosed).toBe(true)
+    expect(store.month?.reopened).toBeUndefined()
   })
 
   it('blokkeert wijzigingen in een afgesloten maand tot je ze heropent', () => {

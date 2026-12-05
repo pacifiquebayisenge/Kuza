@@ -15,7 +15,7 @@ describe('maandquests', () => {
     const quests = monthQuests(demo(), THIS_MONTH)
     const done = Object.fromEntries(quests.map(q => [q.id, q.done]))
 
-    expect(done).toEqual({ inkomsten: true, kosten: false, sparen: false, positief: true, afgesloten: false })
+    expect(done).toEqual({ inkomsten: true, kosten: false, sparen: false, positief: true })
   })
 
   it('voltooit de spaarquest zodra het geplande bedrag gestort is', () => {
@@ -106,8 +106,8 @@ describe('gameProgress', () => {
   it('leidt XP af uit quests en badges', () => {
     const progress = gameProgress(demo(), THIS_MONTH)
 
-    // quests: juli 70 + aug–nov 4 × 150 + december 50 = 720; badges: 360 + boekhouder 60 + binnen de lijntjes 100
-    expect(progress.xp).toBe(1240)
+    // quests: juli 90 + aug–nov 4 × 150 + december 70 = 760; badges: 360 + boekhouder 60 + binnen de lijntjes 100
+    expect(progress.xp).toBe(1280)
     expect(progress.level.name).toBe('Boompje')
   })
 

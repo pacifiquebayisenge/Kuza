@@ -12,8 +12,11 @@ describe('StatCard', () => {
   it('toont het bedrag met spaties als duizendtalscheiding', () => {
     const wrapper = mount(StatCard, { props: { label: 'Inkomen', value: 2563.23 } })
 
-    expect(plain(wrapper.text())).toContain('€ 2 563,23')
-    expect(plain(wrapper.text())).not.toContain('2.563')
+    // Het zichtbare bedrag telt nog op; schermlezers krijgen meteen het eindbedrag.
+    const value = plain(wrapper.find('.value').attributes('aria-label') ?? '')
+
+    expect(value).toContain('€ 2 563,23')
+    expect(value).not.toContain('2.563')
   })
 })
 

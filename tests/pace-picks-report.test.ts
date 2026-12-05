@@ -82,7 +82,7 @@ describe('monthReport', () => {
   it('vat een afgesloten maand samen', () => {
     const report = monthReport(state, '2026-11')
 
-    expect(report).toMatchObject({ hasData: true, closed: true, logged: true, saved: 380, questsDone: 5, questsTotal: 5, questXp: 150 })
+    expect(report).toMatchObject({ hasData: true, closed: true, logged: true, saved: 380, questsDone: 4, questsTotal: 4, questXp: 150 })
     expect(report.income).toBe(2663.23)
     expect(report.rest).toBe(Math.round((report.income - report.spent - report.saved) * 100) / 100)
     expect(report.topCategory?.category).toBe('wonen')

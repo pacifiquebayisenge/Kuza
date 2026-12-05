@@ -1042,4 +1042,7 @@ export const en: Record<string, string> = {
   "Open het menu van je browser: de drie puntjes rechtsboven.": "Open your browser menu: the three dots at the top right.",
   "Bevestig met \"Installeren\". Kuza staat nu tussen je apps.": "Confirm with \"Install\". Kuza is now among your apps.",
   "Zie je dat niet? Open het browsermenu en kies \"Kuza installeren\".": "Don't see it? Open the browser menu and choose \"Install Kuza\".",
+  "Je past {maand} aan. Klaar? Dan sluit je de maand terug af.": "You're editing {maand}. Done? Then close the month again.",
+  "Klaar": "Done",
+  "Klaar, terug afsluiten": "Done, close again",
 }
