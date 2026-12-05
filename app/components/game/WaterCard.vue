@@ -3,7 +3,7 @@
     <div class="plant-box" aria-hidden="true">
       <span class="can"><Droplets :size="20" /></span>
       <span v-for="n in 4" :key="n" class="drop" :style="{ '--n': n }" />
-      <GamePlantAvatar :level="store.progress.level.level" :mood="store.mood" />
+      <GamePlantAvatar :level="store.progress.level.level" :mood="store.mood" :sleeping="sleeping" />
     </div>
 
     <div class="text">
@@ -25,6 +25,7 @@
 import { computed, ref } from 'vue'
 import { Check, Droplets, Flame } from '@lucide/vue'
 import { useBudgetStore } from '~/stores/budget'
+import { sleeping } from '~/utils/season'
 import { WATER_XP, wateringStreak } from '~/utils/game'
 import { t, tn } from '~/utils/i18n'
 
@@ -39,7 +40,7 @@ const streak = computed(() => wateringStreak(store.state))
 
 const title = computed(() => (store.wateredToday ? t('Je plantje heeft water gehad') : t('Tijd voor wat water')))
 
-const moodText = computed(() => ({
+const moodText = computed(() => sleeping.value ? t('Het slaapt. Zachtjes, morgen groeit het verder.') : ({
   dorstig: t('Het hangt wat slap: je hebt bijna niets meer vrij te besteden.'),
   fier: t('Het staat fier rechtop: gisteren gaf je niets uit.'),
   gewoon: t('Het stelt het goed.'),

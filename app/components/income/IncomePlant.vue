@@ -1,7 +1,7 @@
 <template>
   <section class="surface plant-card">
     <div class="art">
-      <GamePlantAvatar :level="store.progress.level.level" :mood="store.mood" />
+      <GamePlantAvatar :level="store.progress.level.level" :mood="store.mood" :sleeping="sleeping" />
       <span class="weather" aria-hidden="true">
         <Droplet v-if="incomeQuest?.done" :size="18" class="drop" />
         <Sun v-if="hasExtra" :size="20" class="sun" />
@@ -33,6 +33,7 @@
 import { computed } from 'vue'
 import { Droplet, Sprout, Sun } from '@lucide/vue'
 import { useBudgetStore } from '~/stores/budget'
+import { sleeping } from '~/utils/season'
 import { formatNumber } from '~/utils/format'
 import { levels } from '~/utils/game'
 import { t } from '~/utils/i18n'

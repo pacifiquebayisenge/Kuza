@@ -171,6 +171,20 @@
 html { background: var(--surface); }
 body { min-height: 100vh; color: var(--ink); background: var(--page); }
 
+/*
+ * Thema per seizoen: alleen de accenten (logo, actieve menuknop, een zweem in de achtergrond)
+ * schuiven mee. Je vaste kleuren voor inkomen, kosten en sparen blijven.
+ */
+[data-season="winter"] { --season: #d6e6fa; --season-edge: #a5c3ea; }
+[data-season="lente"] { --season: #ffdbe5; --season-edge: #f0adc0; }
+[data-season="zomer"] { --season: #ffefb0; --season-edge: #e6cb62; }
+[data-season="herfst"] { --season: #ffd6bb; --season-edge: #e7a571; }
+[data-theme="kuza-dark"][data-season="winter"] { --season: #2f4774; --season-edge: #4c6ba8; }
+[data-theme="kuza-dark"][data-season="lente"] { --season: #5b3554; --season-edge: #8d5784; }
+[data-theme="kuza-dark"][data-season="zomer"] { --season: #5a4b22; --season-edge: #8d7634; }
+[data-theme="kuza-dark"][data-season="herfst"] { --season: #5e3b28; --season-edge: #95623f; }
+[data-season] body { background-color: color-mix(in srgb, var(--page) 84%, var(--season)); transition: background-color .4s ease; }
+
 /* Sterrennacht: een paar vaste sterretjes achter de inhoud, enkel in donkere modus. */
 [data-theme="kuza-dark"] body {
   background-image:

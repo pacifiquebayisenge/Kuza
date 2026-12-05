@@ -29,7 +29,7 @@
         </li>
       </ul>
     </section>
-    <p v-if="groups.length === 0" class="muted empty">{{ t('Nog niets genoteerd deze maand. Kocht je iets? Noteer het met "Uitgave noteren".') }}</p>
+    <EmptyState v-if="groups.length === 0" drawing="uitgaves" :title="t('Nog niets genoteerd deze maand')" :text="t('Kocht je iets? Noteer het met “Uitgave noteren”. Je portemonnee zal je dankbaar zijn.')" />
   </div>
 </template>
 

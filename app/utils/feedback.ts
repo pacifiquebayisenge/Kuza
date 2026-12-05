@@ -1,6 +1,6 @@
 import { reactive } from 'vue'
 
-export type FeedbackKind = 'tap' | 'confirm' | 'close' | 'celebrate'
+export type FeedbackKind = 'tap' | 'confirm' | 'close' | 'celebrate' | 'munten' | 'water'
 
 /** Voorkeuren, gezet vanuit de instellingen. Trillen staat standaard aan, geluid uit. */
 export const feedbackPrefs = reactive({ haptics: true, sound: false })
@@ -11,6 +11,8 @@ export const vibrationPatterns: Record<FeedbackKind, number[]> = {
   confirm: [14],
   close: [14, 60, 22],
   celebrate: [12, 50, 12, 50, 30],
+  munten: [8, 40, 8, 40, 8],
+  water: [10],
 }
 
 /** Tonen (Hz) per gebeurtenis: een "plop", twee noten, of een klein stijgend akkoord. */
@@ -19,6 +21,12 @@ export const tones: Record<FeedbackKind, number[]> = {
   confirm: [587, 880],
   close: [523, 784],
   celebrate: [523, 659, 784, 1047],
+
+  // Een heldere "tingel" van muntjes.
+  munten: [1568, 2093, 1760, 2349, 2637],
+
+  // Een zachte "plop" die zakt, als een druppel in de pot.
+  water: [880, 660, 494],
 }
 
 function reducedMotion(): boolean {

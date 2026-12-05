@@ -25,13 +25,19 @@
       <button type="button" class="btn tactile btn-sm subtle" @click="feedback('celebrate')">
         <PartyPopper :size="15" aria-hidden="true" /> {{ t('Badge') }}
       </button>
+      <button type="button" class="btn tactile btn-sm subtle" @click="feedback('munten')">
+        <Coins :size="15" aria-hidden="true" /> {{ t('Muntjes') }}
+      </button>
+      <button type="button" class="btn tactile btn-sm subtle" @click="feedback('water')">
+        <Droplets :size="15" aria-hidden="true" /> {{ t('Water') }}
+      </button>
     </footer>
-    <p class="muted small">{{ t('Staat "beweging beperken" aan op je toestel, dan trilt Kuza niet. Op iPhone werkt trillen vanaf iOS 18.') }}</p>
+    <p class="muted small">{{ t('Staat "beweging beperken" aan op je toestel, dan trilt Kuza niet. Op iPhone werkt trillen enkel op iOS 18 tot 26.4: Apple schakelde het daarna uit voor web-apps.') }}</p>
   </section>
 </template>
 
 <script setup lang="ts">
-import { AudioLines, Check, PartyPopper } from '@lucide/vue'
+import { AudioLines, Check, Coins, Droplets, PartyPopper } from '@lucide/vue'
 import { useBudgetStore } from '~/stores/budget'
 import { feedback } from '~/utils/feedback'
 import { t } from '~/utils/i18n'

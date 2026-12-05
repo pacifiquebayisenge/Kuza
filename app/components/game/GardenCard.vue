@@ -30,7 +30,7 @@
       </li>
       </ol>
     </div>
-    <p v-else class="muted empty">{{ t('Je tuin is nog leeg. Je eerste maand plant het eerste zaadje.') }}</p>
+    <EmptyState v-else drawing="tuin" compact :title="t('Je tuin is nog leeg')" :text="t('Je eerste maand plant het eerste zaadje.')" />
   </section>
 </template>
 
@@ -39,7 +39,8 @@ import { computed, ref } from 'vue'
 import { Flower2, Sparkles } from '@lucide/vue'
 import { useBudgetStore } from '~/stores/budget'
 import { formatMonth, shortMonth } from '~/utils/format'
-import { gardenPlots, seasonOf } from '~/utils/garden'
+import { gardenPlots } from '~/utils/garden'
+import { season as currentSeason } from '~/utils/season'
 import { t, tn } from '~/utils/i18n'
 
 const store = useBudgetStore()
@@ -61,7 +62,7 @@ const storyYear = computed(() => {
 })
 
 /** De tuin volgt het seizoen: sneeuw, bloesem, zon of vallende blaadjes. */
-const season = computed(() => seasonOf(store.today))
+const season = computed(() => currentSeason.value)
 const seasonLabel = computed(() => ({ winter: t('Winter'), lente: t('Lente'), zomer: t('Zomer'), herfst: t('Herfst') })[season.value])
 
 /** Deeltjes voor het seizoen, telkens op een andere plek en met een andere snelheid. */

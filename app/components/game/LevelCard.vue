@@ -1,7 +1,7 @@
 <template>
   <article class="level-card surface" :class="{ compact }">
     <div class="plant-wrap">
-      <GamePlantAvatar :level="progress.level.level" :mood="store.mood" />
+      <GamePlantAvatar :level="progress.level.level" :mood="store.mood" :sleeping="sleeping" />
     </div>
 
     <div class="level-body">
@@ -42,6 +42,7 @@ import { t, tn } from '~/utils/i18n'
 import { computed } from 'vue'
 import { ArrowRight, Award, Flame } from '@lucide/vue'
 import { useBudgetStore } from '~/stores/budget'
+import { sleeping } from '~/utils/season'
 import { formatNumber } from '~/utils/format'
 import { badgeDefinitions, levels, type GameProgress } from '~/utils/game'
 

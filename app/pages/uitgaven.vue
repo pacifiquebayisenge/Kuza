@@ -70,7 +70,7 @@
             @remove="removePlanned(item)"
           />
         </ul>
-        <p v-if="visible.length === 0 && visiblePlanned.length === 0" class="empty muted">{{ t('Geen kosten in deze lijst.') }}</p>
+        <EmptyState v-if="visible.length === 0 && visiblePlanned.length === 0" drawing="kosten" compact :title="t('Geen kosten in deze lijst')" :text="t('Rustig hier. Voeg je huur, abonnementen of verzekeringen toe met “Kost toevoegen”.')" />
       </section>
 
       <aside v-if="store.tileShown('uitgaven', 'categorie') || store.tileShown('uitgaven', 'wensen')" class="surface">

@@ -239,6 +239,9 @@ export default defineNuxtPlugin({
 
     return {
       provide: {
+        /** Opnieuw vergelijken met je account (trek-om-te-verversen). */
+        refreshSync: () => reconcile(),
+
         /** Uitloggen: eerst alles doorsturen, daarna de demo terug op dit toestel. */
         signOut: async () => {
           clearTimeout(pushTimer)

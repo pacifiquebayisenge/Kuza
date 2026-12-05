@@ -5,7 +5,10 @@
     <header class="site-header">
       <div class="site-header-inner">
         <NuxtLink to="/" class="brand" :aria-label="t('Kuza, naar het overzicht')" @click="onBrandTap">
-          <span class="brand-icon lavender"><Sprout :size="20" aria-hidden="true" /></span>
+          <span class="brand-icon">
+            <Sprout :size="20" aria-hidden="true" />
+            <span class="season-mark" aria-hidden="true">{{ seasonMark }}</span>
+          </span>
           <span class="brand-name">{{ t('Kuza') }}</span>
         </NuxtLink>
 
@@ -14,7 +17,7 @@
           <ThemeToggle />
           <NuxtLink to="/groei" class="level-chip" :class="{ bump: xpBump }" :aria-label="t('Level {a}: {b}, {c} XP', { a: store.progress.level.level, b: store.progress.level.name, c: store.progress.xp })">
             <span class="level-plant" :class="{ watered: xpBump }">
-              <GamePlantAvatar :level="store.progress.level.level" :animated="false" :mood="store.mood" />
+              <GamePlantAvatar :level="store.progress.level.level" :animated="false" :mood="store.mood" :sleeping="sleeping" />
               <span class="drop" aria-hidden="true" />
             </span>
             <span class="level-text">
@@ -38,6 +41,13 @@
       vaste balken (header en menu) naar het midden van het scherm, zeker nadat het toetsenbord open was.
     -->
     <div ref="scroller" class="scroller">
+      <!-- Trek-om-te-verversen (op het overzicht): een blaadje dat groeit en draait. -->
+      <div class="pull" :class="{ ready: pull >= PULL_THRESHOLD, refreshing, dragging }" :style="{ height: `${pull}px` }" aria-hidden="true">
+        <span class="pull-leaf" :style="{ transform: `scale(${0.4 + Math.min(1, pull / PULL_THRESHOLD) * 0.6}) rotate(${pull * 3}deg)` }">
+          <Sprout :size="22" />
+        </span>
+      </div>
+      <p class="sr-only" aria-live="polite">{{ refreshing ? t('Bezig met verversen…') : '' }}</p>
       <main id="inhoud" class="page">
         <slot />
       </main>
@@ -64,11 +74,13 @@
 
 <script setup lang="ts">
 import { t } from '~/utils/i18n'
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch, watchEffect } from 'vue'
 import { LayoutDashboard, NotebookPen, PiggyBank, ReceiptText, Sprout, UserRound, Wallet } from '@lucide/vue'
 import { useBudgetStore } from '~/stores/budget'
 import { burst, holidayEffect } from '~/utils/effects'
 import { formatNumber } from '~/utils/format'
+import { PULL_THRESHOLD, usePullToRefresh } from '~/composables/usePullToRefresh'
+import { season, sleeping } from '~/utils/season'
 import { isoDay } from '~/utils/transactions'
 
 const store = useBudgetStore()
@@ -105,6 +117,23 @@ function onXpLanded() {
   })
 }
 
+const currentRoute = useRoute()
+
+/** Trek-om-te-verversen op het overzicht: vaste kosten bijwerken en vergelijken met je account. */
+const nuxtApp = useNuxtApp()
+
+const { pull, refreshing, dragging } = usePullToRefresh(scroller, () => currentRoute.path === '/', async () => {
+  store.syncAuto()
+  await (nuxtApp.$refreshSync as (() => Promise<void>) | undefined)?.()
+})
+
+/** Het seizoen kleurt de accenten van de app (logo, menu, achtergrond). */
+const seasonMark = computed(() => ({ winter: '❄️', lente: '🌸', zomer: '☀️', herfst: '🍂' })[season.value])
+
+watchEffect(() => {
+  if (typeof document !== 'undefined') document.documentElement.dataset.season = season.value
+})
+
 /** Paaseitje: tik vijf keer snel op het logo en het regent blaadjes. */
 let taps: number[] = []
 
@@ -136,8 +165,6 @@ onMounted(() => {
 
   setTimeout(() => burst(kind), 900)
 })
-
-const currentRoute = useRoute()
 
 watch(() => currentRoute.path, () => {
   scroller.value?.scrollTo({ top: 0 })
@@ -196,7 +223,24 @@ useHead({ htmlAttrs: { class: 'inner-scroll' } })
   letter-spacing: -.04em;
 }
 
-.brand-icon { @include icon-tile(2.5rem); }
+.brand-icon {
+  @include icon-tile(2.5rem);
+
+  position: relative;
+  --fill: var(--season, var(--lavender));
+  --edge: var(--season-edge, var(--lavender-edge));
+  transition: background .4s ease;
+}
+
+// Een klein seizoensteken op het logo.
+.season-mark {
+  position: absolute;
+  right: -.35rem;
+  bottom: -.3rem;
+  font-size: .8rem;
+  line-height: 1;
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / .15));
+}
 
 .main-nav {
   position: fixed;
@@ -233,8 +277,8 @@ useHead({ htmlAttrs: { class: 'inner-scroll' } })
 
   &.router-link-exact-active {
     color: var(--ink);
-    background: var(--lavender);
-    box-shadow: 0 3px 0 var(--lavender-edge);
+    background: var(--season, var(--lavender));
+    box-shadow: 0 3px 0 var(--season-edge, var(--lavender-edge));
   }
 }
 
@@ -326,6 +370,36 @@ useHead({ htmlAttrs: { class: 'inner-scroll' } })
   border-radius: $radius-small;
   font-size: .8rem;
   font-weight: 800;
+}
+
+.pull {
+  display: grid;
+  place-items: end center;
+  overflow: hidden;
+  padding-bottom: .4rem;
+  color: var(--ink-faint);
+  transition: height .25s cubic-bezier(.3, 1.4, .5, 1);
+
+  // Tijdens het trekken volgt het je vinger meteen; daarna veert het terug.
+  &.dragging { transition: none; }
+}
+
+.pull-leaf {
+  display: grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: 0 3px 10px var(--shadow);
+  transition: color .2s ease;
+
+  .ready & { color: var(--success-ink); }
+  .refreshing & { color: var(--success-ink); animation: spin-leaf .9s linear infinite; }
+}
+
+@keyframes spin-leaf {
+  to { rotate: 360deg; }
 }
 
 .scroller {

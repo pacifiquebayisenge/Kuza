@@ -55,6 +55,8 @@
 
       <SettingsFeedbackCard />
 
+      <SettingsPreviewCard />
+
       <SettingsRuleCard />
 
       <SettingsCategoriesCard />

@@ -180,6 +180,7 @@ export const useBudgetStore = defineStore('budget', () => {
   function waterPlant() {
     if (wateredToday.value) return
     game.value = { ...game.value, watered: [...(game.value.watered ?? []), isoDay()] }
+    feedback('water')
   }
 
   function markCelebrated(ids: string[]) {
@@ -246,9 +247,9 @@ export const useBudgetStore = defineStore('budget', () => {
 
   function confirmIncome(id: string) {
     updateIncome(id, {})
-    feedback('confirm')
 
-    // Je loon is binnen: het regent even muntjes.
+    // Je loon is binnen: het regent even muntjes, met een tingel.
+    feedback('munten')
     burst('munten')
   }
 
@@ -295,7 +296,7 @@ export const useBudgetStore = defineStore('budget', () => {
 
     current.incomes.forEach(i => (i.pending = false))
     current.expenses.forEach(e => (e.pending = false))
-    feedback('confirm')
+    feedback(incomeArrived ? 'munten' : 'confirm')
     if (incomeArrived) burst('munten')
   }
 

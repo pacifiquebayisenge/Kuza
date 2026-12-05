@@ -48,6 +48,8 @@
 
     <SavingsSimulator v-if="store.goals.length > 0 && store.tileShown('sparen', 'simulator')" class="simulator-block" />
 
+    <EmptyState v-if="store.goals.length === 0" drawing="sparen" :title="t('Nog geen spaarpotten')" :text="t('Een noodfonds, een reis, een nieuwe fiets? Maak je eerste spaarpot en zie hem vollopen.')" />
+
     <section class="goals">
       <GoalCard
         v-for="goal in store.goals"

@@ -1,5 +1,5 @@
 <template>
-  <svg class="plant" :class="[mood, { sway: animated }]" viewBox="0 0 120 120" role="img" :aria-label="t('Plant op level {a}', { a: level })">
+  <svg class="plant" :class="[mood, { sway: animated, asleep: sleeping }]" viewBox="0 0 120 120" role="img" :aria-label="sleeping ? t('Plant op level {a}, slaapt', { a: level }) : t('Plant op level {a}', { a: level })">
     <ellipse cx="60" cy="112" rx="40" ry="5" fill="#ece6f3" />
 
     <!-- Woud: drie bomen op een grasheuvel -->
@@ -56,6 +56,13 @@
         </template>
       </g>
     </g>
+
+    <!-- 's Nachts slaapt je plantje -->
+    <g v-if="sleeping" class="zzz">
+      <text x="88" y="40" class="z z1">z</text>
+      <text x="96" y="28" class="z z2">z</text>
+      <text x="104" y="16" class="z z3">Z</text>
+    </g>
   </svg>
 </template>
 
@@ -70,9 +77,13 @@ const props = withDefaults(defineProps<{
 
   /** Slap als je bijna niets meer vrij hebt, fier rechtop na een dag zonder uitgaves. */
   mood?: PlantMood
+
+  /** 's Nachts: gedimde kleuren en een zzz. */
+  sleeping?: boolean
 }>(), {
   animated: true,
   mood: 'gewoon',
+  sleeping: false,
 })
 
 const stemTop = computed(() => (props.level === 2 ? 66 : props.level === 3 ? 54 : 46))
@@ -134,7 +145,35 @@ const forest = [
   50% { transform: scale(1.08) translateY(-2px); }
 }
 
+// Slaapstand: gedimd en wat blauwer, de blaadjes iets toegevouwen, en een zzz.
+.asleep > :not(.zzz) { filter: brightness(.72) saturate(.55) hue-rotate(12deg); transition: filter .6s ease; }
+
+.asleep .leaves { transform-box: fill-box; transform-origin: 50% 100%; transform: scaleX(.9) scaleY(.95); animation: breathe 4s ease-in-out infinite; }
+
+@keyframes breathe {
+  0%, 100% { transform: scaleX(.9) scaleY(.95); }
+  50% { transform: scaleX(.92) scaleY(.97); }
+}
+
+.z {
+  fill: #8b8fc7;
+  font-size: 11px;
+  font-weight: 900;
+  opacity: 0;
+  animation: float-z 3s ease-in-out infinite;
+}
+
+.z2 { font-size: 14px; animation-delay: .6s; }
+.z3 { font-size: 18px; animation-delay: 1.2s; }
+
+@keyframes float-z {
+  0% { opacity: 0; transform: translate(0, 4px); }
+  30% { opacity: 1; }
+  100% { opacity: 0; transform: translate(4px, -6px); }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .sway .leaves, .dorstig.sway .leaves, .fier.sway .leaves { animation: none; }
+  .sway .leaves, .dorstig.sway .leaves, .fier.sway .leaves, .asleep .leaves { animation: none; }
+  .z { animation: none; opacity: 1; }
 }
 </style>

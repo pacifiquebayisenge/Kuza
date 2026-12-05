@@ -5,7 +5,7 @@
       <strong class="money">{{ formatEuro(goal.saved) }}</strong>
     </p>
 
-    <p v-if="!groups.length" class="muted empty">{{ t('Nog geen stortingen. Tik op Storten om te beginnen.') }}</p>
+    <EmptyState v-if="!groups.length" drawing="sparen" compact :title="t('Nog geen stortingen')" :text="t('Tik op Storten om je eerste muntje erin te doen.')" />
 
     <section v-for="group in groups" :key="group.month" class="month">
       <header class="month-head">
