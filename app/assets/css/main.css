@@ -239,7 +239,7 @@ body { min-height: 100vh; color: var(--ink); background: var(--page); }
 }
 
 /* In de app scrollt een vak binnen de pagina, niet de pagina zelf (omweg voor iOS 26 Safari). */
-html.inner-scroll, html.inner-scroll body { height: 100%; overflow: hidden; }
+html.inner-scroll, html.inner-scroll body { height: 100%; min-height: 0; overflow: hidden; overscroll-behavior: none; }
 h1, h2, h3, h4 { color: var(--ink); }
 h1 { font-weight: 800; letter-spacing: -.045em; line-height: 1.1; }
 h2 { font-weight: 750; letter-spacing: -.02em; }

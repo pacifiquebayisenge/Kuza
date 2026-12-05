@@ -145,12 +145,34 @@ watch(() => [currentRoute.path, navLinks.value.length], () => nextTick(() => pla
 
 const onResize = () => placePill(false)
 
+/**
+ * Safari schuift de hele pagina omhoog om een invulveld boven het toetsenbord te houden,
+ * en zet ze daarna niet altijd terug. Alleen het vak binnenin hoort te scrollen: terug naar boven.
+ */
+let resetTimer: ReturnType<typeof setTimeout> | undefined
+
+function keepPageInPlace() {
+  clearTimeout(resetTimer)
+
+  resetTimer = setTimeout(() => {
+    if (window.scrollY !== 0 && !document.activeElement?.matches('input, textarea, select, [contenteditable]')) window.scrollTo(0, 0)
+  }, 120)
+}
+
 onMounted(() => {
   nextTick(() => placePill(false))
   window.addEventListener('resize', onResize)
+  window.visualViewport?.addEventListener('resize', keepPageInPlace)
+  document.addEventListener('focusout', keepPageInPlace)
+  window.addEventListener('scroll', keepPageInPlace, { passive: true })
 })
 
-onBeforeUnmount(() => window.removeEventListener('resize', onResize))
+onBeforeUnmount(() => {
+  window.removeEventListener('resize', onResize)
+  window.visualViewport?.removeEventListener('resize', keepPageInPlace)
+  document.removeEventListener('focusout', keepPageInPlace)
+  window.removeEventListener('scroll', keepPageInPlace)
+})
 
 /** Trek-om-te-verversen op het overzicht: vaste kosten bijwerken en vergelijken met je account. */
 const nuxtApp = useNuxtApp()
@@ -224,9 +246,12 @@ useHead({ htmlAttrs: { class: 'inner-scroll' } })
 }
 
 .shell {
+  // Vast aan het scherm: in Safari (niet als app) kon de hele pagina anders mee wegschuiven,
+  // en dan verdween de balk bovenaan.
+  position: fixed;
+  inset: 0;
   display: flex;
   flex-direction: column;
-  height: 100dvh;
 }
 
 .site-header {
