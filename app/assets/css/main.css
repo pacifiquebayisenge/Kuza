@@ -163,6 +163,12 @@
 [data-theme="kuza-dark"] { --check-fill: #c9ccf5; --check-ink: #1b1c3a; --check-edge: #8b90d6; }
 [data-theme="kuza-dark"] .subtle { --btn-fill: #343868; --btn-edge: #4a4f8a; --btn-ink: #eef0ff; }
 
+/*
+ * Op iPhone (app op het beginscherm) kleurt iOS de strook achter het uur en de batterij
+ * met de achtergrond van de pagina. Die geven we de kleur van de header, zodat de twee één geheel vormen.
+ * De inhoud zelf houdt zijn eigen achtergrond via body.
+ */
+html { background: var(--surface); }
 body { min-height: 100vh; color: var(--ink); background: var(--page); }
 
 /* Sterrennacht: een paar vaste sterretjes achter de inhoud, enkel in donkere modus. */
