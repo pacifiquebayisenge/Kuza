@@ -69,6 +69,9 @@ export const useBudgetStore = defineStore('budget', () => {
     return profile.value.firstName === DEMO_PROFILE.firstName && profile.value.lastName === DEMO_PROFILE.lastName
   }
 
+  /** Staat de demo er nog? */
+  const isDemo = computed(() => isDemoProfile())
+
   // Staat de demo er nog, dan volgen ook de demonamen een taalwissel ("Salaire net" ↔ "Nettoloon").
   watch(locale, () => {
     if (!isDemoProfile()) return
@@ -632,7 +635,7 @@ export const useBudgetStore = defineStore('budget', () => {
     state, month, started, isClosed, isCurrent, incomes, expenses, template, confirmation, canGoForward,
     fullName, summary, categories, rule, insights, history, depositedThisMonth,
     saved, target, projection,
-    progress, quests, records, toCelebrate, markCelebrated, loadCount,
+    progress, quests, records, toCelebrate, markCelebrated, loadCount, isDemo,
     selectMonth, startMonth, closeMonth, reopenMonth,
     addIncome, updateIncome, confirmIncome, removeIncome,
     addExpense, updateExpense, confirmExpense, removeExpense, confirmAll,

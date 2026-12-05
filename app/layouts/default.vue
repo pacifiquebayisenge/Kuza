@@ -56,6 +56,7 @@
     <ConfirmDialog />
     <GameCelebrationToast />
     <GameXpFlyer @landed="onXpLanded" />
+    <GameMonthStoryAuto />
     <PwaPrompts />
   </div>
 </template>
