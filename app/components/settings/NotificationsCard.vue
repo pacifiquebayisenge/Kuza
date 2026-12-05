@@ -24,9 +24,6 @@
           <button type="button" class="btn tactile btn-sm subtle" @click="test('maand-bijna-om')">
             {{ t('Maand bijna om') }}
           </button>
-          <button type="button" class="btn tactile btn-sm subtle" @click="test('maandverhaal')">
-            {{ t('Maandverhaal klaar') }}
-          </button>
         </div>
         <p v-if="error" class="note">{{ error }}</p>
       </div>

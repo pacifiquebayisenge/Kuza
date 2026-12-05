@@ -1,0 +1,93 @@
+/**
+ * Wat er nieuw is in Kuza, kort en zonder technische woorden. Teksten zijn Nederlandse sleutels voor t().
+ * Nieuwste versie bovenaan; die moet gelijk zijn aan "version" in package.json (semver).
+ */
+export interface Release {
+  version: string
+
+  /** ISO-datum, bv. 2026-12-05. */
+  date: string
+  title: string
+  items: string[]
+}
+
+export const changelog: Release[] = [
+  {
+    version: '0.5.0',
+    date: '2026-12-05',
+    title: 'Kuza leeft mee',
+    items: [
+      '🌱 Je plantje leeft mee met je maand en wil elke dag een slokje water.',
+      '🍂 Je tuin kleurt mee met de seizoenen, en op het einde van het jaar krijg je een jaarverhaal.',
+      '📖 In een nieuwe maand speelt je maandverhaal vanzelf af.',
+      '🪙 Muntjesregen op je loondag, en kleine verrassingen op feestdagen.',
+      '🎈 Het menu onderaan veert mee als je van pagina wisselt.',
+      '🌍 Kies je taal al bij het inloggen. Een nieuw account begint netjes leeg.',
+    ],
+  },
+  {
+    version: '0.4.0',
+    date: '2026-12-04',
+    title: 'Meer zien, minder zoeken',
+    items: [
+      '✨ Sterrennacht: een nieuw donker thema, met sterren.',
+      '📈 Nieuwe tegels bij Inkomsten: je jaar tot nu, aftellen en het weer van je maand.',
+      '🙈 Kies zelf welke tegels je op elke pagina ziet.',
+      '🧘 Eenvoudige modus: plan alleen met inkomsten, kosten en sparen.',
+    ],
+  },
+  {
+    version: '0.3.0',
+    date: '2026-12-03',
+    title: 'Je budget, overal',
+    items: [
+      '🔐 Maak een account en vind je budget terug op al je toestellen.',
+      '🧮 Tik op een tegel en zie hoe Kuza rekent.',
+      '🏷️ Kuza raadt de categorie al uit de naam die je typt.',
+      '📱 Netter en vlotter op je gsm.',
+    ],
+  },
+  {
+    version: '0.2.0',
+    date: '2026-12-02',
+    title: 'Kuza leert praten',
+    items: [
+      '🗣️ Kuza spreekt nu Nederlands, Frans en Engels.',
+      '📅 Een weekbudget, een maandrapport en je persoonlijke records.',
+      '🎉 Mijlpalen voor je spaarpotten, met confetti.',
+      '🏦 Je lening tot op de cent, en zien wat extra aflossen je oplevert.',
+    ],
+  },
+  {
+    version: '0.1.0',
+    date: '2026-12-01',
+    title: 'Het eerste zaadje',
+    items: [
+      '🌰 Kuza is geboren: je inkomsten, kosten en spaarpotten, maand per maand.',
+      '🎮 Levels, XP en quests maken van budgetteren een spelletje.',
+      '📲 Zet Kuza op je beginscherm, net een echte app.',
+      '🌙 Een donkere modus voor de avond.',
+    ],
+  },
+]
+
+const SEEN_KEY = 'kuza:seen-version'
+
+/** Of je de nieuwste versie al bekeek in "Wat is er nieuw?". */
+export function hasSeen(version: string): boolean {
+  try {
+    return localStorage.getItem(SEEN_KEY) === version
+  }
+  catch {
+    return true
+  }
+}
+
+export function markSeen(version: string) {
+  try {
+    localStorage.setItem(SEEN_KEY, version)
+  }
+  catch {
+    // Geen opslag: dan blijft het bolletje gewoon staan.
+  }
+}

@@ -73,6 +73,8 @@
           <button type="button" class="btn tactile rose" @click="clearAll">{{ t('Alles leegmaken') }}</button>
         </div>
       </section>
+
+      <SettingsAboutCard />
     </div>
   </div>
 </template>

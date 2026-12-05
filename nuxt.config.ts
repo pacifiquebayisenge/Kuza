@@ -28,6 +28,9 @@ export default defineNuxtConfig({
   devtools: { enabled: false },
   runtimeConfig: {
     public: {
+      // Versie van Kuza (semver uit package.json), te zien onderaan Instellingen bij "Wat is er nieuw?".
+      appVersion: JSON.parse(readFileSync("package.json", "utf8")).version as string,
+
       // Komt uit .env (lokaal) of de Environment Variables in Vercel, zie docs/appwrite.md:
       // NUXT_PUBLIC_APPWRITE_ENDPOINT, NUXT_PUBLIC_APPWRITE_PROJECT en NUXT_PUBLIC_APPWRITE_DATABASE.
       // Zonder endpoint en project werkt Kuza gewoon lokaal, zonder account.
