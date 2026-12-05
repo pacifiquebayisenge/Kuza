@@ -18,8 +18,21 @@ export default defineNuxtPlugin(() => {
   systemDark.value = media.matches
   media.addEventListener('change', event => (systemDark.value = event.matches))
 
-  watch(theme, (name) => {
+  function apply(name: typeof theme.value) {
     document.documentElement.setAttribute('data-theme', name)
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', themeColors[name])
-  }, { immediate: true })
+  }
+
+  apply(theme.value)
+
+  /**
+   * Wissel tussen licht en donker (zelf gekozen of via het toestel): de app herlaadt,
+   * zodat grafieken en kleuren die bij het laden berekend werden ook meteen kloppen.
+   * Het vroege script in <head> zet het nieuwe thema al vóór de app laadt, dus geen flits.
+   */
+  watch(theme, (name, previous) => {
+    if (name === previous) return
+    apply(name)
+    window.location.reload()
+  })
 })
