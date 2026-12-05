@@ -1,9 +1,30 @@
 <template>
   <div class="auth-page">
     <section class="surface auth-card">
+      <!-- Taal kiezen kan al hier; je keuze gaat mee naar je account. -->
+      <div class="lang" role="radiogroup" :aria-label="t('Taal')">
+        <button
+          v-for="option in localeOptions"
+          :key="option.value"
+          type="button"
+          role="radio"
+          :aria-checked="locale === option.value"
+          :lang="option.tag"
+          :title="option.label"
+          :class="{ on: locale === option.value }"
+          @click="pickLanguage(option.value)"
+        >
+          {{ option.value.toUpperCase() }}
+        </button>
+      </div>
+
       <span class="brand-icon lavender" aria-hidden="true"><Sprout :size="26" /></span>
-      <h1>{{ heading }}</h1>
-      <p class="muted lead">{{ intro }}</p>
+      <Transition :name="`auth-${direction}`" mode="out-in">
+        <div :key="mode" class="head">
+          <h1>{{ heading }}</h1>
+          <p class="muted lead">{{ intro }}</p>
+        </div>
+      </Transition>
 
       <!-- Kuza is nog niet gekoppeld aan Appwrite -->
       <p v-if="!enabled" class="note-box">{{ t('Inloggen is nog niet ingesteld voor deze versie van Kuza. Je gegevens blijven in deze browser.') }}</p>
@@ -17,11 +38,14 @@
       </div>
 
       <template v-else>
-        <div v-if="mode !== 'reset'" class="switch" role="tablist" :aria-label="t('Inloggen of account maken')">
+        <div v-if="mode !== 'reset'" class="switch" :class="{ right: mode === 'register' }" role="tablist" :aria-label="t('Inloggen of account maken')">
+          <span class="switch-pill" aria-hidden="true" />
           <button type="button" role="tab" :aria-selected="mode === 'login'" :class="{ on: mode === 'login' }" @click="setMode('login')">{{ t('Inloggen') }}</button>
           <button type="button" role="tab" :aria-selected="mode === 'register'" :class="{ on: mode === 'register' }" @click="setMode('register')">{{ t('Account maken') }}</button>
         </div>
 
+        <Transition :name="`auth-${direction}`" mode="out-in">
+        <div :key="mode" class="body">
         <form class="form" novalidate @submit.prevent="submit">
           <label v-if="mode === 'register'" class="row">
             <span class="field-label">{{ t('Voornaam') }}</span>
@@ -62,6 +86,8 @@
 
         <button v-if="mode === 'login'" type="button" class="link" @click="setMode('reset')">{{ t('Wachtwoord vergeten?') }}</button>
         <button v-else-if="mode === 'reset'" type="button" class="link" @click="setMode('login')">{{ t('Terug naar inloggen') }}</button>
+        </div>
+        </Transition>
       </template>
 
       <div v-if="enabled" class="or" aria-hidden="true"><span>{{ t('of') }}</span></div>
@@ -91,7 +117,7 @@ import { setGuest, useAuth } from '~/composables/useAuth'
 import { STORAGE_KEY } from '~/stores/budget'
 import { readSyncMeta } from '~/utils/sync'
 import { useBudgetStore } from '~/stores/budget'
-import { t } from '~/utils/i18n'
+import { locale, localeOptions, rememberPickedLanguage, t, type Locale } from '~/utils/i18n'
 
 // Geen menu of knoppen bovenaan op deze pagina.
 definePageMeta({ layout: 'auth' })
@@ -161,7 +187,18 @@ function continueAsGuest() {
   void router.replace(target.value)
 }
 
+/** Volgorde van de schermen: zo weten we of de inhoud naar links of naar rechts schuift. */
+const order: Record<Mode, number> = { login: 0, register: 1, reset: -1 }
+const direction = ref<'links' | 'rechts'>('links')
+
+function pickLanguage(language: Locale) {
+  store.updateSettings({ language })
+  rememberPickedLanguage(language)
+}
+
 function setMode(next: Mode) {
+  if (next === mode.value) return
+  direction.value = order[next] > order[mode.value] ? 'links' : 'rechts'
   mode.value = next
   error.value = ''
 }
@@ -235,7 +272,42 @@ h1 { font-size: 1.6rem; line-height: 1.15; }
 
 .lead { margin-top: -.4rem; font-size: .92rem; line-height: 1.45; }
 
+.auth-card { position: relative; overflow: hidden; }
+
+.head, .body { display: grid; gap: 1rem; }
+
+.head { gap: .4rem; }
+
+/* Kleine taalkeuze rechtsboven: aanwezig, maar niet in de weg. */
+.lang {
+  position: absolute;
+  top: .8rem;
+  right: .8rem;
+  display: flex;
+  gap: .1rem;
+  padding: .15rem;
+  border-radius: .6rem;
+  background: var(--surface-soft);
+
+  button {
+    min-width: 2rem;
+    padding: .25rem .35rem;
+    border-radius: .45rem;
+    color: var(--ink-faint);
+    font-size: .72rem;
+    font-weight: 800;
+    letter-spacing: .03em;
+    cursor: pointer;
+    transition: background .15s ease, color .15s ease;
+
+    &:hover { color: var(--ink); }
+  }
+
+  .on { color: var(--ink); background: var(--surface); box-shadow: 0 1px 0 var(--line-strong); }
+}
+
 .switch {
+  position: relative;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: .3rem;
@@ -244,15 +316,49 @@ h1 { font-size: 1.6rem; line-height: 1.15; }
   background: var(--surface-soft);
 
   button {
+    position: relative;
+    z-index: 1;
     padding: .55rem;
     border-radius: .65rem;
     color: var(--ink-soft);
     font-weight: 750;
     cursor: pointer;
-    transition: background .15s ease, color .15s ease;
+    transition: color .2s ease;
   }
 
-  .on { background: var(--surface); box-shadow: 0 2px 0 var(--line-strong); color: var(--ink); }
+  .on { color: var(--ink); }
+}
+
+/* Het witte blokje glijdt met een kleine veer naar de gekozen kant, net als het menu onderaan. */
+.switch-pill {
+  position: absolute;
+  top: .3rem;
+  bottom: .3rem;
+  left: .3rem;
+  width: calc(50% - .45rem);
+  border-radius: .65rem;
+  background: var(--surface);
+  box-shadow: 0 2px 0 var(--line-strong);
+  transition: translate .45s cubic-bezier(.34, 1.35, .5, 1);
+}
+
+.switch.right .switch-pill { translate: calc(100% + .3rem) 0; }
+
+/* De inhoud schuift weg en komt aan de andere kant binnen. */
+.auth-links-enter-active, .auth-links-leave-active,
+.auth-rechts-enter-active, .auth-rechts-leave-active { transition: opacity .18s ease, translate .22s ease; }
+
+.auth-links-leave-to, .auth-rechts-enter-from { opacity: 0; translate: -1.5rem 0; }
+
+.auth-links-enter-from, .auth-rechts-leave-to { opacity: 0; translate: 1.5rem 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .switch-pill { transition: none; }
+
+  .auth-links-enter-active, .auth-links-leave-active,
+  .auth-rechts-enter-active, .auth-rechts-leave-active { transition: opacity .15s ease; }
+
+  .auth-links-leave-to, .auth-rechts-enter-from, .auth-links-enter-from, .auth-rechts-leave-to { translate: 0 0; }
 }
 
 .form { text-align: left; }

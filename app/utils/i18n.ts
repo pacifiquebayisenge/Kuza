@@ -47,6 +47,31 @@ export function tn(n: number, one: string, many: string, params?: Record<string,
   return t(n === 1 ? one : many, { n, ...params })
 }
 
+const PICKED_KEY = 'kuza:language-picked'
+
+/** Taal die iemand op de loginpagina koos: wint van de taal in het account, bij die ene keer inloggen. */
+export function rememberPickedLanguage(language: Locale) {
+  try {
+    sessionStorage.setItem(PICKED_KEY, language)
+  }
+  catch {
+    // Geen opslag.
+  }
+}
+
+export function takePickedLanguage(): Locale | null {
+  try {
+    const value = sessionStorage.getItem(PICKED_KEY)
+
+    sessionStorage.removeItem(PICKED_KEY)
+
+    return isLocale(value) ? value : null
+  }
+  catch {
+    return null
+  }
+}
+
 /** Raadt de taal van het toestel, voor de eerste keer dat iemand de app opent. */
 export function browserLocale(languages: readonly string[] = typeof navigator === 'undefined' ? [] : navigator.languages): Locale {
   for (const lang of languages) {

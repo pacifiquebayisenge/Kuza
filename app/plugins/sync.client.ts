@@ -5,7 +5,7 @@ import { STORAGE_KEY, useBudgetStore } from '~/stores/budget'
 import type { BudgetState } from '~/types/budget'
 import { getAppwrite } from '~/utils/appwrite'
 import { askConfirm } from '~/utils/confirm'
-import { t } from '~/utils/i18n'
+import { t, takePickedLanguage } from '~/utils/i18n'
 import { parseBudget, serializeBudget } from '~/utils/storage'
 import { decideSync, readSyncMeta, type SyncMeta, writeSyncMeta } from '~/utils/sync'
 
@@ -69,6 +69,11 @@ export default defineNuxtPlugin({
       // Pas na de volgende render: de watcher mag deze wijziging niet als eigen wijziging zien.
       await nextTick()
       applyingRemote = false
+
+      // Taal gekozen op de loginpagina: die neem je mee in je account (en wordt dus ook bewaard).
+      const picked = takePickedLanguage()
+
+      if (picked && picked !== store.settings.language) store.updateSettings({ language: picked })
     }
 
     const where = (userId: string) => ({ databaseId: kit.databaseId, tableId: kit.tableId, rowId: userId })

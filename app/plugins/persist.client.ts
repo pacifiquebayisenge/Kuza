@@ -1,5 +1,5 @@
 import { LEGACY_STORAGE_KEY, STORAGE_KEY, useBudgetStore } from '~/stores/budget'
-import { browserLocale, isLocale, locale, type Locale } from '~/utils/i18n'
+import { isLocale, locale, type Locale } from '~/utils/i18n'
 import { parseBudget, serializeBudget } from '~/utils/storage'
 
 const LANGUAGE_KEY = 'kuza:language'
@@ -28,9 +28,9 @@ export default defineNuxtPlugin({
 
       if (data) store.load(data)
 
-      // Geen budget (eerste keer, of na uitloggen): je laatst gekozen taal, anders die van het toestel.
+      // Geen budget (eerste keer, of na uitloggen): je laatst gekozen taal, anders Engels.
       else {
-        const language = savedLanguage() ?? browserLocale()
+        const language = savedLanguage() ?? 'en'
 
         store.updateSettings({ language })
 
