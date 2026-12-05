@@ -117,6 +117,7 @@ import { setGuest, useAuth } from '~/composables/useAuth'
 import { STORAGE_KEY } from '~/stores/budget'
 import { readSyncMeta } from '~/utils/sync'
 import { useBudgetStore } from '~/stores/budget'
+import { storiesSoFar } from '~/utils/report'
 import { locale, localeOptions, rememberPickedLanguage, t, type Locale } from '~/utils/i18n'
 
 // Geen menu of knoppen bovenaan op deze pagina.
@@ -228,12 +229,20 @@ async function submit() {
       if (result.error) error.value = t(result.error)
     }
     else if (mode.value === 'register') {
+      const fromDemo = store.isDemo
       const result = await signUp(email.value, password.value, firstName.value)
 
       if (result.error) error.value = t(result.error)
+      else {
+        // Een nieuw account begint leeg: de voorbeeldgegevens van de demo gaan niet mee.
+        if (fromDemo) store.clearAll()
 
-      // Je voornaam meteen in je profiel, zodat Kuza je juist begroet.
-      else store.profile.firstName = firstName.value
+        // Nieuw hier: geen maand- of jaarverhaal over een maand die je nog niet bij Kuza beleefde.
+        store.markCelebrated(storiesSoFar(store.today))
+
+        // Je voornaam meteen in je profiel, zodat Kuza je juist begroet.
+        store.profile.firstName = firstName.value
+      }
     }
     else {
       const result = await sendReset(email.value)

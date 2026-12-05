@@ -152,3 +152,15 @@ export function monthReport(state: BudgetState, key: MonthKey, today?: Date): Mo
     lines: now.month ? lines : [],
   }
 }
+
+/**
+ * Verhalen die een nieuwe gebruiker niet meer moet krijgen: het maandverhaal van vorige maand
+ * en, in januari, het jaarverhaal van vorig jaar. Zelfde sleutels als MonthStoryAuto.
+ */
+export function storiesSoFar(today: string): string[] {
+  const year = Number(today.slice(0, 4))
+  const month = Number(today.slice(5, 7))
+  const previous = month === 1 ? `${year - 1}-12` : `${year}-${String(month - 1).padStart(2, '0')}`
+
+  return [`verhaal:${previous}`, `jaarverhaal:${year - 1}`]
+}
