@@ -19,7 +19,7 @@
           {{ option.label }}
         </button>
       </div>
-      <p class="muted small">{{ t('Op "Volgens de kalender" kiest Kuza zelf. Op "Uit" blijft de app het hele jaar in haar gewone kleuren. Je keuze geldt voor dit toestel.') }}</p>
+      <p class="muted small">{{ t('Op "Volgens de kalender" kiest Kuza zelf. Op "Uit" blijft de app het hele jaar in haar gewone kleuren; je tuin volgt wel altijd het seizoen. Je keuze geldt voor dit toestel.') }}</p>
     </div>
 
     <label class="switch-row">

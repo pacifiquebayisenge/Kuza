@@ -1173,4 +1173,5 @@ export const en: Record<string, string> = {
   "Even bijwerken…": "Updating…",
   "Laat los om te verversen": "Release to refresh",
   "Trek om te verversen": "Pull to refresh",
+  "Op \"Volgens de kalender\" kiest Kuza zelf. Op \"Uit\" blijft de app het hele jaar in haar gewone kleuren; je tuin volgt wel altijd het seizoen. Je keuze geldt voor dit toestel.": "With \"Follow the calendar\" Kuza picks itself. With \"Off\" the app keeps its usual colours all year; your garden always follows the season. Your choice applies to this device.",
 }

@@ -31,6 +31,16 @@ export const season = computed<Season | null>(() => {
   return seasonOverride.value ?? seasonOf(monthKey(new Date()))
 })
 
+/**
+ * Het seizoen in je tuin: volgt altijd de natuur, ook als je het seizoensthema van de app uitzette.
+ * Kies je een seizoen om te bekijken, dan volgt de tuin dat.
+ */
+export const gardenSeason = computed<Season>(() => {
+  const choice = seasonOverride.value
+
+  return choice && choice !== 'uit' ? choice : seasonOf(monthKey(new Date()))
+})
+
 export function previewSeason(value: SeasonChoice | null) {
   seasonOverride.value = value
 
