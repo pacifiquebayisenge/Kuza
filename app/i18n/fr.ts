@@ -1192,7 +1192,7 @@ export const fr: Record<string, string> = {
   "Maandverhaal klaar": "Histoire du mois prête",
   "Die melding lukte niet. Probeer de app eens opnieuw te openen.": "Cette notification n'a pas marché. Essaie de rouvrir l'app.",
   "Versie {versie}": "Version {versie}",
-  "Kuza betekent \"laten groeien\" in het Swahili. Net als je plantje laat Kuza je geld rustig groeien: je plant je maand, ziet waar je geld naartoe gaat en spaart voor wat jij belangrijk vindt.": "Kuza signifie « faire grandir » en swahili. Comme ta plante, Kuza fait grandir ton argent tranquillement : tu planifies ton mois, tu vois où va ton argent et tu épargnes pour ce qui compte pour toi.",
+  "Kuza is Kinyarwanda voor \"laat groeien\". Net als je plantje laat Kuza je geld rustig groeien: je plant je maand, ziet waar je geld naartoe gaat en spaart voor wat jij belangrijk vindt.": "Kuza veut dire « fais grandir » en kinyarwanda. Comme ta plante, Kuza fait grandir ton argent tranquillement : tu planifies ton mois, tu vois où va ton argent et tu épargnes pour ce qui compte pour toi.",
   "Wat is er nieuw?": "Quoi de neuf ?",
   "Nieuw": "Nouveau",
   "Kuza leeft mee": "Kuza vit avec toi",

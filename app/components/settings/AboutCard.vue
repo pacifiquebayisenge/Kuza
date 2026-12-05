@@ -9,7 +9,7 @@
     </div>
 
     <p class="story">
-      {{ t('Kuza betekent "laten groeien" in het Swahili. Net als je plantje laat Kuza je geld rustig groeien: je plant je maand, ziet waar je geld naartoe gaat en spaart voor wat jij belangrijk vindt.') }}
+      {{ t('Kuza is Kinyarwanda voor "laat groeien". Net als je plantje laat Kuza je geld rustig groeien: je plant je maand, ziet waar je geld naartoe gaat en spaart voor wat jij belangrijk vindt.') }}
     </p>
 
     <button type="button" class="btn tactile btn-sm lavender news" @click="openNews">
