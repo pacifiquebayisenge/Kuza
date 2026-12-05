@@ -197,7 +197,7 @@ export function createDemoState(today = new Date()): BudgetState {
 
   localizeDemo(state)
 
-  const progress = gameProgress(state, current)
+  const progress = gameProgress(state, current, isoDay(today))
 
   state.game.celebrated = uncelebrated(progress, [], state.goals, newRecordIds(personalRecords(state, current, progress.streak.best)))
 

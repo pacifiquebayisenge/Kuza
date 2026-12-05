@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest'
 import type { BudgetState } from '../app/types/budget'
 import { createDemoState } from '../app/utils/demo'
 import {
-  depositedIn, earnedBadges, gameProgress, levelFor, monthQuests, monthSucceeded, streak, uncelebrated,
+  depositedIn, earnedBadges, gameProgress, levelFor, monthQuests, monthSucceeded, noSpendStreak, spendCalendar, streak, uncelebrated,
 } from '../app/utils/game'
-import { THIS_MONTH, TODAY } from './helpers'
+import { DAY, THIS_MONTH, TODAY } from './helpers'
 
 function demo(): BudgetState {
   return createDemoState(TODAY)
@@ -55,7 +55,7 @@ describe('reeksen', () => {
 
 describe('badges', () => {
   it('kent de badges toe die de demo verdiende', () => {
-    expect(earnedBadges(demo(), THIS_MONTH)).toEqual([
+    expect(earnedBadges(demo(), THIS_MONTH, DAY)).toEqual([
       'eerste-maand', 'eerste-storting', 'drie-doelen', 'reeks-3', 'zuinig', 'perfecte-maand', 'boekhouder', 'binnen-de-lijntjes',
     ])
   })
@@ -64,15 +64,15 @@ describe('badges', () => {
     const state = demo()
 
     state.goals[0]!.saved = 2500
-    expect(earnedBadges(state, THIS_MONTH)).toContain('buffer-half')
-    expect(earnedBadges(state, THIS_MONTH)).not.toContain('buffer-vol')
+    expect(earnedBadges(state, THIS_MONTH, DAY)).toContain('buffer-half')
+    expect(earnedBadges(state, THIS_MONTH, DAY)).not.toContain('buffer-vol')
   })
 
   it('beloont een bereikt spaardoel', () => {
     const state = demo()
 
     state.goals[2]!.saved = 1200
-    expect(earnedBadges(state, THIS_MONTH)).toContain('doel-bereikt')
+    expect(earnedBadges(state, THIS_MONTH, DAY)).toContain('doel-bereikt')
   })
 
   it('geeft "binnen de lijntjes" niet als je in elke maand meer uitgaf dan vrij te besteden', () => {
@@ -82,13 +82,13 @@ describe('badges', () => {
       state.months[key]!.transactions!.push({ id: `x-${key}`, date: `${key}-20`, amount: 900, description: 'Te veel', category: 'boodschappen' })
     }
 
-    expect(earnedBadges(state, THIS_MONTH)).not.toContain('binnen-de-lijntjes')
+    expect(earnedBadges(state, THIS_MONTH, DAY)).not.toContain('binnen-de-lijntjes')
   })
 
   it('heeft niets in een leeg budget', () => {
     const empty: BudgetState = { ...demo(), months: {}, goals: [], deposits: [] }
 
-    expect(earnedBadges(empty, THIS_MONTH)).toEqual([])
+    expect(earnedBadges(empty, THIS_MONTH, DAY)).toEqual([])
   })
 })
 
@@ -104,7 +104,7 @@ describe('levels', () => {
 
 describe('gameProgress', () => {
   it('leidt XP af uit quests en badges', () => {
-    const progress = gameProgress(demo(), THIS_MONTH)
+    const progress = gameProgress(demo(), THIS_MONTH, DAY)
 
     // quests: juli 90 + aug–nov 4 × 150 + december 70 = 760; badges: 360 + boekhouder 60 + binnen de lijntjes 100
     expect(progress.xp).toBe(1280)
@@ -113,10 +113,10 @@ describe('gameProgress', () => {
 
   it('geeft meer XP wanneer je een bron bevestigt', () => {
     const state = demo()
-    const before = gameProgress(state, THIS_MONTH).xp
+    const before = gameProgress(state, THIS_MONTH, DAY).xp
 
     state.months[THIS_MONTH]!.expenses.forEach(e => (e.pending = false))
-    expect(gameProgress(state, THIS_MONTH).xp).toBe(before + 20)
+    expect(gameProgress(state, THIS_MONTH, DAY).xp).toBe(before + 20)
   })
 })
 
@@ -124,14 +124,14 @@ describe('uncelebrated', () => {
   it('start de demo zonder openstaande felicitaties', () => {
     const state = demo()
 
-    expect(uncelebrated(gameProgress(state, THIS_MONTH), state.game.celebrated)).toEqual([])
+    expect(uncelebrated(gameProgress(state, THIS_MONTH, DAY), state.game.celebrated)).toEqual([])
   })
 
   it('meldt een nieuwe badge één keer', () => {
     const state = demo()
 
     state.goals[0]!.saved = 2600
-    const open = uncelebrated(gameProgress(state, THIS_MONTH), state.game.celebrated)
+    const open = uncelebrated(gameProgress(state, THIS_MONTH, DAY), state.game.celebrated)
 
     expect(open).toContain('badge:buffer-half')
     expect(open.filter(id => id.startsWith('badge:')).every(id => ['badge:buffer-half', 'badge:halfweg'].includes(id))).toBe(true)
@@ -140,10 +140,10 @@ describe('uncelebrated', () => {
   it('viert per spaarpot alleen de hoogste nieuwe mijlpaal', () => {
     const state = demo()
     const goal = state.goals.find(g => g.target > 0)!
-    const celebrated = uncelebrated(gameProgress(state, THIS_MONTH), [], state.goals)
+    const celebrated = uncelebrated(gameProgress(state, THIS_MONTH, DAY), [], state.goals)
 
     goal.saved = goal.target * 0.8
-    const open = uncelebrated(gameProgress(state, THIS_MONTH), celebrated, state.goals)
+    const open = uncelebrated(gameProgress(state, THIS_MONTH, DAY), celebrated, state.goals)
 
     expect(open).toContain(`goal:${goal.id}:75`)
     expect(open.some(id => id === `goal:${goal.id}:25` || id === `goal:${goal.id}:50`)).toBe(false)
@@ -152,6 +152,38 @@ describe('uncelebrated', () => {
   it('start de demo zonder openstaande vieringen', () => {
     const state = demo()
 
-    expect(uncelebrated(gameProgress(state, THIS_MONTH), state.game.celebrated, state.goals)).toEqual([])
+    expect(uncelebrated(gameProgress(state, THIS_MONTH, DAY), state.game.celebrated, state.goals)).toEqual([])
+  })
+})
+
+describe('dagen zonder uitgaves', () => {
+  it('kleurt elke dag van de maand', () => {
+    const days = spendCalendar(demo(), THIS_MONTH, DAY)
+
+    expect(days).toHaveLength(31)
+    expect(days.filter(d => d.state === 'later')).toHaveLength(21)
+    expect(days.find(d => d.state === 'uitgave')?.spent).toBeGreaterThan(0)
+  })
+
+  it('telt dagen op rij zonder uitgaves buiten je vaste kosten', () => {
+    expect(noSpendStreak(demo(), DAY)).toEqual({ current: 2, best: 6 })
+  })
+
+  it('geeft de badge Stille week na zeven dagen zonder uitgaves', () => {
+    const state = demo()
+
+    for (const month of Object.values(state.months)) {
+      month.transactions = (month.transactions ?? []).filter(tx => tx.expenseId || tx.date < '2026-12-01')
+    }
+
+    expect(noSpendStreak(state, DAY).current).toBeGreaterThanOrEqual(10)
+    expect(earnedBadges(state, THIS_MONTH, DAY)).toContain('stille-week')
+  })
+
+  it('telt niets voor je eerste genoteerde uitgave', () => {
+    const state = demo()
+
+    for (const month of Object.values(state.months)) month.transactions = []
+    expect(noSpendStreak(state, DAY)).toEqual({ current: 0, best: 0 })
   })
 })

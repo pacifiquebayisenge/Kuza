@@ -11,7 +11,7 @@
           <strong>{{ store.progress.streak.current }}</strong>
           <span>{{ tn(store.progress.streak.current, 'maand op rij', 'maanden op rij') }}</span>
         </p>
-        <p class="muted small">{{ t('Beste reeks: {n} · Een maand telt als je ze afsluit zonder tekort.', { n: store.progress.streak.best }) }}</p>
+        <p class="muted small">{{ t('Beste reeks: {n} · Een maand telt als ze eindigt zonder tekort.', { n: store.progress.streak.best }) }}</p>
         <ol class="calendar" :aria-label="t('Laatste 12 maanden')">
           <li v-for="cell in calendar" :key="cell.month" :class="cell.state" :title="`${formatMonth(cell.month)}: ${cell.label}`">
             <span class="cell-dot">
@@ -23,6 +23,10 @@
         </ol>
       </article>
     </div>
+
+    <GameGardenCard class="garden-section" />
+
+    <GameNoSpendCard class="no-spend-section" />
 
     <section class="surface records-section">
       <div class="section-head">
@@ -56,9 +60,8 @@
       <ul>
         <li><span class="xp-pill">+20</span> {{ t('Bevestig al je inkomsten van een maand') }}</li>
         <li><span class="xp-pill">+20</span> {{ t('Bevestig al je kosten van een maand') }}</li>
-        <li><span class="xp-pill">+40</span> {{ t('Stort minstens je geplande spaarbedrag') }}</li>
-        <li><span class="xp-pill">+30</span> {{ t('Blijf binnen je budget') }}</li>
-        <li><span class="xp-pill">+40</span> {{ t('Sluit de maand af') }}</li>
+        <li><span class="xp-pill">+60</span> {{ t('Stort minstens je geplande spaarbedrag') }}</li>
+        <li><span class="xp-pill">+50</span> {{ t('Blijf binnen je budget') }}</li>
         <li><span class="xp-pill">+30 – 200</span> {{ t('Behaal een badge') }}</li>
       </ul>
     </section>
@@ -157,7 +160,7 @@ h2 {
   white-space: nowrap;
 }
 
-section.surface { margin-bottom: $gap; }
+section.surface, .garden-section, .no-spend-section { margin-bottom: $gap; }
 
 .section-head {
   display: flex;

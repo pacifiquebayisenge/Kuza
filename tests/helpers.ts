@@ -19,3 +19,6 @@ export function demoView(month = THIS_MONTH): BudgetView {
 
   return { profile: state.profile, incomes: data.incomes, expenses: data.expenses, goals: state.goals }
 }
+
+/** Dezelfde vaste dag als JJJJ-MM-DD. */
+export const DAY = '2026-12-10'

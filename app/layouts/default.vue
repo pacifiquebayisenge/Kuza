@@ -12,8 +12,11 @@
         <div class="header-end">
           <PrivacyToggle />
           <ThemeToggle />
-          <NuxtLink to="/groei" class="level-chip" :aria-label="t('Level {a}: {b}, {c} XP', { a: store.progress.level.level, b: store.progress.level.name, c: store.progress.xp })">
-            <span class="level-plant"><GamePlantAvatar :level="store.progress.level.level" :animated="false" /></span>
+          <NuxtLink to="/groei" class="level-chip" :class="{ bump: xpBump }" :aria-label="t('Level {a}: {b}, {c} XP', { a: store.progress.level.level, b: store.progress.level.name, c: store.progress.xp })">
+            <span class="level-plant" :class="{ watered: xpBump }">
+              <GamePlantAvatar :level="store.progress.level.level" :animated="false" />
+              <span class="drop" aria-hidden="true" />
+            </span>
             <span class="level-text">
               <strong>Lvl {{ store.progress.level.level }}</strong>
               <small>{{ formatNumber(store.progress.xp, 0) }} XP</small>
@@ -52,6 +55,7 @@
     <LogbookSpendToast />
     <ConfirmDialog />
     <GameCelebrationToast />
+    <GameXpFlyer @landed="onXpLanded" />
     <PwaPrompts />
   </div>
 </template>
@@ -82,6 +86,21 @@ const initials = computed(() =>
 
 /** Het vak waarin de inhoud scrollt; bij een andere pagina weer naar boven. */
 const scroller = ref<HTMLElement | null>(null)
+
+/** Even oplichten en een druppel op het plantje zodra de XP in je level landt. */
+const xpBump = ref(false)
+let bumpTimer: ReturnType<typeof setTimeout> | undefined
+
+function onXpLanded() {
+  xpBump.value = false
+  clearTimeout(bumpTimer)
+
+  requestAnimationFrame(() => {
+    xpBump.value = true
+    bumpTimer = setTimeout(() => (xpBump.value = false), 900)
+  })
+}
+
 const currentRoute = useRoute()
 
 watch(() => currentRoute.path, () => {
@@ -202,12 +221,53 @@ useHead({ htmlAttrs: { class: 'inner-scroll' } })
   &.router-link-active { background: var(--mint); }
 }
 
+.level-chip.bump { animation: chip-bump .5s cubic-bezier(.3, 1.6, .5, 1); }
+
+@keyframes chip-bump {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.14); }
+  100% { transform: scale(1); }
+}
+
 .level-plant {
+  position: relative;
   width: 2.1rem;
   height: 2.1rem;
   padding: .1rem;
   border-radius: .55rem;
   background: var(--surface);
+}
+
+// De druppel valt op het plantje, dat even wiebelt.
+.level-plant .drop {
+  position: absolute;
+  top: -.7rem;
+  left: 50%;
+  width: .45rem;
+  height: .6rem;
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  background: #8fc2f5;
+  opacity: 0;
+  translate: -50% 0;
+  pointer-events: none;
+}
+
+.level-plant.watered {
+  .drop { animation: drop .55s ease-in; }
+  :deep(.plant) { animation: wiggle .7s ease-in-out .35s; transform-origin: 50% 100%; }
+}
+
+@keyframes drop {
+  0% { opacity: 0; transform: translateY(-.3rem); }
+  20% { opacity: 1; }
+  80% { opacity: 1; transform: translateY(1rem); }
+  100% { opacity: 0; transform: translateY(1.2rem) scale(1.4, .4); }
+}
+
+@keyframes wiggle {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(-8deg); }
+  60% { transform: rotate(6deg); }
 }
 
 .level-text {

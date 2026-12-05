@@ -3,7 +3,7 @@ import { goalMilestoneIds } from './goals'
 import { t } from './i18n'
 import { monthlySavings, monthlyTotal, roundCents } from './budget'
 import { shiftMonth } from './months'
-import { categoryBudgets } from './transactions'
+import { categoryBudgets, isoDay } from './transactions'
 import { effectiveMonth } from './extras'
 
 /* ---------- Maandquests ---------- */
@@ -85,12 +85,82 @@ export function streak(state: BudgetState, today: MonthKey): Streak {
   return { current, best: Math.max(best, current) }
 }
 
+/* ---------- Dagen zonder uitgaves ---------- */
+
+export type SpendDayState = 'vrij' | 'uitgave' | 'later' | 'voor-start'
+
+export interface SpendDay {
+  date: string
+  state: SpendDayState
+
+  /** Wat je die dag uitgaf buiten je vaste kosten. */
+  spent: number
+}
+
+/** Dagen waarop je iets noteerde buiten je vaste kosten. */
+function spendDates(state: BudgetState): Map<string, number> {
+  const dates = new Map<string, number>()
+
+  for (const month of Object.values(state.months)) {
+    for (const tx of month.transactions ?? []) {
+      if (tx.expenseId || tx.amount <= 0) continue
+      dates.set(tx.date, roundCents((dates.get(tx.date) ?? 0) + tx.amount))
+    }
+  }
+
+  return dates
+}
+
+/** De eerste dag waarop je iets noteerde: daarvoor weten we niet of je niets uitgaf. */
+function firstLogged(dates: Map<string, number>): string | null {
+  return [...dates.keys()].sort()[0] ?? null
+}
+
+function nextDay(date: string): string {
+  const [y, m, d] = date.split('-').map(Number) as [number, number, number]
+
+  return isoDay(new Date(y, m - 1, d + 1))
+}
+
+/** Elke dag van een maand: niets uitgegeven, wel iets uitgegeven, nog niet voorbij of voor je begon te noteren. */
+export function spendCalendar(state: BudgetState, month: MonthKey, day = isoDay()): SpendDay[] {
+  const dates = spendDates(state)
+  const start = firstLogged(dates)
+  const [y, m] = month.split('-').map(Number) as [number, number]
+  const length = new Date(y, m, 0).getDate()
+
+  return Array.from({ length }, (_, i) => {
+    const date = `${month}-${String(i + 1).padStart(2, '0')}`
+    const spent = dates.get(date) ?? 0
+    const state: SpendDayState = date > day ? 'later' : spent > 0 ? 'uitgave' : !start || date < start ? 'voor-start' : 'vrij'
+
+    return { date, state, spent }
+  })
+}
+
+/** Dagen op rij zonder uitgaves buiten je vaste kosten: de lopende reeks (tot vandaag) en de langste ooit. */
+export function noSpendStreak(state: BudgetState, day = isoDay()): Streak {
+  const dates = spendDates(state)
+  const start = firstLogged(dates)
+
+  if (!start) return { current: 0, best: 0 }
+  let current = 0
+  let best = 0
+
+  for (let date = start; date <= day; date = nextDay(date)) {
+    current = dates.has(date) ? 0 : current + 1
+    best = Math.max(best, current)
+  }
+
+  return { current, best }
+}
+
 /* ---------- Badges ---------- */
 
 export type BadgeId =
   | 'eerste-maand' | 'eerste-storting' | 'drie-doelen' | 'buffer-half' | 'buffer-vol'
   | 'doel-bereikt' | 'reeks-3' | 'reeks-6' | 'spaarquote-20' | 'zuinig' | 'perfecte-maand'
-  | 'boekhouder' | 'binnen-de-lijntjes' | 'halfweg'
+  | 'boekhouder' | 'binnen-de-lijntjes' | 'halfweg' | 'stille-week'
 
 export interface BadgeDefinition {
   id: BadgeId
@@ -114,10 +184,11 @@ export const badgeDefinitions: BadgeDefinition[] = [
   { id: 'zuinig', title: 'Zuinig', description: 'Sluit een maand af met wensen onder 5 % van je inkomen', xp: 60, pastel: 'sky' },
   { id: 'perfecte-maand', title: 'Perfecte maand', description: 'Voltooi alle maandquests', xp: 80, pastel: 'lavender' },
   { id: 'boekhouder', title: 'Boekhouder', description: 'Noteer 25 echte uitgaven bij Uitgaves', xp: 60, pastel: 'butter' },
+  { id: 'stille-week', title: 'Stille week', description: 'Geef zeven dagen op rij niets uit buiten je vaste kosten', xp: 60, pastel: 'sky' },
   { id: 'binnen-de-lijntjes', title: 'Binnen de lijntjes', description: 'Sluit een maand met genoteerde uitgaven af zonder meer uit te geven dan vrij te besteden', xp: 100, pastel: 'mint' },
 ]
 
-export function earnedBadges(state: BudgetState, today: MonthKey): BadgeId[] {
+export function earnedBadges(state: BudgetState, today: MonthKey, day = isoDay()): BadgeId[] {
   const months = Object.values(state.months)
   const buffer = state.goals.find(g => g.emergency)
   const { best } = streak(state, today)
@@ -134,6 +205,7 @@ export function earnedBadges(state: BudgetState, today: MonthKey): BadgeId[] {
   if (best >= 6) earned.add('reeks-6')
 
   if (months.reduce((sum, m) => sum + (m.transactions?.length ?? 0), 0) >= 25) earned.add('boekhouder')
+  if (noSpendStreak(state, day).best >= 7) earned.add('stille-week')
 
   for (const own of months) {
     if (!own.closedAt) continue
@@ -207,13 +279,13 @@ export interface GameProgress {
 }
 
 /** Alles wordt afgeleid uit je budget, zodat XP nooit uit de pas loopt met je gegevens. */
-export function gameProgress(state: BudgetState, today: MonthKey): GameProgress {
+export function gameProgress(state: BudgetState, today: MonthKey, day = isoDay()): GameProgress {
   const questXp = Object.keys(state.months).reduce(
     (sum, key) => sum + monthQuests(state, key).filter(q => q.done).reduce((s, q) => s + q.xp, 0),
     0,
   )
 
-  const badges = earnedBadges(state, today)
+  const badges = earnedBadges(state, today, day)
   const badgeXp = badgeDefinitions.filter(b => badges.includes(b.id)).reduce((sum, b) => sum + b.xp, 0)
   const xp = questXp + badgeXp
 

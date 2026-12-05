@@ -1,8 +1,12 @@
 <template>
   <article class="goal surface" :class="goal.color">
     <header class="goal-head">
-      <ChartsProgressRing v-if="withTarget" :value="progress" :color="pastelHex[goal.color]" />
-      <span v-else class="pot-icon" :class="goal.color"><PiggyBank :size="30" aria-hidden="true" /></span>
+      <GameSavingsJar
+        :percent="withTarget ? progress : null"
+        :color="pastelHex[goal.color]"
+        :saved="goal.saved"
+        :label="withTarget ? t('{naam}: {pct} % gevuld', { naam: goal.name, pct: Math.round(progress) }) : goal.name"
+      />
       <div class="title">
         <h3>
           {{ goal.name }}
@@ -73,7 +77,7 @@
 <script setup lang="ts">
 import { t, tn } from '~/utils/i18n'
 import { computed } from 'vue'
-import { Check, ChevronRight, History, Pencil, PiggyBank, Plus, Trash2 } from '@lucide/vue'
+import { Check, ChevronRight, History, Pencil, Plus, Trash2 } from '@lucide/vue'
 import type { SavingsGoal } from '~/types/budget'
 import { pastelHex } from '~/utils/colors'
 import { formatEuro, formatMonth } from '~/utils/format'
@@ -127,8 +131,6 @@ const dateText = computed(() => {
 }
 
 .goal-head { display: flex; align-items: center; gap: 1rem; }
-
-.pot-icon { @include icon-tile(84px); border-radius: 50%; }
 
 .title { min-width: 0; }
 

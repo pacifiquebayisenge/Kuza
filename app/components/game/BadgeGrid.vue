@@ -1,6 +1,13 @@
 <template>
-  <ul class="badges">
-    <li v-for="badge in badgeDefinitions" :key="badge.id" class="badge-item" :class="[badge.pastel, { locked: !earned.includes(badge.id) }]">
+  <ul ref="list" class="badges">
+    <li
+      v-for="badge in badgeDefinitions"
+      :key="badge.id"
+      class="badge-item"
+      :class="[badge.pastel, { locked: !earned.includes(badge.id), fresh: fresh.includes(badge.id), flipped: fresh.includes(badge.id) && revealed }]"
+      :style="{ '--n': Math.max(0, fresh.indexOf(badge.id)) }"
+    >
+      <span v-if="earned.includes(badge.id)" class="shine" aria-hidden="true" />
       <span class="medal">
         <component :is="icons[badge.id]" :size="24" aria-hidden="true" />
       </span>
@@ -13,14 +20,66 @@
 
 <script setup lang="ts">
 import { t } from '~/utils/i18n'
-import type { Component } from 'vue'
+import { onBeforeUnmount, onMounted, ref, type Component } from 'vue'
 import {
   Milestone,
-  CalendarCheck, Crown, Flame, Footprints, Gem, HandCoins, Leaf, NotebookPen, Ruler, Shield, ShieldCheck, Sparkles, Target,
+  CalendarCheck, Crown, Flame, Footprints, Gem, HandCoins, Leaf, Moon, NotebookPen, Ruler, Shield, ShieldCheck, Sparkles, Target,
 } from '@lucide/vue'
 import { badgeDefinitions, type BadgeId } from '~/utils/game'
 
-defineProps<{ earned: BadgeId[] }>()
+const props = defineProps<{ earned: BadgeId[] }>()
+
+/**
+ * Badges die je nog niet zag, draaien om met een glinster zodra je ernaartoe scrolt.
+ * Welke je al zag, onthouden we op dit toestel.
+ */
+const SEEN_KEY = 'kuza:badges-seen'
+const list = ref<HTMLElement | null>(null)
+const fresh = ref<BadgeId[]>([])
+const revealed = ref(false)
+let observer: IntersectionObserver | undefined
+
+function readSeen(): BadgeId[] {
+  try {
+    return JSON.parse(localStorage.getItem(SEEN_KEY) ?? '[]') as BadgeId[]
+  }
+  catch {
+    return []
+  }
+}
+
+function markSeen() {
+  try {
+    localStorage.setItem(SEEN_KEY, JSON.stringify([...new Set([...readSeen(), ...props.earned])]))
+  }
+  catch {
+    // Geen opslag (privémodus): dan draaien ze de volgende keer opnieuw om.
+  }
+}
+
+onMounted(() => {
+  const seen = readSeen()
+
+  fresh.value = props.earned.filter(id => !seen.includes(id))
+
+  if (fresh.value.length === 0 || !list.value || typeof IntersectionObserver === 'undefined') {
+    revealed.value = true
+    markSeen()
+
+    return
+  }
+
+  observer = new IntersectionObserver((entries) => {
+    if (!entries.some(entry => entry.isIntersecting)) return
+    revealed.value = true
+    markSeen()
+    observer?.disconnect()
+  }, { threshold: 0.25 })
+
+  observer.observe(list.value)
+})
+
+onBeforeUnmount(() => observer?.disconnect())
 
 const icons: Record<BadgeId, Component> = {
   'eerste-maand': Footprints,
@@ -37,6 +96,7 @@ const icons: Record<BadgeId, Component> = {
   'perfecte-maand': CalendarCheck,
   'boekhouder': NotebookPen,
   'binnen-de-lijntjes': Ruler,
+  'stille-week': Moon,
 }
 </script>
 
@@ -50,6 +110,8 @@ const icons: Record<BadgeId, Component> = {
 }
 
 .badge-item {
+  position: relative;
+  overflow: hidden;
   display: grid;
   justify-items: center;
   align-content: start;
@@ -71,6 +133,52 @@ const icons: Record<BadgeId, Component> = {
     .medal { color: var(--ink-faint); background: var(--track); box-shadow: 0 3px 0 var(--line-strong); filter: grayscale(1); }
     .badge-title { color: var(--ink-soft); }
   }
+}
+
+// Nieuw behaald: eerst de achterkant, dan draait hij om.
+.badge-item.fresh:not(.flipped) {
+  transform: rotateY(90deg);
+}
+
+.badge-item.fresh.flipped {
+  animation: flip .8s cubic-bezier(.3, 1.4, .5, 1) both;
+  animation-delay: calc(var(--n, 0) * 120ms);
+
+  .shine { animation: shine 1.1s ease-out .6s both; }
+  .medal { animation: medal-pop .6s cubic-bezier(.3, 1.8, .5, 1) .5s both; }
+}
+
+@keyframes flip {
+  0% { transform: perspective(600px) rotateY(180deg) scale(.9); }
+  100% { transform: perspective(600px) rotateY(0) scale(1); }
+}
+
+@keyframes medal-pop {
+  0% { transform: scale(.6); }
+  100% { transform: scale(1); }
+}
+
+// Een glinster die over de badge schuift; ook als je hem aanraakt.
+.shine {
+  position: absolute;
+  inset: -50% auto -50% -60%;
+  width: 40%;
+  background: linear-gradient(100deg, transparent, rgb(255 255 255 / .75), transparent);
+  transform: translateX(-100%) rotate(12deg);
+  pointer-events: none;
+}
+
+.badge-item:not(.locked):hover .shine,
+.badge-item:not(.locked):active .shine { animation: shine .9s ease-out; }
+
+@keyframes shine {
+  from { transform: translateX(0) rotate(12deg); }
+  to { transform: translateX(480%) rotate(12deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .badge-item.fresh:not(.flipped) { transform: none; }
+  .badge-item.fresh.flipped, .shine, .medal { animation: none !important; }
 }
 
 .medal {

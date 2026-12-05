@@ -4,7 +4,7 @@ import { createDemoState } from '../app/utils/demo'
 import { gameProgress, uncelebrated } from '../app/utils/game'
 import { monthReport } from '../app/utils/report'
 import { newRecordIds, personalRecords } from '../app/utils/records'
-import { plain, TODAY } from './helpers'
+import { DAY, plain, TODAY } from './helpers'
 
 function stateWith(spent: Record<string, number>): BudgetState {
   const months: Record<string, MonthBudget> = {}
@@ -58,7 +58,7 @@ describe('personalRecords', () => {
     const records = personalRecords(state, '2026-12', 2)
 
     expect(records.length).toBeGreaterThan(4)
-    const open = uncelebrated(gameProgress(state, '2026-12'), state.game.celebrated, state.goals, newRecordIds(records))
+    const open = uncelebrated(gameProgress(state, '2026-12', DAY), state.game.celebrated, state.goals, newRecordIds(records))
 
     expect(open.filter(id => id.startsWith('record:'))).toEqual([])
   })

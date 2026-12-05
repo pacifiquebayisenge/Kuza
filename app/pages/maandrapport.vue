@@ -3,6 +3,9 @@
     <PageHeader :eyebrow="t('Maandrapport')" :title="formatMonthTitle(store.selectedMonth)" :intro="t('Hoe ging je maand? Een kort overzicht om te bewaren of te delen.')">
       <template #actions>
         <MonthSwitcher class="no-print" />
+        <button v-if="report.hasData" type="button" class="btn tactile mint no-print" @click="storyOpen = true">
+          <Sparkles :size="16" aria-hidden="true" /> {{ t('Maandverhaal') }}
+        </button>
         <button type="button" class="btn tactile subtle no-print" @click="share">
           <Share2 :size="16" aria-hidden="true" /> {{ copied ? t('Gekopieerd ✓') : t('Delen') }}
         </button>
@@ -50,6 +53,8 @@
         </button>
       </section>
 
+      <GameMonthStory v-model:open="storyOpen" :month="store.selectedMonth" />
+
       <AppModal :open="openTile !== null" :title="openTitle" @update:open="value => { if (!value) openTile = null }">
         <ReportTileDetail v-if="openTile" :kind="openTile" :report="report" />
       </AppModal>
@@ -83,7 +88,7 @@
 <script setup lang="ts">
 import { t } from '~/utils/i18n'
 import { computed, ref } from 'vue'
-import { AlertTriangle, Check, ChevronRight, FileDown, Share2 } from '@lucide/vue'
+import { AlertTriangle, Check, ChevronRight, FileDown, Share2, Sparkles } from '@lucide/vue'
 import type { ReportTileKind } from '~/components/ReportTileDetail.vue'
 import { useBudgetStore } from '~/stores/budget'
 import { formatEuro, formatMonth, formatMonthTitle, formatPercent } from '~/utils/format'
@@ -94,6 +99,7 @@ useHead({ title: t('Maandrapport') })
 const store = useBudgetStore()
 const copied = ref(false)
 const openTile = ref<ReportTileKind | null>(null)
+const storyOpen = ref(false)
 
 const report = computed(() => monthReport(store.state, store.selectedMonth, new Date()))
 

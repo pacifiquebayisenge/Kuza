@@ -55,6 +55,9 @@ export const useBudgetStore = defineStore('budget', () => {
   const loans = ref<Loan[]>(initial.loans)
   const extras = ref<ExtraItem[]>(initial.extras)
   const game = ref<GameState>(initial.game)
+
+  /** Telt hoe vaak er gegevens geladen werden: een sprong in XP door laden is geen nieuwe beloning. */
+  const loadCount = ref(0)
   const settings = ref<Settings>(normalizeSettings(initial.settings))
 
   // Categorieën en privacystand gelden app-breed; ze volgen meteen elke wijziging.
@@ -594,6 +597,7 @@ export const useBudgetStore = defineStore('budget', () => {
   }
 
   function load(data: BudgetState, keepSettings = false) {
+    loadCount.value++
     profile.value = { ...initial.profile, ...data.profile }
     const nextSettings = keepSettings ? settings.value : normalizeSettings(data.settings)
 
@@ -628,7 +632,7 @@ export const useBudgetStore = defineStore('budget', () => {
     state, month, started, isClosed, isCurrent, incomes, expenses, template, confirmation, canGoForward,
     fullName, summary, categories, rule, insights, history, depositedThisMonth,
     saved, target, projection,
-    progress, quests, records, toCelebrate, markCelebrated,
+    progress, quests, records, toCelebrate, markCelebrated, loadCount,
     selectMonth, startMonth, closeMonth, reopenMonth,
     addIncome, updateIncome, confirmIncome, removeIncome,
     addExpense, updateExpense, confirmExpense, removeExpense, confirmAll,
