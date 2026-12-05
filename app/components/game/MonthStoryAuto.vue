@@ -1,9 +1,10 @@
 <template>
-  <GameMonthStory v-if="month" v-model:open="open" :month="month" />
+  <GameMonthStory v-if="month" v-model:open="open" :month="month" @year="showYear" />
+  <GameYearStory v-if="year" v-model:open="yearOpen" :year="year" />
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { auth, authReady } from '~/composables/useAuth'
 import { useBudgetStore } from '~/stores/budget'
 import { monthKey, shiftMonth } from '~/utils/months'
@@ -21,6 +22,22 @@ const store = useBudgetStore()
 const open = ref(false)
 const month = ref<string | null>(null)
 
+/** In januari volgt na het verhaal van december meteen je jaarverhaal. */
+const yearOpen = ref(false)
+const year = ref<number | null>(null)
+let yearNext: number | null = null
+
+function showYear(value: number) {
+  yearNext = null
+  year.value = value
+  yearOpen.value = true
+  store.markCelebrated([`jaarverhaal:${value}`])
+}
+
+watch(open, (value) => {
+  if (!value && yearNext !== null) showYear(yearNext)
+})
+
 const storyId = (key: string) => `verhaal:${key}`
 
 function check() {
@@ -33,6 +50,10 @@ function check() {
   month.value = previous
   open.value = true
   store.markCelebrated([storyId(previous)])
+
+  const ended = Number(previous.slice(0, 4))
+
+  if (previous.endsWith('-12') && !store.game.celebrated.includes(`jaarverhaal:${ended}`)) yearNext = ended
 }
 
 onMounted(async () => {

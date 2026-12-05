@@ -53,7 +53,8 @@
         </button>
       </section>
 
-      <GameMonthStory v-model:open="storyOpen" :month="store.selectedMonth" />
+      <GameMonthStory v-model:open="storyOpen" :month="store.selectedMonth" @year="value => { storyYear = value; yearOpen = true }" />
+      <GameYearStory v-if="storyYear" v-model:open="yearOpen" :year="storyYear" />
 
       <AppModal :open="openTile !== null" :title="openTitle" @update:open="value => { if (!value) openTile = null }">
         <ReportTileDetail v-if="openTile" :kind="openTile" :report="report" />
@@ -100,6 +101,8 @@ const store = useBudgetStore()
 const copied = ref(false)
 const openTile = ref<ReportTileKind | null>(null)
 const storyOpen = ref(false)
+const yearOpen = ref(false)
+const storyYear = ref<number | null>(null)
 
 const report = computed(() => monthReport(store.state, store.selectedMonth, new Date()))
 
