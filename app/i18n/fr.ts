@@ -676,7 +676,6 @@ export const fr: Record<string, string> = {
   "tot {maand}": "jusqu'en {maand}",
   "van {bedrag}": "sur {bedrag}",
   "van {n}": "sur {n}",
-  "vanaf dag {a}": "à partir du jour {a}",
   "volledig besteed": "entièrement dépensé",
   "voltooid": "terminé",
   "wederbeleggingsvergoeding": "d'indemnité de remploi",

@@ -157,7 +157,6 @@ function metaFor(expense: Expense): string[] {
   // Frequentie en noodzakelijk/optioneel samen op één regel: "Elke maand • noodzakelijk".
   const when = [frequencyLabel(expense.frequency)]
 
-  if (expense.dueDay && expense.frequency === 'wekelijks') when.push(t('vanaf dag {a}', { a: expense.dueDay }))
   when.push(expense.essential ? t('noodzakelijk') : t('optioneel'))
 
   const meta = [categoryLabel(expense.category), when.join(' • ')]

@@ -105,8 +105,6 @@ const segments = computed(() => store.allIncomes.map(income => ({
 function incomeMeta(income: Income): string[] {
   const when = [frequencyLabel(income.frequency)]
 
-  if (income.dueDay && income.frequency === 'wekelijks') when.push(t('vanaf dag {a}', { a: income.dueDay }))
-
   const meta = [when.join(' • ')]
 
   if (income.until) meta.push(t('tot {maand}', { maand: formatMonth(income.until) }))
