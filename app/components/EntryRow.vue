@@ -86,7 +86,7 @@ const emit = defineEmits<{
   }
 }
 
-.dot { width: .85rem; height: .85rem; border-radius: .3rem; }
+.dot { align-self: start; width: .85rem; height: .85rem; margin-top: .3rem; border-radius: .3rem; }
 
 .name {
   display: flex;
@@ -108,14 +108,15 @@ const emit = defineEmits<{
 
 .meta {
   display: flex;
-  flex-wrap: wrap;
-  gap: .2rem .7rem;
+  flex-direction: column;
+  gap: .1rem;
+  margin-top: .15rem;
   color: var(--ink-faint);
   font-size: .8rem;
   font-weight: 600;
 }
 
-.amount { text-align: right; }
+.amount { align-self: start; text-align: right; }
 
 .main { font-weight: 800; }
 
