@@ -21,10 +21,7 @@
 
     <p class="forecast" :class="tone">
       <component :is="tone === 'ok' ? TrendingUp : TrendingDown" :size="16" aria-hidden="true" />
-      <span v-if="pace.hasTrend">
-        <I18nStrong text="Aan dit tempo hou je op {datum} {bedrag} over." :values="{ datum: dayMonth, bedrag: formatEuro(pace.forecast) }" :plain="['datum']" />
-      </span>
-      <span v-else>
+      <span>
         <I18nStrong text="Geef je niets extra uit, dan hou je op {datum} {bedrag} over." :values="{ datum: dayMonth, bedrag: formatEuro(pace.forecast) }" :plain="['datum']" />
       </span>
     </p>

@@ -123,7 +123,6 @@ export const fr: Record<string, string> = {
   "\"{naam}\" verwijderen?": "Supprimer « {naam} » ?",
   "(+{n} meer)": "(+{n} de plus)",
   "(met extra's)": "(avec extras)",
-  "Aan dit tempo hou je op {datum} {bedrag} over.": "À ce rythme, il te restera {bedrag} le {datum}.",
   "Abonnementen": "Abonnements",
   "Abonnementen per jaar": "Abonnements par an",
   "Afbetaald in": "Remboursé en",

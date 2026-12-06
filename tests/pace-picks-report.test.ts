@@ -11,25 +11,23 @@ describe('monthPace', () => {
   it('verdeelt wat vrij is over de resterende dagen en de rest van de week', () => {
     const pace = monthPace(660, 0, TODAY)
 
-    expect(pace).toMatchObject({ daysLeft: 22, perDay: 30, daysLeftInWeek: 4, thisWeek: 120, lastDay: 31, hasTrend: false })
+    expect(pace).toMatchObject({ daysLeft: 22, perDay: 30, daysLeftInWeek: 4, thisWeek: 120, lastDay: 31 })
     expect(pace.forecast).toBe(660)
   })
 
-  it('trekt het tempo van extra uitgaven door tot het einde van de maand', () => {
-    // € 100 extra in 10 dagen = € 10 per dag → € 310 over 31 dagen
+  it('trekt uitgaven nooit door: wat over is, is wat over is', () => {
+    // € 100 extra uitgegeven: op het einde van de maand blijft € 400 over als je niets extra uitgeeft.
     const pace = monthPace(500, 100, TODAY)
 
-    expect(pace.hasTrend).toBe(true)
-    expect(pace.forecast).toBe(190)
+    expect(pace.forecast).toBe(400)
     expect(pace.perDay).toBe(Math.round((400 / 22) * 100) / 100)
   })
 
-  it('trekt een grote aankoop in de eerste week niet door', () => {
-    // Dag 2: € 256 uitgegeven. Doorgetrokken zou dat € 3 968 zijn; nu blijft het bij wat er over is.
-    const pace = monthPace(1574, 256, new Date(2026, 11, 2))
+  it('een dag zonder uitgaven geeft meer per dag voor de rest van de maand', () => {
+    const today = monthPace(440, 0, TODAY)
+    const tomorrow = monthPace(440, 0, new Date(2026, 11, 11))
 
-    expect(pace.hasTrend).toBe(false)
-    expect(pace.forecast).toBe(1318)
+    expect(tomorrow.perDay).toBeGreaterThan(today.perDay)
   })
 
   it('stopt de week aan het einde van de maand', () => {

@@ -123,7 +123,6 @@ export const en: Record<string, string> = {
   "\"{naam}\" verwijderen?": "Delete \"{naam}\"?",
   "(+{n} meer)": "(+{n} more)",
   "(met extra's)": "(with extras)",
-  "Aan dit tempo hou je op {datum} {bedrag} over.": "At this pace you'll have {bedrag} left on {datum}.",
   "Abonnementen": "Subscriptions",
   "Abonnementen per jaar": "Subscriptions per year",
   "Afbetaald in": "Paid off in",
