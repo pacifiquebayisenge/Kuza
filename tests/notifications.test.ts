@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { notificationFor, notifyPromptDue, rememberNotifyChoice, rememberNotifyLater, resetNotifyChoice, welcomeNotification } from '../app/utils/notifications'
+import { notificationFor, notifyPromptDue, rememberNotifyChoice, rememberNotifyLater, welcomeNotification } from '../app/utils/notifications'
 
 describe('meldingen', () => {
   it('noemt de maand die bijna om is', () => {
@@ -42,14 +42,6 @@ describe('vraag om meldingen', () => {
     rememberNotifyLater(s, now)
     expect(notifyPromptDue(s, 'default', now + 3 * 60 * 60 * 1000)).toBe(false)
     expect(notifyPromptDue(s, 'default', now + 4 * 60 * 60 * 1000 + 1)).toBe(true)
-  })
-
-  it('testknop: vergeten keuze laat de vraag weer komen', () => {
-    const s = store()
-
-    rememberNotifyChoice(s, 'ja')
-    resetNotifyChoice(s)
-    expect(notifyPromptDue(s, 'default')).toBe(true)
   })
 
   it('heeft een vrolijk welkom', () => {

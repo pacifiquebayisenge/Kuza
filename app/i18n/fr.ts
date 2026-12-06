@@ -1206,7 +1206,6 @@ export const fr: Record<string, string> = {
   "Vanaf nu fluister ik je af en toe iets toe. Beloofd: niet te vaak.": "Désormais, je te soufflerai un mot de temps en temps. Promis : pas trop souvent.",
   "Hoi hoi! 👋": "Coucou ! 👋",
   "Meldingen staan aan. Je spaarpot rammelt van blijdschap 🪙": "Les notifications sont activées. Ta tirelire tinte de joie 🪙",
-  "Vraag om meldingen tonen": "Afficher la demande de notifications",
   "Een nieuw icoon": "Une nouvelle icône",
   "🫙 Installeer je Kuza, dan staat er nu een spaarpotje met een plantje op je beginscherm.": "🫙 Si tu installes Kuza, un pot d'épargne avec une petite plante apparaît maintenant sur ton écran d'accueil.",
   "🏷️ Kosten die niet noodzakelijk zijn heten nu \"optioneel\" in plaats van \"wens\".": "🏷️ Les dépenses non nécessaires s'appellent maintenant « optionnelles » au lieu d'« envies ».",

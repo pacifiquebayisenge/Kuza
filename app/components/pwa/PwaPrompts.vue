@@ -94,7 +94,6 @@ function postpone() {
 const showInstall = computed(() => Boolean(pwa?.showInstallPrompt && !pwa.isPWAInstalled && !later.value && route.path !== '/instellingen'))
 
 /** Vraag om meldingen: in de geïnstalleerde app, tot je ja of nee zegt; "Later" = 4 uur. */
-const forceNotify = useNotifyPrompt()
 const notifyDue = ref(false)
 const asking = ref(false)
 let notifyTimer: ReturnType<typeof setInterval> | undefined
@@ -106,10 +105,9 @@ function checkNotify() {
   notifyDue.value = standalone && notificationSupport() === 'ok' && notifyPromptDue(safeStorage(), permission)
 }
 
-const showNotify = computed(() => forceNotify.value || notifyDue.value)
+const showNotify = computed(() => notifyDue.value)
 
 function closeNotify() {
-  forceNotify.value = false
   checkNotify()
 }
 

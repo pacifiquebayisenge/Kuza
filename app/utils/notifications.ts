@@ -119,17 +119,6 @@ export function rememberNotifyLater(storage: Pick<Storage, 'setItem'> | undefine
   return until
 }
 
-/** Vergeet de keuze, zodat de vraag meteen weer komt (voor de testknop). */
-export function resetNotifyChoice(storage: Pick<Storage, 'removeItem'> | undefined) {
-  try {
-    storage?.removeItem(NOTIFY_CHOICE_KEY)
-    storage?.removeItem(NOTIFY_LATER_KEY)
-  }
-  catch {
-    // Niets te wissen.
-  }
-}
-
 /**
  * Moet de vraag om meldingen aan te zetten nu komen? Alleen als het toestel nog niets koos,
  * de gebruiker geen "nee" zei en "later" meer dan 4 uur geleden is.
