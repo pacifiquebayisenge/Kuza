@@ -70,3 +70,106 @@ export async function showNotification(note: KuzaNotification): Promise<void> {
   // Geen service worker (bv. tijdens het ontwikkelen): een gewone melding.
   new Notification(note.title, options)
 }
+
+/** Wat de gebruiker antwoordde op de vraag om meldingen aan te zetten. */
+export type NotifyChoice = 'ja' | 'nee'
+
+export const NOTIFY_CHOICE_KEY = 'kuza:notify-choice'
+
+export const NOTIFY_LATER_KEY = 'kuza:notify-later'
+
+/** Nog niet gekozen? Dan komt de vraag na 4 uur terug. */
+export const NOTIFY_LATER_MS = 4 * 60 * 60 * 1000
+
+type Store = Pick<Storage, 'getItem'>
+
+function read(storage: Store | undefined, key: string): string | null {
+  try {
+    return storage?.getItem(key) ?? null
+  }
+  catch {
+    return null
+  }
+}
+
+function write(storage: Pick<Storage, 'setItem'> | undefined, key: string, value: string) {
+  try {
+    storage?.setItem(key, value)
+  }
+  catch {
+    // Geen opslag (privévenster): dan geldt de keuze enkel voor deze sessie.
+  }
+}
+
+export function notifyChoice(storage: Store | undefined): NotifyChoice | null {
+  const value = read(storage, NOTIFY_CHOICE_KEY)
+
+  return value === 'ja' || value === 'nee' ? value : null
+}
+
+export function rememberNotifyChoice(storage: Pick<Storage, 'setItem'> | undefined, choice: NotifyChoice) {
+  write(storage, NOTIFY_CHOICE_KEY, choice)
+}
+
+export function rememberNotifyLater(storage: Pick<Storage, 'setItem'> | undefined, now = Date.now()): number {
+  const until = now + NOTIFY_LATER_MS
+
+  write(storage, NOTIFY_LATER_KEY, String(until))
+
+  return until
+}
+
+/** Vergeet de keuze, zodat de vraag meteen weer komt (voor de testknop). */
+export function resetNotifyChoice(storage: Pick<Storage, 'removeItem'> | undefined) {
+  try {
+    storage?.removeItem(NOTIFY_CHOICE_KEY)
+    storage?.removeItem(NOTIFY_LATER_KEY)
+  }
+  catch {
+    // Niets te wissen.
+  }
+}
+
+/**
+ * Moet de vraag om meldingen aan te zetten nu komen? Alleen als het toestel nog niets koos,
+ * de gebruiker geen "nee" zei en "later" meer dan 4 uur geleden is.
+ */
+export function notifyPromptDue(storage: Store | undefined, permission: NotificationPermission, now = Date.now()): boolean {
+  if (permission !== 'default') return false
+  if (notifyChoice(storage)) return false
+  const until = Number(read(storage, NOTIFY_LATER_KEY))
+
+  return !(Number.isFinite(until) && until > now)
+}
+
+/** Een vrolijk welkom zodra meldingen aanstaan. */
+export function welcomeNotification(pick = Math.random()): KuzaNotification {
+  const options = [
+    { title: t('Yeeey! 🎉'), body: t('Zo houden we contact. Je plantje zwaait al naar je 🌱') },
+    { title: t('Gelukt! 🌱'), body: t('Vanaf nu fluister ik je af en toe iets toe. Beloofd: niet te vaak.') },
+    { title: t('Hoi hoi! 👋'), body: t('Meldingen staan aan. Je spaarpot rammelt van blijdschap 🪙') },
+  ]
+
+  const note = options[Math.min(options.length - 1, Math.floor(pick * options.length))]!
+
+  return { ...note, tag: 'kuza-welkom', url: '/' }
+}
+
+/** Vraagt toestemming en stuurt bij "ja" meteen het welkom. Geeft de nieuwe toestemming terug. */
+export async function enableNotifications(storage: Pick<Storage, 'setItem'> | undefined): Promise<NotificationPermission> {
+  const permission = await askNotificationPermission()
+
+  if (permission === 'granted') {
+    rememberNotifyChoice(storage, 'ja')
+    await showNotification(welcomeNotification()).catch(() => {})
+  }
+  else if (permission === 'denied') {
+    rememberNotifyChoice(storage, 'nee')
+  }
+  else {
+    // Venster weggeklikt zonder te kiezen: later opnieuw.
+    rememberNotifyLater(storage)
+  }
+
+  return permission
+}

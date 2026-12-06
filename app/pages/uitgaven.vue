@@ -154,10 +154,14 @@ const needsVsWants = computed(() => [
 ])
 
 function metaFor(expense: Expense): string[] {
-  const meta = [categoryLabel(expense.category), frequencyLabel(expense.frequency)]
+  // Frequentie en noodzakelijk/optioneel samen op één regel: "Elke maand • noodzakelijk".
+  const when = [frequencyLabel(expense.frequency)]
 
-  if (expense.dueDay && expense.frequency === 'wekelijks') meta.push(t('vanaf dag {a}', { a: expense.dueDay }))
-  meta.push(expense.essential ? t('noodzakelijk') : t('optioneel'))
+  if (expense.dueDay && expense.frequency === 'wekelijks') when.push(t('vanaf dag {a}', { a: expense.dueDay }))
+  when.push(expense.essential ? t('noodzakelijk') : t('optioneel'))
+
+  const meta = [categoryLabel(expense.category), when.join(' • ')]
+
   if (expense.credit) meta.push(t('krediet'))
   if (expense.until) meta.push(t('tot {maand}', { maand: formatMonth(expense.until) }))
   if (expense.note) meta.push(expense.note)

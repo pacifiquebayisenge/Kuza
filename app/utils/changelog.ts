@@ -13,6 +13,15 @@ export interface Release {
 
 export const changelog: Release[] = [
   {
+    version: '0.5.3',
+    date: '2026-12-06',
+    title: 'Een seintje',
+    items: [
+      '🔔 In de geïnstalleerde app vraagt Kuza of je meldingen wil. Zeg je ja, dan krijg je meteen een welkom.',
+      '🏷️ Bij Kosten en Inkomsten staan categorie en frequentie netjes onder elkaar.',
+    ],
+  },
+  {
     version: '0.5.2',
     date: '2026-12-06',
     title: 'Een nieuw icoon',

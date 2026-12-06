@@ -25,6 +25,22 @@
       </div>
     </div>
 
+    <!-- Meldingen aanzetten, enkel in de geïnstalleerde app -->
+    <div v-else-if="showNotify" class="prompt-card sky">
+      <span class="prompt-icon"><Bell :size="20" aria-hidden="true" /></span>
+      <div class="prompt-text">
+        <p class="prompt-title">{{ t('Mag Kuza je af en toe een seintje geven?') }}</p>
+        <p class="prompt-body">{{ t('Bijvoorbeeld als je maand bijna om is of je maandverhaal klaarstaat. Je kunt dit altijd aanpassen bij Instellingen.') }}</p>
+      </div>
+      <div class="prompt-actions">
+        <button type="button" class="btn tactile btn-sm subtle" @click="notifyNo">{{ t('Nee') }}</button>
+        <button type="button" class="btn tactile btn-sm subtle" @click="notifyLater">{{ t('Later') }}</button>
+        <button type="button" class="btn tactile btn-sm mint" :disabled="asking" @click="notifyYes">
+          <Bell :size="15" aria-hidden="true" /> {{ t('Ja, graag') }}
+        </button>
+      </div>
+    </div>
+
     <!-- Installatievoorstel -->
     <div v-else-if="showInstall" class="prompt-card lavender">
       <span class="prompt-icon"><img src="/kuza-mark-64.png" alt="" width="32" height="32"></span>
@@ -45,9 +61,12 @@
 <script setup lang="ts">
 import { t } from '~/utils/i18n'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-import { Download, RefreshCw, WifiOff } from '@lucide/vue'
+import { Bell, Download, RefreshCw, WifiOff } from '@lucide/vue'
 import { useBudgetStore } from '~/stores/budget'
-import { installPostponed, rememberInstallLater } from '~/utils/install'
+import { installPostponed, isStandalone, rememberInstallLater } from '~/utils/install'
+import {
+  enableNotifications, notificationSupport, notifyPromptDue, rememberNotifyChoice, rememberNotifyLater,
+} from '~/utils/notifications'
 
 const { $pwa: pwa } = useNuxtApp()
 const store = useBudgetStore()
@@ -74,6 +93,48 @@ function postpone() {
 // Op Instellingen staat al een kaart om te installeren, en de vraag zou er knoppen bedekken.
 const showInstall = computed(() => Boolean(pwa?.showInstallPrompt && !pwa.isPWAInstalled && !later.value && route.path !== '/instellingen'))
 
+/** Vraag om meldingen: in de geïnstalleerde app, tot je ja of nee zegt; "Later" = 4 uur. */
+const forceNotify = useNotifyPrompt()
+const notifyDue = ref(false)
+const asking = ref(false)
+let notifyTimer: ReturnType<typeof setInterval> | undefined
+
+function checkNotify() {
+  const standalone = isStandalone(window.matchMedia.bind(window), (navigator as Navigator & { standalone?: boolean }).standalone)
+  const permission = 'Notification' in window ? Notification.permission : 'denied'
+
+  notifyDue.value = standalone && notificationSupport() === 'ok' && notifyPromptDue(safeStorage(), permission)
+}
+
+const showNotify = computed(() => forceNotify.value || notifyDue.value)
+
+function closeNotify() {
+  forceNotify.value = false
+  checkNotify()
+}
+
+function notifyNo() {
+  rememberNotifyChoice(safeStorage(), 'nee')
+  closeNotify()
+}
+
+function notifyLater() {
+  rememberNotifyLater(safeStorage())
+  closeNotify()
+}
+
+async function notifyYes() {
+  asking.value = true
+
+  try {
+    await enableNotifications(safeStorage())
+  }
+  finally {
+    asking.value = false
+    closeNotify()
+  }
+}
+
 /** Staat er een venster open (formulier, bevestiging)? Dan wacht elke melding. */
 const dialogOpen = ref(false)
 let observer: MutationObserver | undefined
@@ -84,13 +145,20 @@ onMounted(() => {
   observer = new MutationObserver(check)
   observer.observe(document.body, { subtree: true, attributes: true, attributeFilter: ['open'] })
   check()
+
+  // Na 4 uur "Later" komt de vraag terug, ook als de app al die tijd openstaat.
+  checkNotify()
+  notifyTimer = setInterval(checkNotify, 60 * 1000)
 })
 
-onBeforeUnmount(() => observer?.disconnect())
+onBeforeUnmount(() => {
+  observer?.disconnect()
+  clearInterval(notifyTimer)
+})
 
 // Felicitaties gaan voor, zodat er nooit twee meldingen over elkaar liggen.
 const visible = computed(() =>
-  !dialogOpen.value && store.toCelebrate.length === 0 && Boolean(pwa?.needRefresh || pwa?.offlineReady || showInstall.value),
+  !dialogOpen.value && store.toCelebrate.length === 0 && Boolean(pwa?.needRefresh || pwa?.offlineReady || showNotify.value || showInstall.value),
 )
 </script>
 

@@ -24,6 +24,9 @@
           <button type="button" class="btn tactile btn-sm subtle" @click="test('maand-bijna-om')">
             {{ t('Maand bijna om') }}
           </button>
+          <button type="button" class="btn tactile btn-sm subtle" @click="showPrompt">
+            {{ t('Vraag om meldingen tonen') }}
+          </button>
         </div>
         <p v-if="error" class="note">{{ error }}</p>
       </div>
@@ -37,7 +40,7 @@ import { Bell, Check } from '@lucide/vue'
 import { useBudgetStore } from '~/stores/budget'
 import { t } from '~/utils/i18n'
 import {
-  askNotificationPermission, notificationFor, notificationSupport, showNotification,
+  askNotificationPermission, enableNotifications, notificationFor, notificationSupport, resetNotifyChoice, showNotification,
   type NotificationKind, type NotificationSupport,
 } from '~/utils/notifications'
 
@@ -51,8 +54,26 @@ onMounted(() => {
   if ('Notification' in window) permission.value = Notification.permission
 })
 
+function storage(): Storage | undefined {
+  try {
+    return window.localStorage
+  }
+  catch {
+    return undefined
+  }
+}
+
+/** Ook als je eerder "nee" zei, zet je het hier alsnog aan; dan komt meteen het welkom. */
 async function allow() {
-  permission.value = await askNotificationPermission()
+  permission.value = await enableNotifications(storage())
+}
+
+/** Tijdelijk: vergeet de keuze en toon de vraag meteen, zoals na het installeren. */
+const forcePrompt = useNotifyPrompt()
+
+function showPrompt() {
+  resetNotifyChoice(storage())
+  forcePrompt.value = true
 }
 
 async function test(kind: NotificationKind) {
