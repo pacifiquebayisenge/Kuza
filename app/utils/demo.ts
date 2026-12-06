@@ -12,7 +12,7 @@ import { inAllLanguages, t } from './i18n'
 export const DEMO_PROFILE = { firstName: 'Elise', lastName: 'Vandenbroucke' } as const
 
 const baseIncomes: Omit<Income, 'id'>[] = [
-  { name: 'Nettoloon', amount: 2563.23, frequency: 'maandelijks', payDay: 27 },
+  { name: 'Nettoloon', amount: 2563.23, frequency: 'maandelijks' },
 ]
 
 const baseExpenses: Omit<Expense, 'id'>[] = [

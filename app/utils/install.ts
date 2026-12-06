@@ -45,12 +45,6 @@ export const installGuide: Record<InstallPlatform, InstallStep[]> = {
   ],
 }
 
-export const installSteps: Record<InstallPlatform, string[]> = {
-  ios: installGuide.ios.map(step => step.text),
-  android: installGuide.android.map(step => step.text),
-  desktop: installGuide.desktop.map(step => step.text),
-}
-
 /** Hoelang "Later" de installatievraag verbergt. */
 export const INSTALL_LATER_MS = 12 * 60 * 60 * 1000
 

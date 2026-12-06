@@ -5,7 +5,7 @@ import { fr } from '../app/i18n/fr'
 import { applyCategories, categoryLabel } from '../app/utils/categories'
 import { formatDay } from '../app/utils/transactions'
 import { formatEuro, formatMonth, NBSP, shortMonth } from '../app/utils/format'
-import { browserLocale, locale, t, tn } from '../app/utils/i18n'
+import { locale, t, tn } from '../app/utils/i18n'
 import { formatTerm } from '../app/utils/credit'
 
 const placeholders = (text: string) => [...text.matchAll(/\{\w+\}/g)].map(m => m[0]).sort()
@@ -81,12 +81,6 @@ describe('taal wisselen', () => {
     applyCategories([{ id: 'vervoer', label: 'Auto' }])
     expect(categoryLabel('boodschappen')).toBe('Groceries')
     expect(categoryLabel('vervoer')).toBe('Auto')
-  })
-
-  it('kiest de taal van het toestel', () => {
-    expect(browserLocale(['fr-BE', 'nl'])).toBe('fr')
-    expect(browserLocale(['de-DE', 'en-US'])).toBe('en')
-    expect(browserLocale(['de-DE'])).toBe('nl')
   })
 })
 

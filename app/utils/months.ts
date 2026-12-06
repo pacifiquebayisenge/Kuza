@@ -102,7 +102,3 @@ export function confirmationProgress(month: MonthBudget | undefined): MonthProgr
     percent: all.length > 0 ? Math.round((confirmed / all.length) * 100) : 0,
   }
 }
-
-export function sortedMonthKeys(months: Record<MonthKey, MonthBudget>): MonthKey[] {
-  return Object.keys(months).sort()
-}

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { CreditInfo, MonthBudget } from '../app/types/budget'
 import { createDemoState } from '../app/utils/demo'
-import { annuityPayment, creditAsLoan, creditRunning, creditSchedule, creditStatus, creditTerms, equivalentMonthlyRate, formatTerm } from '../app/utils/credit'
+import { annuityPayment, creditAsLoan, creditSchedule, creditStatus, creditTerms, equivalentMonthlyRate, formatTerm } from '../app/utils/credit'
 import { startMonth } from '../app/utils/months'
 import { THIS_MONTH, TODAY } from './helpers'
 
@@ -141,11 +141,6 @@ describe('creditStatus', () => {
 })
 
 describe('hulpfuncties', () => {
-  it('weet of een krediet nog loopt', () => {
-    expect(creditRunning(car, '2030-05')).toBe(true)
-    expect(creditRunning(car, '2030-06')).toBe(false)
-  })
-
   it('maakt van een kost met krediet een lening met het openstaande saldo', () => {
     const loan = creditAsLoan({ id: 'a', name: 'Auto', amount: 279.03, frequency: 'maandelijks', category: 'vervoer', essential: true, credit: car }, '2026-12')
 

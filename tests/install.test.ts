@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { installPlatform, installPostponed, installSteps, isStandalone, rememberInstallLater } from '../app/utils/install'
+import { installPlatform, installPostponed, isStandalone, rememberInstallLater } from '../app/utils/install'
 
 const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1'
 const IPAD = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Version/18.0 Safari/605.1.15'
@@ -19,12 +19,6 @@ describe('installPlatform', () => {
   it('herkent Android en desktop', () => {
     expect(installPlatform(ANDROID)).toBe('android')
     expect(installPlatform(WINDOWS)).toBe('desktop')
-  })
-
-  it('heeft uitleg voor elk platform', () => {
-    expect(installSteps.ios.join(' ')).toContain('Zet op beginscherm')
-    expect(installSteps.android.length).toBeGreaterThan(0)
-    expect(installSteps.desktop.length).toBeGreaterThan(0)
   })
 })
 

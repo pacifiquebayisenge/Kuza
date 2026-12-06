@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { BudgetState, Income } from '../app/types/budget'
-import { incomeByMonth, incomeChanges, lastYear, nextPayday, perHundred, weatherFor, yearToDate } from '../app/utils/incomeInsights'
+import { incomeByMonth, incomeChanges, lastYear, perHundred, weatherFor, yearToDate } from '../app/utils/incomeInsights'
 
 function income(name: string, amount: number, extra: Partial<Income> = {}): Income {
   return { id: `${name}-${amount}`, name, amount, frequency: 'maandelijks', ...extra }
@@ -50,26 +50,6 @@ describe('van elke 100 euro', () => {
   it('geeft niets bij geen inkomen of een tekort', () => {
     expect(perHundred(0, 10, 0)).toBeNull()
     expect(perHundred(1000, 900, 200)).toBeNull()
-  })
-})
-
-describe('loondag', () => {
-  const loon = income('Loon', 2500, { payDay: 27 })
-
-  it('telt af tot de eerstvolgende betaaldag', () => {
-    expect(nextPayday([loon], new Date(2026, 11, 4))).toMatchObject({ date: '2026-12-27', daysLeft: 23, periodDays: 30 })
-  })
-
-  it('op de betaaldag zelf telt het af naar de volgende maand', () => {
-    expect(nextPayday([loon], new Date(2026, 11, 27))!.date).toBe('2027-01-27')
-  })
-
-  it('een 31e in februari wordt de laatste dag', () => {
-    expect(nextPayday([income('Loon', 1, { payDay: 31 })], new Date(2027, 1, 2))!.date).toBe('2027-02-28')
-  })
-
-  it('zonder betaaldag geen aftelling', () => {
-    expect(nextPayday([income('Loon', 2500)])).toBeNull()
   })
 })
 

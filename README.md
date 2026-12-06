@@ -1,6 +1,6 @@
 # Kuza 🌱
 
-*Kuza* is Swahili voor "groeien". Met deze budgetapp zie je in één oogopslag waar je geld naartoe gaat en hoe je spaarpotten groeien.
+*Kuza* is Kinyarwanda voor "laat groeien". Met deze budgetapp zie je in één oogopslag waar je geld naartoe gaat en hoe je spaarpotten groeien.
 
 ## Functies
 
@@ -18,7 +18,7 @@
 - **Responsive** van 320 px tot grote schermen: menubalk onderaan op mobiel, formulieren als bottom sheet, grafieken die je kunt aantikken
 - **Overzicht** met kerncijfers, de check-in van de maand, je level, de laatste 6 maanden, de verdeling van je inkomen (kosten, sparen, vrij te besteden), kosten per categorie, een spaarprognose voor 12 maanden, een 50/30/20-check, komende betalingen en automatische inzichten
 - **Inkomsten**: meerdere bronnen per maand
-- **Kosten**: categorie, betaaldag en het onderscheid tussen noodzakelijk en wens, met filters en grafieken
+- **Kosten**: categorie, betaaldag en het onderscheid tussen noodzakelijk en optioneel, met filters en grafieken
 - **Sparen**: meerdere spaardoelen met doelbedrag, maandbedrag en optionele deadline. Kuza berekent hoeveel er per maand nodig is, of je op schema zit en wanneer je je doel haalt. Geld storten of uit een pot halen kan met één klik.
 - **Noodfonds**: advies op basis van X maanden vaste kosten (instelbaar)
 - **Instellingen**: profiel, back-up exporteren en importeren (JSON), de demo terugzetten of alles leegmaken

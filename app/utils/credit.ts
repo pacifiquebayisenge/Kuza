@@ -180,11 +180,6 @@ export function creditStatus(credit: CreditInfo, month: MonthKey): CreditStatus 
   }
 }
 
-/** Is het krediet in deze maand nog niet volledig afbetaald? */
-export function creditRunning(credit: CreditInfo, month: MonthKey): boolean {
-  return monthDiff(credit.start, month) < credit.termMonths
-}
-
 /** Een kost met krediet als lening voor de leningenpagina (openstaand saldo van vandaag). */
 export function creditAsLoan(expense: Expense, month: MonthKey): Loan | null {
   if (!expense.credit) return null

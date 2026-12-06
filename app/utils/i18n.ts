@@ -71,14 +71,3 @@ export function takePickedLanguage(): Locale | null {
     return null
   }
 }
-
-/** Raadt de taal van het toestel, voor de eerste keer dat iemand de app opent. */
-export function browserLocale(languages: readonly string[] = typeof navigator === 'undefined' ? [] : navigator.languages): Locale {
-  for (const lang of languages) {
-    const code = lang.slice(0, 2).toLowerCase()
-
-    if (isLocale(code)) return code
-  }
-
-  return 'nl'
-}

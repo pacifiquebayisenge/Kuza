@@ -103,9 +103,6 @@ export interface Income {
   /** Bij wekelijks: de dag van de eerste keer in de maand (bepaalt 4 of 5 keer). */
   dueDay?: number
 
-  /** Bij maandelijks: de dag waarop het op je rekening komt (1–31), voor het aftellen tot loondag. */
-  payDay?: number
-
   /** Laatste maand (JJJJ-MM) waarin dit nog meetelt; daarna komt het niet meer terug. */
   until?: MonthKey
 

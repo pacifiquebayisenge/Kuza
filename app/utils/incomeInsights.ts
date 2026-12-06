@@ -90,44 +90,6 @@ export function perHundred(income: number, costs: number, savings: number): { co
   return { costs: floors[0]!, savings: floors[1]!, free: floors[2]! }
 }
 
-export interface Payday {
-  name: string
-  date: string
-  daysLeft: number
-
-  /** Hoeveel dagen de periode tussen twee loondagen telt (voor de ring). */
-  periodDays: number
-}
-
-function daysInMonth(year: number, monthIndex: number): number {
-  return new Date(year, monthIndex + 1, 0).getDate()
-}
-
-function payDate(year: number, monthIndex: number, day: number): Date {
-  return new Date(year, monthIndex, Math.min(day, daysInMonth(year, monthIndex)))
-}
-
-/** De eerstvolgende loondag van een maandelijks inkomen met een betaaldag (vandaag telt nog niet mee). */
-export function nextPayday(incomes: Income[], today = new Date()): Payday | null {
-  const start = new Date(today.getFullYear(), today.getMonth(), today.getDate())
-  let best: Payday | null = null
-
-  for (const income of incomes) {
-    if (income.frequency !== 'maandelijks' || !income.payDay) continue
-    let date = payDate(start.getFullYear(), start.getMonth(), income.payDay)
-
-    if (date <= start) date = payDate(start.getFullYear(), start.getMonth() + 1, income.payDay)
-    const previous = payDate(date.getFullYear(), date.getMonth() - 1, income.payDay)
-    const daysLeft = Math.round((date.getTime() - start.getTime()) / 86_400_000)
-    const periodDays = Math.round((date.getTime() - previous.getTime()) / 86_400_000)
-    const iso = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
-
-    if (!best || daysLeft < best.daysLeft) best = { name: income.name, date: iso, daysLeft, periodDays }
-  }
-
-  return best
-}
-
 export type Weather = 'zonnig' | 'half' | 'bewolkt' | 'regen'
 
 /** Het "weer" van een maand: hoeveel van je inkomen er overblijft na kosten en sparen. */
