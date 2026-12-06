@@ -1196,6 +1196,8 @@ export const fr: Record<string, string> = {
   "Nieuw": "Nouveau",
   "Kuza leeft mee": "Kuza vit avec toi",
   "Kleine puntjes": "Petites retouches",
+  "Een nieuw icoon": "Une nouvelle icône",
+  "🫙 Installeer je Kuza, dan staat er nu een spaarpotje met een plantje op je beginscherm.": "🫙 Si tu installes Kuza, un pot d'épargne avec une petite plante apparaît maintenant sur ton écran d'accueil.",
   "🏷️ Kosten die niet noodzakelijk zijn heten nu \"optioneel\" in plaats van \"wens\".": "🏷️ Les dépenses non nécessaires s'appellent maintenant « optionnelles » au lieu d'« envies ».",
   "🌗 Wissel je tussen licht en donker, dan ververst de app zodat alle kleuren kloppen.": "🌗 Quand tu passes du clair au sombre, l'app se recharge pour que toutes les couleurs soient justes.",
   "🌱 Je plantje leeft mee met je maand en wil elke dag een slokje water.": "🌱 Ta plante vit ton mois avec toi et réclame chaque jour une gorgée d'eau.",

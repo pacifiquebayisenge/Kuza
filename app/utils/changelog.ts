@@ -13,6 +13,14 @@ export interface Release {
 
 export const changelog: Release[] = [
   {
+    version: '0.5.2',
+    date: '2026-12-06',
+    title: 'Een nieuw icoon',
+    items: [
+      '🫙 Installeer je Kuza, dan staat er nu een spaarpotje met een plantje op je beginscherm.',
+    ],
+  },
+  {
     version: '0.5.1',
     date: '2026-12-06',
     title: 'Kleine puntjes',

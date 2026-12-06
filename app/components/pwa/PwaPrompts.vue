@@ -27,7 +27,7 @@
 
     <!-- Installatievoorstel -->
     <div v-else-if="showInstall" class="prompt-card lavender">
-      <span class="prompt-icon"><img src="/pwa-64x64.png" alt="" width="32" height="32"></span>
+      <span class="prompt-icon"><img src="/kuza-mark-64.png" alt="" width="32" height="32"></span>
       <div class="prompt-text">
         <p class="prompt-title">{{ t('Installeer Kuza') }}</p>
         <p class="prompt-body">{{ t('Open je budget met één tik vanaf je beginscherm, ook zonder internet.') }}</p>

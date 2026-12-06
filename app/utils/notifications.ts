@@ -58,7 +58,7 @@ export async function askNotificationPermission(): Promise<NotificationPermissio
 
 /** Toont een melding meteen, via de service worker zodat tikken erop de app opent. */
 export async function showNotification(note: KuzaNotification): Promise<void> {
-  const options = { body: note.body, icon: '/pwa-192x192.png', badge: '/pwa-64x64.png', tag: note.tag, data: { url: note.url } }
+  const options = { body: note.body, icon: '/kuza-mark-192.png', badge: '/kuza-mark-64.png', tag: note.tag, data: { url: note.url } }
   const registration = await navigator.serviceWorker?.getRegistration()
 
   if (registration) {

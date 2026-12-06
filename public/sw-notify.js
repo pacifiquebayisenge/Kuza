@@ -23,8 +23,8 @@ self.addEventListener('push', (event) => {
 
   event.waitUntil(self.registration.showNotification(data.title || 'Kuza', {
     body: data.body,
-    icon: '/pwa-192x192.png',
-    badge: '/pwa-64x64.png',
+    icon: '/kuza-mark-192.png',
+    badge: '/kuza-mark-64.png',
     tag: data.tag,
     data: { url: data.url || '/' },
   }))
