@@ -17,7 +17,7 @@ export const pageTiles: Record<TilePage, TileDef[]> = {
   ],
   uitgaven: [
     { id: 'categorie', label: 'Per categorie' },
-    { id: 'wensen', label: 'Behoeften of wensen?' },
+    { id: 'wensen', label: 'Noodzakelijk of optioneel?' },
     { id: 'kredieten', label: 'Lopende kredieten' },
     { id: 'later', label: 'Later ingepland' },
   ],

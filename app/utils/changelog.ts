@@ -13,6 +13,15 @@ export interface Release {
 
 export const changelog: Release[] = [
   {
+    version: '0.5.1',
+    date: '2026-12-06',
+    title: 'Kleine puntjes',
+    items: [
+      '🏷️ Kosten die niet noodzakelijk zijn heten nu "optioneel" in plaats van "wens".',
+      '🌗 Wissel je tussen licht en donker, dan ververst de app zodat alle kleuren kloppen.',
+    ],
+  },
+  {
     version: '0.5.0',
     date: '2026-12-05',
     title: 'Kuza leeft mee',

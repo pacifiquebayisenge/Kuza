@@ -220,7 +220,7 @@ export const badgeDefinitions: BadgeDefinition[] = [
   { id: 'reeks-3', title: 'Op dreef', description: 'Drie geslaagde maanden op rij', xp: 100, pastel: 'peach' },
   { id: 'reeks-6', title: 'Halfjaarheld', description: 'Zes geslaagde maanden op rij', xp: 200, pastel: 'rose' },
   { id: 'spaarquote-20', title: 'Twintig procent', description: 'Spaar in een maand 20 % van je inkomen', xp: 100, pastel: 'mint' },
-  { id: 'zuinig', title: 'Zuinig', description: 'Sluit een maand af met wensen onder 5 % van je inkomen', xp: 60, pastel: 'sky' },
+  { id: 'zuinig', title: 'Zuinig', description: 'Sluit een maand af met optionele kosten onder 5 % van je inkomen', xp: 60, pastel: 'sky' },
   { id: 'perfecte-maand', title: 'Perfecte maand', description: 'Voltooi alle maandquests', xp: 80, pastel: 'lavender' },
   { id: 'boekhouder', title: 'Boekhouder', description: 'Noteer 25 echte uitgaven bij Uitgaves', xp: 60, pastel: 'butter' },
   { id: 'stille-week', title: 'Stille week', description: 'Geef zeven dagen op rij niets uit buiten je vaste kosten', xp: 60, pastel: 'sky' },

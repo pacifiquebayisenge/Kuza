@@ -2,7 +2,7 @@
   <section class="surface rule-card">
     <h2><span class="icon mint"><PieChart :size="18" aria-hidden="true" /></span> {{ t('Verdeling van je inkomen') }}</h2>
     <p class="muted small">
-      {{ t('Hoeveel van je inkomen mag naar behoeften, wensen en sparen? De standaard is 50/30/20. Is je huur of lening hoog, dan past 60/20/20 vaak beter.') }}
+      {{ t('Hoeveel van je inkomen mag naar noodzakelijke kosten, optionele kosten en sparen? De standaard is 50/30/20. Is je huur of lening hoog, dan past 60/20/20 vaak beter.') }}
     </p>
 
     <div class="presets" role="radiogroup" :aria-label="t('Snelle keuze')">
@@ -56,8 +56,8 @@ const draft = reactive<RuleTargets>({ ...current.value })
 const saved = ref(false)
 
 const parts: Array<{ key: keyof RuleTargets, label: string, color: string }> = [
-  { key: 'needs', label: t('Behoeften'), color: '#a9cdf2' },
-  { key: 'wants', label: t('Wensen'), color: '#ffc2ab' },
+  { key: 'needs', label: t('Noodzakelijk'), color: '#a9cdf2' },
+  { key: 'wants', label: t('Optioneel'), color: '#ffc2ab' },
   { key: 'savings', label: t('Sparen'), color: '#9fdcbf' },
 ]
 

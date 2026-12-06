@@ -79,8 +79,8 @@
           <ChartsCategoryBars :items="store.categories" />
         </template>
         <template v-if="store.tileShown('uitgaven', 'wensen')">
-          <h2>{{ t('Behoeften of wensen?') }}</h2>
-          <ChartsDonutChart :segments="needsVsWants" :caption="t('Kosten per maand')" :aria-label="t('Noodzakelijke kosten tegenover wensen')" />
+          <h2>{{ t('Noodzakelijk of optioneel?') }}</h2>
+          <ChartsDonutChart :segments="needsVsWants" :caption="t('Kosten per maand')" :aria-label="t('Noodzakelijke tegenover optionele kosten')" />
         </template>
       </aside>
     </div>
@@ -109,7 +109,7 @@ import { frequencyLabel } from '~/utils/options'
 
 useHead({ title: t('Kosten') })
 
-type Filter = 'alle' | 'nodig' | 'wens' | 'open'
+type Filter = 'alle' | 'nodig' | 'optioneel' | 'open'
 
 const store = useBudgetStore()
 const { modalOpen, editing, editingPlanned, plannedThisMonth, openNew, openEdit, openPlanned, save, removePlanned, plannedMeta } = useEntryEditor<Expense>('uitgave')
@@ -118,14 +118,14 @@ const filter = ref<Filter>('alle')
 const filters: Array<{ value: Filter, label: string }> = [
   { value: 'alle', label: t('Alles') },
   { value: 'nodig', label: t('Noodzakelijk') },
-  { value: 'wens', label: t('Wensen') },
+  { value: 'optioneel', label: t('Optioneel') },
   { value: 'open', label: t('Te bevestigen') },
 ]
 
 const visible = computed(() => {
   const list = store.expenses.filter((e) => {
     if (filter.value === 'nodig') return e.essential
-    if (filter.value === 'wens') return !e.essential
+    if (filter.value === 'optioneel') return !e.essential
     if (filter.value === 'open') return e.pending
 
     return true
@@ -139,7 +139,7 @@ const visible = computed(() => {
 /** Ingeplande kosten van deze maand, met dezelfde filters. */
 const visiblePlanned = computed(() => plannedThisMonth.value.filter(({ item }) => {
   if (filter.value === 'nodig') return item.essential
-  if (filter.value === 'wens') return !item.essential
+  if (filter.value === 'optioneel') return !item.essential
 
   return filter.value !== 'open'
 }))
@@ -150,14 +150,14 @@ const visiblePlanned = computed(() => plannedThisMonth.value.filter(({ item }) =
  */
 const needsVsWants = computed(() => [
   { label: t('Noodzakelijk'), value: store.rule.needs, color: '#94dbe0' },
-  { label: t('Wensen'), value: store.rule.wants, color: '#f6b3dc' },
+  { label: t('Optioneel'), value: store.rule.wants, color: '#f6b3dc' },
 ])
 
 function metaFor(expense: Expense): string[] {
   const meta = [categoryLabel(expense.category), frequencyLabel(expense.frequency)]
 
   if (expense.dueDay && expense.frequency === 'wekelijks') meta.push(t('vanaf dag {a}', { a: expense.dueDay }))
-  meta.push(expense.essential ? t('noodzakelijk') : t('wens'))
+  meta.push(expense.essential ? t('noodzakelijk') : t('optioneel'))
   if (expense.credit) meta.push(t('krediet'))
   if (expense.until) meta.push(t('tot {maand}', { maand: formatMonth(expense.until) }))
   if (expense.note) meta.push(expense.note)
