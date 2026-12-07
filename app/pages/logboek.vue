@@ -34,7 +34,7 @@
       </section>
 
       <!-- Druk lang op een kaart om ze te verslepen of te verbergen. -->
-      <TileBoard page="logboek" :tiles="tiles" class="block">
+      <TileBoard page="logboek" :tiles="tiles" :max-columns="2" class="block">
         <template #vaste-kosten>
           <section class="surface">
             <div class="side-head">

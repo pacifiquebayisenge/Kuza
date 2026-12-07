@@ -1,6 +1,9 @@
 <template>
   <div ref="root" class="tile-board" :class="{ editing: isEditing }">
-    <!-- Metselwerk: elke kolom stapelt los, zodat er nooit een lege plek tussen kaarten valt. -->
+    <!--
+      Metselwerk: elke kolom stapelt los, zodat er nooit een lege plek tussen kaarten valt.
+      De onderste kaart van een kortere kolom rekt mee tot de langste, zodat alles onderaan gelijk eindigt.
+    -->
     <div class="tile-columns" :style="{ gridTemplateColumns: `repeat(${laidOut.length}, minmax(0, 1fr))` }">
       <div v-for="(column, columnIndex) in laidOut" :key="columnIndex" class="tile-column">
         <div v-for="id in column" :key="id" :ref="el => track(id, el)" v-bind="tileAttrs(id)" @pointerdown="onDown($event, id)" @click.capture="onClickCapture" @contextmenu="onContextMenu">
@@ -36,7 +39,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, reactive, ref, watch, type ComponentPublicInstance } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch, type ComponentPublicInstance } from 'vue'
 import { Plus } from '@lucide/vue'
 import { useBudgetStore } from '~/stores/budget'
 import { feedback } from '~/utils/feedback'
@@ -52,9 +55,10 @@ const props = withDefaults(defineProps<{
   page: string
   tiles: BoardTile[]
 
-  /** Vanaf deze breedte (px) per kolom komt er een tweede kolom bij. */
+  /** Minimale breedte (px) van een kolom: zoveel kolommen als er passen, tot `maxColumns`. */
   columnWidth?: number
-}>(), { columnWidth: 340 })
+  maxColumns?: number
+}>(), { columnWidth: 340, maxColumns: 3 })
 
 const store = useBudgetStore()
 const editing = useTileEditing()
@@ -105,13 +109,65 @@ function track(id: string, el: Element | ComponentPublicInstance | null) {
  * anders springen kaarten heen en weer tussen kolommen terwijl je beweegt.
  */
 const frozen = ref<Record<string, number> | null>(null)
-const laidOut = computed(() => tileColumns(visible.value, frozen.value ?? heights, columns.value))
+
+/** Laatst gemeten breedte per kaart: verandert die, dan ook de hoogte van een uitgerekte kaart. */
+const widths: Record<string, number> = {}
+let measureFrame = 0
+
+/** Meet alle kaarten even zonder uitrekken. Gebeurt vóór het tekenen, dus je ziet niets verspringen. */
+async function measureAll() {
+  measuring.value = true
+  await nextTick()
+  tracked.forEach((el, id) => (heights[id] = Math.round(el.getBoundingClientRect().height)))
+  measuring.value = false
+}
+
+function scheduleMeasure() {
+  cancelAnimationFrame(measureFrame)
+  measureFrame = requestAnimationFrame(() => void measureAll())
+}
+
+const laidOut = computed(() => tileColumns(visible.value, frozen.value ?? heights, columns.value, 300, gapPx.value))
+
+/** Ruimte tussen twee kaarten in een kolom (px), gemeten uit de stijl. */
+const gapPx = ref(16)
+
+/** Even niets uitrekken, om de echte hoogte van elke kaart te meten. */
+const measuring = ref(false)
+
+/** Per onderste kaart van een kortere kolom: hoeveel px ze meerekt. Niet tijdens het schikken of meten. */
+const stretch = computed(() => {
+  const extra: Record<string, number> = {}
+
+  if (laidOut.value.length < 2 || isEditing.value || frozen.value || measuring.value) return extra
+  if (visible.value.some(id => heights[id] === undefined)) return extra
+
+  // Een lege kaart (hoogte 0) staat niet op het scherm en heeft dus ook geen tussenruimte.
+  const totals = laidOut.value.map((column) => {
+    const shown = column.filter(id => heights[id]! > 0)
+
+    return shown.reduce((sum, id) => sum + heights[id]!, 0) + gapPx.value * Math.max(0, shown.length - 1)
+  })
+
+  const tallest = Math.max(...totals)
+
+  laidOut.value.forEach((column, index) => {
+    const last = column.at(-1)
+    const missing = tallest - totals[index]!
+
+    if (last && missing > 1) extra[last] = Math.round(missing)
+  })
+
+  return extra
+})
 
 function tileAttrs(id: string) {
   const index = visible.value.indexOf(id)
+  const extra = stretch.value[id]
 
   return {
-    'class': ['tile', { dragging: dragId.value === id, odd: index % 2 === 1 }],
+    'class': ['tile', { dragging: dragId.value === id, odd: index % 2 === 1, stretched: extra !== undefined }],
+    'style': extra !== undefined ? { minHeight: `${heights[id]! + extra}px` } : undefined,
     'data-tile': id,
   }
 }
@@ -326,14 +382,32 @@ onMounted(() => {
   const measure = () => {
     const width = root.value?.clientWidth ?? 0
 
-    columns.value = width >= props.columnWidth * 2 + 16 ? 2 : 1
+    const column = root.value?.querySelector('.tile-column')
+
+    gapPx.value = column ? Number.parseFloat(getComputedStyle(column).rowGap) || 16 : 16
+    columns.value = Math.min(props.maxColumns, Math.max(1, Math.floor((width + gapPx.value) / (props.columnWidth + gapPx.value))))
+    scheduleMeasure()
   }
 
   heightObserver = new ResizeObserver((entries) => {
     for (const entry of entries) {
       const id = (entry.target as HTMLElement).dataset.tile
 
-      if (id) heights[id] = Math.round(entry.contentRect.height)
+      if (!id) continue
+      const height = Math.round(entry.contentRect.height)
+      const width = Math.round(entry.contentRect.width)
+      const extra = stretch.value[id]
+      const widthChanged = widths[id] !== undefined && widths[id] !== width
+
+      widths[id] = width
+
+      // Een uitgerekte kaart toont niet haar eigen hoogte: wijkt ze af, of werd de kaart smaller of breder, dan alles opnieuw meten.
+      if (extra !== undefined || widthChanged) {
+        if (widthChanged || Math.abs(height - (heights[id]! + extra!)) > 1) scheduleMeasure()
+        continue
+      }
+
+      heights[id] = height
     }
   })
 
@@ -349,6 +423,7 @@ onMounted(() => {
 onBeforeUnmount(() => {
   resizeObserver?.disconnect()
   heightObserver?.disconnect()
+  cancelAnimationFrame(measureFrame)
   endPress()
   document.removeEventListener('touchmove', onTouchMove)
   document.removeEventListener('keydown', onKey)
@@ -373,6 +448,14 @@ onBeforeUnmount(() => {
   user-select: none;
 
   &:empty { display: none; }
+
+  // Onderste kaart van een kortere kolom: de kaart zelf rekt mee, dus geen gat onderaan.
+  &.stretched {
+    display: flex;
+    flex-direction: column;
+
+    > :deep(*) { flex: 1 1 auto; }
+  }
 }
 
 .editing .tile {

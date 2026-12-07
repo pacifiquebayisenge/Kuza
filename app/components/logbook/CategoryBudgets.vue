@@ -1,6 +1,6 @@
 <template>
   <ul class="budgets">
-    <li v-for="item in visible" :key="item.category" :class="[item.status, { 'from-free': fromFree(item), fixed: isFixed(item) }]">
+    <li v-for="item in visible" :key="item.category" :class="[item.status, { 'from-free': fromFree(item), 'vaste-kost': isFixed(item) }]">
       <div class="row-head">
         <span class="name">
           <span class="dot" :style="{ background: categoryColor(item.category) }" />
@@ -125,7 +125,8 @@ function barColor(item: CategoryBudget): string {
 
 .bijna .left { color: var(--warning-ink); }
 
-li.from-free .left, li.fixed:not(.over) .left { color: var(--ink-soft); font-weight: 700; }
+// Niet "fixed" noemen: dat is ook een Tailwind-klasse (position: fixed) en dan schuiven alle rijen op elkaar.
+li.from-free .left, li.vaste-kost:not(.over) .left { color: var(--ink-soft); font-weight: 700; }
 
 .track {
   height: .75rem;

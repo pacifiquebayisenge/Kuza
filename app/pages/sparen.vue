@@ -42,7 +42,7 @@
     </section>
 
     <!-- Druk lang op een kaart om ze te verslepen of te verbergen. -->
-    <TileBoard page="sparen" :tiles="tiles" class="board">
+    <TileBoard page="sparen" :tiles="tiles" :max-columns="2" class="board">
       <template #groei>
         <section class="surface chart">
           <h2>{{ t('Groei van je spaarpot') }}</h2>

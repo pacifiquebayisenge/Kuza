@@ -75,7 +75,7 @@
     </div>
 
     <!-- Druk lang op een kaart om ze te verslepen of te verbergen. -->
-    <TileBoard v-if="store.started" page="uitgaven" :tiles="tiles" class="board">
+    <TileBoard v-if="store.started" page="uitgaven" :tiles="tiles" :max-columns="2" class="board">
       <template #categorie>
         <section class="surface">
           <h2 class="board-title">{{ t('Per categorie') }}</h2>
