@@ -11,7 +11,7 @@ export function defaultOverview(): OverviewCards {
 }
 
 export function defaultSettings(): Settings {
-  return { rule: { ...defaultRule }, weekStart: 'maandag', hideAmounts: false, language: 'nl', dismissedRecurring: [], dismissedChanges: [], haptics: true, sound: false, categories: [], overview: defaultOverview(), hiddenTiles: [], simple: false }
+  return { rule: { ...defaultRule }, weekStart: 'maandag', hideAmounts: false, language: 'nl', dismissedRecurring: [], dismissedChanges: [], haptics: true, sound: false, categories: [], overview: defaultOverview(), hiddenTiles: [], simple: false, tileOrder: {} }
 }
 
 function normalizeOverview(input: unknown): OverviewCards {
@@ -48,7 +48,16 @@ export function normalizeSettings(input?: Partial<Settings> | null): Settings {
     overview: normalizeOverview(input.overview),
     hiddenTiles: Array.isArray(input.hiddenTiles) ? [...new Set(input.hiddenTiles.filter(k => typeof k === 'string' && k.includes(':')))] : [],
     simple: input.simple === true,
+    tileOrder: normalizeTileOrder(input.tileOrder),
   }
+}
+
+function normalizeTileOrder(input: unknown): Record<string, string[]> {
+  if (!input || typeof input !== 'object') return {}
+
+  return Object.fromEntries(Object.entries(input as Record<string, unknown>)
+    .filter(([, ids]) => Array.isArray(ids))
+    .map(([page, ids]) => [page, [...new Set((ids as unknown[]).filter((id): id is string => typeof id === 'string'))]]))
 }
 
 /** Een verdeling is geldig als elk deel tussen 0 en 100 ligt en alles samen 100 % is. */

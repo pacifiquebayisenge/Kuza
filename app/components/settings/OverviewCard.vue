@@ -12,7 +12,7 @@
 
     <div class="group">
       <p class="field-label">{{ t('Tegels per pagina') }}</p>
-      <p class="muted small">{{ t('Kies per pagina welke tegels je ziet. De rest schuift vanzelf op.') }}</p>
+      <p class="muted small">{{ t('Kies per pagina welke tegels je ziet. Tip: druk lang op een kaart om ze te verslepen.') }}</p>
     </div>
 
     <div class="pages">
@@ -111,11 +111,11 @@ function toggle(page: string, id: string, on: boolean) {
 const changed = computed(() => {
   const base = defaultOverview()
 
-  return store.settings.hiddenTiles.length > 0 || overviewCardIds.some(id => base[id] !== store.settings.overview[id])
+  return store.settings.hiddenTiles.length > 0 || Object.keys(store.settings.tileOrder).length > 0 || overviewCardIds.some(id => base[id] !== store.settings.overview[id])
 })
 
 function reset() {
-  store.updateSettings({ overview: defaultOverview(), hiddenTiles: [] })
+  store.updateSettings({ overview: defaultOverview(), hiddenTiles: [], tileOrder: {} })
 }
 </script>
 

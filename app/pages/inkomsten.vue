@@ -50,24 +50,25 @@
         <EmptyState v-if="store.incomes.length === 0 && plannedThisMonth.length === 0" drawing="inkomsten" :title="t('Nog geen inkomsten')" :text="t('Voeg je loon toe om te starten. De envelop kijkt er al naar uit.')" />
       </section>
 
-      <aside v-if="store.tileShown('inkomsten', 'verdeling')" class="surface">
-        <h2>{{ t('Verdeling') }}</h2>
-        <ChartsDonutChart :segments="segments" :caption="t('Inkomen per maand')" :aria-label="t('Verdeling van je inkomsten')" />
-      </aside>
     </div>
 
-    <div v-if="store.started" class="insights">
-      <IncomeYear v-if="store.tileShown('inkomsten', 'jaar')" class="wide" />
-      <IncomeChanges v-if="store.tileShown('inkomsten', 'veranderingen')" />
-      <IncomeYearToDate v-if="store.tileShown('inkomsten', 'tot-nu')" />
-      <IncomePaydayCountdown v-if="store.isCurrent && store.tileShown('inkomsten', 'loondag')" />
-      <IncomePlant v-if="store.tileShown('inkomsten', 'plant')" />
-      <IncomeLastYear v-if="store.tileShown('inkomsten', 'vorig-jaar')" class="wide" />
-    </div>
-
-    <PlannedLater v-if="store.tileShown('inkomsten', 'later')" kind="inkomen" class="extras-block" @edit="openPlanned" @remove="removePlanned" />
-
-    <IncomeMonthWeather v-if="store.started && store.tileShown('inkomsten', 'weer')" class="extras-block" />
+    <!-- Druk lang op een kaart om ze te verslepen of te verbergen. -->
+    <TileBoard v-if="store.started" page="inkomsten" :tiles="tiles" class="board">
+      <template #verdeling>
+        <section class="surface">
+          <h2 class="board-title">{{ t('Verdeling') }}</h2>
+          <ChartsDonutChart :segments="segments" :caption="t('Inkomen per maand')" :aria-label="t('Verdeling van je inkomsten')" />
+        </section>
+      </template>
+      <template #jaar><IncomeYear /></template>
+      <template #veranderingen><IncomeChanges /></template>
+      <template #tot-nu><IncomeYearToDate /></template>
+      <template #loondag><IncomePaydayCountdown /></template>
+      <template #plant><IncomePlant /></template>
+      <template #vorig-jaar><IncomeLastYear /></template>
+      <template #later><PlannedLater kind="inkomen" @edit="openPlanned" @remove="removePlanned" /></template>
+      <template #weer><IncomeMonthWeather /></template>
+    </TileBoard>
 
     <AppModal v-model:open="modalOpen" :title="editing || editingPlanned ? t('Inkomen bewerken') : t('Nieuw inkomen')">
       <FormsEntryForm v-if="modalOpen" kind="inkomen" :month="store.selectedMonth" :initial="editing" :initial-planned="editingPlanned" @save="save" @cancel="modalOpen = false" />
@@ -87,6 +88,7 @@ import { useIncomeColors } from '~/composables/useIncomeColors'
 import { sourceKey } from '~/utils/incomeInsights'
 import { formatEuro, formatMonth } from '~/utils/format'
 import { frequencyLabel } from '~/utils/options'
+import { boardTiles } from '~/utils/tiles'
 
 useHead({ title: t('Inkomsten') })
 
@@ -95,6 +97,14 @@ const { modalOpen, editing, editingPlanned, plannedThisMonth, openNew, openEdit,
 
 /** Eén kleur per bron: dezelfde in de lijst, de ring en het jaaroverzicht. */
 const { colorOf } = useIncomeColors()
+
+const tiles = computed(() => boardTiles('inkomsten', {
+  'jaar': { wide: true },
+  'loondag': { available: store.isCurrent },
+  'vorig-jaar': { wide: true },
+  'later': { wide: true },
+  'weer': { wide: true },
+}))
 
 const segments = computed(() => store.allIncomes.map(income => ({
   label: income.name,
@@ -121,17 +131,8 @@ async function remove(income: Income) {
 <style scoped lang="scss">
 @use "~/assets/scss/list-page";
 
-.extras-block { margin-top: $gap; }
+.board { margin-top: $gap; }
 
-.insights {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: $gap;
-  align-items: start;
-  margin-top: $gap;
+.board-title { margin-bottom: 1rem; font-size: 1.1rem; }
 
-  .wide { grid-column: 1 / -1; }
-
-  @include tablet { grid-template-columns: minmax(0, 1fr); }
-}
 </style>

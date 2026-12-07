@@ -11,7 +11,7 @@ import { TODAY } from './helpers'
 
 describe('instellingen', () => {
   it('vult ontbrekende instellingen aan met de standaard', () => {
-    expect(normalizeSettings(undefined)).toEqual({ rule: { needs: 50, wants: 30, savings: 20 }, weekStart: 'maandag', hideAmounts: false, language: 'nl', dismissedRecurring: [], dismissedChanges: [], haptics: true, sound: false, categories: [], overview: defaultOverview(), hiddenTiles: [], simple: false })
+    expect(normalizeSettings(undefined)).toEqual({ rule: { needs: 50, wants: 30, savings: 20 }, weekStart: 'maandag', hideAmounts: false, language: 'nl', dismissedRecurring: [], dismissedChanges: [], haptics: true, sound: false, categories: [], overview: defaultOverview(), hiddenTiles: [], simple: false, tileOrder: {} })
     expect(normalizeSettings({ rule: { needs: 80, wants: 30, savings: 20 } }).rule).toEqual({ needs: 50, wants: 30, savings: 20 })
     expect(normalizeSettings({ weekStart: 'zondag', hideAmounts: true }).weekStart).toBe('zondag')
   })

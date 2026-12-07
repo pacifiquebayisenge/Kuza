@@ -177,7 +177,10 @@ onBeforeUnmount(() => {
 /** Trek-om-te-verversen op het overzicht: vaste kosten bijwerken en vergelijken met je account. */
 const nuxtApp = useNuxtApp()
 
-const { pull, refreshing, dragging } = usePullToRefresh(scroller, () => currentRoute.path === '/', async () => {
+/** Kaarten aan het schikken? Dan geen trek-om-te-verversen. */
+const tileEditing = useTileEditing()
+
+const { pull, refreshing, dragging } = usePullToRefresh(scroller, () => currentRoute.path === '/' && !tileEditing.value, async () => {
   store.syncAuto()
   await (nuxtApp.$refreshSync as (() => Promise<void>) | undefined)?.()
 })

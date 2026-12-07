@@ -33,9 +33,15 @@ import { badgeDefinitions, levels } from '~/utils/game'
 const store = useBudgetStore()
 let timer: ReturnType<typeof setTimeout> | undefined
 
+/** Levels gaan voor op badges, records en spaarmijlpalen (wachtrij: zie usePop). */
+const levelIds = computed(() => store.toCelebrate.filter(id => id.startsWith('level:')))
+const otherIds = computed(() => store.toCelebrate.filter(id => !id.startsWith('level:')))
+const levelPop = usePop('level', computed(() => levelIds.value.length > 0))
+const badgePop = usePop('badge', computed(() => otherIds.value.length > 0))
+
 /** Toont telkens één mijlpaal; de rest volgt na het sluiten. */
 const current = computed(() => {
-  const id = store.toCelebrate[0]
+  const id = levelPop.isActive.value ? levelIds.value[0] : badgePop.isActive.value ? otherIds.value[0] : undefined
 
   if (!id) return null
   const [kind, value, step] = id.split(':')
@@ -89,7 +95,12 @@ const pieces = Array.from({ length: 44 }, (_, i) => ({
 }))
 
 function dismiss() {
-  if (current.value) store.markCelebrated([current.value.id])
+  if (!current.value) return
+  const { id } = current.value
+  const pop = levelPop.isActive.value ? levelPop : badgePop
+
+  pop.next()
+  store.markCelebrated([id])
 }
 
 watch(() => current.value?.id, (id) => {

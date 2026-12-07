@@ -41,12 +41,17 @@
       </p>
     </section>
 
-    <section v-if="store.tileShown('sparen', 'groei')" class="surface chart">
-      <h2>{{ t('Groei van je spaarpot') }}</h2>
-      <ChartsProjectionChart :values="store.projection" :target="store.target" />
-    </section>
-
-    <SavingsSimulator v-if="store.goals.length > 0 && store.tileShown('sparen', 'simulator')" class="simulator-block" />
+    <!-- Druk lang op een kaart om ze te verslepen of te verbergen. -->
+    <TileBoard page="sparen" :tiles="tiles" class="board">
+      <template #groei>
+        <section class="surface chart">
+          <h2>{{ t('Groei van je spaarpot') }}</h2>
+          <ChartsProjectionChart :values="store.projection" :target="store.target" />
+        </section>
+      </template>
+      <template #simulator><SavingsSimulator /></template>
+      <template #opnames><WithdrawalsCard :year="Number(store.today.slice(0, 4))" /></template>
+    </TileBoard>
 
     <EmptyState v-if="store.goals.length === 0" drawing="sparen" :title="t('Nog geen spaarpotten')" :text="t('Een noodfonds, een reis, een nieuwe fiets? Maak je eerste spaarpot en zie hem vollopen.')" />
 
@@ -66,8 +71,6 @@
         {{ t('Nieuwe spaarpot') }}
       </button>
     </section>
-
-    <WithdrawalsCard v-if="store.tileShown('sparen', 'opnames')" :year="Number(store.today.slice(0, 4))" class="withdrawals-block" />
 
     <AppModal v-model:open="goalOpen" :title="editing ? t('Spaarpot bewerken') : t('Nieuwe spaarpot')">
       <FormsGoalForm v-if="goalOpen" :initial="editing" @save="save" @cancel="goalOpen = false" />
@@ -106,10 +109,13 @@ import { roundCents } from '~/utils/budget'
 import { pastelHex } from '~/utils/colors'
 import { formatEuro, formatMonth } from '~/utils/format'
 import { expectedDate, goalRemaining, hasTarget, requiredMonthly } from '~/utils/goals'
+import { boardTiles } from '~/utils/tiles'
 
 useHead({ title: t('Sparen') })
 
 const store = useBudgetStore()
+
+const tiles = computed(() => boardTiles('sparen', { groei: { wide: true }, simulator: { available: store.goals.length > 0, wide: true }, opnames: { wide: true } }))
 const goalOpen = ref(false)
 const depositOpen = ref(false)
 const editing = ref<SavingsGoal | null>(null)
@@ -254,13 +260,9 @@ async function remove(goal: SavingsGoal) {
   font-weight: 650;
 }
 
-.chart {
-  margin-bottom: $gap;
+.board { margin-bottom: $gap; }
 
-  h2 { margin-bottom: .6rem; font-size: 1.1rem; }
-}
-
-.simulator-block { margin-bottom: $gap; }
+.chart h2 { margin-bottom: .6rem; font-size: 1.1rem; }
 
 .goals {
   display: grid;
@@ -285,5 +287,4 @@ async function remove(goal: SavingsGoal) {
   &:hover { background: var(--lavender); transform: translateY(-2px); }
 }
 
-.withdrawals-block { margin-top: $gap; }
 </style>

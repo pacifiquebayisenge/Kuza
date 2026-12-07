@@ -1,6 +1,6 @@
 <template>
   <div>
-    <PageHeader :title="t('Uitgaves')" :intro="t('Noteer hier wat je echt betaalt, zoals boodschappen of een etentje. Dit is wat er van je vrij te besteden geld afgaat.')">
+    <PageHeader :title="t('Uitgaves')" :intro="t('Wat je zelf koopt, zoals boodschappen of een etentje.')">
       <template #actions>
         <MonthSwitcher />
         <button v-if="store.started && !store.isClosed" type="button" class="btn tactile mint" @click="openNew">
@@ -26,16 +26,17 @@
         </StatCard>
       </section>
 
-      <div class="layout">
-        <!-- Vaste kosten staan links onder je uitgaves: zo zijn beide kolommen ongeveer even lang. -->
-        <div class="main-col">
-          <LogbookRecurringCard v-if="store.tileShown('logboek', 'terugkerend')" />
-          <section class="surface">
-            <h2>{{ t('Uitgaves') }}</h2>
-            <LogbookTransactionList :transactions="store.transactions" :locked="store.isClosed" @edit="openEdit" @remove="remove" />
-          </section>
+      <LogbookRecurringCard v-if="store.tileShown('logboek', 'terugkerend')" class="block" />
 
-          <section v-if="store.tileShown('logboek', 'vaste-kosten')" class="surface">
+      <section class="surface block">
+        <h2>{{ t('Uitgaves') }}</h2>
+        <LogbookTransactionList :transactions="store.transactions" :locked="store.isClosed" @edit="openEdit" @remove="remove" />
+      </section>
+
+      <!-- Druk lang op een kaart om ze te verslepen of te verbergen. -->
+      <TileBoard page="logboek" :tiles="tiles" class="block">
+        <template #vaste-kosten>
+          <section class="surface">
             <div class="side-head">
               <h2>{{ t('Vaste kosten') }}</h2>
               <span class="muted">{{ t('{n} / {totaal} betaald', { n: paidCount, totaal: store.payments.length }) }}</span>
@@ -47,19 +48,19 @@
               @unpay="store.unmarkPaid"
             />
           </section>
-        </div>
-
-        <aside class="side">
-          <PaceCard v-if="store.isCurrent && store.tileShown('logboek', 'tempo')" />
-          <section v-if="store.tileShown('logboek', 'budgetten')" class="surface">
+        </template>
+        <template #tempo><PaceCard /></template>
+        <template #budgetten>
+          <section class="surface">
             <h2>{{ t('Budget per categorie') }}</h2>
             <LogbookCategoryBudgets :items="store.budgets" :changes="store.changes" />
           </section>
-          <NuxtLink to="/jaaroverzicht" class="btn tactile subtle year-link">
-            <CalendarRange :size="16" aria-hidden="true" /> {{ t('Bekijk je jaaroverzicht') }}
-          </NuxtLink>
-        </aside>
-      </div>
+        </template>
+      </TileBoard>
+
+      <NuxtLink to="/jaaroverzicht" class="btn tactile subtle year-link">
+        <CalendarRange :size="16" aria-hidden="true" /> {{ t('Bekijk je jaaroverzicht') }}
+      </NuxtLink>
     </template>
 
     <!-- Tik op een tegel: de berekening erachter, stap voor stap. -->
@@ -93,6 +94,7 @@ import type { Transaction } from '~/types/budget'
 import { formatEuro } from '~/utils/format'
 import { freePerDay } from '~/utils/insights'
 import { showSpendNote, spendNote } from '~/utils/spendNote'
+import { boardTiles } from '~/utils/tiles'
 
 useHead({ title: t('Uitgaves') })
 
@@ -121,6 +123,9 @@ const detailTitle = computed(() => ({
   spent: t('Echt uitgegeven'),
   free: t('Nog vrij te besteden'),
 })[detail.value ?? 'planned'])
+
+/** "Komt elke maand terug" blijft vast boven je lijst; de andere kaarten schik je zelf. */
+const tiles = computed(() => boardTiles('logboek', { tempo: { available: store.isCurrent } }).filter(tile => tile.id !== 'terugkerend'))
 
 const paidCount = computed(() => store.payments.filter(p => p.paid).length)
 
@@ -183,16 +188,7 @@ async function remove(item: Transaction) {
   @include mobile { gap: .6rem; }
 }
 
-.layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(18rem, 1fr);
-  gap: $gap;
-  align-items: start;
-
-  @include tablet { grid-template-columns: minmax(0, 1fr); }
-}
-
-.side { display: grid; grid-template-columns: minmax(0, 1fr); gap: $gap; }
+.block { margin-bottom: $gap; }
 
 h2 { margin-bottom: 1rem; font-size: 1.1rem; }
 
@@ -207,5 +203,4 @@ h2 { margin-bottom: 1rem; font-size: 1.1rem; }
 
 .year-link { justify-self: start; }
 
-.main-col { display: grid; gap: $gap; align-content: start; min-width: 0; }
 </style>

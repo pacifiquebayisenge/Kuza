@@ -13,6 +13,17 @@ export interface Release {
 
 export const changelog: Release[] = [
   {
+    version: '0.6.0',
+    date: '2026-12-07',
+    title: 'Jouw Kuza, jouw volgorde',
+    items: [
+      '✋ Druk lang op een kaart: alles wiebelt en je sleept kaarten waar jij ze wil, of verbergt ze.',
+      '🗂️ Instellingen zitten nu in groepen, met een zoekveld bovenaan.',
+      '🎈 Felicitaties, verhalen en vragen komen één voor één, nooit meer over elkaar.',
+      '✨ Na een update laat Kuza even zien wat er nieuw is.',
+    ],
+  },
+  {
     version: '0.5.3',
     date: '2026-12-06',
     title: 'Een seintje',
@@ -115,5 +126,26 @@ export function markSeen(version: string) {
   }
   catch {
     // Geen opslag: dan blijft het bolletje gewoon staan.
+  }
+}
+
+/**
+ * Moet "Wat is er nieuw?" vanzelf even opduiken? Alleen als je een eerdere versie al kende.
+ * Wie Kuza voor het eerst opent, krijgt geen nieuwtjes: alles is dan nieuw.
+ */
+export function newsDue(version: string): boolean {
+  try {
+    const seen = localStorage.getItem(SEEN_KEY)
+
+    if (seen === null) {
+      localStorage.setItem(SEEN_KEY, version)
+
+      return false
+    }
+
+    return seen !== version
+  }
+  catch {
+    return false
   }
 }

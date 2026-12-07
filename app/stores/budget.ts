@@ -506,6 +506,23 @@ export const useBudgetStore = defineStore('budget', () => {
     settings.value = { ...settings.value, hiddenTiles: on ? rest : [...rest, key] }
   }
 
+  /** Overzicht of een andere pagina: staat deze kaart aan? */
+  function cardShown(page: string, id: string): boolean {
+    return page === 'overzicht' ? settings.value.overview[id as OverviewCardId] !== false : tileShown(page, id)
+  }
+
+  function setCardShown(page: string, id: string, on: boolean) {
+    if (page === 'overzicht') setOverviewCard(id as OverviewCardId, on)
+    else setTileShown(page, id, on)
+  }
+
+  /** Je eigen volgorde van de kaarten op een pagina; leeg = de standaardvolgorde. */
+  function setTileOrder(page: string, ids: string[]) {
+    const rest = Object.fromEntries(Object.entries(settings.value.tileOrder).filter(([key]) => key !== page))
+
+    settings.value = { ...settings.value, tileOrder: ids.length ? { ...rest, [page]: ids } : rest }
+  }
+
   function toggleHideAmounts() {
     settings.value = { ...settings.value, hideAmounts: !settings.value.hideAmounts }
   }
@@ -648,7 +665,7 @@ export const useBudgetStore = defineStore('budget', () => {
 
   return {
     today, selectedMonth, profile, months, goals, deposits, loans, extras, game, settings,
-    categoryDefs, updateSettings, setOverviewCard, tileShown, setTileShown, setSimple, toggleHideAmounts, addCategory, updateCategory, removeCategory, categoryUsage, restoreCategories, builtinsChanged, recurring, acceptRecurring, dismissRecurring, changes, openChanges, dismissChange,
+    categoryDefs, updateSettings, setOverviewCard, tileShown, setTileShown, cardShown, setCardShown, setTileOrder, setSimple, toggleHideAmounts, addCategory, updateCategory, removeCategory, categoryUsage, restoreCategories, builtinsChanged, recurring, acceptRecurring, dismissRecurring, changes, openChanges, dismissChange,
     allIncomes, allExpenses, monthExtras, credits, creditLoans,
     transactions, budgets, spent, payments, outsidePlan, freeLeft, picks,
     state, month, started, isClosed, isCurrent, incomes, expenses, template, confirmation, canGoForward,

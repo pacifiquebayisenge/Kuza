@@ -1,6 +1,6 @@
 <template>
   <div>
-    <PageHeader :title="t('Kosten')" :intro="t('Je vaste lasten, abonnementen en budgetten. Iets voor later, zoals de tandarts in maart? Kies bij Meer opties een andere startdatum.')">
+    <PageHeader :title="t('Kosten')" :intro="t('Wat elke maand van je rekening gaat of wat je plant.')">
       <template #actions>
         <MonthSwitcher />
         <button v-if="store.started && !store.isClosed" type="button" class="btn tactile peach" @click="openNew">
@@ -72,22 +72,25 @@
         </ul>
         <EmptyState v-if="visible.length === 0 && visiblePlanned.length === 0" drawing="kosten" compact :title="t('Geen kosten in deze lijst')" :text="t('Rustig hier. Voeg je huur, abonnementen of verzekeringen toe met “Kost toevoegen”.')" />
       </section>
-
-      <aside v-if="store.tileShown('uitgaven', 'categorie') || store.tileShown('uitgaven', 'wensen')" class="surface">
-        <template v-if="store.tileShown('uitgaven', 'categorie')">
-          <h2>{{ t('Per categorie') }}</h2>
-          <ChartsCategoryBars :items="store.categories" />
-        </template>
-        <template v-if="store.tileShown('uitgaven', 'wensen')">
-          <h2>{{ t('Noodzakelijk of optioneel?') }}</h2>
-          <ChartsDonutChart :segments="needsVsWants" :caption="t('Kosten per maand')" :aria-label="t('Noodzakelijke tegenover optionele kosten')" />
-        </template>
-      </aside>
     </div>
 
-    <CreditsCreditList v-if="store.started && store.tileShown('uitgaven', 'kredieten')" :expenses="store.allExpenses" :month="store.selectedMonth" class="extras-block" />
-
-    <PlannedLater v-if="store.tileShown('uitgaven', 'later')" kind="uitgave" class="extras-block" @edit="openPlanned" @remove="removePlanned" />
+    <!-- Druk lang op een kaart om ze te verslepen of te verbergen. -->
+    <TileBoard v-if="store.started" page="uitgaven" :tiles="tiles" class="board">
+      <template #categorie>
+        <section class="surface">
+          <h2 class="board-title">{{ t('Per categorie') }}</h2>
+          <ChartsCategoryBars :items="store.categories" />
+        </section>
+      </template>
+      <template #wensen>
+        <section class="surface">
+          <h2 class="board-title">{{ t('Noodzakelijk of optioneel?') }}</h2>
+          <ChartsDonutChart :segments="needsVsWants" :caption="t('Kosten per maand')" :aria-label="t('Noodzakelijke tegenover optionele kosten')" />
+        </section>
+      </template>
+      <template #kredieten><CreditsCreditList :expenses="store.allExpenses" :month="store.selectedMonth" /></template>
+      <template #later><PlannedLater kind="uitgave" @edit="openPlanned" @remove="removePlanned" /></template>
+    </TileBoard>
 
     <AppModal v-model:open="modalOpen" :title="editing || editingPlanned ? t('Kost bewerken') : t('Nieuwe kost')">
       <FormsEntryForm v-if="modalOpen" kind="uitgave" :month="store.selectedMonth" :initial="editing" :initial-planned="editingPlanned" @save="save" @cancel="modalOpen = false" />
@@ -106,6 +109,7 @@ import type { Expense } from '~/types/budget'
 import { toMonthly } from '~/utils/budget'
 import { formatEuro, formatMonth } from '~/utils/format'
 import { frequencyLabel } from '~/utils/options'
+import { boardTiles } from '~/utils/tiles'
 
 useHead({ title: t('Kosten') })
 
@@ -148,6 +152,8 @@ const visiblePlanned = computed(() => plannedThisMonth.value.filter(({ item }) =
  * Eigen pastels (aqua en roze) die geen enkele standaardcategorie gebruikt,
  * zodat je behoeften en wensen niet met "Energie" of "Abonnementen" verwart.
  */
+const tiles = computed(() => boardTiles('uitgaven', { kredieten: { wide: true }, later: { wide: true } }))
+
 const needsVsWants = computed(() => [
   { label: t('Noodzakelijk'), value: store.rule.needs, color: '#94dbe0' },
   { label: t('Optioneel'), value: store.rule.wants, color: '#f6b3dc' },
@@ -193,7 +199,9 @@ async function remove(expense: Expense) {
   .go:hover { text-decoration: underline; }
 }
 
-.extras-block { margin-top: $gap; }
+.board { margin-top: $gap; }
+
+.board-title { margin-bottom: 1rem; font-size: 1.1rem; }
 
 .filters {
   display: flex;

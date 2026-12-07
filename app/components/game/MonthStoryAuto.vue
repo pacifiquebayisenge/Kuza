@@ -4,7 +4,7 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { auth, authReady } from '~/composables/useAuth'
 import { useBudgetStore } from '~/stores/budget'
 import { monthKey, shiftMonth } from '~/utils/months'
@@ -27,6 +27,10 @@ const yearOpen = ref(false)
 const year = ref<number | null>(null)
 let yearNext: number | null = null
 
+/** Het verhaal staat klaar en wacht op zijn beurt in de wachtrij. */
+const pending = ref<string | null>(null)
+const pop = usePop('verhaal', computed(() => pending.value !== null))
+
 function showYear(value: number) {
   yearNext = null
   year.value = value
@@ -35,18 +39,20 @@ function showYear(value: number) {
 }
 
 watch(open, (value) => {
-  if (!value && yearNext !== null) showYear(yearNext)
+  if (value || yearOpen.value) return
+  if (yearNext !== null) showYear(yearNext)
+  else pending.value = null
 })
 
-const storyId = (key: string) => `verhaal:${key}`
+watch(yearOpen, (value) => {
+  if (!value) pending.value = null
+})
 
-function check() {
-  if (open.value || store.isDemo) return
-  const previous = shiftMonth(monthKey(new Date()), -1)
+// Aan de beurt: nu pas speelt het verhaal af (en onthouden we dat je het zag).
+watch(pop.isActive, (active) => {
+  const previous = pending.value
 
-  if (store.game.celebrated.includes(storyId(previous))) return
-  if (!monthReport(store.state, previous, new Date()).hasData) return
-
+  if (!active || !previous) return
   month.value = previous
   open.value = true
   store.markCelebrated([storyId(previous)])
@@ -54,6 +60,18 @@ function check() {
   const ended = Number(previous.slice(0, 4))
 
   if (previous.endsWith('-12') && !store.game.celebrated.includes(`jaarverhaal:${ended}`)) yearNext = ended
+})
+
+const storyId = (key: string) => `verhaal:${key}`
+
+function check() {
+  if (open.value || yearOpen.value || pending.value || store.isDemo) return
+  const previous = shiftMonth(monthKey(new Date()), -1)
+
+  if (store.game.celebrated.includes(storyId(previous))) return
+  if (!monthReport(store.state, previous, new Date()).hasData) return
+
+  pending.value = previous
 }
 
 onMounted(async () => {

@@ -78,6 +78,9 @@ export interface Settings {
 
   /** Eenvoudige modus: zonder Uitgaves, enkel inkomsten, kosten en sparen. */
   simple: boolean
+
+  /** Je eigen volgorde van de kaarten, per pagina (zelf versleept). */
+  tileOrder: Record<string, string[]>
 }
 
 export type OverviewCardId = 'pace' | 'checkin' | 'groceries' | 'cash' | 'history' | 'level' | 'budget' | 'donut' | 'rule' | 'projection' | 'upcoming' | 'insights'

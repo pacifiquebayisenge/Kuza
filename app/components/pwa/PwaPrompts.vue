@@ -1,7 +1,8 @@
 <template>
+  <ChangelogModal v-model:open="newsOpen" />
   <div v-if="visible" class="pwa-prompts" role="status" aria-live="polite">
     <!-- Nieuwe versie beschikbaar -->
-    <div v-if="pwa?.needRefresh" class="prompt-card sky">
+    <div v-if="versionActive" class="prompt-card sky">
       <span class="prompt-icon"><RefreshCw :size="20" aria-hidden="true" /></span>
       <div class="prompt-text">
         <p class="prompt-title">{{ t('Nieuwe versie van Kuza') }}</p>
@@ -14,7 +15,7 @@
     </div>
 
     <!-- Klaar voor offline gebruik -->
-    <div v-else-if="pwa?.offlineReady" class="prompt-card mint">
+    <div v-else-if="offlineActive" class="prompt-card mint">
       <span class="prompt-icon"><WifiOff :size="20" aria-hidden="true" /></span>
       <div class="prompt-text">
         <p class="prompt-title">{{ t('Kuza werkt nu ook offline') }}</p>
@@ -26,7 +27,7 @@
     </div>
 
     <!-- Meldingen aanzetten, enkel in de geïnstalleerde app -->
-    <div v-else-if="showNotify" class="prompt-card sky">
+    <div v-else-if="notifyActive" class="prompt-card sky">
       <span class="prompt-icon"><Bell :size="20" aria-hidden="true" /></span>
       <div class="prompt-text">
         <p class="prompt-title">{{ t('Mag Kuza je af en toe een seintje geven?') }}</p>
@@ -41,8 +42,21 @@
       </div>
     </div>
 
+    <!-- Wat is er nieuw: even opduiken na een update -->
+    <div v-else-if="newsActive" class="prompt-card butter">
+      <span class="prompt-icon"><Sparkles :size="20" aria-hidden="true" /></span>
+      <div class="prompt-text">
+        <p class="prompt-title">{{ t('Kuza is bijgewerkt ✨') }}</p>
+        <p class="prompt-body">{{ t(latest.title) }}</p>
+      </div>
+      <div class="prompt-actions">
+        <button type="button" class="btn tactile btn-sm subtle" @click="closeNews">{{ t('Later') }}</button>
+        <button type="button" class="btn tactile btn-sm mint" @click="openNews">{{ t('Bekijken') }}</button>
+      </div>
+    </div>
+
     <!-- Installatievoorstel -->
-    <div v-else-if="showInstall" class="prompt-card lavender">
+    <div v-else-if="installActive" class="prompt-card lavender">
       <span class="prompt-icon"><img src="/kuza-mark-64.png" alt="" width="32" height="32"></span>
       <div class="prompt-text">
         <p class="prompt-title">{{ t('Installeer Kuza') }}</p>
@@ -61,15 +75,14 @@
 <script setup lang="ts">
 import { t } from '~/utils/i18n'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-import { Bell, Download, RefreshCw, WifiOff } from '@lucide/vue'
-import { useBudgetStore } from '~/stores/budget'
+import { Bell, Download, RefreshCw, Sparkles, WifiOff } from '@lucide/vue'
+import { changelog, markSeen, newsDue } from '~/utils/changelog'
 import { installPostponed, isStandalone, rememberInstallLater } from '~/utils/install'
 import {
   enableNotifications, notificationSupport, notifyPromptDue, rememberNotifyChoice, rememberNotifyLater,
 } from '~/utils/notifications'
 
 const { $pwa: pwa } = useNuxtApp()
-const store = useBudgetStore()
 
 const route = useRoute()
 
@@ -105,8 +118,6 @@ function checkNotify() {
   notifyDue.value = standalone && notificationSupport() === 'ok' && notifyPromptDue(safeStorage(), permission)
 }
 
-const showNotify = computed(() => notifyDue.value)
-
 function closeNotify() {
   checkNotify()
 }
@@ -133,31 +144,40 @@ async function notifyYes() {
   }
 }
 
-/** Staat er een venster open (formulier, bevestiging)? Dan wacht elke melding. */
-const dialogOpen = ref(false)
-let observer: MutationObserver | undefined
-
 onMounted(() => {
-  const check = () => { dialogOpen.value = document.querySelector('dialog[open]') !== null }
-
-  observer = new MutationObserver(check)
-  observer.observe(document.body, { subtree: true, attributes: true, attributeFilter: ['open'] })
-  check()
+  news.value = newsDue(version)
 
   // Na 4 uur "Later" komt de vraag terug, ook als de app al die tijd openstaat.
   checkNotify()
   notifyTimer = setInterval(checkNotify, 60 * 1000)
 })
 
-onBeforeUnmount(() => {
-  observer?.disconnect()
-  clearInterval(notifyTimer)
-})
+onBeforeUnmount(() => clearInterval(notifyTimer))
 
-// Felicitaties gaan voor, zodat er nooit twee meldingen over elkaar liggen.
-const visible = computed(() =>
-  !dialogOpen.value && store.toCelebrate.length === 0 && Boolean(pwa?.needRefresh || pwa?.offlineReady || showNotify.value || showInstall.value),
-)
+/** "Wat is er nieuw?" na een update: één keer, tot je het bekijkt of op Later tikt. */
+const version = useRuntimeConfig().public.appVersion
+const latest = changelog[0]!
+const news = ref(false)
+const newsOpen = ref(false)
+
+function closeNews() {
+  markSeen(version)
+  news.value = false
+}
+
+function openNews() {
+  closeNews()
+  newsOpen.value = true
+}
+
+// Alles gaat door de wachtrij: er staat er altijd maar één tegelijk, in vaste volgorde.
+const versionActive = usePop('versie', computed(() => Boolean(pwa?.needRefresh))).isActive
+const offlineActive = usePop('offline', computed(() => Boolean(pwa?.offlineReady && !pwa?.needRefresh))).isActive
+const newsActive = usePop('nieuw', news).isActive
+const notifyActive = usePop('meldingen', notifyDue).isActive
+const installActive = usePop('installeren', showInstall).isActive
+
+const visible = computed(() => versionActive.value || offlineActive.value || newsActive.value || notifyActive.value || installActive.value)
 </script>
 
 <style scoped lang="scss">
