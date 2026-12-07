@@ -13,12 +13,19 @@ export interface Release {
 
 export const changelog: Release[] = [
   {
+    version: '0.6.5',
+    date: '2026-12-07',
+    title: 'Bento',
+    items: [
+      '🍱 Kaarten rekken niet meer uit: elke kaart is zo hoog als haar inhoud, en onderaan mag een kolom gewoon korter eindigen.',
+    ],
+  },
+  {
     version: '0.6.4',
     date: '2026-12-07',
     title: 'Geen gaten meer',
     items: [
       '📐 Op een groot scherm staan Overzicht en Inkomsten weer in drie kolommen. Kosten, Uitgaves en Sparen houden er twee, zodat niets te smal wordt.',
-      '🧱 De kaarten worden slimmer verdeeld en alle kolommen eindigen onderaan op dezelfde hoogte: geen lege gaten meer.',
       '🔧 Bij Uitgaves stonden de rijen van "Budget per categorie" op desktop over elkaar. Opgelost.',
     ],
   },
