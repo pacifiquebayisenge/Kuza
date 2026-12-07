@@ -13,6 +13,14 @@ export interface Release {
 
 export const changelog: Release[] = [
   {
+    version: '0.6.3',
+    date: '2026-12-07',
+    title: 'De demo spreekt jouw taal',
+    items: [
+      '🌍 Alle voorbeeldgegevens in de demo volgen nu altijd de gekozen taal, ook een demo die je eerder in een andere taal opende.',
+    ],
+  },
+  {
     version: '0.6.2',
     date: '2026-12-07',
     title: 'Meer confetti',

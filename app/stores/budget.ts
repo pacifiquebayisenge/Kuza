@@ -648,6 +648,10 @@ export const useBudgetStore = defineStore('budget', () => {
     extras.value = data.extras ?? []
     game.value = { celebrated: data.game?.celebrated ?? [], watered: data.game?.watered ?? [] }
     if (!keepSettings) settings.value = nextSettings
+
+    // Geladen demo (bv. bewaard in een andere taal, of in een oudere versie): altijd in de huidige taal tonen.
+    // De taalwissel hierboven vangt dat niet op als de taal toevallig dezelfde bleef.
+    if (isDemoProfile()) localizeDemo([months.value, goals.value, deposits.value, extras.value])
   }
 
   function resetToDemo() {

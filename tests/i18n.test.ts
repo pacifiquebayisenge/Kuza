@@ -103,3 +103,29 @@ describe('demo in de gekozen taal', () => {
     expect(Object.values(fr.months).flatMap(m => m.expenses.map(e => e.name))).toContain('Netflix')
   })
 })
+
+describe('opgeslagen demo laden', () => {
+  afterEach(() => {
+    locale.value = 'nl'
+  })
+
+  it('toont een demo die in een andere taal bewaard werd in de huidige taal, ook als de taal niet wisselt', async () => {
+    const { createPinia, setActivePinia } = await import('pinia')
+    const { useBudgetStore } = await import('../app/stores/budget')
+    const { createDemoState } = await import('../app/utils/demo')
+
+    setActivePinia(createPinia())
+    const store = useBudgetStore()
+
+    locale.value = 'en'
+    const saved = createDemoState(new Date(2026, 11, 3))
+
+    // Bewaard in het Engels, maar de instellingen (en de huidige taal) staan al op Frans.
+    locale.value = 'fr'
+    store.updateSettings({ language: 'fr' })
+    store.load({ ...saved, settings: { ...saved.settings, language: 'fr' } })
+
+    expect(store.goals.map(g => g.name)).toContain('Fonds d\'urgence')
+    expect(store.deposits.find(d => d.amount < 0)?.note).toBe('Panne de voiture')
+  })
+})

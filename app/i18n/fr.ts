@@ -1091,6 +1091,8 @@ export const fr: Record<string, string> = {
   "Nieuw": "Nouveau",
   "Kuza leeft mee": "Kuza vit avec toi",
   "Kleine puntjes": "Petites retouches",
+  "De demo spreekt jouw taal": "La démo parle ta langue",
+  "🌍 Alle voorbeeldgegevens in de demo volgen nu altijd de gekozen taal, ook een demo die je eerder in een andere taal opende.": "🌍 Toutes les données d'exemple de la démo suivent maintenant toujours la langue choisie, même une démo ouverte avant dans une autre langue.",
   "Meer confetti": "Plus de confettis",
   "🎉 Bij een felicitatie springt de confetti nu vóór de melding uit, zweeft even en dwarrelt rustig naar beneden.": "🎉 Lors d'une félicitation, les confettis jaillissent maintenant devant le message, flottent un instant puis retombent doucement.",
   "Kijk hem vollopen": "Regarde-le se remplir",
