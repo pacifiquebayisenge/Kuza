@@ -199,6 +199,7 @@ function toggle(id: GroupId) {
 
   // Klapte er bovenaan een andere groep dicht, dan schuift de pagina; hou de geopende groep in beeld.
   if (!opening) return
+
   setTimeout(() => {
     const head = heads[id]
     const top = head?.getBoundingClientRect().top ?? 0
