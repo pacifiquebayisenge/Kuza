@@ -1,23 +1,15 @@
 <template>
   <div ref="root" class="tile-board" :class="{ editing: isEditing }">
-    <template v-for="(row, rowIndex) in rows" :key="rowIndex">
-      <div v-if="'wide' in row" class="tile-wide">
-        <div v-bind="tileAttrs(row.wide)" @pointerdown="onDown($event, row.wide)" @click.capture="onClickCapture" @contextmenu="onContextMenu">
-          <span v-if="isEditing" class="tile-name">{{ labelOf(row.wide) }}</span>
-          <slot :name="row.wide" />
-          <TileControls v-if="isEditing" :label="labelOf(row.wide)" :first="isFirst(row.wide)" :last="isLast(row.wide)" @hide="hide(row.wide)" @up="step(row.wide, -1)" @down="step(row.wide, 1)" />
+    <!-- Metselwerk: elke kolom stapelt los, zodat er nooit een lege plek tussen kaarten valt. -->
+    <div class="tile-columns" :style="{ gridTemplateColumns: `repeat(${laidOut.length}, minmax(0, 1fr))` }">
+      <div v-for="(column, columnIndex) in laidOut" :key="columnIndex" class="tile-column">
+        <div v-for="id in column" :key="id" :ref="el => track(id, el)" v-bind="tileAttrs(id)" @pointerdown="onDown($event, id)" @click.capture="onClickCapture" @contextmenu="onContextMenu">
+          <span v-if="isEditing" class="tile-name">{{ labelOf(id) }}</span>
+          <slot :name="id" />
+          <TileControls v-if="isEditing" :label="labelOf(id)" :first="isFirst(id)" :last="isLast(id)" @hide="hide(id)" @up="step(id, -1)" @down="step(id, 1)" />
         </div>
       </div>
-      <div v-else class="tile-columns" :style="{ gridTemplateColumns: `repeat(${row.columns.length}, minmax(0, 1fr))` }">
-        <div v-for="(column, columnIndex) in row.columns" :key="columnIndex" class="tile-column">
-          <div v-for="id in column" :key="id" v-bind="tileAttrs(id)" @pointerdown="onDown($event, id)" @click.capture="onClickCapture" @contextmenu="onContextMenu">
-            <span v-if="isEditing" class="tile-name">{{ labelOf(id) }}</span>
-            <slot :name="id" />
-            <TileControls v-if="isEditing" :label="labelOf(id)" :first="isFirst(id)" :last="isLast(id)" @hide="hide(id)" @up="step(id, -1)" @down="step(id, 1)" />
-          </div>
-        </div>
-      </div>
-    </template>
+    </div>
 
     <!-- In de bewerkmodus: verborgen kaarten met één tik terugzetten. -->
     <div v-if="isEditing && hiddenTiles.length" class="hidden-tiles">
@@ -44,12 +36,12 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, reactive, ref, watch, type ComponentPublicInstance } from 'vue'
 import { Plus } from '@lucide/vue'
 import { useBudgetStore } from '~/stores/budget'
 import { feedback } from '~/utils/feedback'
 import { t } from '~/utils/i18n'
-import { moveTile, orderTiles, tileRows, type BoardTile } from '~/utils/tiles'
+import { moveTile, orderTiles, tileColumns, type BoardTile } from '~/utils/tiles'
 
 /**
  * Kaarten die je zelf schikt. Druk lang op een kaart: alles begint te wiebelen,
@@ -90,7 +82,30 @@ const root = ref<HTMLElement | null>(null)
 const columns = ref(1)
 let resizeObserver: ResizeObserver | undefined
 
-const rows = computed(() => tileRows(visible.value, new Set(props.tiles.filter(tile => tile.wide).map(tile => tile.id)), columns.value))
+/** Gemeten hoogte per kaart: zo weet het metselwerk welke kolom het kortst is. */
+const heights = reactive<Record<string, number>>({})
+const tracked = new Map<string, Element>()
+let heightObserver: ResizeObserver | undefined
+
+function track(id: string, el: Element | ComponentPublicInstance | null) {
+  const node = el instanceof Element ? el : null
+  const previous = tracked.get(id)
+
+  if (previous === node) return
+  if (previous) heightObserver?.unobserve(previous)
+  if (node) {
+    tracked.set(id, node)
+    heightObserver?.observe(node)
+  }
+  else tracked.delete(id)
+}
+
+/**
+ * Tijdens het slepen houden we de kolommen vast op de hoogtes van vóór het slepen,
+ * anders springen kaarten heen en weer tussen kolommen terwijl je beweegt.
+ */
+const frozen = ref<Record<string, number> | null>(null)
+const laidOut = computed(() => tileColumns(visible.value, frozen.value ?? heights, columns.value))
 
 function tileAttrs(id: string) {
   const index = visible.value.indexOf(id)
@@ -187,6 +202,7 @@ function onDown(event: PointerEvent, id: string) {
 }
 
 function beginDrag(id: string) {
+  frozen.value = { ...heights }
   dragId.value = id
   draft.value = [...order.value]
   lastSwap = null
@@ -250,18 +266,24 @@ function endPress() {
   window.removeEventListener('pointercancel', onCancel)
 }
 
+function unfreeze() {
+  frozen.value = null
+}
+
 function onUp() {
   if (dragId.value && draft.value) {
     commit(draft.value)
     swallowClick = true
   }
 
+  unfreeze()
   dragId.value = null
   draft.value = null
   endPress()
 }
 
 function onCancel() {
+  unfreeze()
   dragId.value = null
   draft.value = null
   endPress()
@@ -307,6 +329,16 @@ onMounted(() => {
     columns.value = width >= props.columnWidth * 2 + 16 ? 2 : 1
   }
 
+  heightObserver = new ResizeObserver((entries) => {
+    for (const entry of entries) {
+      const id = (entry.target as HTMLElement).dataset.tile
+
+      if (id) heights[id] = Math.round(entry.contentRect.height)
+    }
+  })
+
+  tracked.forEach(el => heightObserver?.observe(el))
+
   resizeObserver = new ResizeObserver(measure)
   if (root.value) resizeObserver.observe(root.value)
   measure()
@@ -316,6 +348,7 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   resizeObserver?.disconnect()
+  heightObserver?.disconnect()
   endPress()
   document.removeEventListener('touchmove', onTouchMove)
   document.removeEventListener('keydown', onKey)

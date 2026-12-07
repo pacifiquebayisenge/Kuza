@@ -98,13 +98,7 @@ const { modalOpen, editing, editingPlanned, plannedThisMonth, openNew, openEdit,
 /** Eén kleur per bron: dezelfde in de lijst, de ring en het jaaroverzicht. */
 const { colorOf } = useIncomeColors()
 
-const tiles = computed(() => boardTiles('inkomsten', {
-  'jaar': { wide: true },
-  'loondag': { available: store.isCurrent },
-  'vorig-jaar': { wide: true },
-  'later': { wide: true },
-  'weer': { wide: true },
-}))
+const tiles = computed(() => boardTiles('inkomsten', { loondag: { available: store.isCurrent } }))
 
 const segments = computed(() => store.allIncomes.map(income => ({
   label: income.name,

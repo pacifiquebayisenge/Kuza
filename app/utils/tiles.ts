@@ -12,9 +12,6 @@ export interface BoardTile {
 
   /** Kan de kaart hier nu verschijnen (los van verbergen)? Bv. enkel in de lopende maand. */
   available?: boolean
-
-  /** Neemt op een breed scherm de volle breedte. */
-  wide?: boolean
 }
 
 export const pageTiles: Record<TilePage, TileDef[]> = {
@@ -64,35 +61,22 @@ export function moveTile(order: string[], id: string, toIndex: number): string[]
 }
 
 /**
- * Verdeelt kaarten over kolommen zonder witte gaten: elke kolom stapelt los.
- * Een brede kaart neemt een eigen rij over de volle breedte.
+ * Verdeelt kaarten over kolommen zonder witte gaten (metselwerk): elke kaart gaat, in jouw
+ * volgorde, naar de kolom die op dat moment het kortst is. Elke kolom stapelt los, dus er
+ * ontstaat nooit een lege plek tussen twee kaarten.
  */
-export type TileRow = { wide: string } | { columns: string[][] }
-
-export function tileRows(ids: string[], wide: Set<string>, columns: number): TileRow[] {
-  const rows: TileRow[] = []
-  let run: string[] = []
-
-  const flush = () => {
-    if (run.length === 0) return
-    const cols = Array.from({ length: columns }, () => [] as string[])
-
-    run.forEach((id, index) => cols[index % columns]!.push(id))
-    rows.push({ columns: cols })
-    run = []
-  }
+export function tileColumns(ids: string[], heights: Record<string, number>, columns: number, fallback = 300): string[][] {
+  const cols = Array.from({ length: Math.max(1, columns) }, () => [] as string[])
+  const filled = cols.map(() => 0)
 
   for (const id of ids) {
-    if (columns > 1 && wide.has(id)) {
-      flush()
-      rows.push({ wide: id })
-    }
-    else run.push(id)
+    const shortest = filled.indexOf(Math.min(...filled))
+
+    cols[shortest]!.push(id)
+    filled[shortest]! += heights[id] ?? fallback
   }
 
-  flush()
-
-  return rows
+  return cols
 }
 
 /** De kaarten van een pagina voor TileBoard, met per kaart wat afwijkt (bv. enkel in de lopende maand). */

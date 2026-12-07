@@ -162,7 +162,7 @@ const tiles = computed(() => {
     { id: 'rule', label: t('{verdeling}-check', { verdeling: ruleName(store.settings.rule) }) },
     { id: 'projection', label: t('Je spaarpot het komende jaar') },
     { id: 'upcoming', label: t('Vaste afschrijvingen'), available: spending },
-    { id: 'insights', label: t('Inzichten'), wide: true },
+    { id: 'insights', label: t('Inzichten') },
   ]
 })
 

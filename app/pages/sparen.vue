@@ -115,7 +115,7 @@ useHead({ title: t('Sparen') })
 
 const store = useBudgetStore()
 
-const tiles = computed(() => boardTiles('sparen', { groei: { wide: true }, simulator: { available: store.goals.length > 0, wide: true }, opnames: { wide: true } }))
+const tiles = computed(() => boardTiles('sparen', { simulator: { available: store.goals.length > 0 } }))
 const goalOpen = ref(false)
 const depositOpen = ref(false)
 const editing = ref<SavingsGoal | null>(null)

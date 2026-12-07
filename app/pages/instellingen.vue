@@ -19,7 +19,7 @@
     </ul>
 
     <div ref="groupsEl" class="groups">
-      <section v-for="group in groups" :key="group.id" class="group surface" :class="{ open: openGroup === group.id }">
+      <section v-for="group in groups" :key="group.id" :ref="el => (heads[group.id] = el as HTMLElement)" class="group surface" :class="{ open: openGroup === group.id }">
         <button type="button" class="group-head" :aria-expanded="openGroup === group.id" :aria-controls="`groep-${group.id}`" @click="toggle(group.id)">
           <span class="icon" :class="group.pastel"><component :is="group.icon" :size="18" aria-hidden="true" /></span>
           <span class="group-text">
@@ -29,7 +29,10 @@
           <ChevronDown :size="18" class="chevron" aria-hidden="true" />
         </button>
 
-        <div v-show="openGroup === group.id" :id="`groep-${group.id}`" class="cards">
+        <!-- Klapt open met een animatie; dicht is de inhoud er wel (voor het zoeken), maar onbereikbaar. -->
+        <div :id="`groep-${group.id}`" class="collapse" :inert="openGroup !== group.id">
+          <div class="collapse-inner">
+            <div class="cards">
           <template v-if="group.id === 'profiel'">
             <div class="setting" data-setting="account"><SettingsAccountCard /></div>
             <div class="setting" data-setting="profiel">
@@ -116,6 +119,8 @@
             <div class="setting" data-setting="over"><SettingsAboutCard /></div>
             <div class="setting" data-setting="installeren"><PwaInstallCard /></div>
           </template>
+            </div>
+          </div>
         </div>
       </section>
     </div>
@@ -185,8 +190,21 @@ const groups = computed(() => [
 /** Eén groep tegelijk open. */
 const openGroup = ref<GroupId | null>(null)
 
+const heads: Partial<Record<GroupId, HTMLElement>> = {}
+
 function toggle(id: GroupId) {
-  openGroup.value = openGroup.value === id ? null : id
+  const opening = openGroup.value !== id
+
+  openGroup.value = opening ? id : null
+
+  // Klapte er bovenaan een andere groep dicht, dan schuift de pagina; hou de geopende groep in beeld.
+  if (!opening) return
+  setTimeout(() => {
+    const head = heads[id]
+    const top = head?.getBoundingClientRect().top ?? 0
+
+    if (head && (top < 80 || top > window.innerHeight * .6)) head.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }, 380)
 }
 
 const query = ref('')
@@ -340,7 +358,7 @@ async function clearAll() {
 
 .groups { display: grid; gap: .75rem; }
 
-.group { padding: 0; overflow: visible; }
+.group { padding: 0; overflow: visible; scroll-margin-top: 5.5rem; }
 
 .group-head {
   display: flex;
@@ -362,8 +380,35 @@ async function clearAll() {
 
 .open .chevron { transform: rotate(180deg); }
 
+.collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition: grid-template-rows .35s cubic-bezier(.2, .8, .2, 1), visibility 0s linear .35s;
+
+  .open & {
+    grid-template-rows: 1fr;
+    visibility: visible;
+    transition: grid-template-rows .35s cubic-bezier(.2, .8, .2, 1), visibility 0s linear 0s;
+  }
+}
+
+.collapse-inner {
+  min-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(-.5rem);
+  transition: opacity .25s ease, transform .35s cubic-bezier(.2, .8, .2, 1);
+
+  .open & { opacity: 1; transform: none; transition-delay: .05s; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .collapse, .collapse-inner, .chevron { transition: none !important; }
+}
+
 .cards {
-  padding: 0 1rem 1rem;
+  padding: .3rem 1rem 1rem;
 
   // Kolommen die elk los stapelen (zoals een metselwerk): geen gaten onder korte kaarten.
   columns: 20rem 2;

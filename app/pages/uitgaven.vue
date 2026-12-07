@@ -152,7 +152,7 @@ const visiblePlanned = computed(() => plannedThisMonth.value.filter(({ item }) =
  * Eigen pastels (aqua en roze) die geen enkele standaardcategorie gebruikt,
  * zodat je behoeften en wensen niet met "Energie" of "Abonnementen" verwart.
  */
-const tiles = computed(() => boardTiles('uitgaven', { kredieten: { wide: true }, later: { wide: true } }))
+const tiles = computed(() => boardTiles('uitgaven'))
 
 const needsVsWants = computed(() => [
   { label: t('Noodzakelijk'), value: store.rule.needs, color: '#94dbe0' },
