@@ -1091,6 +1091,8 @@ export const fr: Record<string, string> = {
   "Nieuw": "Nouveau",
   "Kuza leeft mee": "Kuza vit avec toi",
   "Kleine puntjes": "Petites retouches",
+  "Kijk hem vollopen": "Regarde-le se remplir",
+  "🪙 Stort je in een spaarpot, dan gaat het venster eerst dicht. Daarna vallen de muntjes er rustig in, stijgt het water en telt het bedrag mee op.": "🪙 Quand tu verses dans une tirelire, la fenêtre se ferme d'abord. Ensuite les pièces tombent doucement, l'eau monte et le montant grimpe avec elle.",
   "Jouw Kuza, jouw volgorde": "Ton Kuza, ton ordre",
   "✋ Druk lang op een kaart: alles wiebelt en je sleept kaarten waar jij ze wil, of verbergt ze.": "✋ Appuie longuement sur une carte : tout se met à bouger et tu déplaces les cartes où tu veux, ou tu les masques.",
   "🗂️ Instellingen zitten nu in groepen, met een zoekveld bovenaan.": "🗂️ Les réglages sont maintenant regroupés, avec un champ de recherche en haut.",

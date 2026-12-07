@@ -10,9 +10,11 @@ let waiting = false
 let gapTimer: ReturnType<typeof setTimeout> | undefined
 let observer: MutationObserver | undefined
 const openedAt = Date.now()
+let pausedUntil = 0
+let pauseTimer: ReturnType<typeof setTimeout> | undefined
 
 function pick() {
-  if (active.value || waiting) return
+  if (active.value || waiting || Date.now() < pausedUntil) return
   const kind = nextPop(wanting, { shown, dialogOpen: dialogOpen.value, opening: Date.now() - openedAt < POP_OPENING_MS })
 
   if (!kind) return
@@ -31,6 +33,16 @@ function release(kind: PopKind) {
     waiting = false
     pick()
   }, POP_GAP_MS)
+}
+
+/**
+ * Even niets laten opduiken, bv. terwijl een animatie speelt die je moet kunnen zien
+ * (een spaarpot die volloopt). Daarna komt wat wachtte gewoon aan de beurt.
+ */
+export function pausePops(ms: number) {
+  pausedUntil = Math.max(pausedUntil, Date.now() + ms)
+  clearTimeout(pauseTimer)
+  pauseTimer = setTimeout(pick, pausedUntil - Date.now() + 10)
 }
 
 /** Kijkt mee of er een venster openstaat (formulieren, bevestigingen). */

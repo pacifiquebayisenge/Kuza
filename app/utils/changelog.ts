@@ -13,6 +13,14 @@ export interface Release {
 
 export const changelog: Release[] = [
   {
+    version: '0.6.1',
+    date: '2026-12-07',
+    title: 'Kijk hem vollopen',
+    items: [
+      '🪙 Stort je in een spaarpot, dan gaat het venster eerst dicht. Daarna vallen de muntjes er rustig in, stijgt het water en telt het bedrag mee op.',
+    ],
+  },
+  {
     version: '0.6.0',
     date: '2026-12-07',
     title: 'Jouw Kuza, jouw volgorde',

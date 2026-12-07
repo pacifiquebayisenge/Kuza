@@ -1,5 +1,5 @@
 <template>
-  <article class="goal surface" :class="goal.color">
+  <article class="goal surface" :class="[goal.color, { celebrating }]" :data-goal="goal.id">
     <header class="goal-head">
       <GameSavingsJar
         :percent="withTarget ? progress : null"
@@ -13,7 +13,7 @@
           <span v-if="goal.emergency" class="badge badge-sm tag">{{ t('Noodfonds') }}</span>
         </h3>
         <p class="money amounts">
-          <strong>{{ formatEuro(goal.saved) }}</strong>
+          <strong>{{ formatEuro(shownSaved) }}</strong>
           <span v-if="withTarget" class="of">{{ t('van {bedrag}', { bedrag: formatEuro(goal.target) }) }}</span>
           <span v-else class="of">{{ t('op deze pot') }}</span>
         </p>
@@ -76,9 +76,10 @@
 
 <script setup lang="ts">
 import { t, tn } from '~/utils/i18n'
-import { computed } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { Check, ChevronRight, History, Pencil, Plus, Trash2 } from '@lucide/vue'
 import type { SavingsGoal } from '~/types/budget'
+import { useCountUp } from '~/composables/useCountUp'
 import { pastelHex } from '~/utils/colors'
 import { formatEuro, formatMonth } from '~/utils/format'
 import { expectedDate, goalProgress, goalRemaining, goalStatus, hasTarget, milestoneSteps, requiredMonthly } from '~/utils/goals'
@@ -96,6 +97,22 @@ const emit = defineEmits<{
   remove: [goal: SavingsGoal]
   history: [goal: SavingsGoal]
 }>()
+
+/** Het bedrag telt op samen met het water in de pot (zie SavingsJar: start na ± 750 ms, duurt 1,8 s). */
+const shownSaved = useCountUp(() => props.goal.saved, 1800, { fromValue: true, riseDelay: 750 })
+
+/** Na een storting gloeit de kaart even, zodat je ziet welke pot er net bij kreeg. */
+const celebrating = ref(false)
+let glowTimer: ReturnType<typeof setTimeout> | undefined
+
+watch(() => props.goal.saved, (now, before) => {
+  if (now <= before || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+  clearTimeout(glowTimer)
+  celebrating.value = true
+  glowTimer = setTimeout(() => (celebrating.value = false), 3200)
+})
+
+onBeforeUnmount(() => clearTimeout(glowTimer))
 
 const withTarget = computed(() => hasTarget(props.goal))
 const progress = computed(() => goalProgress(props.goal))
@@ -128,6 +145,18 @@ const dateText = computed(() => {
   display: grid;
   gap: 1rem;
   border-top: 6px solid var(--fill);
+
+  // Zachte gloed in de kleur van de pot, zolang de storting-animatie loopt.
+  &.celebrating { animation: glow 3.2s ease-in-out; }
+}
+
+@keyframes glow {
+  0%, 100% { box-shadow: 0 0 0 0 transparent; }
+  25%, 75% { box-shadow: 0 0 0 4px var(--fill), 0 10px 30px -6px var(--fill); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .goal.celebrating { animation: none; }
 }
 
 .goal-head { display: flex; align-items: center; gap: 1rem; }

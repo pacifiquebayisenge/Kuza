@@ -101,7 +101,7 @@
 <script setup lang="ts">
 import { t } from '~/utils/i18n'
 import { askConfirm } from '~/utils/confirm'
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, ref } from 'vue'
 import { Landmark, PiggyBank, Plus } from '@lucide/vue'
 import { useBudgetStore } from '~/stores/budget'
 import type { Deposit, SavingsGoal } from '~/types/budget'
@@ -110,6 +110,7 @@ import { pastelHex } from '~/utils/colors'
 import { formatEuro, formatMonth } from '~/utils/format'
 import { expectedDate, goalRemaining, hasTarget, requiredMonthly } from '~/utils/goals'
 import { boardTiles } from '~/utils/tiles'
+import { pausePops } from '~/composables/usePopQueue'
 
 useHead({ title: t('Sparen') })
 
@@ -196,10 +197,59 @@ function save(draft: Omit<SavingsGoal, 'id'>) {
   goalOpen.value = false
 }
 
-function deposit(amount: number, note?: string) {
-  if (depositGoal.value) store.deposit(depositGoal.value.id, amount, note)
-  depositOpen.value = false
+/** Hoelang het venster nodig heeft om weg te gaan, en het scrollen naar de kaart. */
+const CLOSE_MS = 350
+const SCROLL_MS = 550
+
+/** Hoelang de spaarpot-animatie duurt (muntjes, water, wipje); zolang duikt er niets anders op. */
+const JAR_ANIMATION_MS = 3400
+
+/** Een storting die nog wacht tot het venster weg is. Verlaat je de pagina eerder, dan wordt ze meteen bewaard. */
+let pending: (() => void) | null = null
+const pendingTimers: ReturnType<typeof setTimeout>[] = []
+
+function flushPending() {
+  pendingTimers.splice(0).forEach(clearTimeout)
+  const run = pending
+
+  pending = null
+  run?.()
 }
+
+/**
+ * Eerst gaat het venster dicht en schuift de kaart in beeld; pas daarna vallen de muntjes in de pot.
+ * Zo zie je de hele animatie in plaats van een venster dat net wegschuift.
+ */
+function deposit(amount: number, note?: string) {
+  const goal = depositGoal.value
+
+  depositOpen.value = false
+  if (!goal) return
+
+  flushPending()
+  pending = () => store.deposit(goal.id, amount, note)
+
+  const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+
+  if (calm || amount < 0) {
+    flushPending()
+
+    return
+  }
+
+  pausePops(CLOSE_MS + SCROLL_MS + JAR_ANIMATION_MS)
+
+  pendingTimers.push(setTimeout(() => {
+    const card = document.querySelector<HTMLElement>(`[data-goal="${goal.id}"]`)
+    const box = card?.getBoundingClientRect()
+    const visible = box && box.top >= 0 && box.bottom <= window.innerHeight
+
+    if (card && !visible) card.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    pendingTimers.push(setTimeout(flushPending, visible || !card ? 150 : SCROLL_MS))
+  }, CLOSE_MS))
+}
+
+onBeforeUnmount(flushPending)
 
 async function remove(goal: SavingsGoal) {
   if (await askConfirm({ title: t('Spaardoel "{naam}" verwijderen?', { naam: goal.name }), message: t('Wat je al stortte, verdwijnt mee uit je overzicht.'), confirm: t('Verwijderen'), tone: 'danger' })) store.removeGoal(goal.id)
