@@ -13,6 +13,14 @@ export interface Release {
 
 export const changelog: Release[] = [
   {
+    version: '0.6.2',
+    date: '2026-12-07',
+    title: 'Meer confetti',
+    items: [
+      '🎉 Bij een felicitatie springt de confetti nu vóór de melding uit, zweeft even en dwarrelt rustig naar beneden.',
+    ],
+  },
+  {
     version: '0.6.1',
     date: '2026-12-07',
     title: 'Kijk hem vollopen',

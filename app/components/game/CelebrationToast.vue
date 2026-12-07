@@ -81,18 +81,33 @@ const current = computed(() => {
 
 const colors = ['#cbb5f0', '#9fdcbf', '#ffc2ab', '#f2d88a', '#a9cdf2', '#f3b0b8']
 
-const pieces = Array.from({ length: 44 }, (_, i) => ({
-  id: i,
-  style: {
-    left: `${(i * 37) % 100}%`,
-    background: colors[i % colors.length],
-    animationDelay: `${(i % 7) * 0.08}s`,
-    transform: `rotate(${i * 29}deg)`,
-  },
+/**
+ * Confetti die vóór de melding uit het kaartje springt, even zweeft en dan rustig naar beneden dwarrelt
+ * (± 3,5 s). Elk stukje krijgt een eigen richting, hoogte, snelheid en vorm.
+ */
+const pieces = Array.from({ length: 60 }, (_, i) => {
+  const left = (i * 37) % 100
+  const spread = (left - 50) / 50
 
-  // De laatste stukjes verschijnen enkel bij een volle spaarpot.
-  extra: i >= 28,
-}))
+  return {
+    id: i,
+    style: {
+      'left': `${left}%`,
+      'width': i % 3 === 0 ? '.55rem' : '.4rem',
+      'height': i % 3 === 0 ? '.55rem' : '.8rem',
+      'borderRadius': i % 3 === 0 ? '50%' : '2px',
+      'background': colors[i % colors.length],
+      'animationDelay': `${(i % 9) * 0.07}s`,
+      'animationDuration': `${3 + (i % 5) * 0.2}s`,
+      '--dx': `${(spread * 5 + ((i % 4) - 1.5)).toFixed(2)}rem`,
+      '--up': `${-(3 + (i % 6) * 0.9).toFixed(1)}rem`,
+      '--spin': `${(i % 2 ? 1 : -1) * (360 + (i % 5) * 120)}deg`,
+    },
+
+    // De laatste stukjes verschijnen enkel bij een volle spaarpot.
+    extra: i >= 40,
+  }
+})
 
 function dismiss() {
   if (!current.value) return
@@ -148,33 +163,42 @@ onBeforeUnmount(() => clearTimeout(timer))
 
 .toast-body { color: var(--ink-soft); font-size: .84rem; }
 
+// Vóór het kaartje (z-index), zodat de confetti over de melding valt in plaats van erachter.
 .confetti {
   position: absolute;
-  inset: -1rem 0 auto;
-  height: 0;
+  inset: 0;
+  z-index: 2;
   pointer-events: none;
 
   span {
     position: absolute;
-    top: 0;
-    width: .45rem;
-    height: .75rem;
-    border-radius: 2px;
-    animation: fall 1.4s ease-out forwards;
+    top: 45%;
+    opacity: 0;
+    animation-name: burst;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
   }
 
   span.extra { display: none; }
 
   &.big span {
     display: block;
-    animation-duration: 2.2s;
     animation-iteration-count: 2;
   }
 }
 
-@keyframes fall {
-  0% { opacity: 1; translate: 0 0; }
-  100% { opacity: 0; translate: 0 7rem; rotate: 300deg; }
+// Eerst omhoog en opzij uit het kaartje, even hangen, dan zachtjes zwalpend naar beneden.
+@keyframes burst {
+  0% { opacity: 0; translate: 0 0; rotate: 0deg; scale: .4; animation-timing-function: cubic-bezier(.2, .8, .3, 1); }
+  6% { opacity: 1; scale: 1; }
+  22% { translate: calc(var(--dx) * .6) var(--up); rotate: calc(var(--spin) * .3); animation-timing-function: ease-in-out; }
+  45% { translate: calc(var(--dx) * .8 + .6rem) calc(var(--up) + 2rem); }
+  65% { translate: calc(var(--dx) * .9 - .6rem) calc(var(--up) + 5rem); opacity: 1; }
+  100% { opacity: 0; translate: var(--dx) calc(var(--up) + 10rem); rotate: var(--spin); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .confetti { display: none; }
 }
 
 .pop-enter-active, .pop-leave-active { transition: opacity .25s ease, transform .25s ease; }

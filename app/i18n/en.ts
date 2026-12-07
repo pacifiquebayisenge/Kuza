@@ -1091,6 +1091,8 @@ export const en: Record<string, string> = {
   "Nieuw": "New",
   "Kuza leeft mee": "Kuza comes alive",
   "Kleine puntjes": "Small touches",
+  "Meer confetti": "More confetti",
+  "🎉 Bij een felicitatie springt de confetti nu vóór de melding uit, zweeft even en dwarrelt rustig naar beneden.": "🎉 When Kuza congratulates you, the confetti now bursts out in front of the message, floats for a moment and drifts slowly down.",
   "Kijk hem vollopen": "Watch it fill up",
   "🪙 Stort je in een spaarpot, dan gaat het venster eerst dicht. Daarna vallen de muntjes er rustig in, stijgt het water en telt het bedrag mee op.": "🪙 When you add money to a savings pot, the window closes first. Then the coins drop in slowly, the water rises and the amount counts up along with it.",
   "Jouw Kuza, jouw volgorde": "Your Kuza, your order",
