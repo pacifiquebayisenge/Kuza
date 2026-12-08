@@ -13,6 +13,14 @@ export interface Release {
 
 export const changelog: Release[] = [
   {
+    version: '0.6.6',
+    date: '2026-12-08',
+    title: 'Duidelijker aflossen',
+    items: [
+      '🏦 Bij Leningen zie je nu in één oogopslag hoeveel jaar je lening korter wordt, wanneer ze klaar is in plaats van wanneer, en hoelang je nog moet aflossen. Geen tikken om te wisselen meer.',
+    ],
+  },
+  {
     version: '0.6.5',
     date: '2026-12-07',
     title: 'Bento',
