@@ -13,6 +13,14 @@ export interface Release {
 
 export const changelog: Release[] = [
   {
+    version: '0.6.8',
+    date: '2026-12-09',
+    title: 'Kleur bij het aflossen',
+    items: [
+      '🎨 De uitkomst van "Wat als je extra aflost?" staat nu in een zacht groen kader, met de schakelaar en de labels mooi in het midden.',
+    ],
+  },
+  {
     version: '0.6.7',
     date: '2026-12-08',
     title: 'Rustiger aflossen',

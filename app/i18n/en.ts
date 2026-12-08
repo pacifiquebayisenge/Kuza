@@ -1089,6 +1089,8 @@ export const en: Record<string, string> = {
   "Nieuw": "New",
   "Kuza leeft mee": "Kuza comes alive",
   "Kleine puntjes": "Small touches",
+  "Kleur bij het aflossen": "Colour for repayments",
+  "🎨 De uitkomst van \"Wat als je extra aflost?\" staat nu in een zacht groen kader, met de schakelaar en de labels mooi in het midden.": "🎨 The result of \"What if you pay off extra?\" now sits in a soft green frame, with the switch and the labels nicely centred.",
   "Rustiger aflossen": "Calmer repayments",
   "🏦 \"Wat als je extra aflost?\" is opnieuw ontworpen: bedragen staan boven de schuifbalken, een kleine schakelaar, één overzicht \"zoals nu → met extra\" en je winst in twee vrolijke labels.": "🏦 \"What if you pay off extra?\" has a new design: amounts sit above the sliders, a small switch, one \"as now → with extra\" overview and your gains in two cheerful labels.",
   "Duidelijker aflossen": "Clearer repayments",

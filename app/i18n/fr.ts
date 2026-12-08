@@ -1089,6 +1089,8 @@ export const fr: Record<string, string> = {
   "Nieuw": "Nouveau",
   "Kuza leeft mee": "Kuza vit avec toi",
   "Kleine puntjes": "Petites retouches",
+  "Kleur bij het aflossen": "De la couleur pour le remboursement",
+  "🎨 De uitkomst van \"Wat als je extra aflost?\" staat nu in een zacht groen kader, met de schakelaar en de labels mooi in het midden.": "🎨 Le résultat de « Et si tu remboursais plus ? » est maintenant dans un cadre vert doux, avec l'interrupteur et les étiquettes bien centrés.",
   "Rustiger aflossen": "Remboursement plus calme",
   "🏦 \"Wat als je extra aflost?\" is opnieuw ontworpen: bedragen staan boven de schuifbalken, een kleine schakelaar, één overzicht \"zoals nu → met extra\" en je winst in twee vrolijke labels.": "🏦 « Et si tu remboursais plus ? » a été repensé : montants au-dessus des curseurs, un petit interrupteur, un seul aperçu « comme maintenant → avec extra » et tes gains en deux étiquettes joyeuses.",
   "Duidelijker aflossen": "Remboursement plus clair",
