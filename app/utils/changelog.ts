@@ -13,6 +13,14 @@ export interface Release {
 
 export const changelog: Release[] = [
   {
+    version: '0.6.7',
+    date: '2026-12-08',
+    title: 'Rustiger aflossen',
+    items: [
+      '🏦 "Wat als je extra aflost?" is opnieuw ontworpen: bedragen staan boven de schuifbalken, een kleine schakelaar, één overzicht "zoals nu → met extra" en je winst in twee vrolijke labels.',
+    ],
+  },
+  {
     version: '0.6.6',
     date: '2026-12-08',
     title: 'Duidelijker aflossen',

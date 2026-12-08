@@ -28,54 +28,66 @@
       <h3>{{ t('Wat als je extra aflost?') }}</h3>
       <div class="sliders">
         <label class="control">
-          <span class="field-label">{{ t('Elke maand extra') }}</span>
-          <span class="slider-row">
-            <input v-model.number="extraMonthly" type="range" min="0" max="1000" step="25" class="range range-sm" :aria-label="t('Extra aflossing per maand voor {a}', { a: loan.name })">
+          <span class="control-head">
+            <span class="field-label">{{ t('Elke maand extra') }}</span>
             <strong class="money">+ {{ formatEuroAlways(extraMonthly, 0) }}</strong>
           </span>
+          <input v-model.number="extraMonthly" type="range" min="0" max="1000" step="25" class="range range-sm" :aria-label="t('Extra aflossing per maand voor {a}', { a: loan.name })">
         </label>
         <label class="control">
-          <span class="field-label">{{ t('Eén keer extra') }}</span>
-          <span class="slider-row">
-            <input v-model.number="lumpSum" type="range" min="0" :max="lumpMax" :step="lumpStep" class="range range-sm" :aria-label="t('Eenmalige aflossing voor {a}', { a: loan.name })">
+          <span class="control-head">
+            <span class="field-label">{{ t('Eén keer extra') }}</span>
             <strong class="money">{{ formatEuroAlways(lumpSum, 0) }}</strong>
           </span>
+          <input v-model.number="lumpSum" type="range" min="0" :max="lumpMax" :step="lumpStep" class="range range-sm" :aria-label="t('Eenmalige aflossing voor {a}', { a: loan.name })">
         </label>
       </div>
 
+      <!-- Na een eenmalige aflossing: kleine schakelaar, met één zin uitleg eronder. -->
       <div v-if="lumpSum > 0" class="choice">
-        <span class="field-label">{{ t('Na de eenmalige aflossing') }}</span>
-        <div class="segmented" role="radiogroup" :aria-label="t('Na de eenmalige aflossing')">
-          <label v-for="option in choiceOptions" :key="option.value" class="segment" :class="{ on: choice === option.value }">
+        <div class="pills" role="radiogroup" :aria-label="t('Na de eenmalige aflossing')">
+          <label v-for="option in choiceOptions" :key="option.value" class="pill" :class="{ on: choice === option.value }">
             <input v-model="choice" type="radio" class="sr-only" :name="`keuze-${loan.id}`" :value="option.value">
-            <strong>{{ option.label }}</strong>
-            <small>{{ option.hint }}</small>
+            {{ option.label }}
           </label>
         </div>
+        <p class="muted small">{{ choice === 'korter' ? t('Je maandlast blijft gelijk, je bent sneller klaar.') : t('Je looptijd blijft gelijk, je betaalt minder per maand.') }}</p>
       </div>
 
-      <div v-if="changed" class="outcome">
-        <div v-if="choice === 'lager' && lumpSum > 0" class="outcome-item mint">
-          <span>{{ t('Nieuwe maandlast') }}</span>
-          <strong class="money">{{ formatEuroAlways(effect.newPayment) }}</strong>
-          <small>{{ t('{bedrag} minder per maand', { bedrag: formatEuro(effect.paymentSaved) }) }}<template v-if="extraMonthly > 0"> · {{ t('klaar in {datum}', { datum: endDate(effect.withExtra.months) }) }}</template></small>
+      <!-- Eén overzicht: zoals nu → met extra. Daaronder de winst in twee vrolijke labels. -->
+      <template v-if="changed">
+        <div class="compare">
+          <span />
+          <span class="col-head">{{ t('Zoals nu') }}</span>
+          <span />
+          <span class="col-head new">{{ t('Met extra') }}</span>
+
+          <span class="row-label">{{ t('Klaar in') }}</span>
+          <span class="old">{{ endDate(effect.base.months) }}</span>
+          <ArrowRight :size="14" class="arrow" aria-hidden="true" />
+          <strong>{{ endDate(effect.withExtra.months) }}</strong>
+
+          <template v-if="choice === 'lager' && lumpSum > 0">
+            <span class="row-label">{{ t('Maandlast') }}</span>
+            <span class="old money">{{ formatEuro(loan.monthlyPayment) }}</span>
+            <ArrowRight :size="14" class="arrow" aria-hidden="true" />
+            <strong class="money">{{ formatEuroAlways(effect.newPayment) }}</strong>
+          </template>
+
+          <span class="row-label">{{ t('Intrest') }}</span>
+          <span class="old money">{{ formatInterest(effect.base.totalInterest) }}</span>
+          <ArrowRight :size="14" class="arrow" aria-hidden="true" />
+          <strong class="money">{{ formatInterest(effect.base.totalInterest - Math.max(0, effect.interestSaved)) }}</strong>
         </div>
-        <!-- Eén duidelijk verhaal: hoeveel korter, wanneer klaar (en wanneer anders), en hoelang nog. -->
-        <div v-else class="outcome-item mint">
-          <span>{{ t('Sneller afbetaald') }}</span>
-          <strong>{{ effect.monthsSaved !== null ? t('{duur} korter', { duur: formatDuration(effect.monthsSaved) }) : '–' }}</strong>
-          <small>
-            {{ t('klaar in {datum} i.p.v. {oud}', { datum: endDate(effect.withExtra.months), oud: endDate(effect.base.months) }) }}
-            · {{ t('nog {duur} te gaan', { duur: formatDuration(effect.withExtra.months) }) }}
-          </small>
+
+        <div class="wins">
+          <span v-if="effect.monthsSaved" class="win mint">⏱️ {{ t('{duur} sneller', { duur: formatDuration(effect.monthsSaved) }) }}</span>
+          <span v-if="effect.interestSaved > 0" class="win butter">💰 {{ t('{bedrag} minder intrest', { bedrag: formatEuroAlways(effect.interestSaved, 0) }) }}</span>
         </div>
-        <div class="outcome-item butter">
-          <span>{{ t('Minder intrest') }}</span>
-          <strong class="money">{{ formatEuroAlways(Math.max(0, effect.interestSaved)) }}</strong>
-          <small v-if="effect.fee > 0">{{ t('na max.') }} <span class="money">{{ formatEuro(effect.fee) }}</span> {{ t('wederbeleggingsvergoeding') }}</small>
-          <small v-else>{{ t('over de hele looptijd') }}</small>
-        </div>
-      </div>
+        <p v-if="effect.fee > 0" class="disclaimer">
+          {{ t('na max.') }} <span class="money">{{ formatEuro(effect.fee) }}</span> {{ t('wederbeleggingsvergoeding') }}
+        </p>
+      </template>
       <p v-else class="muted small">{{ t('Schuif hierboven om het effect te zien.') }}</p>
 
       <ChartsBalanceChart :lines="lines" :start-year="startYear" />
@@ -91,7 +103,7 @@
 <script setup lang="ts">
 import { t } from '~/utils/i18n'
 import { computed, ref } from 'vue'
-import { Landmark, Pencil, Trash2 } from '@lucide/vue'
+import { ArrowRight, Landmark, Pencil, Trash2 } from '@lucide/vue'
 import type { Loan } from '~/types/budget'
 
 // Bij verborgen bedragen blijven je keuzes (extra aflossing), de nieuwe maandlast en de besparing op intrest zichtbaar;
@@ -111,11 +123,9 @@ const extraMonthly = ref(0)
 const lumpSum = ref(0)
 const choice = ref<RepaymentChoice>('korter')
 
-/** Tik op het kader: wisselen tussen gewonnen tijd en resterende looptijd. */
-
-const choiceOptions: Array<{ value: RepaymentChoice, label: string, hint: string }> = [
-  { value: 'korter', label: t('Sneller klaar'), hint: t('zelfde maandlast') },
-  { value: 'lager', label: t('Lagere maandlast'), hint: t('zelfde looptijd') },
+const choiceOptions: Array<{ value: RepaymentChoice, label: string }> = [
+  { value: 'korter', label: t('Sneller klaar') },
+  { value: 'lager', label: t('Lagere maandlast') },
 ]
 
 const lumpMax = computed(() => Math.max(1000, Math.min(50000, Math.floor(props.loan.balance / 1000) * 1000)))
@@ -200,69 +210,103 @@ h3 { font-size: 1rem; font-weight: 800; }
   @include mobile { grid-template-columns: minmax(0, 1fr); }
 }
 
-.control { display: grid; gap: .3rem; }
+.control {
+  display: grid;
+  gap: .35rem;
 
-.slider-row {
+  .range { width: 100%; color: var(--mint-edge); }
+}
+
+// Label links, bedrag rechts, op één lijn boven de schuifbalk: geen lege ruimte ernaast.
+.control-head {
   display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .6rem;
+
+  strong { font-size: 1rem; font-weight: 850; }
+}
+
+.choice {
+  display: grid;
+  gap: .35rem;
+
+  p { margin: 0; }
+}
+
+.pills {
+  display: inline-flex;
+  justify-self: start;
+  gap: .25rem;
+  padding: .25rem;
+  border-radius: 999px;
+  background: var(--surface-soft);
+}
+
+.pill {
+  padding: .35rem .85rem;
+  border-radius: 999px;
+  color: var(--ink-soft);
+  font-size: .85rem;
+  font-weight: 750;
+  cursor: pointer;
+  transition: background .15s ease, color .15s ease;
+
+  &.on {
+    background: var(--mint);
+    box-shadow: 0 2px 0 var(--mint-edge);
+    color: var(--ink);
+  }
+
+  &:has(input:focus-visible) { outline: 3px solid #8e6cc0; outline-offset: 2px; }
+}
+
+// Vergelijking: label · zoals nu → met extra.
+.compare {
+  display: grid;
+  grid-template-columns: auto 1fr auto 1fr;
   align-items: center;
-  gap: .8rem;
-
-  .range { flex: 1; color: var(--mint-edge); }
-  strong { min-width: 5.5rem; text-align: right; }
-}
-
-.outcome {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: .8rem;
-
-  @include mobile { grid-template-columns: minmax(0, 1fr); }
-}
-
-.outcome-item {
-  display: grid;
-  gap: .1rem;
-  padding: .8rem .9rem;
-  border: 1px solid var(--edge);
+  gap: .45rem .6rem;
+  padding: .8rem .85rem;
   border-radius: .9rem;
-  background: color-mix(in srgb, var(--fill) 50%, transparent);
+  background: var(--surface-soft);
 
-  span { color: var(--ink-soft); font-size: .8rem; font-weight: 700; }
-  strong { font-size: 1.3rem; font-weight: 850; letter-spacing: -.02em; }
-  small { color: var(--ink-soft); font-size: .78rem; }
+  .col-head { color: var(--ink-faint); font-size: .72rem; font-weight: 750; text-transform: uppercase; letter-spacing: .04em; }
+  .col-head.new { color: var(--mint-ink, var(--ink-soft)); }
+  .row-label { color: var(--ink-soft); font-size: .82rem; font-weight: 700; }
+  .old, strong { white-space: nowrap; }
+  .old { color: var(--ink-faint); font-size: .86rem; text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--ink-faint) 50%, transparent); }
+  .arrow { color: var(--ink-faint); }
+  strong { font-size: .98rem; font-weight: 850; }
+}
+
+.wins {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+
+.win {
+  padding: .4rem .8rem;
+  border: 1px solid var(--edge);
+  border-radius: 999px;
+  background: var(--fill);
+  font-size: .88rem;
+  font-weight: 800;
+  animation: pop .35s cubic-bezier(.3, 1.6, .5, 1);
+}
+
+@keyframes pop {
+  from { transform: scale(.85); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .win { animation: none; }
 }
 
 .small { font-size: .85rem; }
 
 .disclaimer { color: var(--ink-faint); font-size: .76rem; line-height: 1.45; }
-.choice { display: grid; gap: .4rem; }
-
-.segmented {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: .5rem;
-}
-
-.segment {
-  display: grid;
-  gap: .05rem;
-  padding: .6rem .7rem;
-  border: 1px solid var(--line-strong);
-  border-radius: .8rem;
-  background: var(--surface-soft);
-  text-align: center;
-  cursor: pointer;
-
-  strong { font-size: .9rem; }
-  small { color: var(--ink-soft); font-size: .74rem; }
-
-  &.on {
-    border-color: var(--mint-edge);
-    background: var(--mint);
-    box-shadow: 0 3px 0 var(--mint-edge);
-  }
-
-  &:has(input:focus-visible) { outline: 3px solid #8e6cc0; outline-offset: 2px; }
-}
 
 </style>
