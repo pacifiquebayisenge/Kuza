@@ -37,16 +37,19 @@
     </section>
 
     <!-- 3. Sparen -->
-    <section v-if="summary.savings > 0" class="step mint">
+    <section v-if="savingsRows.length" class="step mint">
       <header class="step-head">
         <span class="sign">−</span>
         <span class="step-title">{{ t('Sparen') }}</span>
         <strong class="money">{{ formatEuro(summary.savings) }}</strong>
       </header>
+      <p class="step-note">{{ t('Je geplande bedrag per spaarpot, of meer als je al extra stortte.') }}</p>
       <ul class="items">
-        <li v-for="goal in store.goals.filter(g => g.monthly > 0)" :key="goal.id">
-          <span>{{ goal.name }}</span>
-          <span class="money">{{ formatEuro(goal.monthly) }}</span>
+        <li v-for="row in savingsRows" :key="row.goal.id">
+          <span>{{ row.goal.name }}</span>
+          <span class="money">{{ formatEuro(row.amount) }}</span>
+          <!-- Elke storting en opname van deze maand, met wat er volgens je plan nog moet komen. -->
+          <small v-for="line in row.lines" :key="line.key" class="sub">{{ line.text }}</small>
         </li>
       </ul>
     </section>
@@ -90,6 +93,7 @@ import { BUDGET_CATEGORIES } from '~/utils/autopay'
 import { toMonthly } from '~/utils/budget'
 import { categoryColor } from '~/utils/categories'
 import { formatEuro } from '~/utils/format'
+import { formatDay, isoDay } from '~/utils/transactions'
 import { t } from '~/utils/i18n'
 import { useFreeSpending } from '~/composables/useFreeSpending'
 
@@ -103,6 +107,34 @@ const planned = computed(() => store.budgets
   .sort((a, b) => b.budget - a.budget))
 
 const fromFree = useFreeSpending()
+
+/**
+ * Per spaarpot wat deze maand opzij gaat (zoals in savingsInMonth): je plan of meer, min opnames.
+ * Daaronder elke storting en opname, en wat er volgens je plan nog moet komen.
+ */
+const savingsRows = computed(() => store.goals
+  .map((goal) => {
+    const own = store.deposits
+      .filter(d => d.goalId === goal.id && d.month === store.selectedMonth)
+      .sort((a, b) => a.date.localeCompare(b.date))
+
+    const added = own.reduce((sum, d) => sum + Math.max(0, d.amount), 0)
+    const taken = own.reduce((sum, d) => sum + Math.max(0, -d.amount), 0)
+
+    const lines = own.map(d => ({
+      key: d.id,
+      text: d.amount >= 0
+        ? t('+ {bedrag} gestort · {dag}', { bedrag: formatEuro(d.amount), dag: formatDay(isoDay(new Date(d.date))) })
+        : `${t('− {bedrag} eruit gehaald · {dag}', { bedrag: formatEuro(-d.amount), dag: formatDay(isoDay(new Date(d.date))) })}${d.note ? ` · ${d.note}` : ''}`,
+    }))
+
+    if (goal.monthly > added + 0.005) {
+      lines.push({ key: 'plan', text: t('nog {bedrag} gepland', { bedrag: formatEuro(goal.monthly - added) }) })
+    }
+
+    return { goal, amount: Math.max(goal.monthly, added) - taken, lines, show: goal.monthly > 0 || own.length > 0 }
+  })
+  .filter(row => row.show))
 </script>
 
 <style scoped lang="scss">

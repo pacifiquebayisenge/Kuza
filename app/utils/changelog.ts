@@ -13,6 +13,14 @@ export interface Release {
 
 export const changelog: Release[] = [
   {
+    version: '0.6.12',
+    date: '2026-12-09',
+    title: 'Stortingen in de verdeling',
+    items: [
+      '🐷 In "Nog vrij te besteden" zie je bij Sparen nu per spaarpot elke storting en opname van deze maand, en wat er volgens je plan nog moet komen.',
+    ],
+  },
+  {
     version: '0.6.11',
     date: '2026-12-09',
     title: 'Extra stortingen tellen mee',
