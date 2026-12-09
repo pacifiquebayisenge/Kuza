@@ -14,17 +14,21 @@
     <template v-else>
       <MonthBanner />
 
-      <section class="stat-grid" :aria-label="t('Kerncijfers van deze maand')">
+      <section class="stat-grid" :class="{ five: !store.settings.simple }" :aria-label="t('Kerncijfers van deze maand')">
         <StatCard count-up="overzicht-inkomen" :label="t('Inkomen')" :value="summary.income" tone="lavender" to="/inkomsten" :hint="tn(store.allIncomes.length, '{n} bron', '{n} bronnen')">
           <template #icon><Wallet :size="20" /></template>
         </StatCard>
         <StatCard count-up="overzicht-kosten" :label="t('Kosten')" :value="summary.expenses" tone="peach" to="/uitgaven" :hint="t('{a} van je inkomen', { a: formatPercent(costShare) })">
           <template #icon><ReceiptText :size="20" /></template>
         </StatCard>
-        <StatCard count-up="overzicht-sparen" :label="t('Sparen')" :value="summary.savings" tone="mint" to="/sparen" :hint="t('al gestort: {a}', { a: formatEuro(store.depositedThisMonth) })">
+        <StatCard count-up="overzicht-sparen" :label="t('Sparen')" :value="summary.savings" tone="mint" to="/sparen" :hint="t('{a} van je inkomen', { a: formatPercent(savingsShare) })">
           <template #icon><PiggyBank :size="20" /></template>
         </StatCard>
-        <StatCard count-up="overzicht-vrij" :label="t('Nog vrij te besteden')" :value="store.freeLeft" :tone="store.freeLeft < 0 ? 'rose' : 'sky'" :hint="freeHint" clickable @click="openFlow(t('Nog vrij te besteden'))">
+        <!-- Wat je bij Uitgaves noteerde en van je vrij te besteden geld afging (niet in de eenvoudige modus). -->
+        <StatCard v-if="!store.settings.simple" count-up="overzicht-uitgaves" :label="t('Uitgaves')" :value="store.outsidePlan" tone="butter" to="/logboek" :hint="t('{a} van je vrij budget', { a: formatPercent(spentShare) })">
+          <template #icon><NotebookPen :size="20" /></template>
+        </StatCard>
+        <StatCard count-up="overzicht-vrij" class="free-tile" :label="t('Nog vrij te besteden')" :value="store.freeLeft" :tone="store.freeLeft < 0 ? 'rose' : 'sky'" :hint="freeHint" clickable @click="openFlow(t('Nog vrij te besteden'))">
           <template #icon><Sparkles :size="20" /></template>
         </StatCard>
       </section>
@@ -124,7 +128,7 @@
 import { t, tn } from '~/utils/i18n'
 import { computed, ref } from 'vue'
 import { categoryColor } from '~/utils/categories'
-import { PiggyBank, ReceiptText, Sparkles, Wallet } from '@lucide/vue'
+import { NotebookPen, PiggyBank, ReceiptText, Sparkles, Wallet } from '@lucide/vue'
 import { useBudgetStore } from '~/stores/budget'
 import { ruleName } from '~/utils/settings'
 import { capitalize, formatDayMonth, formatEuro, formatPercent, weekdayName } from '~/utils/format'
@@ -169,10 +173,16 @@ const tiles = computed(() => {
 const now = new Date()
 const todayLabel = capitalize(`${weekdayName(now.getDay())} ${formatDayMonth(now.getDate(), now.getMonth())}`)
 const costShare = computed(() => (summary.value.income > 0 ? (summary.value.expenses / summary.value.income) * 100 : 0))
+const savingsShare = computed(() => (summary.value.income > 0 ? (Math.max(0, summary.value.savings) / summary.value.income) * 100 : 0))
+
+/** Hoeveel van je vrij te besteden geld al naar Uitgaves ging. */
+const spentShare = computed(() => (summary.value.free > 0 ? (store.outsidePlan / summary.value.free) * 100 : 0))
 
 const freeHint = computed(() => {
   if (store.freeLeft < 0) return t('tekort deze maand')
-  if (store.outsidePlan > 0) return t('{a} al uitgegeven', { a: formatEuro(store.outsidePlan) })
+
+  // Uitgaves hebben hun eigen tegel; in de eenvoudige modus tonen we ze hier.
+  if (store.settings.simple && store.outsidePlan > 0) return t('{a} al uitgegeven', { a: formatEuro(store.outsidePlan) })
   if (store.isCurrent) return t('± {a} per dag', { a: formatEuro(freePerDay(store.freeLeft)) })
 
   return t('{pct} van je inkomen', { pct: formatPercent(summary.value.income > 0 ? (summary.value.free / summary.value.income) * 100 : 0) })
@@ -205,6 +215,17 @@ const categorySegments = computed(() => store.categories.map(item => ({
 
   @include compact { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   @include mobile { gap: .6rem; }
+
+  // Vijf tegels: op desktop op één rij; op gsm/tablet 2 × 2 met "Nog vrij te besteden" breed eronder.
+  &.five {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+
+    @include compact {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+
+      .free-tile { grid-column: 1 / -1; }
+    }
+  }
 }
 
 .insights-card :deep(.insights) {

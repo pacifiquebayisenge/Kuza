@@ -13,6 +13,14 @@ export interface Release {
 
 export const changelog: Release[] = [
   {
+    version: '0.6.13',
+    date: '2026-12-09',
+    title: 'Vijf tegels',
+    items: [
+      '📊 Het Overzicht heeft nu een tegel Uitgaves. Sparen toont welk deel van je inkomen je spaart. Op gsm staat "Nog vrij te besteden" breed onderaan, op een groot scherm staan de vijf tegels naast elkaar.',
+    ],
+  },
+  {
     version: '0.6.12',
     date: '2026-12-09',
     title: 'Stortingen in de verdeling',
