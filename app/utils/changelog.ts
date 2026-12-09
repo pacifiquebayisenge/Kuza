@@ -13,19 +13,11 @@ export interface Release {
 
 export const changelog: Release[] = [
   {
-    version: '0.6.9',
+    version: '0.6.10',
     date: '2026-12-09',
-    title: 'Zachter',
+    title: 'Terug naar eenvoud',
     items: [
-      '🌿 Het kader bij "Wat als je extra aflost?" is zachter: lichtere tint, geen harde randen en kleinere, rustige labels.',
-    ],
-  },
-  {
-    version: '0.6.8',
-    date: '2026-12-09',
-    title: 'Kleur bij het aflossen',
-    items: [
-      '🎨 De uitkomst van "Wat als je extra aflost?" staat nu in een zacht groen kader, met de schakelaar en de labels mooi in het midden.',
+      '🏦 "Wat als je extra aflost?" is terug zonder kader, met de schakelaar en de labels in het midden.',
     ],
   },
   {

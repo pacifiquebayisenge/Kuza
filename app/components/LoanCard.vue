@@ -43,20 +43,19 @@
         </label>
       </div>
 
-      <!-- Alles wat je uitkomst toont, samen in één gekleurd kader. -->
-      <div v-if="changed" class="result">
-        <!-- Na een eenmalige aflossing: kleine schakelaar, met één zin uitleg eronder. -->
-        <div v-if="lumpSum > 0" class="choice">
-          <div class="pills" role="radiogroup" :aria-label="t('Na de eenmalige aflossing')">
-            <label v-for="option in choiceOptions" :key="option.value" class="pill" :class="{ on: choice === option.value }">
-              <input v-model="choice" type="radio" class="sr-only" :name="`keuze-${loan.id}`" :value="option.value">
-              {{ option.label }}
-            </label>
-          </div>
-          <p class="muted small">{{ choice === 'korter' ? t('Je maandlast blijft gelijk, je bent sneller klaar.') : t('Je looptijd blijft gelijk, je betaalt minder per maand.') }}</p>
+      <!-- Na een eenmalige aflossing: kleine schakelaar, met één zin uitleg eronder. -->
+      <div v-if="lumpSum > 0" class="choice">
+        <div class="pills" role="radiogroup" :aria-label="t('Na de eenmalige aflossing')">
+          <label v-for="option in choiceOptions" :key="option.value" class="pill" :class="{ on: choice === option.value }">
+            <input v-model="choice" type="radio" class="sr-only" :name="`keuze-${loan.id}`" :value="option.value">
+            {{ option.label }}
+          </label>
         </div>
+        <p class="muted small">{{ choice === 'korter' ? t('Je maandlast blijft gelijk, je bent sneller klaar.') : t('Je looptijd blijft gelijk, je betaalt minder per maand.') }}</p>
+      </div>
 
-        <!-- Eén overzicht: zoals nu → met extra. Daaronder de winst in twee vrolijke labels. -->
+      <!-- Eén overzicht: zoals nu → met extra. Daaronder de winst in twee vrolijke labels. -->
+      <template v-if="changed">
         <div class="compare">
           <span />
           <span class="col-head">{{ t('Zoals nu') }}</span>
@@ -82,13 +81,13 @@
         </div>
 
         <div class="wins">
-          <span v-if="effect.monthsSaved" class="win sky">⏱️ {{ t('{duur} sneller', { duur: formatDuration(effect.monthsSaved) }) }}</span>
+          <span v-if="effect.monthsSaved" class="win mint">⏱️ {{ t('{duur} sneller', { duur: formatDuration(effect.monthsSaved) }) }}</span>
           <span v-if="effect.interestSaved > 0" class="win butter">💰 {{ t('{bedrag} minder intrest', { bedrag: formatEuroAlways(effect.interestSaved, 0) }) }}</span>
         </div>
         <p v-if="effect.fee > 0" class="disclaimer">
           {{ t('na max.') }} <span class="money">{{ formatEuro(effect.fee) }}</span> {{ t('wederbeleggingsvergoeding') }}
         </p>
-      </div>
+      </template>
       <p v-else class="muted small">{{ t('Schuif hierboven om het effect te zien.') }}</p>
 
       <ChartsBalanceChart :lines="lines" :start-year="startYear" />
@@ -228,45 +227,36 @@ h3 { font-size: 1rem; font-weight: 800; }
   strong { font-size: 1rem; font-weight: 850; }
 }
 
-// Gekleurd kader rond keuze, vergelijking en winst.
-// Zacht getint kader rond keuze, vergelijking en winst: net genoeg kleur, geen harde rand.
-.result {
-  display: grid;
-  gap: .75rem;
-  padding: .85rem;
-  border-radius: 1.1rem;
-  background: color-mix(in srgb, var(--mint) 28%, var(--surface));
-}
-
 .choice {
   display: grid;
   justify-items: center;
-  gap: .3rem;
+  gap: .35rem;
   text-align: center;
 
-  p { margin: 0; font-size: .8rem; }
+  p { margin: 0; }
 }
 
 .pills {
   display: inline-flex;
-  gap: .15rem;
-  padding: .2rem;
+  gap: .25rem;
+  padding: .25rem;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--surface) 80%, transparent);
+  background: var(--surface-soft);
 }
 
 .pill {
-  padding: .3rem .8rem;
+  padding: .35rem .85rem;
   border-radius: 999px;
-  color: var(--ink-faint);
-  font-size: .8rem;
-  font-weight: 700;
+  color: var(--ink-soft);
+  font-size: .85rem;
+  font-weight: 750;
   cursor: pointer;
   transition: background .15s ease, color .15s ease;
 
   &.on {
-    background: color-mix(in srgb, var(--mint) 70%, var(--surface));
-    color: var(--ink-soft);
+    background: var(--mint);
+    box-shadow: 0 2px 0 var(--mint-edge);
+    color: var(--ink);
   }
 
   &:has(input:focus-visible) { outline: 3px solid #8e6cc0; outline-offset: 2px; }
@@ -278,17 +268,17 @@ h3 { font-size: 1rem; font-weight: 800; }
   grid-template-columns: auto 1fr auto 1fr;
   align-items: center;
   gap: .45rem .6rem;
-  padding: .7rem .8rem;
-  border-radius: .85rem;
-  background: color-mix(in srgb, var(--surface) 80%, transparent);
+  padding: .8rem .85rem;
+  border-radius: .9rem;
+  background: var(--surface-soft);
 
-  .col-head { color: var(--ink-faint); font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
+  .col-head { color: var(--ink-faint); font-size: .72rem; font-weight: 750; text-transform: uppercase; letter-spacing: .04em; }
   .col-head.new { color: var(--mint-ink, var(--ink-soft)); }
   .row-label { color: var(--ink-soft); font-size: .82rem; font-weight: 700; }
   .row-label, .old, strong { white-space: nowrap; }
   .old { color: var(--ink-faint); font-size: .86rem; text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--ink-faint) 50%, transparent); }
   .arrow { color: var(--ink-faint); }
-  strong { font-size: .95rem; font-weight: 800; }
+  strong { font-size: .98rem; font-weight: 850; }
 }
 
 .wins {
@@ -298,14 +288,13 @@ h3 { font-size: 1rem; font-weight: 800; }
   gap: .5rem;
 }
 
-// Kleine, zachte labels zonder rand.
 .win {
-  padding: .3rem .7rem;
+  padding: .4rem .8rem;
+  border: 1px solid var(--edge);
   border-radius: 999px;
-  background: color-mix(in srgb, var(--fill) 65%, var(--surface));
-  color: var(--ink-soft);
-  font-size: .8rem;
-  font-weight: 750;
+  background: var(--fill);
+  font-size: .88rem;
+  font-weight: 800;
   animation: pop .35s cubic-bezier(.3, 1.6, .5, 1);
 }
 
@@ -320,7 +309,7 @@ h3 { font-size: 1rem; font-weight: 800; }
 
 .small { font-size: .85rem; }
 
-.result .disclaimer { margin: -.4rem 0 0; text-align: center; }
+.wins + .disclaimer { margin-top: -.4rem; text-align: center; }
 
 .disclaimer { color: var(--ink-faint); font-size: .76rem; line-height: 1.45; }
 
