@@ -1,4 +1,4 @@
-import type { SavingsGoal } from '../types/budget'
+import type { Deposit, MonthKey, SavingsGoal } from '../types/budget'
 import { roundCents } from './budget'
 
 /** Maanden tussen twee JJJJ-MM waarden (minstens 0). */
@@ -28,15 +28,46 @@ export function goalProgress(goal: SavingsGoal): number {
   return Math.min(100, roundCents((goal.saved / goal.target) * 100))
 }
 
-/** Hoeveel maanden je nog nodig hebt aan het huidige maandbedrag. null = nooit. */
-export function monthsToGoal(goal: SavingsGoal): number | null {
+/** Wat je deze maand al in een pot stortte (opnames niet meegerekend). */
+export function addedInMonth(goalId: string, deposits: Deposit[], month: MonthKey): number {
+  return roundCents(deposits.filter(d => d.goalId === goalId && d.month === month && d.amount > 0).reduce((sum, d) => sum + d.amount, 0))
+}
+
+/**
+ * Wat er deze maand volgens je plan nog in de pot komt. Stortte je al je maandbedrag (of meer),
+ * dan is dat 0 en telt de volgende storting pas volgende maand. Onbekend → je hele maandbedrag.
+ */
+export function stillThisMonth(goal: SavingsGoal, addedThisMonth?: number): number {
+  return addedThisMonth === undefined ? goal.monthly : roundCents(Math.max(0, goal.monthly - addedThisMonth))
+}
+
+/**
+ * Hoeveel maanden je nog nodig hebt aan het huidige maandbedrag. null = nooit.
+ * Met `addedThisMonth` telt wat je deze maand al stortte mee: dan geen dubbele storting deze maand.
+ */
+export function monthsToGoal(goal: SavingsGoal, addedThisMonth?: number): number | null {
   if (!hasTarget(goal)) return null
   const remaining = goalRemaining(goal)
 
   if (remaining === 0) return 0
   if (goal.monthly <= 0) return null
+  if (addedThisMonth === undefined) return Math.ceil(remaining / goal.monthly)
 
-  return Math.ceil(remaining / goal.monthly)
+  // Eerst wat deze maand nog gepland staat, daarna elke maand je maandbedrag.
+  const still = stillThisMonth(goal, addedThisMonth)
+
+  if (still === 0) return Math.ceil(remaining / goal.monthly)
+
+  return Math.max(0, Math.ceil((remaining - still) / goal.monthly - 1e-9))
+}
+
+/** Wat er over `months` maanden in de pot zit (deze maand meegerekend), begrensd op het doelbedrag. */
+export function savedAfter(goal: SavingsGoal, months: number, addedThisMonth?: number): number {
+  if (months <= 0) return goal.saved
+  const added = goal.saved + stillThisMonth(goal, addedThisMonth) + goal.monthly * (months - 1)
+  const grown = hasTarget(goal) ? Math.min(goal.target, added) : added
+
+  return roundCents(Math.max(goal.saved, grown))
 }
 
 /** Het maandbedrag dat nodig is om de einddatum te halen. */
@@ -64,8 +95,8 @@ export function goalStatus(goal: SavingsGoal, today = new Date()): GoalStatus {
 }
 
 /** Datum (JJJJ-MM) waarop het doel bereikt wordt aan het huidige tempo. */
-export function expectedDate(goal: SavingsGoal, today = new Date()): string | null {
-  const months = monthsToGoal(goal)
+export function expectedDate(goal: SavingsGoal, today = new Date(), addedThisMonth?: number): string | null {
+  const months = monthsToGoal(goal, addedThisMonth)
 
   if (months === null) return null
   const date = new Date(today.getFullYear(), today.getMonth() + months, 1)
@@ -77,16 +108,11 @@ export function expectedDate(goal: SavingsGoal, today = new Date()): string | nu
  * Totaal in de spaarpot per maand voor de komende maanden.
  * Elk doel stopt met groeien zodra het zijn doelbedrag bereikt; een pot zonder doel blijft groeien.
  */
-export function savingsProjection(goals: SavingsGoal[], months = 12): number[] {
+export function savingsProjection(goals: SavingsGoal[], months = 12, addedThisMonth: Record<string, number> = {}): number[] {
   const points: number[] = []
 
   for (let m = 0; m <= months; m++) {
-    const total = goals.reduce((sum, goal) => {
-      const added = goal.saved + goal.monthly * m
-      const grown = hasTarget(goal) ? Math.min(goal.target, added) : added
-
-      return sum + Math.max(goal.saved, grown)
-    }, 0)
+    const total = goals.reduce((sum, goal) => sum + savedAfter(goal, m, addedThisMonth[goal.id]), 0)
 
     points.push(roundCents(total))
   }

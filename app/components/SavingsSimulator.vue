@@ -81,7 +81,7 @@ const splitOptions = computed(() => [
 ])
 
 const openGoals = computed(() => store.goals.filter(canReceiveExtra))
-const results = computed(() => simulateSavings(store.goals, extra.value, split.value))
+const results = computed(() => simulateSavings(store.goals, extra.value, split.value, new Date(), store.addedThisMonth))
 const freeAfter = computed(() => roundCents(store.summary.free - extra.value))
 
 function dateText(date: string | null): string {

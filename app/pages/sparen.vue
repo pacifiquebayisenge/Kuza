@@ -133,7 +133,7 @@ const reachedOn = computed(() => {
   const goals = store.goals.filter(hasTarget)
 
   if (goals.length === 0 || stillToSave.value === 0) return ''
-  const dates = goals.map(goal => expectedDate(goal))
+  const dates = goals.map(goal => expectedDate(goal, new Date(), store.addedThisMonth[goal.id]))
 
   if (dates.some(date => date === null)) return ''
 

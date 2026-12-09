@@ -37,8 +37,8 @@ export function freePerDay(free: number, today = new Date()): number {
 /** Slimme opmerkingen over het budget, het belangrijkste eerst. */
 export function buildInsights(state: BudgetView, today = new Date(), targets: RuleTargets = defaultRule): Insight[] {
   const list: Insight[] = []
-  const summary = summarize(state.incomes, state.expenses, state.goals)
-  const split = ruleSplit(state.incomes, state.expenses, state.goals, targets)
+  const summary = summarize(state.incomes, state.expenses, state.goals, state.savings)
+  const split = ruleSplit(state.incomes, state.expenses, state.goals, targets, state.savings)
 
   if (summary.free < 0) {
     list.push({

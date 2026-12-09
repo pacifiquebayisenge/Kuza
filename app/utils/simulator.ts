@@ -1,6 +1,6 @@
 import type { SavingsGoal } from '../types/budget'
 import { roundCents } from './budget'
-import { expectedDate, goalRemaining, hasTarget, monthsToGoal } from './goals'
+import { expectedDate, goalRemaining, hasTarget, monthsToGoal, savedAfter } from './goals'
 
 export type ExtraSplit = 'evenredig' | string
 
@@ -84,26 +84,28 @@ function shareOut(open: SavingsGoal[], extra: number, byRemaining: boolean): Map
   return result
 }
 
-export function simulateSavings(goals: SavingsGoal[], extra: number, split: ExtraSplit, today = new Date()): GoalSimulation[] {
+/** `added`: per pot wat je deze maand al stortte, zodat die storting niet dubbel meetelt. */
+export function simulateSavings(goals: SavingsGoal[], extra: number, split: ExtraSplit, today = new Date(), added: Record<string, number> = {}): GoalSimulation[] {
   const extras = splitExtra(goals, extra, split)
 
   return goals.map((goal) => {
     const add = extras.get(goal.id) ?? 0
     const boosted = { ...goal, monthly: roundCents(goal.monthly + add) }
-    const now = monthsToGoal(goal)
-    const later = monthsToGoal(boosted)
+    const done = added[goal.id]
+    const now = monthsToGoal(goal, done)
+    const later = monthsToGoal(boosted, done)
 
     return {
       goal,
       extra: add,
       newMonthly: boosted.monthly,
-      currentDate: expectedDate(goal, today),
-      newDate: expectedDate(boosted, today),
+      currentDate: expectedDate(goal, today, done),
+      newDate: expectedDate(boosted, today, done),
       monthsFaster: now !== null && later !== null ? now - later : null,
       becomesReachable: hasTarget(goal) && now === null && later !== null,
       withoutTarget: !hasTarget(goal),
-      inYearNow: roundCents(goal.saved + goal.monthly * 12),
-      inYearNew: roundCents(goal.saved + boosted.monthly * 12),
+      inYearNow: savedAfter({ ...goal, target: 0 }, 12, done),
+      inYearNew: savedAfter({ ...boosted, target: 0 }, 12, done),
     }
   })
 }

@@ -1,4 +1,4 @@
-import type { Expense, ExpenseCategory, Frequency, Income, RuleTargets, SavingsGoal } from '../types/budget'
+import type { Deposit, Expense, ExpenseCategory, Frequency, Income, MonthKey, RuleTargets, SavingsGoal } from '../types/budget'
 import { categoryLabel } from './categories'
 import { defaultRule } from './settings'
 
@@ -35,6 +35,21 @@ export function monthlySavings(goals: SavingsGoal[]): number {
   return roundCents(goals.reduce((sum, goal) => sum + goal.monthly, 0))
 }
 
+/**
+ * Wat je in een maand echt opzijzet, per spaarpot: je geplande maandbedrag, of meer als je al meer
+ * stortte. Geld dat je die maand uit een pot haalde, komt terug bij je vrij te besteden geld.
+ * Zonder stortingen (bv. een maand die nog moet komen) is dit gewoon je plan.
+ */
+export function savingsInMonth(goals: SavingsGoal[], deposits: Deposit[], month: MonthKey): number {
+  return roundCents(goals.reduce((sum, goal) => {
+    const own = deposits.filter(d => d.goalId === goal.id && d.month === month)
+    const added = own.reduce((total, d) => total + Math.max(0, d.amount), 0)
+    const taken = own.reduce((total, d) => total + Math.max(0, -d.amount), 0)
+
+    return sum + Math.max(goal.monthly, added) - taken
+  }, 0))
+}
+
 export interface MonthSummary {
   income: number
   expenses: number
@@ -47,10 +62,10 @@ export interface MonthSummary {
   savingsRate: number
 }
 
-export function summarize(incomes: Income[], expenses: Expense[], goals: SavingsGoal[]): MonthSummary {
+/** `savings`: wat je die maand opzijzet (zie savingsInMonth); standaard je geplande maandbedragen. */
+export function summarize(incomes: Income[], expenses: Expense[], goals: SavingsGoal[], savings = monthlySavings(goals)): MonthSummary {
   const income = monthlyTotal(incomes)
   const costs = monthlyTotal(expenses)
-  const savings = monthlySavings(goals)
 
   return {
     income,
@@ -105,11 +120,10 @@ export interface RuleSplit {
 }
 
 /** Vergelijkt je budget met je verdeling (standaard de 50/30/20-vuistregel). */
-export function ruleSplit(incomes: Income[], expenses: Expense[], goals: SavingsGoal[], targets: RuleTargets = defaultRule): RuleSplit {
+export function ruleSplit(incomes: Income[], expenses: Expense[], goals: SavingsGoal[], targets: RuleTargets = defaultRule, savings = monthlySavings(goals)): RuleSplit {
   const income = monthlyTotal(incomes)
   const needs = monthlyTotal(expenses.filter(e => e.essential))
   const wants = monthlyTotal(expenses.filter(e => !e.essential))
-  const savings = monthlySavings(goals)
   const pct = (value: number) => (income > 0 ? roundCents((value / income) * 100) : 0)
 
   return { targets, needs, wants, savings, needsPct: pct(needs), wantsPct: pct(wants), savingsPct: pct(savings) }

@@ -43,7 +43,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { ClipboardCheck, Plus, ShoppingBag } from '@lucide/vue'
 import { useBudgetStore } from '~/stores/budget'
 import type { Transaction } from '~/types/budget'
-import { roundCents, summarize } from '~/utils/budget'
+import { roundCents, savingsInMonth, summarize } from '~/utils/budget'
 import { effectiveMonth } from '~/utils/extras'
 import { formatEuro } from '~/utils/format'
 import { categoryBudgets } from '~/utils/transactions'
@@ -61,7 +61,7 @@ const freeLeft = computed(() => {
   const month = currentMonth.value
 
   if (!month) return 0
-  const free = summarize(month.incomes, month.expenses, store.goals).free
+  const free = summarize(month.incomes, month.expenses, store.goals, savingsInMonth(store.goals, store.deposits, store.today)).free
   const outside = budgets.value.reduce((sum, b) => sum + Math.max(0, b.spent - b.budget), 0)
 
   return roundCents(free - outside)

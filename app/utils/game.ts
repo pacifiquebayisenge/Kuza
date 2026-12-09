@@ -1,7 +1,7 @@
 import type { BudgetState, MonthBudget, MonthKey, SavingsGoal } from '../types/budget'
 import { goalMilestoneIds } from './goals'
 import { t } from './i18n'
-import { monthlySavings, monthlyTotal, roundCents } from './budget'
+import { monthlySavings, monthlyTotal, roundCents, savingsInMonth } from './budget'
 import { shiftMonth } from './months'
 import { categoryBudgets, isoDay } from './transactions'
 import { effectiveMonth } from './extras'
@@ -23,7 +23,7 @@ export function depositedIn(state: BudgetState, month: MonthKey): number {
 }
 
 function monthFree(state: BudgetState, month: MonthBudget): number {
-  return monthlyTotal(month.incomes) - monthlyTotal(month.expenses) - monthlySavings(state.goals)
+  return monthlyTotal(month.incomes) - monthlyTotal(month.expenses) - savingsInMonth(state.goals, state.deposits, month.month)
 }
 
 export function monthQuests(state: BudgetState, key: MonthKey): Quest[] {
@@ -254,7 +254,7 @@ export function earnedBadges(state: BudgetState, today: MonthKey, day = isoDay()
 
     // Binnen de lijntjes: wat je noteerde, past in je vrij te besteden geld.
     const outside = categoryBudgets(month).reduce((sum, c) => sum + Math.max(0, c.spent - c.budget), 0)
-    const free = monthlyTotal(month.incomes) - monthlyTotal(month.expenses) - monthlySavings(state.goals)
+    const free = monthlyTotal(month.incomes) - monthlyTotal(month.expenses) - savingsInMonth(state.goals, state.deposits, month.month)
 
     if ((month.transactions?.length ?? 0) > 0 && free - outside >= 0) {
       earned.add('binnen-de-lijntjes')

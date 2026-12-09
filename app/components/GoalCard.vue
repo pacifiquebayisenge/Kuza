@@ -41,7 +41,7 @@
       </div>
       <div v-else>
         <dt>{{ t('Over een jaar') }}</dt>
-        <dd class="money">{{ formatEuro(goal.saved + goal.monthly * 12) }}</dd>
+        <dd class="money">{{ formatEuro(inAYear) }}</dd>
       </div>
       <div v-if="needed !== null">
         <dt>{{ t('Nodig per maand') }}</dt>
@@ -81,8 +81,9 @@ import { Check, ChevronRight, History, Pencil, Plus, Trash2 } from '@lucide/vue'
 import type { SavingsGoal } from '~/types/budget'
 import { useCountUp } from '~/composables/useCountUp'
 import { pastelHex } from '~/utils/colors'
+import { useBudgetStore } from '~/stores/budget'
 import { formatEuro, formatMonth } from '~/utils/format'
-import { expectedDate, goalProgress, goalRemaining, goalStatus, hasTarget, milestoneSteps, requiredMonthly } from '~/utils/goals'
+import { expectedDate, goalProgress, goalRemaining, goalStatus, hasTarget, milestoneSteps, requiredMonthly, savedAfter } from '~/utils/goals'
 
 const props = withDefaults(defineProps<{
   goal: SavingsGoal
@@ -114,6 +115,14 @@ watch(() => props.goal.saved, (now, before) => {
 
 onBeforeUnmount(() => clearTimeout(glowTimer))
 
+const store = useBudgetStore()
+
+/** Wat je deze maand al in deze pot stortte: die storting telt niet nog eens mee in de vooruitblik. */
+const addedNow = computed(() => store.addedThisMonth[props.goal.id] ?? 0)
+
+/** Over een jaar: wat er nu in zit, plus de rest van deze maand en elf maandbedragen. */
+const inAYear = computed(() => savedAfter(props.goal, 12, addedNow.value))
+
 const withTarget = computed(() => hasTarget(props.goal))
 const progress = computed(() => goalProgress(props.goal))
 const remaining = computed(() => goalRemaining(props.goal))
@@ -132,7 +141,7 @@ const statusInfo = computed(() => {
 
 const dateText = computed(() => {
   if (props.goal.deadline) return formatMonth(props.goal.deadline)
-  const expected = expectedDate(props.goal)
+  const expected = expectedDate(props.goal, new Date(), addedNow.value)
 
   return expected ? formatMonth(expected) : t('Onbekend')
 })

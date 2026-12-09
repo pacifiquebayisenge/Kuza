@@ -3,11 +3,11 @@ import { computed, ref, watch } from 'vue'
 import type { OverviewCardId,
   BudgetState, BudgetView, CategoryDef, CategoryOverride, Deposit, Expense, ExpenseCategory, ExtraItem, GameState, Income, Loan, MonthBudget, MonthKey, Profile, SavingsGoal, Settings, Transaction,
 } from '../types/budget'
-import { roundCents, ruleSplit, summarize, totalsByCategory } from '../utils/budget'
+import { roundCents, ruleSplit, savingsInMonth, summarize, totalsByCategory } from '../utils/budget'
 import { createDemoState, DEMO_PROFILE, localizeDemo } from '../utils/demo'
 import { dropGroceryCosts } from '../utils/groceries'
 import { depositedIn, gameProgress, monthQuests, plantMood, uncelebrated } from '../utils/game'
-import { savingsProjection, totalSaved, totalTarget } from '../utils/goals'
+import { addedInMonth, savingsProjection, totalSaved, totalTarget } from '../utils/goals'
 import { monthHistory } from '../utils/history'
 import { buildInsights } from '../utils/insights'
 import { burst } from '../utils/effects'
@@ -143,10 +143,14 @@ export const useBudgetStore = defineStore('budget', () => {
     expenses: allExpenses.value,
     goals: goals.value,
     transactions: transactions.value,
+    savings: monthSavings.value,
   }))
 
   const fullName = computed(() => `${profile.value.firstName} ${profile.value.lastName}`.trim())
-  const summary = computed(() => summarize(allIncomes.value, allExpenses.value, goals.value))
+
+  /** Wat je in de gekozen maand echt opzijzet: je plan, of meer als je al extra stortte. */
+  const monthSavings = computed(() => savingsInMonth(goals.value, deposits.value, selectedMonth.value))
+  const summary = computed(() => summarize(allIncomes.value, allExpenses.value, goals.value, monthSavings.value))
 
   /** Vrij te besteden min wat je al uitgaf buiten je plan. */
   const freeLeft = computed(() => roundCents(summary.value.free - outsidePlan.value))
@@ -154,7 +158,7 @@ export const useBudgetStore = defineStore('budget', () => {
   /** Hoe je plantje erbij staat (slap, gewoon of fier). */
   const mood = computed(() => plantMood(state.value, summary.value.free, freeLeft.value))
   const categories = computed(() => totalsByCategory(allExpenses.value))
-  const rule = computed(() => ruleSplit(allIncomes.value, allExpenses.value, goals.value, settings.value.rule))
+  const rule = computed(() => ruleSplit(allIncomes.value, allExpenses.value, goals.value, settings.value.rule, monthSavings.value))
   const insights = computed(() => buildInsights(view.value, new Date(), settings.value.rule))
   const history = computed(() => monthHistory(state.value, selectedMonth.value, 6))
   const depositedThisMonth = computed(() => depositedIn(state.value, selectedMonth.value))
@@ -163,7 +167,10 @@ export const useBudgetStore = defineStore('budget', () => {
 
   const saved = computed(() => totalSaved(goals.value))
   const target = computed(() => totalTarget(goals.value))
-  const projection = computed(() => savingsProjection(goals.value, 12))
+
+  /** Per spaarpot: wat je deze (echte) maand al stortte. Zo telt een storting van deze maand niet dubbel mee. */
+  const addedThisMonth = computed(() => Object.fromEntries(goals.value.map(goal => [goal.id, addedInMonth(goal.id, deposits.value, today.value)])))
+  const projection = computed(() => savingsProjection(goals.value, 12, addedThisMonth.value))
 
   /* ---------- Gamification ---------- */
 
@@ -674,7 +681,7 @@ export const useBudgetStore = defineStore('budget', () => {
     transactions, budgets, spent, payments, outsidePlan, freeLeft, picks,
     state, month, started, isClosed, isCurrent, incomes, expenses, template, confirmation, canGoForward,
     fullName, summary, categories, rule, insights, history, depositedThisMonth,
-    saved, target, projection,
+    saved, target, projection, addedThisMonth, monthSavings,
     progress, quests, records, toCelebrate, markCelebrated, loadCount, isDemo, wateredToday, waterPlant, mood,
     selectMonth, startMonth, closeMonth, reopenMonth,
     addIncome, updateIncome, confirmIncome, removeIncome,

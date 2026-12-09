@@ -13,6 +13,15 @@ export interface Release {
 
 export const changelog: Release[] = [
   {
+    version: '0.6.11',
+    date: '2026-12-09',
+    title: 'Extra stortingen tellen mee',
+    items: [
+      '💸 Stort je meer dan gepland in een spaarpot, dan gaat dat nu ook af van je vrij te besteden geld, je verdeling en je maandrapport. Haal je geld uit een pot, dan komt het daar terug.',
+      '📅 "Over een jaar" en de verwachte datum tellen een storting van deze maand niet meer dubbel.',
+    ],
+  },
+  {
     version: '0.6.10',
     date: '2026-12-09',
     title: 'Terug naar eenvoud',

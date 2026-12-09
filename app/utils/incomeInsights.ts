@@ -1,5 +1,5 @@
 import type { BudgetState, Income, MonthKey, SavingsGoal } from '../types/budget'
-import { roundCents, summarize, toMonthly } from './budget'
+import { roundCents, savingsInMonth, summarize, toMonthly } from './budget'
 import { effectiveMonth, extraSources } from './extras'
 import { shiftMonth } from './months'
 
@@ -112,14 +112,14 @@ export interface MonthWeather {
 }
 
 /** Het weer van de vorige maanden en een verwachting voor de volgende, met je huidige spaarpotten. */
-export function weatherSeries(state: Pick<BudgetState, 'months' | 'extras'>, goals: SavingsGoal[], month: MonthKey, back = 2): MonthWeather[] {
+export function weatherSeries(state: Pick<BudgetState, 'months' | 'extras'> & Partial<Pick<BudgetState, 'deposits'>>, goals: SavingsGoal[], month: MonthKey, back = 2): MonthWeather[] {
   const result: MonthWeather[] = []
 
   for (let offset = -back; offset <= 1; offset++) {
     const key = shiftMonth(month, offset)
     const m = effectiveMonth(state, key)
     const hasData = Boolean(m && m.incomes.length + m.expenses.length > 0)
-    const summary = summarize(m?.incomes ?? [], m?.expenses ?? [], goals)
+    const summary = summarize(m?.incomes ?? [], m?.expenses ?? [], goals, savingsInMonth(goals, state.deposits ?? [], key))
 
     result.push({ month: key, weather: weatherFor(summary.income, summary.free), free: summary.free, hasData })
   }

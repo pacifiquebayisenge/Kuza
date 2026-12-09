@@ -324,4 +324,7 @@ export interface BudgetView {
   expenses: Expense[]
   goals: SavingsGoal[]
   transactions?: Transaction[]
+
+  /** Wat je die maand echt opzijzet (plan of meer, zie savingsInMonth). Leeg → je geplande maandbedragen. */
+  savings?: number
 }

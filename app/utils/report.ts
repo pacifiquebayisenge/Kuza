@@ -1,5 +1,5 @@
 import type { BudgetState, ExpenseCategory, MonthKey } from '../types/budget'
-import { monthlySavings, monthlyTotal, roundCents } from './budget'
+import { monthlySavings, monthlyTotal, roundCents, savingsInMonth } from './budget'
 import { categoryLabel } from './categories'
 import { effectiveMonth } from './extras'
 import { categoryChanges } from './changes'
@@ -95,7 +95,9 @@ export function monthReport(state: BudgetState, key: MonthKey, today?: Date): Mo
     // Alleen een budget dat je zelf opmaakte (boodschappen, vrije tijd, vervoer) kan je overschrijden.
     const over = budgets.filter(b => b.status === 'over' && BUDGET_CATEGORIES.includes(b.category))
     const variable = spentTotal((now.month.transactions ?? []).filter(tx => !tx.expenseId))
-    const free = roundCents(now.income - now.planned - plannedSavings)
+
+    // Extra stortingen bovenop je plan gaan ook van je vrij te besteden geld af.
+    const free = roundCents(now.income - now.planned - savingsInMonth(state.goals, state.deposits, key))
 
     if (variable > 0) {
       lines.push(variable <= free + 0.005
