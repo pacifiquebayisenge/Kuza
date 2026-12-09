@@ -13,6 +13,14 @@ export interface Release {
 
 export const changelog: Release[] = [
   {
+    version: '0.6.9',
+    date: '2026-12-09',
+    title: 'Zachter',
+    items: [
+      '🌿 Het kader bij "Wat als je extra aflost?" is zachter: lichtere tint, geen harde randen en kleinere, rustige labels.',
+    ],
+  },
+  {
     version: '0.6.8',
     date: '2026-12-09',
     title: 'Kleur bij het aflossen',

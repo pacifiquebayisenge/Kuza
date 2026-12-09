@@ -1089,6 +1089,8 @@ export const fr: Record<string, string> = {
   "Nieuw": "Nouveau",
   "Kuza leeft mee": "Kuza vit avec toi",
   "Kleine puntjes": "Petites retouches",
+  "Zachter": "Plus doux",
+  "🌿 Het kader bij \"Wat als je extra aflost?\" is zachter: lichtere tint, geen harde randen en kleinere, rustige labels.": "🌿 Le cadre de « Et si tu remboursais plus ? » est plus doux : teinte plus claire, pas de bords durs et des étiquettes plus petites et plus calmes.",
   "Kleur bij het aflossen": "De la couleur pour le remboursement",
   "🎨 De uitkomst van \"Wat als je extra aflost?\" staat nu in een zacht groen kader, met de schakelaar en de labels mooi in het midden.": "🎨 Le résultat de « Et si tu remboursais plus ? » est maintenant dans un cadre vert doux, avec l'interrupteur et les étiquettes bien centrés.",
   "Rustiger aflossen": "Remboursement plus calme",
