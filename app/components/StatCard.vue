@@ -62,7 +62,15 @@ const shown = computed(() => counter?.value ?? props.value)
   container-type: inline-size;
 }
 
+// Een knop centreert zijn inhoud verticaal; deze tegel moet bovenaan beginnen zoals de rest.
+button.stat-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+
 .inner {
+  width: 100%;
   display: flex;
   align-items: flex-start;
   gap: .9rem;

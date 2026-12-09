@@ -25,10 +25,10 @@
           <template #icon><PiggyBank :size="20" /></template>
         </StatCard>
         <!-- Wat je bij Uitgaves noteerde en van je vrij te besteden geld afging (niet in de eenvoudige modus). -->
-        <StatCard v-if="!store.settings.simple" count-up="overzicht-uitgaves" :label="t('Uitgaves')" :value="store.outsidePlan" tone="butter" to="/logboek" :hint="t('{a} van je vrij budget', { a: formatPercent(spentShare) })">
+        <StatCard v-if="!store.settings.simple" count-up="overzicht-uitgaves" :label="t('Uitgaves')" :value="store.outsidePlan" tone="rose" to="/logboek" :hint="t('{a} van je inkomen', { a: formatPercent(spentShare) })">
           <template #icon><NotebookPen :size="20" /></template>
         </StatCard>
-        <StatCard count-up="overzicht-vrij" class="free-tile" :label="t('Nog vrij te besteden')" :value="store.freeLeft" :tone="store.freeLeft < 0 ? 'rose' : 'sky'" :hint="freeHint" clickable @click="openFlow(t('Nog vrij te besteden'))">
+        <StatCard count-up="overzicht-vrij" class="free-tile" :label="t('Totaal nog vrij te besteden')" :value="store.freeLeft" :tone="store.freeLeft < 0 ? 'rose' : 'sky'" :hint="freeHint" clickable @click="openFlow(t('Nog vrij te besteden'))">
           <template #icon><Sparkles :size="20" /></template>
         </StatCard>
       </section>
@@ -175,17 +175,17 @@ const todayLabel = capitalize(`${weekdayName(now.getDay())} ${formatDayMonth(now
 const costShare = computed(() => (summary.value.income > 0 ? (summary.value.expenses / summary.value.income) * 100 : 0))
 const savingsShare = computed(() => (summary.value.income > 0 ? (Math.max(0, summary.value.savings) / summary.value.income) * 100 : 0))
 
-/** Hoeveel van je vrij te besteden geld al naar Uitgaves ging. */
-const spentShare = computed(() => (summary.value.free > 0 ? (store.outsidePlan / summary.value.free) * 100 : 0))
+/** Welk deel van je inkomen al naar Uitgaves ging. */
+const spentShare = computed(() => (summary.value.income > 0 ? (store.outsidePlan / summary.value.income) * 100 : 0))
 
 const freeHint = computed(() => {
   if (store.freeLeft < 0) return t('tekort deze maand')
 
   // Uitgaves hebben hun eigen tegel; in de eenvoudige modus tonen we ze hier.
   if (store.settings.simple && store.outsidePlan > 0) return t('{a} al uitgegeven', { a: formatEuro(store.outsidePlan) })
-  if (store.isCurrent) return t('± {a} per dag', { a: formatEuro(freePerDay(store.freeLeft)) })
 
-  return t('{pct} van je inkomen', { pct: formatPercent(summary.value.income > 0 ? (summary.value.free / summary.value.income) * 100 : 0) })
+  // Per dag/week staat al in de tegel "Deze week nog vrij"; hier volstaat het totaal.
+  return undefined
 })
 
 const categorySegments = computed(() => store.categories.map(item => ({
