@@ -1094,6 +1094,7 @@ export const fr: Record<string, string> = {
   "− {bedrag} eruit gehaald · {dag}": "− {bedrag} retiré · {dag}",
   "nog {bedrag} gepland": "encore {bedrag} prévu",
   "Totaal nog vrij te besteden": "Total encore disponible",
+  "🧮 Ook \"Totaal nog vrij te besteden\" toont nu welk deel van je inkomen het is, en de vier procenten tellen samen precies 100 %.": "🧮 « Total encore disponible » montre aussi sa part de ton revenu, et les quatre pourcentages font exactement 100 %.",
   "Vijf tegels": "Cinq tuiles",
   "📊 Het Overzicht heeft nu een roze tegel Uitgaves. Sparen en Uitgaves tonen welk deel van je inkomen ze zijn. Op gsm staat \"Totaal nog vrij te besteden\" breed onderaan, op een groot scherm staan de vijf tegels naast elkaar.": "📊 L'aperçu a maintenant une tuile Dépenses rose. Épargne et Dépenses montrent leur part de ton revenu. Sur téléphone, « Total encore disponible » s'étend en bas ; sur grand écran, les cinq tuiles sont côte à côte.",
   "Stortingen in de verdeling": "Versements dans la répartition",

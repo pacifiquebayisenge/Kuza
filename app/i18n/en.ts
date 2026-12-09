@@ -1094,6 +1094,7 @@ export const en: Record<string, string> = {
   "− {bedrag} eruit gehaald · {dag}": "− {bedrag} taken out · {dag}",
   "nog {bedrag} gepland": "{bedrag} still planned",
   "Totaal nog vrij te besteden": "Total still free to spend",
+  "🧮 Ook \"Totaal nog vrij te besteden\" toont nu welk deel van je inkomen het is, en de vier procenten tellen samen precies 100 %.": "🧮 \"Total still free to spend\" now also shows its share of your income, and the four percentages add up to exactly 100 %.",
   "Vijf tegels": "Five tiles",
   "📊 Het Overzicht heeft nu een roze tegel Uitgaves. Sparen en Uitgaves tonen welk deel van je inkomen ze zijn. Op gsm staat \"Totaal nog vrij te besteden\" breed onderaan, op een groot scherm staan de vijf tegels naast elkaar.": "📊 Overview now has a pink Spending tile. Savings and Spending show which share of your income they are. On a phone, \"Total still free to spend\" sits wide at the bottom; on a big screen the five tiles sit side by side.",
   "Stortingen in de verdeling": "Deposits in the breakdown",

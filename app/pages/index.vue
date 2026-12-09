@@ -133,6 +133,7 @@ import { useBudgetStore } from '~/stores/budget'
 import { ruleName } from '~/utils/settings'
 import { capitalize, formatDayMonth, formatEuro, formatPercent, weekdayName } from '~/utils/format'
 import { freePerDay } from '~/utils/insights'
+import { wholeShares } from '~/utils/incomeInsights'
 
 useHead({ title: t('Overzicht') })
 
@@ -172,11 +173,20 @@ const tiles = computed(() => {
 
 const now = new Date()
 const todayLabel = capitalize(`${weekdayName(now.getDay())} ${formatDayMonth(now.getDate(), now.getMonth())}`)
-const costShare = computed(() => (summary.value.income > 0 ? (summary.value.expenses / summary.value.income) * 100 : 0))
-const savingsShare = computed(() => (summary.value.income > 0 ? (Math.max(0, summary.value.savings) / summary.value.income) * 100 : 0))
 
-/** Welk deel van je inkomen al naar Uitgaves ging. */
-const spentShare = computed(() => (summary.value.income > 0 ? (store.outsidePlan / summary.value.income) * 100 : 0))
+/**
+ * Kosten, sparen, uitgaves en wat nog vrij is, als deel van je inkomen. Samen precies 100 %
+ * (anders soms 99 % door afronding).
+ */
+const shares = computed(() => {
+  const [costs, savings, uit, free] = wholeShares([summary.value.expenses, summary.value.savings, store.outsidePlan, store.freeLeft], summary.value.income)
+
+  return { costs: costs!, savings: savings!, spent: uit!, free: free! }
+})
+
+const costShare = computed(() => shares.value.costs)
+const savingsShare = computed(() => Math.max(0, shares.value.savings))
+const spentShare = computed(() => shares.value.spent)
 
 const freeHint = computed(() => {
   if (store.freeLeft < 0) return t('tekort deze maand')
@@ -184,8 +194,8 @@ const freeHint = computed(() => {
   // Uitgaves hebben hun eigen tegel; in de eenvoudige modus tonen we ze hier.
   if (store.settings.simple && store.outsidePlan > 0) return t('{a} al uitgegeven', { a: formatEuro(store.outsidePlan) })
 
-  // Per dag/week staat al in de tegel "Deze week nog vrij"; hier volstaat het totaal.
-  return undefined
+  // Per dag/week staat al in de tegel "Deze week nog vrij"; hier, net als de andere tegels, het deel van je inkomen.
+  return t('{a} van je inkomen', { a: formatPercent(shares.value.free) })
 })
 
 const categorySegments = computed(() => store.categories.map(item => ({

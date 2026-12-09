@@ -90,6 +90,28 @@ export function perHundred(income: number, costs: number, savings: number): { co
   return { costs: floors[0]!, savings: floors[1]!, free: floors[2]! }
 }
 
+/**
+ * Delen van een totaal als hele procenten. Vormen ze samen het hele totaal, dan tellen de afgeronde
+ * procenten precies tot 100 (grootste rest eerst). Anders gewoon elk afgerond.
+ */
+export function wholeShares(parts: number[], total: number): number[] {
+  if (total <= 0) return parts.map(() => 0)
+  const raw = parts.map(v => (v / total) * 100)
+  const complete = parts.every(v => v >= 0) && Math.abs(parts.reduce((a, b) => a + b, 0) - total) < 0.01
+
+  if (!complete) return raw.map(v => Math.round(v))
+  const floors = raw.map(Math.floor)
+  let left = 100 - floors.reduce((a, b) => a + b, 0)
+
+  for (const index of raw.map((v, i) => [v - Math.floor(v), i] as const).sort((a, b) => b[0] - a[0]).map(([, i]) => i)) {
+    if (left <= 0) break
+    floors[index]! += 1
+    left -= 1
+  }
+
+  return floors
+}
+
 export type Weather = 'zonnig' | 'half' | 'bewolkt' | 'regen'
 
 /** Het "weer" van een maand: hoeveel van je inkomen er overblijft na kosten en sparen. */

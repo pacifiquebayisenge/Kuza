@@ -13,11 +13,12 @@ export interface Release {
 
 export const changelog: Release[] = [
   {
-    version: '0.6.14',
+    version: '0.6.15',
     date: '2026-12-09',
     title: 'Vijf tegels',
     items: [
       '📊 Het Overzicht heeft nu een roze tegel Uitgaves. Sparen en Uitgaves tonen welk deel van je inkomen ze zijn. Op gsm staat "Totaal nog vrij te besteden" breed onderaan, op een groot scherm staan de vijf tegels naast elkaar.',
+      '🧮 Ook "Totaal nog vrij te besteden" toont nu welk deel van je inkomen het is, en de vier procenten tellen samen precies 100 %.',
     ],
   },
   {

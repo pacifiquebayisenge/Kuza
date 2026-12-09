@@ -66,3 +66,19 @@ describe('vooruitblik zonder dubbele storting', () => {
     expect(monthsToGoal(goal({ saved: 400 }), 300)).toBe(6)
   })
 })
+
+describe('hele procenten die samen 100 zijn', () => {
+  it('rondt zo af dat het totaal klopt', async () => {
+    const { wholeShares } = await import('../app/utils/incomeInsights')
+    const parts = wholeShares([1410.53, 380, 111, 786.70], 2688.23)
+
+    expect(parts.reduce((a, b) => a + b, 0)).toBe(100)
+    expect(parts).toEqual([53, 14, 4, 29])
+  })
+
+  it('rondt gewoon af bij een tekort', async () => {
+    const { wholeShares } = await import('../app/utils/incomeInsights')
+
+    expect(wholeShares([800, 300, -100], 1000)).toEqual([80, 30, -10])
+  })
+})
