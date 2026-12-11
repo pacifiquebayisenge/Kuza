@@ -1,7 +1,12 @@
 <template>
   <Teleport to="body">
     <Transition name="story">
-      <div v-if="open" ref="storyEl" class="story" :class="slide.tone" role="dialog" aria-modal="true" :aria-label="label" @keydown.esc="close" @keydown.right="next" @keydown.left="previous">
+      <!--
+        Het verhaal is een afgeronde kaart op een kader in de kleur van de app. Zo loopt de statusbalk
+        bovenaan (die iOS in de themakleur houdt) mooi over in het kader in plaats van afgesneden te lijken.
+      -->
+      <div v-if="open" class="story" role="dialog" aria-modal="true" :aria-label="label" @keydown.esc="close" @keydown.right="next" @keydown.left="previous">
+        <div class="story-card" :class="slide.tone">
         <!-- Voortgang bovenaan, zoals bij een verhaal op Instagram -->
         <div class="bars" aria-hidden="true">
           <span v-for="(item, index) in slides" :key="item.id" class="bar">
@@ -38,13 +43,14 @@
             </button>
           </section>
         </Transition>
+        </div>
       </div>
     </Transition>
   </Teleport>
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { X } from '@lucide/vue'
 import { useCountUp } from '~/composables/useCountUp'
 import { useBudgetStore } from '~/stores/budget'
@@ -103,99 +109,58 @@ function runAction(action: NonNullable<StorySlide['action']>) {
 }
 
 watch(open, async (value) => {
-  if (!value) {
-    restoreBar()
-
-    return
-  }
-
+  if (!value) return
   current.value = 0
   await nextTick()
   closeButton.value?.focus()
-  paintBar()
 })
-
-/*
- * De statusbalk bovenaan (klok, batterij) kleurt mee met het kaartje. Dat gebeurt via de
- * theme-color van de pagina: Android volgt die meteen, op iPhone hangt het af van de iOS-versie.
- */
-const storyEl = ref<HTMLElement | null>(null)
-let savedBar: string | null = null
-
-function barMeta(): HTMLMetaElement | null {
-  return document.querySelector('meta[name="theme-color"]')
-}
-
-/** Een kleur als [r, g, b], via een canvas zodat elke CSS-kleur werkt. */
-function rgb(color: string): [number, number, number] | null {
-  const context = document.createElement('canvas').getContext('2d')
-
-  if (!context) return null
-  context.fillStyle = '#000'
-  context.fillStyle = color.trim()
-  const value = context.fillStyle
-
-  if (value.startsWith('#')) return [1, 3, 5].map(i => Number.parseInt(value.slice(i, i + 2), 16)) as [number, number, number]
-  const match = value.match(/\d+(\.\d+)?/g)
-
-  return match && match.length >= 3 ? [Number(match[0]), Number(match[1]), Number(match[2])] : null
-}
-
-/** Zelfde mengsel als de achtergrond van het verhaal: 85 % kaartkleur, 15 % ondergrond. */
-function storyColor(element: HTMLElement): string | null {
-  const styles = getComputedStyle(element)
-  const fill = rgb(styles.getPropertyValue('--fill'))
-  const surface = rgb(styles.getPropertyValue('--surface'))
-
-  if (!fill || !surface) return null
-  const mixed = fill.map((value, index) => Math.round(value * 0.85 + surface[index]! * 0.15))
-
-  return `#${mixed.map(value => value.toString(16).padStart(2, '0')).join('')}`
-}
-
-async function paintBar() {
-  await nextTick()
-  const meta = barMeta()
-  const element = storyEl.value
-
-  if (!meta || !element) return
-  if (savedBar === null) savedBar = meta.getAttribute('content')
-  const color = storyColor(element)
-
-  if (color) meta.setAttribute('content', color)
-}
-
-function restoreBar() {
-  const meta = barMeta()
-
-  if (meta && savedBar !== null) meta.setAttribute('content', savedBar)
-  savedBar = null
-}
-
-watch(current, () => {
-  if (open.value) paintBar()
-})
-
-onBeforeUnmount(restoreBar)
 </script>
 
 <style scoped lang="scss">
+// Kader in de kleur van de app (zoals de statusbalk), met het verhaal als afgeronde kaart erin.
 .story {
   position: fixed;
   inset: 0;
   z-index: 80;
-  display: grid;
-  place-items: center;
-  padding: calc(env(safe-area-inset-top) + 3.5rem) 1.5rem calc(env(safe-area-inset-bottom) + 2rem);
-  background: color-mix(in srgb, var(--fill) 85%, var(--surface));
+  display: flex;
+  padding: calc(env(safe-area-inset-top) + .4rem) .5rem calc(env(safe-area-inset-bottom) + .5rem);
+  background: var(--surface);
   color: var(--ink);
-  transition: background .5s ease;
   user-select: none;
+}
+
+.story-card {
+  position: relative;
+  display: grid;
+  flex: 1;
+  place-items: center;
+  overflow: hidden;
+  padding: 3.5rem 1.5rem 2rem;
+  border-radius: 1.75rem;
+  background: color-mix(in srgb, var(--fill) 85%, var(--surface));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fill) 70%, var(--ink) 8%);
+  transition: background .5s ease;
+}
+
+// Groot scherm: een staande kaart in het midden, zoals een verhaal op je gsm.
+@media (min-width: 640px) {
+  .story {
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    background: rgb(40 38 54 / 45%);
+  }
+
+  .story-card {
+    flex: none;
+    width: min(26rem, 100%);
+    height: min(46rem, 100%);
+  }
 }
 
 .bars {
   position: absolute;
-  top: calc(env(safe-area-inset-top) + .8rem);
+  top: .9rem;
   right: 1rem;
   left: 1rem;
   display: flex;
@@ -229,7 +194,7 @@ onBeforeUnmount(restoreBar)
 
 .close {
   position: absolute;
-  top: calc(env(safe-area-inset-top) + 1.6rem);
+  top: 1.7rem;
   right: 1rem;
   z-index: 2;
   display: grid;

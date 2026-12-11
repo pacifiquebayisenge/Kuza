@@ -13,11 +13,11 @@ export interface Release {
 
 export const changelog: Release[] = [
   {
-    version: '0.6.18',
+    version: '0.6.19',
     date: '2026-12-11',
-    title: 'Kleur tot bovenaan',
+    title: 'Verhalen als kaart',
     items: [
-      '🎨 Tijdens een verhaal kleurt de balk bovenaan je scherm mee met elk kaartje (waar je toestel dat toelaat).',
+      '🎨 Verhalen zijn nu afgeronde kaarten in een kader in de kleur van de app. Zo loopt de balk bovenaan je scherm er mooi in over. Op een groot scherm staat het verhaal als staande kaart in het midden.',
     ],
   },
   {
