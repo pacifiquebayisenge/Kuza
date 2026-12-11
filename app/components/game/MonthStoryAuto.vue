@@ -12,7 +12,8 @@ import { monthReport } from '~/utils/report'
 
 /**
  * Open je de app voor het eerst in een nieuwe maand, dan speelt eerst het maandverhaal
- * van de vorige maand af. Eén keer per maand, ook over al je toestellen heen
+ * van de vorige maand af. In januari is het een nieuw jaar: dan komt je jaarverhaal in de plaats
+ * van het maandverhaal van december (dat kan je nog altijd openen bij het maandrapport). Eén keer per maand, ook over al je toestellen heen
  * (dat onthouden we bij de andere felicitaties in je budget).
  *
  * Nooit midden in het gebruik: blijft de app open over de maandwissel, dan wacht het verhaal
@@ -22,26 +23,22 @@ const store = useBudgetStore()
 const open = ref(false)
 const month = ref<string | null>(null)
 
-/** In januari volgt na het verhaal van december meteen je jaarverhaal. */
+/** In januari: je jaarverhaal in plaats van het maandverhaal van december. */
 const yearOpen = ref(false)
 const year = ref<number | null>(null)
-let yearNext: number | null = null
 
 /** Het verhaal staat klaar en wacht op zijn beurt in de wachtrij. */
 const pending = ref<string | null>(null)
 const pop = usePop('verhaal', computed(() => pending.value !== null))
 
 function showYear(value: number) {
-  yearNext = null
   year.value = value
   yearOpen.value = true
   store.markCelebrated([`jaarverhaal:${value}`])
 }
 
 watch(open, (value) => {
-  if (value || yearOpen.value) return
-  if (yearNext !== null) showYear(yearNext)
-  else pending.value = null
+  if (!value && !yearOpen.value) pending.value = null
 })
 
 watch(yearOpen, (value) => {
@@ -53,14 +50,19 @@ watch(pop.isActive, (active) => {
   const previous = pending.value
 
   if (!active || !previous) return
-  month.value = previous
-  open.value = true
   store.markCelebrated([storyId(previous)])
 
-  const ended = Number(previous.slice(0, 4))
+  if (isDecember(previous)) {
+    showYear(Number(previous.slice(0, 4)))
 
-  if (previous.endsWith('-12') && !store.game.celebrated.includes(`jaarverhaal:${ended}`)) yearNext = ended
+    return
+  }
+
+  month.value = previous
+  open.value = true
 })
+
+const isDecember = (key: string) => key.endsWith('-12')
 
 const storyId = (key: string) => `verhaal:${key}`
 
@@ -69,6 +71,7 @@ function check() {
   const previous = shiftMonth(monthKey(new Date()), -1)
 
   if (store.game.celebrated.includes(storyId(previous))) return
+  if (isDecember(previous) && store.game.celebrated.includes(`jaarverhaal:${previous.slice(0, 4)}`)) return
   if (!monthReport(store.state, previous, new Date()).hasData) return
 
   pending.value = previous

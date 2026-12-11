@@ -3,15 +3,30 @@ import { notificationFor, notifyPromptDue, rememberNotifyChoice, rememberNotifyL
 
 describe('meldingen', () => {
   it('noemt de maand die bijna om is', () => {
-    const note = notificationFor('maand-bijna-om', '2026-12')
+    const note = notificationFor('maand-bijna-om', '2026-11')
 
-    expect(note.title).toContain('december')
-    expect(note.tag).toBe('kuza-maand-2026-12')
+    expect(note.title).toContain('november')
+    expect(note.tag).toBe('kuza-maand-2026-11')
     expect(note.url).toBe('/')
   })
 
-  it('noemt de vorige maand voor het maandverhaal, ook over de jaarwissel', () => {
-    expect(notificationFor('maandverhaal', '2027-01').body).toMatch(/^December zit erop/)
+  it('eind december gaat het over het jaar dat bijna om is', () => {
+    const note = notificationFor('maand-bijna-om', '2026-12')
+
+    expect(note.title).toContain('2026')
+    expect(note.body).toContain('jaar')
+    expect(note.tag).toBe('kuza-maand-2026-12')
+  })
+
+  it('noemt de vorige maand voor het maandverhaal', () => {
+    expect(notificationFor('maandverhaal', '2026-12').body).toMatch(/^November zit erop/)
+  })
+
+  it('in januari kondigt de melding het jaarverhaal aan', () => {
+    const note = notificationFor('maandverhaal', '2027-01')
+
+    expect(note.title).toContain('nieuwjaar')
+    expect(note.body).toMatch(/^2026 zit erop en je jaarverhaal/)
   })
 })
 

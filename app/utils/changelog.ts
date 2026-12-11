@@ -13,6 +13,14 @@ export interface Release {
 
 export const changelog: Release[] = [
   {
+    version: '0.6.17',
+    date: '2026-12-11',
+    title: 'Klaar voor nieuwjaar',
+    items: [
+      '🎆 Open je Kuza in januari, dan krijg je meteen je jaarverhaal in plaats van het maandverhaal van december. Ook de meldingen rond de jaarwissel gaan over je hele jaar.',
+    ],
+  },
+  {
     version: '0.6.16',
     date: '2026-12-11',
     title: 'Als een echte app',
@@ -20,7 +28,7 @@ export const changelog: Release[] = [
       '📱 Popups gedragen zich als op je gsm: geen elastisch verspringen meer, en trek je bovenaan naar beneden, dan gaat de popup dicht.',
       '🗂️ Tik bij "Budget per categorie" op een categorie om enkel die betalingen van deze maand te zien.',
       '📅 "Daarvan al uitgegeven" staat nu op datum, nieuwste eerst.',
-      '📏 Het menu onderaan is op je gsm even breed als de tegels, en lange categorienamen lopen niet meer over elkaar.',
+      '📏 Lange categorienamen lopen niet meer over elkaar.',
     ],
   },
   {

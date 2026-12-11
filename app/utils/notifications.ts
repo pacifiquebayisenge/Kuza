@@ -15,6 +15,18 @@ export interface KuzaNotification {
 
 /** Tekst van een melding, voor de maand waarin ze verstuurd wordt (bv. "2026-12"). */
 export function notificationFor(kind: NotificationKind, month: string): KuzaNotification {
+  const year = month.slice(0, 4)
+
+  // Eind december: niet alleen je maand, je hele jaar is bijna om.
+  if (kind === 'maand-bijna-om' && month.endsWith('-12')) {
+    return {
+      title: t('Nog 3 dagjes in {jaar} 🎆', { jaar: year }),
+      body: t('Je jaar is bijna om! Even samen checken of december klopt, dan sluiten we {jaar} mooi af. Je plantje rekent op je.', { jaar: year }),
+      tag: `kuza-maand-${month}`,
+      url: '/',
+    }
+  }
+
   if (kind === 'maand-bijna-om') {
     const name = monthName(Number(month.slice(5)) - 1)
 
@@ -22,6 +34,18 @@ export function notificationFor(kind: NotificationKind, month: string): KuzaNoti
       title: t('Nog 3 dagjes in {maand} 🌱', { maand: name }),
       body: t('Je maand is bijna om. Even samen checken of alles klopt voor we afsluiten? Je plantje rekent op je.'),
       tag: `kuza-maand-${month}`,
+      url: '/',
+    }
+  }
+
+  // In januari: je jaarverhaal in plaats van het maandverhaal van december.
+  if (month.endsWith('-01')) {
+    const ended = shiftMonth(month, -1).slice(0, 4)
+
+    return {
+      title: t('Gelukkig nieuwjaar! 🎆'),
+      body: t('{jaar} zit erop en je jaarverhaal staat klaar. Kom kijken wat je allemaal bereikte!', { jaar: ended }),
+      tag: `kuza-verhaal-${month}`,
       url: '/',
     }
   }
