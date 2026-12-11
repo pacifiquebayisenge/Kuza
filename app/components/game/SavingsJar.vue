@@ -171,6 +171,15 @@ onBeforeUnmount(stopAll)
 
 .pct { fill: #3f3e4f; font-size: 17px; font-weight: 850; }
 
+// Donkere modus: het glas is donker. Lichte cijfers met een donkere rand: leesbaar op glas én water.
+:root[data-theme="kuza-dark"] .pct {
+  fill: #f1efff;
+  stroke: rgb(32 33 66 / .85);
+  stroke-width: 3.5px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+
 // Elk muntje hangt even boven de pot, valt dan in het water (COIN_FALL_MS in het script).
 .coin {
   opacity: 0;

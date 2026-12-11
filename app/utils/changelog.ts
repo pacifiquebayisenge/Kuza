@@ -13,6 +13,14 @@ export interface Release {
 
 export const changelog: Release[] = [
   {
+    version: '0.6.20',
+    date: '2026-12-11',
+    title: 'Beter leesbaar in het donker',
+    items: [
+      '🌙 In donkere modus zijn het percentage in je spaarpotten, de sluitknop van verhalen en het seizoenslabel van je tuin weer goed leesbaar.',
+    ],
+  },
+  {
     version: '0.6.19',
     date: '2026-12-11',
     title: 'Verhalen als kaart',

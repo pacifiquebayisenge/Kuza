@@ -126,7 +126,8 @@ const bloomCount = computed(() => plots.value.filter(p => p.state === 'ok').leng
   z-index: 2;
   padding: .15rem .55rem;
   border-radius: 999px;
-  background: rgb(255 255 255 / .7);
+  // Ondergrond in de kleur van de kaart: in donkere modus blijft de lichte tekst zo leesbaar.
+  background: color-mix(in srgb, var(--surface) 78%, transparent);
   color: var(--ink-soft);
   font-size: .7rem;
   font-weight: 800;

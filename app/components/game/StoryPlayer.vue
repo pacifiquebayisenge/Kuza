@@ -203,7 +203,7 @@ watch(open, async (value) => {
   height: 2.4rem;
   border: 0;
   border-radius: 50%;
-  background: rgb(255 255 255 / .6);
+  background: color-mix(in srgb, var(--surface) 65%, transparent);
   color: var(--ink);
   cursor: pointer;
 }

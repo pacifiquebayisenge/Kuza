@@ -1112,6 +1112,8 @@ export const en: Record<string, string> = {
   "🎆 Open je Kuza in januari, dan krijg je meteen je jaarverhaal in plaats van het maandverhaal van december. Ook de meldingen rond de jaarwissel gaan over je hele jaar.": "🎆 Open Kuza in January and you get your year story right away instead of December's month story. The notifications around New Year are about your whole year too.",
   "Verhalen als kaart": "Stories as cards",
   "🎨 Verhalen zijn nu afgeronde kaarten in een kader in de kleur van de app. Zo loopt de balk bovenaan je scherm er mooi in over. Op een groot scherm staat het verhaal als staande kaart in het midden.": "🎨 Stories are now rounded cards in a frame in the app's colour, so the bar at the top of your screen blends right in. On a big screen the story stands as an upright card in the middle.",
+  "Beter leesbaar in het donker": "Easier to read in the dark",
+  "🌙 In donkere modus zijn het percentage in je spaarpotten, de sluitknop van verhalen en het seizoenslabel van je tuin weer goed leesbaar.": "🌙 In dark mode, the percentage in your savings pots, the close button of stories and the season label of your garden are easy to read again.",
   "Vijf tegels": "Five tiles",
   "📊 Het Overzicht heeft nu een roze tegel Uitgaves. Sparen en Uitgaves tonen welk deel van je inkomen ze zijn. Op gsm staat \"Totaal nog vrij te besteden\" breed onderaan, op een groot scherm staan de vijf tegels naast elkaar.": "📊 Overview now has a pink Spending tile. Savings and Spending show which share of your income they are. On a phone, \"Total still free to spend\" sits wide at the bottom; on a big screen the five tiles sit side by side.",
   "Stortingen in de verdeling": "Deposits in the breakdown",
