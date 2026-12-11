@@ -520,9 +520,10 @@ useHead({ htmlAttrs: { class: 'inner-scroll' } })
   .brand-name { display: inline; }
   .level-text small { display: block; }
 
+  // Even breed als de tegels: dezelfde zijmarge als de pagina (zie .page).
   .main-nav {
     bottom: calc(.5rem + env(safe-area-inset-bottom));
-    width: calc(100vw - 1rem);
+    width: calc(100vw - 2 * clamp(1rem, 4vw, 3rem));
   }
 
   .nav-link {

@@ -10,6 +10,9 @@ export interface FreeSpendingItem {
   label: string
   amount: number
   sub?: string
+
+  /** Datum van de uitgave (JJJJ-MM-DD); leeg voor "meer dan gepland" bij een budget. */
+  date?: string
 }
 
 /**
@@ -27,7 +30,7 @@ export function useFreeSpending() {
 
       if (b.budget <= 0) {
         for (const tx of store.transactions.filter(x => x.category === b.category)) {
-          out.push({ key: tx.id, category: tx.category, label: tx.description, amount: tx.amount, sub: `${b.label} · ${formatDay(tx.date)}` })
+          out.push({ key: tx.id, category: tx.category, label: tx.description, amount: tx.amount, sub: `${b.label} · ${formatDay(tx.date)}`, date: tx.date })
         }
       }
       else {
@@ -35,6 +38,7 @@ export function useFreeSpending() {
       }
     }
 
-    return out.sort((a, b) => b.amount - a.amount)
+    // Op datum, nieuwste eerst; overschreden budgetten (zonder datum) bovenaan.
+    return out.sort((a, b) => (b.date ?? '9999').localeCompare(a.date ?? '9999') || b.amount - a.amount)
   })
 }

@@ -1,6 +1,8 @@
 <template>
   <ul class="budgets">
     <li v-for="item in visible" :key="item.category" :class="[item.status, { 'from-free': fromFree(item), 'vaste-kost': isFixed(item) }]">
+      <!-- Tik op een categorie: een popup met enkel de uitgaves van die categorie deze maand. -->
+      <button type="button" class="row-btn" :aria-label="t('Uitgaves in {a} bekijken', { a: item.label })" @click="openCategory(item)">
       <div class="row-head">
         <span class="name">
           <span class="dot" :style="{ background: categoryColor(item.category) }" />
@@ -21,20 +23,41 @@
         <div class="fill" :style="{ width: `${Math.min(item.percent, 100)}%`, background: barColor(item) }" />
       </div>
       <p class="sub money">{{ subText(item) }}</p>
+      </button>
     </li>
     <li v-if="visible.length === 0" class="empty muted">{{ t('Nog geen kosten gepland deze maand.') }}</li>
   </ul>
+
+  <AppModal v-model:open="detailOpen" :title="detail?.label ?? ''">
+    <template v-if="detail">
+      <p class="muted detail-intro">
+        {{ tn(detailRows.length, '{n} betaling deze maand', '{n} betalingen deze maand') }} ·
+        <strong class="money">{{ formatEuro(detail.spent) }}</strong>
+      </p>
+      <ul v-if="detailRows.length" class="detail-list">
+        <li v-for="tx in detailRows" :key="tx.id">
+          <span class="dot" :style="{ background: categoryColor(tx.category) }" />
+          <span class="detail-text">
+            <span class="detail-name">{{ tx.description }}</span>
+            <small>{{ formatDay(tx.date) }}{{ tx.expenseId ? ` · ${t('vaste kost')}` : '' }}</small>
+          </span>
+          <span class="money detail-amount">{{ formatEuro(tx.amount) }}</span>
+        </li>
+      </ul>
+      <p v-else class="muted">{{ t('Nog niets betaald in deze categorie.') }}</p>
+    </template>
+  </AppModal>
 </template>
 
 <script setup lang="ts">
-import { t } from '~/utils/i18n'
+import { t, tn } from '~/utils/i18n'
 import { useBudgetStore } from '~/stores/budget'
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { BUDGET_CATEGORIES } from '~/utils/autopay'
 import { categoryColor } from '~/utils/categories'
 import type { CategoryChange } from '~/utils/changes'
 import { formatEuro, formatPercent } from '~/utils/format'
-import type { CategoryBudget } from '~/utils/transactions'
+import { formatDay, type CategoryBudget } from '~/utils/transactions'
 
 const store = useBudgetStore()
 
@@ -52,6 +75,20 @@ const props = withDefaults(defineProps<{
 function changeFor(category: string): CategoryChange | undefined {
   return props.changes.find(c => c.category === category && c.kind === 'verschil')
 }
+
+/** De categorie waarvan de popup open staat. */
+const detail = ref<CategoryBudget | null>(null)
+const detailOpen = ref(false)
+
+function openCategory(item: CategoryBudget) {
+  detail.value = item
+  detailOpen.value = true
+}
+
+/** Betalingen van die categorie in de gekozen maand, nieuwste eerst. */
+const detailRows = computed(() => (detail.value
+  ? store.transactions.filter(tx => tx.category === detail.value!.category).sort((a, b) => b.date.localeCompare(a.date))
+  : []))
 
 const visible = computed(() => (props.limit > 0 ? props.items.slice(0, props.limit) : props.items))
 
@@ -99,7 +136,59 @@ function barColor(item: CategoryBudget): string {
 </script>
 
 <style scoped lang="scss">
-.budgets { display: grid; gap: .9rem; }
+.budgets {
+  display: grid;
+  gap: .9rem;
+
+  // Lange labels (bv. "nog € 165,00 af te schrijven") mogen de kaart niet breder maken.
+  > li { min-width: 0; }
+}
+
+.row-btn {
+  display: block;
+  box-sizing: border-box;
+  width: calc(100% + 1rem);
+  margin: -.35rem -.5rem;
+  padding: .35rem .5rem;
+  border-radius: .8rem;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background .15s ease;
+
+  &:hover { background: var(--surface-soft); }
+  &:focus-visible { outline: 3px solid #8e6cc0; outline-offset: 2px; }
+}
+
+.detail-intro { margin: 0 0 .8rem; }
+
+.detail-list {
+  display: grid;
+  gap: .15rem;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    padding: .55rem .2rem;
+    border-bottom: 1px solid var(--line);
+
+    &:last-child { border-bottom: 0; }
+  }
+}
+
+.detail-text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+
+  small { color: var(--ink-faint); font-size: .78rem; }
+}
+
+.detail-name { overflow: hidden; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+
+.detail-amount { font-weight: 800; white-space: nowrap; }
 
 .row-head {
   display: flex;
@@ -111,6 +200,7 @@ function barColor(item: CategoryBudget): string {
 
 .name {
   display: flex;
+  flex: 1 1 0;
   align-items: center;
   gap: .45rem;
   min-width: 0;
@@ -119,7 +209,7 @@ function barColor(item: CategoryBudget): string {
 
 .dot { width: .7rem; height: .7rem; flex: none; border-radius: .25rem; }
 
-.left { font-size: .86rem; font-weight: 750; }
+.left { flex: 0 1 auto; max-width: 55%; font-size: .86rem; font-weight: 750; text-align: right; white-space: normal; }
 
 .over .left, .geen-budget .left { color: var(--danger-ink); }
 

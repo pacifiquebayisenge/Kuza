@@ -1,6 +1,6 @@
 <template>
   <dialog ref="dialog" class="modal modal-bottom sm:modal-middle" :aria-labelledby="titleId" @close="onClose">
-    <div class="modal-box sheet" :class="{ wide }">
+    <div ref="box" class="modal-box sheet" :class="{ wide }">
       <header class="sheet-head">
         <h2 :id="titleId">{{ title }}</h2>
         <button type="button" class="btn tactile subtle btn-sm btn-square" :aria-label="t('Sluiten')" @click="open = false">
@@ -63,13 +63,119 @@ onBeforeUnmount(() => {
   window.removeEventListener('keydown', trackKeyboard, true)
 })
 
-watch(open, sync)
+/*
+ * Als een echte gsm-popup: sta je bovenaan en trek je naar beneden, dan schuift de popup mee
+ * en gaat hij dicht als je ver of snel genoeg trekt. Anders veert hij terug.
+ */
+const box = ref<HTMLElement | null>(null)
+let startY = 0
+let startTime = 0
+let pulled = 0
+let canPull = false
+let pulling = false
+
+/** Enkel als onderblad (gsm), niet als venster in het midden. */
+const isSheet = () => window.matchMedia('(max-width: 639px)').matches
+
+function onTouchStart(event: TouchEvent) {
+  const element = box.value
+  const target = event.target as HTMLElement | null
+
+  canPull = Boolean(element && isSheet() && element.scrollTop <= 0 && !target?.closest('input[type="range"], [data-no-pull]'))
+  pulling = false
+  pulled = 0
+  startY = event.touches[0]!.clientY
+  startTime = Date.now()
+}
+
+function onTouchMove(event: TouchEvent) {
+  const element = box.value
+
+  if (!canPull || !element) return
+  const distance = event.touches[0]!.clientY - startY
+
+  if (!pulling) {
+    // Naar boven vegen = gewoon scrollen in de popup.
+    if (distance < -4) {
+      canPull = false
+
+      return
+    }
+
+    if (distance < 6 || element.scrollTop > 0) return
+    pulling = true
+  }
+
+  event.preventDefault()
+  pulled = Math.max(0, distance)
+  element.style.transition = 'none'
+  element.style.transform = `translateY(${pulled}px)`
+}
+
+function resetPull() {
+  const element = box.value
+
+  if (!element) return
+  element.style.transition = ''
+  element.style.transform = ''
+}
+
+function onTouchEnd() {
+  const element = box.value
+
+  if (!pulling || !element) return
+  pulling = false
+  const fast = pulled / Math.max(1, Date.now() - startTime) > 0.6
+
+  element.style.transition = 'transform .2s ease'
+
+  if (pulled > 120 || (fast && pulled > 40)) {
+    element.style.transform = 'translateY(100%)'
+
+    setTimeout(() => {
+      open.value = false
+      setTimeout(resetPull, 50)
+    }, 180)
+  }
+  else {
+    element.style.transform = 'translateY(0)'
+    setTimeout(resetPull, 220)
+  }
+}
+
+onMounted(() => {
+  const element = box.value
+
+  element?.addEventListener('touchstart', onTouchStart, { passive: true })
+  element?.addEventListener('touchmove', onTouchMove, { passive: false })
+  element?.addEventListener('touchend', onTouchEnd)
+  element?.addEventListener('touchcancel', onTouchEnd)
+})
+
+onBeforeUnmount(() => {
+  const element = box.value
+
+  element?.removeEventListener('touchstart', onTouchStart)
+  element?.removeEventListener('touchmove', onTouchMove)
+  element?.removeEventListener('touchend', onTouchEnd)
+  element?.removeEventListener('touchcancel', onTouchEnd)
+})
+
+watch(open, (value) => {
+  if (value) resetPull()
+  sync(value)
+})
+
 onMounted(() => sync(open.value))
 </script>
 
 <style scoped lang="scss">
+// Geen elastisch "bounce"-effect binnen een popup, en niet doorscrollen naar de pagina erachter.
+.modal { overscroll-behavior: none; }
+
 .sheet {
   max-width: 32rem;
+  overscroll-behavior: none;
 
   &.wide { max-width: 50rem; }
 
