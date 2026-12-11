@@ -1110,6 +1110,8 @@ export const en: Record<string, string> = {
   "{jaar} zit erop en je jaarverhaal staat klaar. Kom kijken wat je allemaal bereikte!": "{jaar} is done and your year story is ready. Come see everything you achieved!",
   "Klaar voor nieuwjaar": "Ready for New Year",
   "🎆 Open je Kuza in januari, dan krijg je meteen je jaarverhaal in plaats van het maandverhaal van december. Ook de meldingen rond de jaarwissel gaan over je hele jaar.": "🎆 Open Kuza in January and you get your year story right away instead of December's month story. The notifications around New Year are about your whole year too.",
+  "Kleur tot bovenaan": "Colour to the top",
+  "🎨 Tijdens een verhaal kleurt de balk bovenaan je scherm mee met elk kaartje (waar je toestel dat toelaat).": "🎨 During a story, the bar at the top of your screen takes on the colour of each card (where your device allows it).",
   "Vijf tegels": "Five tiles",
   "📊 Het Overzicht heeft nu een roze tegel Uitgaves. Sparen en Uitgaves tonen welk deel van je inkomen ze zijn. Op gsm staat \"Totaal nog vrij te besteden\" breed onderaan, op een groot scherm staan de vijf tegels naast elkaar.": "📊 Overview now has a pink Spending tile. Savings and Spending show which share of your income they are. On a phone, \"Total still free to spend\" sits wide at the bottom; on a big screen the five tiles sit side by side.",
   "Stortingen in de verdeling": "Deposits in the breakdown",

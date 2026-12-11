@@ -1,7 +1,7 @@
 <template>
   <Teleport to="body">
     <Transition name="story">
-      <div v-if="open" class="story" :class="slide.tone" role="dialog" aria-modal="true" :aria-label="label" @keydown.esc="close" @keydown.right="next" @keydown.left="previous">
+      <div v-if="open" ref="storyEl" class="story" :class="slide.tone" role="dialog" aria-modal="true" :aria-label="label" @keydown.esc="close" @keydown.right="next" @keydown.left="previous">
         <!-- Voortgang bovenaan, zoals bij een verhaal op Instagram -->
         <div class="bars" aria-hidden="true">
           <span v-for="(item, index) in slides" :key="item.id" class="bar">
@@ -44,7 +44,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { X } from '@lucide/vue'
 import { useCountUp } from '~/composables/useCountUp'
 import { useBudgetStore } from '~/stores/budget'
@@ -103,11 +103,80 @@ function runAction(action: NonNullable<StorySlide['action']>) {
 }
 
 watch(open, async (value) => {
-  if (!value) return
+  if (!value) {
+    restoreBar()
+
+    return
+  }
+
   current.value = 0
   await nextTick()
   closeButton.value?.focus()
+  paintBar()
 })
+
+/*
+ * De statusbalk bovenaan (klok, batterij) kleurt mee met het kaartje. Dat gebeurt via de
+ * theme-color van de pagina: Android volgt die meteen, op iPhone hangt het af van de iOS-versie.
+ */
+const storyEl = ref<HTMLElement | null>(null)
+let savedBar: string | null = null
+
+function barMeta(): HTMLMetaElement | null {
+  return document.querySelector('meta[name="theme-color"]')
+}
+
+/** Een kleur als [r, g, b], via een canvas zodat elke CSS-kleur werkt. */
+function rgb(color: string): [number, number, number] | null {
+  const context = document.createElement('canvas').getContext('2d')
+
+  if (!context) return null
+  context.fillStyle = '#000'
+  context.fillStyle = color.trim()
+  const value = context.fillStyle
+
+  if (value.startsWith('#')) return [1, 3, 5].map(i => Number.parseInt(value.slice(i, i + 2), 16)) as [number, number, number]
+  const match = value.match(/\d+(\.\d+)?/g)
+
+  return match && match.length >= 3 ? [Number(match[0]), Number(match[1]), Number(match[2])] : null
+}
+
+/** Zelfde mengsel als de achtergrond van het verhaal: 85 % kaartkleur, 15 % ondergrond. */
+function storyColor(element: HTMLElement): string | null {
+  const styles = getComputedStyle(element)
+  const fill = rgb(styles.getPropertyValue('--fill'))
+  const surface = rgb(styles.getPropertyValue('--surface'))
+
+  if (!fill || !surface) return null
+  const mixed = fill.map((value, index) => Math.round(value * 0.85 + surface[index]! * 0.15))
+
+  return `#${mixed.map(value => value.toString(16).padStart(2, '0')).join('')}`
+}
+
+async function paintBar() {
+  await nextTick()
+  const meta = barMeta()
+  const element = storyEl.value
+
+  if (!meta || !element) return
+  if (savedBar === null) savedBar = meta.getAttribute('content')
+  const color = storyColor(element)
+
+  if (color) meta.setAttribute('content', color)
+}
+
+function restoreBar() {
+  const meta = barMeta()
+
+  if (meta && savedBar !== null) meta.setAttribute('content', savedBar)
+  savedBar = null
+}
+
+watch(current, () => {
+  if (open.value) paintBar()
+})
+
+onBeforeUnmount(restoreBar)
 </script>
 
 <style scoped lang="scss">

@@ -13,6 +13,14 @@ export interface Release {
 
 export const changelog: Release[] = [
   {
+    version: '0.6.18',
+    date: '2026-12-11',
+    title: 'Kleur tot bovenaan',
+    items: [
+      '🎨 Tijdens een verhaal kleurt de balk bovenaan je scherm mee met elk kaartje (waar je toestel dat toelaat).',
+    ],
+  },
+  {
     version: '0.6.17',
     date: '2026-12-11',
     title: 'Klaar voor nieuwjaar',
