@@ -40,9 +40,17 @@ export function payoff(balance: number, annualRate: number, monthlyPayment: numb
   return { months, totalInterest: roundCents(interestTotal), yearlyBalance }
 }
 
-/** Maximale wederbeleggingsvergoeding bij een hypothecair krediet: 3 maanden intrest op het terugbetaalde kapitaal. */
-export function reinvestmentFee(amount: number, annualRate: number): number {
-  return roundCents(amount * ((1 + annualRate / 100) ** (3 / 12) - 1))
+/**
+ * Maximale wederbeleggingsvergoeding als je vervroegd terugbetaalt (Belgisch recht):
+ * - woonkrediet: 3 maanden intrest op het terugbetaalde kapitaal;
+ * - andere lening (consumentenkrediet): 1 % van het terugbetaalde kapitaal, of 0,5 % als er
+ *   nog hooguit een jaar te gaan is.
+ */
+export function reinvestmentFee(amount: number, annualRate: number, mortgage = true, monthsLeft: number | null = null): number {
+  if (amount <= 0) return 0
+  if (mortgage) return roundCents(amount * ((1 + annualRate / 100) ** (3 / 12) - 1))
+
+  return roundCents(amount * (monthsLeft !== null && monthsLeft <= 12 ? 0.005 : 0.01))
 }
 
 /** Maandlast om een saldo in `months` maanden af te betalen (annuïteit, gelijkwaardige maandrente). */
@@ -69,7 +77,7 @@ export interface ExtraRepaymentEffect {
   monthsSaved: number | null
   interestSaved: number
 
-  /** Wederbeleggingsvergoeding voor de eenmalige aflossing (0 als het geen woonkrediet is). */
+  /** Maximale wederbeleggingsvergoeding voor de eenmalige aflossing (zie reinvestmentFee). */
   fee: number
 
   /** Maandlast na de aflossing (zonder het maandelijkse extraatje). */
@@ -90,7 +98,7 @@ export function extraRepayment(loan: Loan, extraMonthly: number, lumpSum: number
     : loan.monthlyPayment
 
   const withExtra = payoff(loan.balance - lump, loan.annualRate, newPayment, Math.max(0, extraMonthly))
-  const fee = loan.mortgage ? reinvestmentFee(lump, loan.annualRate) : 0
+  const fee = reinvestmentFee(lump, loan.annualRate, Boolean(loan.mortgage), base.months)
   const monthsSaved = base.months !== null && withExtra.months !== null ? base.months - withExtra.months : null
 
   const interestSaved = Number.isFinite(base.totalInterest) && Number.isFinite(withExtra.totalInterest)

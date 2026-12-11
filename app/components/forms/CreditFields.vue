@@ -27,11 +27,9 @@
         <span class="field-label">{{ t('Eerste afbetaling') }}</span>
         <input v-model="start" class="input field" type="month">
       </label>
-      <label class="check">
-        <input v-model="mortgage" type="checkbox" class="toggle toggle-success">
-        {{ t('Woonkrediet (hypothecair)') }}
-      </label>
     </div>
+
+    <FormsLoanKindPicker v-model="mortgage" />
 
     <div v-if="preview" class="preview">
       <p>
@@ -71,6 +69,9 @@ const props = defineProps<{
 
   /** Standaard eerste afbetaling. */
   month: MonthKey
+
+  /** Lijkt dit een woonkrediet (categorie Wonen, "krediet" of "hypotheek" in de naam)? Voor een nieuw krediet. */
+  looksLikeHome?: boolean
 }>()
 
 const model = defineModel<CreditInfo | null>({ default: null })
@@ -81,7 +82,18 @@ const years = ref<number | ''>(model.value ? Math.floor(model.value.termMonths /
 const months = ref<number | ''>(model.value ? model.value.termMonths % 12 : 0)
 const rateText = ref(model.value ? formatNumber(model.value.annualRate, 2) : '')
 const start = ref(model.value?.start ?? props.month)
-const mortgage = ref(model.value?.mortgage ?? false)
+const mortgage = ref(model.value?.mortgage ?? props.looksLikeHome ?? false)
+
+// Nieuw krediet en nog niet zelf gekozen: de keuze volgt wat je bij naam en categorie invult.
+let kindChosen = model.value !== null
+
+watch(mortgage, () => (kindChosen = true), { flush: 'sync' })
+
+watch(() => props.looksLikeHome, (value) => {
+  if (kindChosen || value === undefined) return
+  mortgage.value = value
+  kindChosen = false
+})
 
 const draft = computed<CreditInfo | null>(() => {
   const rate = parseAmount(rateText.value)

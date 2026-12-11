@@ -25,7 +25,7 @@
         </span>
       </label>
 
-      <FormsCreditFields v-if="isCredit" v-model="credit" :amount="amount" :month="month" @use-payment="amount = $event" />
+      <FormsCreditFields v-if="isCredit" v-model="credit" :amount="amount" :month="month" :looks-like-home="looksLikeHome" @use-payment="amount = $event" />
 
       <div class="row">
         <span class="field-label">{{ t('Categorie') }}</span>
@@ -137,6 +137,10 @@ const startCategory = category.value
 
 // Boodschappen noteer je bij Uitgaves; in de eenvoudige modus plan je ze gewoon als kost.
 const store = useBudgetStore()
+
+/** Voor een nieuw krediet: staat "Woonkrediet" al aangeduid? */
+const looksLikeHome = computed(() => category.value === 'wonen' || /krediet|hypothe|woning|mortgage|hypoth[eè]que|prêt immo/i.test(name.value))
+
 const categoryList = computed(() => categoryChoices(startCategory, store.settings.simple ? [] : [GROCERIES]).map(c => ({ ...c, color: categoryColor(c.value) })))
 
 // Behoefte of wens volgt de categorie, tot je het zelf aanpast.

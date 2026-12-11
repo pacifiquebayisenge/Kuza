@@ -17,10 +17,7 @@
 
     <p v-if="tooLow" class="warning">{{ t('Met deze maandlast betaal je nooit af: ze dekt de rente niet.') }}</p>
 
-    <label class="check">
-      <input v-model="mortgage" type="checkbox" class="toggle toggle-success">
-      {{ t('Hypothecair krediet (voor een woning)') }}
-    </label>
+    <FormsLoanKindPicker v-model="mortgage" />
 
     <footer class="form-actions">
       <button type="button" class="btn tactile subtle" @click="emit('cancel')">{{ t('Annuleren') }}</button>

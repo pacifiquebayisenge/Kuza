@@ -13,6 +13,15 @@ export interface Release {
 
 export const changelog: Release[] = [
   {
+    version: '0.6.21',
+    date: '2026-12-11',
+    title: 'Soort krediet',
+    items: [
+      '🏠 Bij een krediet kies je nu meteen het soort: Woonkrediet of Andere lening. Kuza duidt het al aan als het op een woonkrediet lijkt, en rekent bij extra aflossen de juiste vergoeding voor beide (3 maanden intrest of 1 %).',
+      '🌙 In donkere modus staan de percentages in je spaarpotten nu gewoon in licht wit.',
+    ],
+  },
+  {
     version: '0.6.20',
     date: '2026-12-11',
     title: 'Beter leesbaar in het donker',

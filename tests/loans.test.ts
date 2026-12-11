@@ -48,7 +48,15 @@ describe('extraRepayment', () => {
     expect(effect.fee).toBe(72.95)
     const plain = extraRepayment({ ...loan, mortgage: false }, 0, 10000)
 
-    expect(plain.interestSaved - effect.interestSaved).toBeCloseTo(72.95, 2)
+    // Andere lening: 1 % van € 10 000 = € 100 (er is nog meer dan een jaar te gaan).
+    expect(plain.fee).toBe(100)
+    expect(effect.interestSaved - plain.interestSaved).toBeCloseTo(100 - 72.95, 2)
+  })
+
+  it('rekent bij een andere lening 1 %, of 0,5 % in het laatste jaar', () => {
+    expect(reinvestmentFee(10000, 5, false, 30)).toBe(100)
+    expect(reinvestmentFee(10000, 5, false, 12)).toBe(50)
+    expect(reinvestmentFee(0, 5, false, 30)).toBe(0)
   })
 
   it('lost nooit meer af dan het saldo', () => {

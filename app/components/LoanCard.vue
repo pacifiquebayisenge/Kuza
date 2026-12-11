@@ -95,6 +95,7 @@
       <p class="disclaimer">
         {{ t('Indicatieve berekening met een vaste maandlast en rente.') }}
         <template v-if="loan.mortgage">{{ t('Bij een woonkrediet mag de bank bij vervroegd terugbetalen een wederbeleggingsvergoeding vragen van maximaal 3 maanden intrest op het terugbetaalde bedrag. Vraag je bank naar de exacte voorwaarden.') }}</template>
+        <template v-else>{{ t('Bij een andere lening mag de bank bij vervroegd terugbetalen maximaal 1 % van het terugbetaalde bedrag vragen, of 0,5 % als er nog hooguit een jaar te gaan is. Vraag je bank naar de exacte voorwaarden.') }}</template>
       </p>
     </div>
   </article>
