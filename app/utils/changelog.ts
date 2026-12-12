@@ -13,6 +13,14 @@ export interface Release {
 
 export const changelog: Release[] = [
   {
+    version: '0.6.22',
+    date: '2026-12-12',
+    title: 'Een echt weekbudget',
+    items: [
+      '📅 "Deze week nog vrij" is nu een echt weekbudget: bij het begin van de week wordt wat vrij is verdeeld, en alles wat je deze week uitgeeft gaat er volledig af. Wat je overhoudt of te veel uitgeeft, wordt de week erna herverdeeld.',
+    ],
+  },
+  {
     version: '0.6.21',
     date: '2026-12-11',
     title: 'Soort krediet',

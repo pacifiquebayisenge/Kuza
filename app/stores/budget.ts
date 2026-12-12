@@ -137,6 +137,14 @@ export const useBudgetStore = defineStore('budget', () => {
   const picks = computed(() => quickPicks(Object.values(months.value)))
   const outsidePlan = computed(() => settings.value.simple ? 0 : roundCents(budgets.value.reduce((sum, b) => sum + Math.max(0, b.spent - b.budget), 0)))
 
+  /** Wat je buiten je plan uitgaf vóór een dag (JJJJ-MM-DD), bv. vóór het begin van deze week. */
+  function outsidePlanBefore(day: string): number {
+    if (settings.value.simple || !withExtras.value) return 0
+    const earlier = { ...withExtras.value, transactions: (withExtras.value.transactions ?? []).filter(tx => tx.date < day) }
+
+    return roundCents(categoryBudgets(earlier).reduce((sum, b) => sum + Math.max(0, b.spent - b.budget), 0))
+  }
+
   const view = computed<BudgetView>(() => ({
     profile: profile.value,
     incomes: allIncomes.value,
@@ -678,7 +686,7 @@ export const useBudgetStore = defineStore('budget', () => {
     today, selectedMonth, profile, months, goals, deposits, loans, extras, game, settings,
     categoryDefs, updateSettings, setOverviewCard, tileShown, setTileShown, cardShown, setCardShown, setTileOrder, setSimple, toggleHideAmounts, addCategory, updateCategory, removeCategory, categoryUsage, restoreCategories, builtinsChanged, recurring, acceptRecurring, dismissRecurring, changes, openChanges, dismissChange,
     allIncomes, allExpenses, monthExtras, credits, creditLoans,
-    transactions, budgets, spent, payments, outsidePlan, freeLeft, picks,
+    transactions, budgets, spent, payments, outsidePlan, outsidePlanBefore, freeLeft, picks,
     state, month, started, isClosed, isCurrent, incomes, expenses, template, confirmation, canGoForward,
     fullName, summary, categories, rule, insights, history, depositedThisMonth,
     saved, target, projection, addedThisMonth, monthSavings,

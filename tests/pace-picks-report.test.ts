@@ -7,20 +7,44 @@ import { quickPicks } from '../app/utils/transactions'
 import { plain, TODAY } from './helpers'
 
 describe('monthPace', () => {
-  // Donderdag 10 december 2026: nog 22 dagen in de maand, 4 dagen tot en met zondag.
-  it('verdeelt wat vrij is over de resterende dagen en de rest van de week', () => {
-    const pace = monthPace(660, 0, TODAY)
+  // Donderdag 10 december 2026: de week begon maandag 7 december (25 dagen tot het einde van de maand),
+  // nog 4 dagen tot en met zondag, 7 dagen in de week.
+  it('maakt bij het begin van de week een weekbudget', () => {
+    const pace = monthPace(750, 0, TODAY)
 
-    expect(pace).toMatchObject({ daysLeft: 22, perDay: 30, daysLeftInWeek: 4, thisWeek: 120, lastDay: 31 })
-    expect(pace.forecast).toBe(660)
+    expect(pace).toMatchObject({ daysLeft: 22, daysLeftInWeek: 4, daysFromWeekStart: 25, daysInWeek: 7, weekBudget: 210, thisWeek: 210, lastDay: 31 })
+    expect(pace.perDay).toBe(52.5)
+    expect(pace.forecast).toBe(750)
   })
 
-  it('trekt uitgaven nooit door: wat over is, is wat over is', () => {
-    // € 100 extra uitgegeven: op het einde van de maand blijft € 400 over als je niets extra uitgeeft.
-    const pace = monthPace(500, 100, TODAY)
+  it('een uitgave deze week gaat volledig van je weekbudget af', () => {
+    const before = monthPace(750, 0, TODAY, 'maandag', 0)
+    const after = monthPace(750, 40, TODAY, 'maandag', 0)
 
-    expect(pace.forecast).toBe(400)
-    expect(pace.perDay).toBe(Math.round((400 / 22) * 100) / 100)
+    expect(before.thisWeek - after.thisWeek).toBe(40)
+    expect(after.spentThisWeek).toBe(40)
+  })
+
+  it('wat je vóór deze week uitgaf, verkleint het weekbudget', () => {
+    // € 250 uitgegeven vorige week: nog € 500 vrij bij het begin, over 25 dagen → € 140 voor 7 dagen.
+    const pace = monthPace(750, 250, TODAY, 'maandag', 250)
+
+    expect(pace).toMatchObject({ leftAtWeekStart: 500, weekBudget: 140, thisWeek: 140, spentThisWeek: 0, forecast: 500 })
+  })
+
+  it('kan deze week onder nul gaan; de maand blijft kloppen', () => {
+    const pace = monthPace(750, 300, TODAY, 'maandag', 0)
+
+    expect(pace.thisWeek).toBe(-90)
+    expect(pace.perDay).toBe(0)
+    expect(pace.forecast).toBe(450)
+  })
+
+  it('de eerste week van de maand begint op de 1e', () => {
+    // Dinsdag 1 december 2026: week loopt van 1 tot en met zondag 6 december (6 dagen), 31 dagen in de maand.
+    const pace = monthPace(310, 0, new Date(2026, 11, 1))
+
+    expect(pace).toMatchObject({ daysFromWeekStart: 31, daysInWeek: 6, weekBudget: 60 })
   })
 
   it('een dag zonder uitgaven geeft meer per dag voor de rest van de maand', () => {

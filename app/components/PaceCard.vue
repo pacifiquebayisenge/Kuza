@@ -15,7 +15,8 @@
       <div>
         <p class="label">{{ t('Deze week nog vrij') }}</p>
         <p class="money value">{{ formatEuro(pace.thisWeek) }}</p>
-        <p class="sub">{{ t('{bedrag} per dag', { bedrag: formatEuro(pace.perDay) }) }} · {{ tn(pace.daysLeftInWeek, 'nog {n} dag', 'nog {n} dagen') }}</p>
+        <p v-if="pace.thisWeek >= 0" class="sub">{{ t('{bedrag} per dag', { bedrag: formatEuro(pace.perDay) }) }} · {{ tn(pace.daysLeftInWeek, 'nog {n} dag', 'nog {n} dagen') }}</p>
+        <p v-else class="sub">{{ t('over je weekbudget · volgende week wordt het herverdeeld') }}</p>
       </div>
     </div>
 
@@ -38,14 +39,14 @@ import { computed, ref } from 'vue'
 import { CalendarDays, ChevronRight, TrendingDown, TrendingUp } from '@lucide/vue'
 import { useBudgetStore } from '~/stores/budget'
 import { formatDayMonth, formatEuro } from '~/utils/format'
-import { monthPace } from '~/utils/pace'
+import { usePace } from '~/composables/usePace'
 
 defineOptions({ inheritAttrs: false })
 
 const store = useBudgetStore()
 const open = ref(false)
 
-const pace = computed(() => monthPace(store.summary.free, store.outsidePlan, new Date(), store.settings.weekStart))
+const pace = usePace()
 const dayMonth = computed(() => formatDayMonth(pace.value.lastDay, Number(store.today.split('-')[1]) - 1))
 
 /** Rood als je in het rood dreigt te gaan, oranje als er minder dan 10 % overblijft. */
