@@ -60,7 +60,7 @@ watch(pop.isActive, (active) => {
 
   month.value = previous
   open.value = true
-})
+}, { immediate: true })
 
 const isDecember = (key: string) => key.endsWith('-12')
 

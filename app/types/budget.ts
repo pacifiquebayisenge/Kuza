@@ -81,6 +81,9 @@ export interface Settings {
 
   /** Je eigen volgorde van de kaarten, per pagina (zelf versleept). */
   tileOrder: Record<string, string[]>
+
+  /** Aan het begin van de maand vragen wat je doet met het overschot van vorige maand. */
+  carryOver: boolean
 }
 
 export type OverviewCardId = 'pace' | 'checkin' | 'groceries' | 'cash' | 'history' | 'level' | 'budget' | 'donut' | 'rule' | 'projection' | 'upcoming' | 'insights'
@@ -186,6 +189,21 @@ export interface MonthBudget {
 
   /** Vaste kosten die je uitvinkte: die worden niet meer vanzelf als betaald genoteerd. */
   notPaid?: string[]
+
+  /** Wat je deed met het overschot van deze maand (gevraagd aan het begin van de volgende maand). */
+  carry?: CarryDecision
+}
+
+/** Je keuze voor het geld dat op het einde van een maand overbleef. */
+export interface CarryDecision {
+  choice: 'meenemen' | 'sparen' | 'nee'
+
+  /** Het bedrag dat je meenam of spaarde (je kunt het aanpassen aan wat echt op je rekening stond). */
+  amount: number
+
+  /** Bij sparen: de spaarpot en de storting die Kuza daarvoor deed (om ze bij een andere keuze terug te draaien). */
+  goalId?: string
+  depositId?: string
 }
 
 /** Een echte uitgave, zoals een kasticket of een betaalde factuur. */

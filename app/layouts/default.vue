@@ -69,6 +69,7 @@
     <GameCelebrationToast />
     <GameXpFlyer @landed="onXpLanded" />
     <GameMonthStoryAuto />
+    <CarryOverAuto />
     <GameEffects />
     <PwaPrompts />
   </div>

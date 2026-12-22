@@ -19,6 +19,7 @@ describe('wachtrij voor wat opduikt', () => {
 
     expect(nextPop(['level', 'nieuw'], { ...fresh, shown })).toBeNull()
     expect(nextPop(['versie'], { ...fresh, shown })).toBe('versie')
+    expect(nextPop(['overschot', 'badge'], { ...fresh, shown })).toBe('overschot')
   })
 
   it('vraagt niets (installeren, meldingen) na een feestmoment', () => {

@@ -46,6 +46,19 @@
             @edit="openPlanned(item)"
             @remove="removePlanned(item)"
           />
+          <!-- Overschot van vorige maand dat je meenam of spaarde: telt bij je vrij te besteden geld (niet bij je inkomen). -->
+          <EntryRow
+            v-if="store.carried > 0"
+            class="carried"
+            :name="t('Overschot van {maand}', { maand: previousMonth })"
+            :amount="store.carried"
+            :monthly="store.carried"
+            :meta="[carriedLabel, t('Telt mee bij je vrij te besteden geld, niet als inkomen')]"
+            color="var(--lavender-edge)"
+            :locked="store.selectedMonth !== store.today"
+            @edit="carryOpen = true"
+            @remove="store.decideCarry('nee', 0)"
+          />
         </ul>
         <EmptyState v-if="store.incomes.length === 0 && plannedThisMonth.length === 0" drawing="inkomsten" :title="t('Nog geen inkomsten')" :text="t('Voeg je loon toe om te starten. De envelop kijkt er al naar uit.')" />
       </section>
@@ -70,6 +83,8 @@
       <template #weer><IncomeMonthWeather /></template>
     </TileBoard>
 
+    <CarryOverDialog v-model:open="carryOpen" />
+
     <AppModal v-model:open="modalOpen" :title="editing || editingPlanned ? t('Inkomen bewerken') : t('Nieuw inkomen')">
       <FormsEntryForm v-if="modalOpen" kind="inkomen" :month="store.selectedMonth" :initial="editing" :initial-planned="editingPlanned" @save="save" @cancel="modalOpen = false" />
     </AppModal>
@@ -86,7 +101,8 @@ import type { Income } from '~/types/budget'
 import { toMonthly } from '~/utils/budget'
 import { useIncomeColors } from '~/composables/useIncomeColors'
 import { sourceKey } from '~/utils/incomeInsights'
-import { formatEuro, formatMonth } from '~/utils/format'
+import { formatEuro, formatMonth, monthName } from '~/utils/format'
+import { shiftMonth } from '~/utils/months'
 import { frequencyLabel } from '~/utils/options'
 import { boardTiles } from '~/utils/tiles'
 
@@ -97,6 +113,20 @@ const { modalOpen, editing, editingPlanned, plannedThisMonth, openNew, openEdit,
 
 /** Eén kleur per bron: dezelfde in de lijst, de ring en het jaaroverzicht. */
 const { colorOf } = useIncomeColors()
+
+/** "november": de maand waarvan het overschot komt. */
+const previousMonth = computed(() => monthName(Number(shiftMonth(store.selectedMonth, -1).slice(5, 7)) - 1))
+
+const carryOpen = ref(false)
+
+/** Meegenomen of in een spaarpot gestoken. */
+const carriedLabel = computed(() => {
+  const decision = store.months[shiftMonth(store.selectedMonth, -1)]?.carry
+
+  return decision?.choice === 'sparen'
+    ? t('In je spaarpot {pot}', { pot: store.goals.find(goal => goal.id === decision.goalId)?.name ?? '' })
+    : t('Meegenomen van vorige maand')
+})
 
 const tiles = computed(() => boardTiles('inkomsten', { loondag: { available: store.isCurrent } }))
 
@@ -124,6 +154,9 @@ async function remove(income: Income) {
 
 <style scoped lang="scss">
 @use "~/assets/scss/list-page";
+
+// Het overschot is geen echte bron: zachte stippellijn erboven.
+.carried { border-top: 1px dashed var(--line); }
 
 .board { margin-top: $gap; }
 

@@ -43,7 +43,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { ClipboardCheck, Plus, ShoppingBag } from '@lucide/vue'
 import { useBudgetStore } from '~/stores/budget'
 import type { Transaction } from '~/types/budget'
-import { roundCents, savingsInMonth, summarize } from '~/utils/budget'
+import { leftAtEnd } from '~/utils/carryOver'
 import { effectiveMonth } from '~/utils/extras'
 import { formatEuro } from '~/utils/format'
 import { categoryBudgets } from '~/utils/transactions'
@@ -57,15 +57,8 @@ const open = ref(false)
 const currentMonth = computed(() => effectiveMonth(store.state, store.today))
 const budgets = computed(() => categoryBudgets(currentMonth.value))
 
-const freeLeft = computed(() => {
-  const month = currentMonth.value
-
-  if (!month) return 0
-  const free = summarize(month.incomes, month.expenses, store.goals, savingsInMonth(store.goals, store.deposits, store.today)).free
-  const outside = budgets.value.reduce((sum, b) => sum + Math.max(0, b.spent - b.budget), 0)
-
-  return roundCents(free - outside)
-})
+/** Nog vrij te besteden in de lopende maand, met het overschot van vorige maand. */
+const freeLeft = computed(() => leftAtEnd(store.state, store.today, store.today))
 
 // Niet op de pagina's waar je je budget plant: daar zou de knop verwarren met "toevoegen".
 const hiddenOn = ['/logboek', '/inkomsten', '/uitgaven', '/instellingen', '/login', '/wachtwoord']

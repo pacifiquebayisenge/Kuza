@@ -15,17 +15,17 @@
       <MonthBanner />
 
       <section class="stat-grid" :class="{ five: !store.settings.simple }" :aria-label="t('Kerncijfers van deze maand')">
-        <StatCard count-up="overzicht-inkomen" :label="t('Inkomen')" :value="summary.income" tone="lavender" to="/inkomsten" :hint="tn(store.allIncomes.length, '{n} bron', '{n} bronnen')">
+        <StatCard count-up="overzicht-inkomen" :label="t('Inkomen')" :value="summary.income" tone="lavender" to="/inkomsten" :hint="incomeHint">
           <template #icon><Wallet :size="20" /></template>
         </StatCard>
-        <StatCard count-up="overzicht-kosten" :label="t('Kosten')" :value="summary.expenses" tone="peach" to="/uitgaven" :hint="t('{a} van je inkomen', { a: formatPercent(costShare) })">
+        <StatCard count-up="overzicht-kosten" :label="t('Kosten')" :value="summary.expenses" tone="peach" to="/uitgaven" :hint="shareHint(costShare)">
           <template #icon><ReceiptText :size="20" /></template>
         </StatCard>
-        <StatCard count-up="overzicht-sparen" :label="t('Sparen')" :value="summary.savings" tone="mint" to="/sparen" :hint="t('{a} van je inkomen', { a: formatPercent(savingsShare) })">
+        <StatCard count-up="overzicht-sparen" :label="t('Sparen')" :value="summary.savings" tone="mint" to="/sparen" :hint="shareHint(savingsShare)">
           <template #icon><PiggyBank :size="20" /></template>
         </StatCard>
         <!-- Wat je bij Uitgaves noteerde en van je vrij te besteden geld afging (niet in de eenvoudige modus). -->
-        <StatCard v-if="!store.settings.simple" count-up="overzicht-uitgaves" :label="t('Uitgaves')" :value="store.outsidePlan" tone="rose" to="/logboek" :hint="t('{a} van je inkomen', { a: formatPercent(spentShare) })">
+        <StatCard v-if="!store.settings.simple" count-up="overzicht-uitgaves" :label="t('Uitgaves')" :value="store.outsidePlan" tone="rose" to="/logboek" :hint="shareHint(spentShare)">
           <template #icon><NotebookPen :size="20" /></template>
         </StatCard>
         <StatCard count-up="overzicht-vrij" class="free-tile" :label="t('Totaal nog vrij te besteden')" :value="store.freeLeft" :tone="store.freeLeft < 0 ? 'rose' : 'sky'" :hint="freeHint" clickable @click="openFlow(t('Nog vrij te besteden'))">
@@ -131,7 +131,8 @@ import { categoryColor } from '~/utils/categories'
 import { NotebookPen, PiggyBank, ReceiptText, Sparkles, Wallet } from '@lucide/vue'
 import { useBudgetStore } from '~/stores/budget'
 import { ruleName } from '~/utils/settings'
-import { capitalize, formatDayMonth, formatEuro, formatPercent, weekdayName } from '~/utils/format'
+import { capitalize, formatDayMonth, formatEuro, formatPercent, monthName, weekdayName } from '~/utils/format'
+import { shiftMonth } from '~/utils/months'
 import { freePerDay } from '~/utils/insights'
 import { wholeShares } from '~/utils/incomeInsights'
 
@@ -179,10 +180,24 @@ const todayLabel = capitalize(`${weekdayName(now.getDay())} ${formatDayMonth(now
  * (anders soms 99 % door afronding).
  */
 const shares = computed(() => {
-  const [costs, savings, uit, free] = wholeShares([summary.value.expenses, summary.value.savings, store.outsidePlan, store.freeLeft], summary.value.income)
+  // Met een overschot van vorige maand is er meer dan je inkomen te verdelen: dat hoort dan bij het geheel.
+  const whole = summary.value.income + (summary.value.carried ?? 0)
+  const [costs, savings, uit, free] = wholeShares([summary.value.expenses, summary.value.savings, store.outsidePlan, store.freeLeft], whole)
 
   return { costs: costs!, savings: savings!, spent: uit!, free: free! }
 })
+
+/** Bij een overschot van vorige maand staat dat onder je inkomen. */
+const incomeHint = computed(() => summary.value.carried
+  ? t('+ {bedrag} overschot van {maand}', { bedrag: formatEuro(summary.value.carried), maand: monthName(Number(shiftMonth(store.selectedMonth, -1).slice(5, 7)) - 1) })
+  : tn(store.allIncomes.length, '{n} bron', '{n} bronnen'))
+
+/** Met een overschot van vorige maand rekenen de procenten op je inkomen plus dat overschot: je budget. */
+function shareHint(value: number) {
+  return summary.value.carried
+    ? t('{a} van je budget', { a: formatPercent(value) })
+    : t('{a} van je inkomen', { a: formatPercent(value) })
+}
 
 const costShare = computed(() => shares.value.costs)
 const savingsShare = computed(() => Math.max(0, shares.value.savings))
@@ -195,7 +210,7 @@ const freeHint = computed(() => {
   if (store.settings.simple && store.outsidePlan > 0) return t('{a} al uitgegeven', { a: formatEuro(store.outsidePlan) })
 
   // Per dag/week staat al in de tegel "Deze week nog vrij"; hier, net als de andere tegels, het deel van je inkomen.
-  return t('{a} van je inkomen', { a: formatPercent(shares.value.free) })
+  return shareHint(shares.value.free)
 })
 
 const categorySegments = computed(() => store.categories.map(item => ({

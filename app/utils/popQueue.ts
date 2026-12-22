@@ -2,10 +2,10 @@
  * Alles wat vanzelf opduikt (verhalen, felicitaties, vragen) gaat door één wachtrij:
  * er staat er altijd maar één tegelijk op het scherm, in een vaste volgorde.
  */
-export type PopKind = 'versie' | 'verhaal' | 'level' | 'badge' | 'nieuw' | 'meldingen' | 'installeren' | 'offline'
+export type PopKind = 'versie' | 'verhaal' | 'overschot' | 'level' | 'badge' | 'nieuw' | 'meldingen' | 'installeren' | 'offline'
 
 /** Voorrang: wat eerst in de lijst staat, komt eerst. */
-export const POP_ORDER: PopKind[] = ['versie', 'verhaal', 'level', 'badge', 'nieuw', 'meldingen', 'installeren', 'offline']
+export const POP_ORDER: PopKind[] = ['versie', 'verhaal', 'overschot', 'level', 'badge', 'nieuw', 'meldingen', 'installeren', 'offline']
 
 /** Zoveel dingen per keer dat je de app opent; de rest wacht op de volgende keer. */
 export const POP_MAX_PER_SESSION = 3
@@ -17,8 +17,8 @@ export const POP_GAP_MS = 700
 const FEEST: PopKind[] = ['verhaal', 'level', 'badge']
 const VRAGEN: PopKind[] = ['meldingen', 'installeren']
 
-/** Een nieuwe versie is belangrijk genoeg om altijd door te mogen, ook na de limiet. */
-const ALTIJD: PopKind[] = ['versie']
+/** Een nieuwe versie en de vraag over je overschot mogen altijd door, ook na de limiet. */
+const ALTIJD: PopKind[] = ['versie', 'overschot']
 
 export interface PopContext {
 

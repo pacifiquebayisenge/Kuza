@@ -55,8 +55,11 @@ export interface MonthSummary {
   expenses: number
   savings: number
 
-  /** Wat overblijft na kosten en sparen. */
+  /** Wat overblijft na kosten en sparen (met het overschot van vorige maand). */
   free: number
+
+  /** Overschot van vorige maand dat in `free` zit (zie carryOver.ts). */
+  carried?: number
 
   /** Deel van het inkomen dat naar sparen gaat (0–100). */
   savingsRate: number

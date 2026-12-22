@@ -17,6 +17,16 @@
       </ul>
     </section>
 
+    <!-- Overschot van vorige maand: telt mee bij je vrij te besteden geld, niet als inkomen. -->
+    <section v-if="summary.carried" class="step lavender">
+      <header class="step-head">
+        <span class="sign">+</span>
+        <span class="step-title">{{ t('Overschot van {maand}', { maand: previousMonth }) }}</span>
+        <strong class="money">{{ formatEuro(summary.carried) }}</strong>
+      </header>
+      <p class="step-note">{{ t('Wat er eind {maand} nog vrij te besteden was. Het gaat mee naar deze maand.', { maand: previousMonth }) }}</p>
+    </section>
+
     <!-- 2. Kosten uit je plan -->
     <section class="step peach">
       <header class="step-head">
@@ -92,13 +102,17 @@ import { useBudgetStore } from '~/stores/budget'
 import { BUDGET_CATEGORIES } from '~/utils/autopay'
 import { toMonthly } from '~/utils/budget'
 import { categoryColor } from '~/utils/categories'
-import { formatEuro } from '~/utils/format'
+import { formatEuro, monthName } from '~/utils/format'
+import { shiftMonth } from '~/utils/months'
 import { formatDay, isoDay } from '~/utils/transactions'
 import { t } from '~/utils/i18n'
 import { useFreeSpending } from '~/composables/useFreeSpending'
 
 const store = useBudgetStore()
 const summary = computed(() => store.summary)
+
+/** "november": de maand waarvan het overschot komt. */
+const previousMonth = computed(() => monthName(Number(shiftMonth(store.selectedMonth, -1).slice(5, 7)) - 1))
 
 /** Je plan per categorie; budgetten (bv. tanken) tonen ook hoeveel je al gebruikte. */
 const planned = computed(() => store.budgets

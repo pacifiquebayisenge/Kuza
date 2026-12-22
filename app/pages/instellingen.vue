@@ -78,6 +78,18 @@
                 </label>
               </section>
             </div>
+            <div class="setting" data-setting="overschot">
+              <section class="surface">
+                <h2><span class="icon lavender"><CalendarArrowDown :size="18" aria-hidden="true" /></span> {{ t('Overschot') }}</h2>
+                <label class="switch-row">
+                  <span>
+                    <span class="field-label">{{ t('Vraag naar je overschot') }}</span>
+                    <span class="muted small block">{{ t('Aan het begin van elke maand vraagt Kuza wat je doet met wat er vorige maand overbleef: meenemen, in een spaarpot of niet meenemen. Het telt nooit als inkomen.') }}</span>
+                  </span>
+                  <input type="checkbox" class="toggle toggle-success" :checked="store.settings.carryOver" @change="store.updateSettings({ carryOver: !store.settings.carryOver })">
+                </label>
+              </section>
+            </div>
             <div class="setting" data-setting="categorieen"><SettingsCategoriesCard /></div>
           </template>
 
@@ -132,7 +144,7 @@ import { t, tn } from '~/utils/i18n'
 import { auth } from '~/composables/useAuth'
 import { askConfirm } from '~/utils/confirm'
 import { computed, nextTick, ref, watch } from 'vue'
-import { Bell, ChevronDown, Database, Download, HardDriveDownload, Info, Palette, RotateCcw, Search, ShieldCheck, Upload, UserRound, Wallet } from '@lucide/vue'
+import { Bell, CalendarArrowDown, ChevronDown, Database, Download, HardDriveDownload, Info, Palette, RotateCcw, Search, ShieldCheck, Upload, UserRound, Wallet } from '@lucide/vue'
 import { useBudgetStore } from '~/stores/budget'
 import { formatEuro } from '~/utils/format'
 import { recommendedBuffer } from '~/utils/insights'
@@ -181,7 +193,7 @@ type GroupId = 'profiel' | 'weergave' | 'budget' | 'meldingen' | 'gegevens' | 'o
 const groups = computed(() => [
   { id: 'profiel' as GroupId, label: t('Profiel & account'), hint: t('Naam, account en synchroniseren'), icon: UserRound, pastel: 'lavender' },
   { id: 'weergave' as GroupId, label: t('Weergave'), hint: t('Thema, seizoen, taal, tegels en bedragen verbergen'), icon: Palette, pastel: 'sky' },
-  { id: 'budget' as GroupId, label: t('Budget'), hint: t('Verdeling, noodfonds en categorieën'), icon: Wallet, pastel: 'mint' },
+  { id: 'budget' as GroupId, label: t('Budget'), hint: t('Verdeling, noodfonds, overschot en categorieën'), icon: Wallet, pastel: 'mint' },
   { id: 'meldingen' as GroupId, label: t('Meldingen & feedback'), hint: t('Meldingen, trillen en geluid'), icon: Bell, pastel: 'butter' },
   { id: 'gegevens' as GroupId, label: t('Gegevens'), hint: t('Back-up, demo en alles leegmaken'), icon: Database, pastel: 'peach' },
   { id: 'over' as GroupId, label: t('Over Kuza'), hint: t('Versie, wat is er nieuw en installeren'), icon: Info, pastel: 'rose' },
@@ -442,6 +454,18 @@ h2 {
 }
 
 .icon { @include icon-tile(2rem); }
+
+.switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  cursor: pointer;
+
+  .toggle { flex: none; }
+}
+
+.block { display: block; }
 
 .buttons { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1rem; }
 

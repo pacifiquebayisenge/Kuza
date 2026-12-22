@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { computed, ref, watch } from 'vue'
-import type { OverviewCardId,
+import type { CarryDecision, OverviewCardId,
   BudgetState, BudgetView, CategoryDef, CategoryOverride, Deposit, Expense, ExpenseCategory, ExtraItem, GameState, Income, Loan, MonthBudget, MonthKey, Profile, SavingsGoal, Settings, Transaction,
 } from '../types/budget'
 import { roundCents, ruleSplit, savingsInMonth, summarize, totalsByCategory } from '../utils/budget'
@@ -14,6 +14,7 @@ import { burst } from '../utils/effects'
 import { categoryBudgets, fixedPayments, isoDay, quickPicks, spentTotal } from '../utils/transactions'
 import { effectiveMonth, extraSources, extrasInMonth } from '../utils/extras'
 import { syncAutoPayments } from '../utils/autopay'
+import { carriedInto, leftAtEnd, pendingCarry } from '~/utils/carryOver'
 import { creditAsLoan } from '../utils/credit'
 import { costsToLogs, logsToCosts } from '../utils/simpleMode'
 import { applyCategories, builtinCategories, categoryPalette, FALLBACK_CATEGORY, mergeCategories, newCategoryId } from '../utils/categories'
@@ -158,7 +159,21 @@ export const useBudgetStore = defineStore('budget', () => {
 
   /** Wat je in de gekozen maand echt opzijzet: je plan, of meer als je al extra stortte. */
   const monthSavings = computed(() => savingsInMonth(goals.value, deposits.value, selectedMonth.value))
-  const summary = computed(() => summarize(allIncomes.value, allExpenses.value, goals.value, monthSavings.value))
+
+  /** Overschot van vorige maand dat je meenam of spaarde: komt bij je vrij te besteden geld (niet bij je inkomen). */
+  const carried = computed(() => carriedInto(state.value, selectedMonth.value, today.value))
+
+  /** Overschot van vorige maand waarover je nog niets koos (dan vraagt Kuza het). */
+  const carryPending = computed(() => pendingCarry(state.value, today.value))
+
+  /** Wat je eerder koos voor het overschot van vorige maand (om je keuze aan te passen). */
+  const carryDecision = computed(() => months.value[shiftMonth(today.value, -1)]?.carry ?? null)
+
+  const summary = computed(() => {
+    const base = summarize(allIncomes.value, allExpenses.value, goals.value, monthSavings.value)
+
+    return carried.value > 0 ? { ...base, carried: carried.value, free: roundCents(base.free + carried.value) } : base
+  })
 
   /** Vrij te besteden min wat je al uitgaf buiten je plan. */
   const freeLeft = computed(() => roundCents(summary.value.free - outsidePlan.value))
@@ -475,6 +490,33 @@ export const useBudgetStore = defineStore('budget', () => {
   }
 
   /** Verwijdert een storting en draait ze terug op het saldo van de spaarpot. */
+  /**
+   * Je keuze voor het overschot van vorige maand. Bij sparen stort Kuza het bedrag meteen in
+   * de spaarpot; kies je later iets anders, dan wordt die storting teruggedraaid.
+   */
+  function decideCarry(choice: CarryDecision['choice'], amount: number, goalId?: string, note?: string) {
+    const previous = shiftMonth(today.value, -1)
+    const month = months.value[previous]
+
+    if (!month) return
+    if (month.carry?.depositId) removeDeposit(month.carry.depositId)
+
+    const value = roundCents(Math.max(0, amount))
+    let depositId: string | undefined
+
+    if (choice === 'sparen' && goalId && value > 0) {
+      deposit(goalId, value, note)
+      depositId = deposits.value.at(-1)?.id
+    }
+
+    months.value = { ...months.value, [previous]: { ...month, carry: { choice, amount: value, ...(choice === 'sparen' ? { goalId, depositId } : {}) } } }
+  }
+
+  /** Wat er eind vorige maand overbleef (om het voor te stellen als je je keuze aanpast). */
+  function leftLastMonth() {
+    return Math.max(0, leftAtEnd(state.value, shiftMonth(today.value, -1), today.value))
+  }
+
   function removeDeposit(id: string) {
     const entry = deposits.value.find(d => d.id === id)
 
@@ -686,7 +728,7 @@ export const useBudgetStore = defineStore('budget', () => {
     today, selectedMonth, profile, months, goals, deposits, loans, extras, game, settings,
     categoryDefs, updateSettings, setOverviewCard, tileShown, setTileShown, cardShown, setCardShown, setTileOrder, setSimple, toggleHideAmounts, addCategory, updateCategory, removeCategory, categoryUsage, restoreCategories, builtinsChanged, recurring, acceptRecurring, dismissRecurring, changes, openChanges, dismissChange,
     allIncomes, allExpenses, monthExtras, credits, creditLoans,
-    transactions, budgets, spent, payments, outsidePlan, outsidePlanBefore, freeLeft, picks,
+    transactions, budgets, spent, payments, outsidePlan, outsidePlanBefore, freeLeft, picks, carried, carryPending, carryDecision, decideCarry, leftLastMonth,
     state, month, started, isClosed, isCurrent, incomes, expenses, template, confirmation, canGoForward,
     fullName, summary, categories, rule, insights, history, depositedThisMonth,
     saved, target, projection, addedThisMonth, monthSavings,

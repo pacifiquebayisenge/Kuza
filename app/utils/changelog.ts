@@ -13,6 +13,14 @@ export interface Release {
 
 export const changelog: Release[] = [
   {
+    version: '0.7.0',
+    date: '2026-12-22',
+    title: 'Niets gaat verloren',
+    items: [
+      '💜 Bleef er op het einde van de maand geld over? Aan het begin van de nieuwe maand vraagt Kuza wat je ermee doet: meenemen, in een spaarpot of niet meenemen.',
+    ],
+  },
+  {
     version: '0.6.22',
     date: '2026-12-12',
     title: 'Een echt weekbudget',
